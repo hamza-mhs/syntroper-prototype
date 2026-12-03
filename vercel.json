@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/Codona_Prototype_final.html" }
+    { "source": "/", "destination": "/index.html" }
   ]
 }

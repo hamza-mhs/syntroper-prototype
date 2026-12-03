@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syntroper prototypes</title>
+<style>
+/*
+  Syntroper prototype shell
+  One Vercel site, one tab per HTML file.
+  To add a prototype: drop the .html file in this folder and add one line to TABS below.
+*/
+:root{--bar:44px;--bg:#060B15;--line:#1C202C;--tx:#F4F2FE;--mut:#7E8696;--ac:#624ED5;--ac2:#8B7BEA}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:500 13px/1 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:stretch;gap:20px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line);z-index:10}
+.brand{display:flex;align-items:center;gap:8px;color:var(--tx);font-weight:600;font-size:13px;letter-spacing:-.01em;padding-right:8px}
+.brand svg{width:18px;height:20px}
+.tabs{display:flex;align-items:stretch;gap:4px}
+.tab{position:relative;display:flex;align-items:center;gap:7px;padding:0 12px;background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;transition:color .15s}
+.tab:hover{color:var(--tx)}
+.tab[aria-selected=true]{color:var(--tx)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:var(--ac)}
+.tab:focus-visible{outline:2px solid var(--ac2);outline-offset:-4px;border-radius:6px}
+.sp{flex:1}
+.open{display:flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;font-size:12px}
+.open:hover{color:var(--tx)}
+.open svg{width:14px;height:14px}
+.frames{position:fixed;inset:var(--bar) 0 0 0}
+.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.frames iframe[hidden]{display:none}
+</style></head>
+<body>
+<header class="bar">
+  <div class="brand"><svg viewBox="0 0 112 128" aria-hidden="true"><path d="M108.98 29.6C110.91 30.71 112.09 32.77 112.09 34.99V92.52C112.09 94.74 110.91 96.8 108.98 97.91L59.16 126.68C57.23 127.79 54.86 127.79 52.94 126.68L3.11 97.91C1.19 96.8 0 94.74 0 92.52V34.99C0 32.77 1.19 30.71 3.11 29.6L52.94 .83C54.86 -.28 57.23 -.28 59.16 .83Z" fill="#624ED5"/><path d="M59.16 24.07C57.23 22.95 54.86 22.95 52.94 24.07L23.23 41.22C21.31 42.33 20.12 44.38 20.12 46.6V48.52C20.12 50 20.91 51.37 22.19 52.11L67.12 78.05C68.5 78.85 68.5 80.84 67.12 81.64L58.82 86.43C58.18 86.8 57.39 86.8 56.75 86.43L26.34 68.88C23.58 67.28 20.12 69.28 20.12 72.47V80.9C20.12 83.13 21.31 85.18 23.23 86.29L52.94 103.44C54.86 104.56 57.23 104.56 59.16 103.44L88.86 86.29C90.79 85.18 91.98 83.13 91.98 80.9V77.07C91.98 75.59 91.18 74.22 89.9 73.48L47.73 49.13C46.35 48.33 46.35 46.34 47.73 45.54L56.03 40.75C56.67 40.38 57.46 40.38 58.1 40.75L85.75 56.71C88.52 58.31 91.98 56.31 91.98 53.12V46.6C91.98 44.38 90.79 42.33 88.86 41.22Z" fill="#fff"/></svg>Syntroper</div>
+  <nav class="tabs" role="tablist" aria-label="Prototypes" id="tabs"></nav>
+  <span class="sp"></span>
+  <a class="open" id="open" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5"/></svg>Open in new tab</a>
+</header>
+<main class="frames" id="frames"></main>
+<script>
+/* Add a prototype: one line here. id is used in the URL (#website), src is the file in this folder. */
+const TABS=[
+  {id:'codona',  label:'Codona',  src:'Codona_Prototype_final.html', inner:'#/codona'},
+  {id:'website', label:'Website', src:'Syntroper_Website.html'}
+];
+
+const nav=document.getElementById('tabs'), box=document.getElementById('frames'), openA=document.getElementById('open');
+const frames={};
+let cur=null;
+
+/* URL format: #<tab> or #<tab>#<inner hash>. Old prototype links (#/codona/...) open the Codona tab. */
+function parse(){
+  const h=location.hash||'';
+  if(/^#\//.test(h)) return {id:'codona',inner:h};
+  const m=h.match(/^#([\w-]+)(#.*)?$/);
+  if(m && TABS.some(t=>t.id===m[1])) return {id:m[1],inner:m[2]||''};
+  return {id:TABS[0].id,inner:''};
+}
+function frameFor(t,inner){
+  if(frames[t.id]) return frames[t.id];
+  const f=document.createElement('iframe');
+  f.title=t.label; f.src=t.src+(inner||t.inner||'');
+  box.appendChild(f); frames[t.id]=f; return f;
+}
+function show(id,inner){
+  const t=TABS.find(x=>x.id===id)||TABS[0];
+  cur=t;
+  [...nav.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.id===t.id));
+  const f=frameFor(t,inner);
+  if(inner && f.contentWindow){ try{ if(f.contentWindow.location.hash!==inner) f.contentWindow.location.hash=inner; }catch(e){} }
+  Object.values(frames).forEach(x=>x.hidden=x!==f);
+  document.title=t.label+' · Syntroper';
+  writeUrl();
+}
+function innerHash(){ try{ return frames[cur.id].contentWindow.location.hash||''; }catch(e){ return ''; } }
+function writeUrl(){
+  if(!cur) return;
+  const inner=innerHash();
+  const h='#'+cur.id+(inner&&inner!=='#'?inner:'');
+  if(location.hash!==h) history.replaceState(null,'',h);
+  openA.href=cur.src+(inner||'');
+}
+TABS.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.className='tab'; b.role='tab'; b.dataset.id=t.id; b.textContent=t.label;
+  b.title=(i<9?'Alt+'+(i+1):'');
+  b.onclick=()=>show(t.id);
+  nav.appendChild(b);
+});
+document.addEventListener('keydown',e=>{ if(e.altKey&&/^[1-9]$/.test(e.key)){ const t=TABS[+e.key-1]; if(t){ e.preventDefault(); show(t.id); } } });
+window.addEventListener('hashchange',()=>{ const p=parse(); if(!cur||p.id!==cur.id) show(p.id,p.inner); });
+/* keep the address bar in step with the page inside the tab, so links can be shared */
+setInterval(writeUrl,700);
+const p=parse(); show(p.id,p.inner);
+</script>
+</body></html>
