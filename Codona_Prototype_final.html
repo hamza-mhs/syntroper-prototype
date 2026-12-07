@@ -7417,7 +7417,7 @@ const RESET = () => { S.nc=null; renderNC(); S.cx.pop=null; Object.keys(S.lf).fo
 WN.length=0;
 WN.push(
   {a:'Galaxy panel', r:3, n:'Layer list: icons only', how:'Numbers and coloured bars are gone. Each layer keeps its icon in the layer colour.', go(){ RESET(); WN_HOME(); render(); }, sel:['.row .lic']},
-  {a:'Galaxy panel', r:3, n:'Search in every layer', how:'Every layer list has its own search, including Use cases. Esc clears it.', go(){ RESET(); L(2); }, sel:['.lsrch .field']},
+  {a:'Galaxy panel', r:3, n:'One search, filters in the title row', how:'Layer lists no longer have their own search. Search the Galaxy in the business system card; each layer keeps its filter button next to the collapse arrows.', go(){ RESET(); L(2); }, sel:['.ch-row .fbtn']},
   {a:'Galaxy panel', r:3, n:'Status dots replace check marks', how:'Small dot: green live, yellow degraded, red down. Same dot in APIs, bounded contexts, integration points and integrations. The reviewed / suggested tabs are gone.', go(){ RESET(); L(3); }, sel:['.row .hd.h-down','.row .hd.h-warn']},
   {a:'Galaxy panel', r:3, n:'APIs: filter by method', how:'Filter button next to search. Pick GET, POST, PUT, PATCH, DELETE and status. Chips show what’s on.', go(){ RESET(); L(3); S.cx.pop='filter'; renderSide(); }, sel:['.cx-filt']},
   {a:'Galaxy panel', r:3, n:'Integrations: filter by callee, direction, kind', how:'Filter button next to search. Callee = who it calls; direction = one way or both; kind = module call, event, gRPC…', go(){ RESET(); L(6); S.cx.pop='filter'; renderSide(); }, sel:['.cx-filt']},
@@ -15553,8 +15553,9 @@ body.light .lf.err{box-shadow:inset 0 0 0 1px var(--danger-text)!important}
 </script>
 <style>
 /* FB104 · 7 Dec feedback: "Connected Totems: N" in the small layers-heading size; bounded contexts as skinny cards; smaller API route title */
-.conn>h3.ct-h{margin:0 14px 6px;font:600 12px/18px var(--font);color:var(--text-2);letter-spacing:0}
-.conn>h3.ct-h b{font-weight:500;color:var(--text)}
+.conn>h3.ct-h{margin:0 14px 6px;font:600 14px/20px var(--font);color:#fff;letter-spacing:0}
+.conn>h3.ct-h b{font-weight:600;color:inherit}
+body.light .conn>h3.ct-h{color:var(--text)}
 .det h2:has(.api-t){align-items:flex-start;flex-wrap:wrap;row-gap:6px}
 .det h2 .code.api-t{flex:1 1 220px;min-width:0;font:500 13px/20px var(--mono);overflow-wrap:anywhere;word-break:break-word}
 .det h2 .api-t .meth{display:inline-block;margin-right:6px;vertical-align:1px}
@@ -15570,7 +15571,7 @@ body.light .lf.err{box-shadow:inset 0 0 0 1px var(--danger-text)!important}
 .bcc-d{font:400 12px/18px var(--font);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bcc-m{display:flex;align-items:center;gap:12px;margin-top:3px;font:500 12px/16px var(--font);color:var(--text-2);min-width:0}
 .bcc-m > span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
-.bcc-m > span .ic{color:var(--text-3)}
+.bcc-m > span .ic{color:var(--text-3);fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
 .bcc-m .own{flex:0 1 auto;min-width:0;overflow:hidden}
 .bcc-m .own em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 .bcc-m .none{color:var(--text-3)}
@@ -15581,6 +15582,8 @@ body.light .lf.err{box-shadow:inset 0 0 0 1px var(--danger-text)!important}
 <script>
 /* FB104 */
 (function(){
+  /* Untitled UI icons from the Syntroper design system (Figma › Design System › Untitled UI Icons): list 9712:89578, message-circle-01 9712:92016, alert-triangle 9712:91265 */
+  Object.assign(IC,{'ds-list':'<g transform="translate(3 5)"><path d="M 1 8 C 1.55 8 2 7.55 2 7 C 2 6.45 1.55 6 1 6 C 0.45 6 0 6.45 0 7 C 0 7.55 0.45 8 1 8 Z"/><path d="M 1 2 C 1.55 2 2 1.55 2 1 C 2 0.45 1.55 0 1 0 C 0.45 0 0 0.45 0 1 C 0 1.55 0.45 2 1 2 Z"/><path d="M 1 14 C 1.55 14 2 13.55 2 13 C 2 12.45 1.55 12 1 12 C 0.45 12 0 12.45 0 13 C 0 13.55 0.45 14 1 14 Z"/><path d="M 18 7 L 6 7 M 18 1 L 6 1 M 18 13 L 6 13"/></g>','ds-message-circle-01':'<g transform="translate(2.3916 3)"><path d="M 18.608 8.5 C 18.608 13.194 14.802 17 10.108 17 C 9.031 17 8.001 16.8 7.053 16.435 C 6.88 16.368 6.793 16.334 6.724 16.318 C 6.656 16.303 6.607 16.296 6.538 16.294 C 6.467 16.291 6.39 16.299 6.235 16.315 L 1.114 16.844 C 0.625 16.895 0.381 16.92 0.237 16.832 C 0.112 16.756 0.026 16.628 0.004 16.483 C -0.023 16.316 0.094 16.1 0.327 15.668 L 1.963 12.641 C 2.098 12.391 2.165 12.267 2.196 12.147 C 2.226 12.029 2.233 11.943 2.223 11.821 C 2.214 11.698 2.16 11.538 2.051 11.217 C 1.764 10.364 1.608 9.45 1.608 8.5 C 1.608 3.806 5.414 0 10.108 0 C 14.802 0 18.608 3.806 18.608 8.5 Z"/></g>','ds-alert-triangle':'<g transform="translate(1.7363 2.4958)"><path d="M 0.654 15.602 L 8.879 1.396 C 9.333 0.611 9.561 0.218 9.857 0.086 C 10.116 -0.029 10.411 -0.029 10.67 0.086 C 10.966 0.218 11.194 0.611 11.648 1.396 L 19.873 15.602 C 20.329 16.39 20.557 16.784 20.524 17.108 C 20.494 17.39 20.346 17.646 20.117 17.813 C 19.854 18.004 19.399 18.004 18.488 18.004 L 2.039 18.004 C 1.128 18.004 0.673 18.004 0.41 17.813 C 0.18 17.646 0.033 17.39 0.003 17.108 C -0.03 16.784 0.198 16.39 0.654 15.602 Z"/><path d="M 10.263 6.504 L 10.263 10.504 M 10.263 14.504 L 10.273 14.504"/></g>'});
   const METH=/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/;
   const initials=n=>String(n).split(/[ .]/).filter(Boolean).map(s=>s[0]).join('').slice(0,2).toUpperCase();
   const colOf=n=>{ try{ return (CXP[n]||{}).c||'#3e4352'; }catch(e){ return '#3e4352'; } };
@@ -15606,9 +15609,28 @@ body.light .lf.err{box-shadow:inset 0 0 0 1px var(--danger-text)!important}
       const who = b.owner ? `<span class="own" data-tip="Owner"><span class="bcc-av" style="background:${colOf(b.owner)}">${esc(initials(b.owner))}</span><em>${esc(b.owner)}</em></span>`
         : b.team ? `<span class="own" data-tip="Owner team"><span class="bcc-av" style="background:${b.team.c}">${esc(b.team.ini)}</span><em>${esc(b.team.name)}</em></span>`
         : `<span class="own none">${I('user',12)}No owner</span>`;
-      const meta=`<span class="bcc-m">${who}<span data-tip="Use cases">${I('list',12)}${b.uc}</span><span data-tip="Comments">${I('comment',12)}${b.com}</span><span class="pend ${b.pend?'has':''}" data-tip="Pending reviews">${I('alert',12)}${b.pend}</span></span>`;
+      const meta=`<span class="bcc-m">${who}<span data-tip="Use cases">${I('ds-list',14,'',2)}${b.uc}</span><span data-tip="Comments">${I('ds-message-circle-01',14,'',2)}${b.com}</span><span class="pend ${b.pend?'has':''}" data-tip="Pending reviews">${I('ds-alert-triangle',14,'',2)}${b.pend}</span></span>`;
       return h.replace('class="row ','class="row bcc ').replace(/<span class="meta">[^<]*<\/span>/,'')
         .replace(/(<span class="nm[^"]*">[\s\S]*?<\/span>)([\s\S]*?)(<\/button>)$/, (m,nm,rest,end)=>`<span class="bcc-b"><span class="bcc-t">${nm}${rest}</span><span class="bcc-d">${esc(b.desc)}</span>${meta}</span>${end}`); }; }
+  try{ render(); }catch(e){ console.error(e); }
+})();
+</script>
+<style>
+/* FB105 · one search only (Search the Galaxy in the business system card); layer lists keep just a filter button in the title row, beside the collapse arrows */
+#cBody .ch-row .fbtn{position:relative;flex:none}
+#cBody .ch-row .fbtn .n{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font:600 10px/16px var(--font);text-align:center}
+</style>
+<script>
+/* FB105 */
+(function(){
+  const _lh=layerHTML;
+  layerHTML=function(n){ try{ if(S.lf&&S.lf[n]) S.lf[n].q=''; }catch(e){}
+    let h=_lh.apply(this,arguments); let fb='';
+    h=h.replace(/<div class="lsrch"><label class="field">[\s\S]*?<\/label>\s*(<button class="ib cx-ibtn fbtn[\s\S]*?<\/button>)\s*<\/div>/, (m,b)=>{ fb=b; return ''; });
+    if(!fb) return h;
+    const i=h.indexOf('<div class="ch-row">'); if(i<0) return h;
+    const j=h.indexOf('</div>',i); const k=h.lastIndexOf('<button class="ib cx-ibtn" data-act="cxcollall"',j);
+    return k>i ? h.slice(0,k)+fb+h.slice(k) : h.slice(0,j)+fb+h.slice(j); };
   try{ render(); }catch(e){ console.error(e); }
 })();
 </script>
