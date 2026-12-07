@@ -15551,5 +15551,66 @@ body.light .lf.err{box-shadow:inset 0 0 0 1px var(--danger-text)!important}
   try{ render(); }catch(e){}
 })();
 </script>
+<style>
+/* FB104 · 7 Dec feedback: "Connected Totems: N" in the small layers-heading size; bounded contexts as skinny cards; smaller API route title */
+.conn>h3.ct-h{margin:0 14px 6px;font:600 12px/18px var(--font);color:var(--text-2);letter-spacing:0}
+.conn>h3.ct-h b{font-weight:500;color:var(--text)}
+.det h2:has(.api-t){align-items:flex-start;flex-wrap:wrap;row-gap:6px}
+.det h2 .code.api-t{flex:1 1 220px;min-width:0;font:500 13px/20px var(--mono);overflow-wrap:anywhere;word-break:break-word}
+.det h2 .api-t .meth{display:inline-block;margin-right:6px;vertical-align:1px}
+.det h2:has(.api-t) > :not(.api-t){margin-top:1px}
+.row.bcc{align-items:flex-start;gap:8px;padding:10px 14px;min-height:0}
+.row.bcc > :not(.bcc-b){display:none!important}
+.grp:has(.row.bcc) > .grp-h{display:none!important}
+.grp:has(.row.bcc){padding-top:6px}
+.row.bcc .bcc-t .nm{line-height:20px}
+.bcc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.bcc-t{display:flex;align-items:center;gap:8px;min-width:0}
+.row.bcc .bcc-t .nm{flex:1;min-width:0}
+.bcc-d{font:400 12px/18px var(--font);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcc-m{display:flex;align-items:center;gap:12px;margin-top:3px;font:500 12px/16px var(--font);color:var(--text-2);min-width:0}
+.bcc-m > span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
+.bcc-m > span .ic{color:var(--text-3)}
+.bcc-m .own{flex:0 1 auto;min-width:0;overflow:hidden}
+.bcc-m .own em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.bcc-m .none{color:var(--text-3)}
+.bcc-m .pend.has{color:var(--warn)}
+.bcc-m .pend.has .ic{color:var(--warn)}
+.bcc-av{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font:600 8px/1 var(--font);color:#fff}
+</style>
+<script>
+/* FB104 */
+(function(){
+  const METH=/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/;
+  const initials=n=>String(n).split(/[ .]/).filter(Boolean).map(s=>s[0]).join('').slice(0,2).toUpperCase();
+  const colOf=n=>{ try{ return (CXP[n]||{}).c||'#3e4352'; }catch(e){ return '#3e4352'; } };
+  /* 1 · "Connected with 198 layers" → "Connected Totems: 198" (they are nodes across the layers), in the layers-heading size */
+  /* 3 · API route title: method chip + smaller mono path that wraps */
+  { const _ih=itemHTML; itemHTML=function(sel,o){ let h=_ih(sel,o);
+      h=h.replace(/<h3>Connected with (\d+) layers?<\/h3>/, (m,n)=>`<h3 class="ct-h">Connected Totems: <b>${n}</b></h3>`);
+      if(sel&&sel.t==='api') h=h.replace(/(<div class="det"><h2>)<span class="code">([^<]*)<\/span>/, (m,a,t)=>{ const i=t.indexOf(' '); const mt=i>0?t.slice(0,i):''; if(!METH.test(mt)) return m;
+        return `${a}<span class="code api-t"><span class="meth ${mt.toLowerCase()}">${mt}</span>${t.slice(i+1)}</span>`; });
+      return h; }; }
+  /* 2 · bounded contexts list: skinny cards with name, brief description, owner, use cases, comments, pending */
+  const ctxInfo=id=>{ const c=CTB[id]; const ucs=ucsOf(id); const ids=new Set(ucs.map(u=>u.id));
+    const data=c.data||[]; const desc=c.desc || (data.length?`Owns ${data.slice(0,3).join(', ')}${data.length>3?` and ${data.length-3} more`:''}`:(c.module?c.module:'No entities found yet'));
+    let owner=c.owner||null, team=null; if(!owner){ const t=(typeof TEAMS!=='undefined'?TEAMS:[]).find(x=>x.owns.includes(id)); if(t) team=t; }
+    let com=0; (typeof THREADS!=='undefined'?THREADS:[]).forEach(t=>{ if((t.at||[]).some(a=>(a.k==='ctx'&&a.id===id)||((a.k==='uc'||a.k==='chan')&&ids.has(a.id)))) com+=1+(t.replies||[]).length; });
+    ids.forEach(u=>{ const R=window.ROOM&&ROOM[u]; if(R) com+=R.msgs.filter(m=>!m.ev&&m.who!=='Syntroper').length; });
+    const rv=u=>typeof rvOf==='function'?rvOf(u):'review';
+    const pend=ucs.filter(u=>{ const r=rv(u.id); return r==='review'||r==='changes'; }).length;
+    return {desc, owner, team, uc:ucs.length, com, pend}; };
+  { const _lr=layerRows; layerRows=function(n){ const gs=_lr(n); if(n!==4) return gs;
+      gs.forEach(g=>g.rows.forEach(r=>{ const id=(r.arg||'').replace(/^ctx:/,''); if(r.arg&&r.arg.startsWith('ctx:')&&CTB[id]&&!r.unas) r.bcc=ctxInfo(id); })); return gs; }; }
+  { const _rh=rowHTML; rowHTML=function(r,on){ let h=_rh(r,on); if(!r.bcc) return h; const b=r.bcc;
+      const who = b.owner ? `<span class="own" data-tip="Owner"><span class="bcc-av" style="background:${colOf(b.owner)}">${esc(initials(b.owner))}</span><em>${esc(b.owner)}</em></span>`
+        : b.team ? `<span class="own" data-tip="Owner team"><span class="bcc-av" style="background:${b.team.c}">${esc(b.team.ini)}</span><em>${esc(b.team.name)}</em></span>`
+        : `<span class="own none">${I('user',12)}No owner</span>`;
+      const meta=`<span class="bcc-m">${who}<span data-tip="Use cases">${I('list',12)}${b.uc}</span><span data-tip="Comments">${I('comment',12)}${b.com}</span><span class="pend ${b.pend?'has':''}" data-tip="Pending reviews">${I('alert',12)}${b.pend}</span></span>`;
+      return h.replace('class="row ','class="row bcc ').replace(/<span class="meta">[^<]*<\/span>/,'')
+        .replace(/(<span class="nm[^"]*">[\s\S]*?<\/span>)([\s\S]*?)(<\/button>)$/, (m,nm,rest,end)=>`<span class="bcc-b"><span class="bcc-t">${nm}${rest}</span><span class="bcc-d">${esc(b.desc)}</span>${meta}</span>${end}`); }; }
+  try{ render(); }catch(e){ console.error(e); }
+})();
+</script>
 </body>
 </html>
