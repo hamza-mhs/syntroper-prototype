@@ -16222,7 +16222,7 @@ function fChips(){ const F=D.f, out=[]; const L={att:'Needs attention',brk:'Brea
 function filterMenu(){ const F=D.f;
   const cb=(grp,val,label,n)=>{ const on=F[grp].includes(val); return `<button class="cx-opt" data-pk="fx" data-a="${grp}:${E(val)}" role="menuitemcheckbox" aria-checked="${on}"><span class="cx-cb ${on?'on':''}">${on?I('check',12,'',2.2):''}</span><span class="l">${E(label)}</span>${n!=null?`<span class="n">${n}</span>`:''}</button>`; };
   const nSt=s=>ORDER.filter(k=>status(k)===s).length;
-  return `<div class="menu cx-pop cx-filt" role="menu"><div class="cx-ph">Status</div>${cb('st','att','Needs attention',needN())}${cb('st','brk','Breaking',nSt('brk'))}${cb('st','sec','Security',nSt('sec'))}${cb('st','maj','Major',nSt('maj'))}${cb('st','min','Minor',nSt('min'))}${Object.keys(D.snz).length?cb('st','snz','Snoozed',nSt('snz')):''}${Object.keys(D.pr).length?cb('st','pr','PR open',nSt('pr')):''}${cb('st','ok','Up to date',UPTODATE.length)}
+  return `<div class="menu cx-pop cx-filt" role="menu"><div class="cx-ph">Status</div>${cb('st','att','Needs attention',needN())}${cb('st','brk','Breaking',nSt('brk'))}${cb('st','sec','Security',nSt('sec'))}${cb('st','maj','Update',nSt('maj'))}${Object.keys(D.snz).length?cb('st','snz','Snoozed',nSt('snz')):''}${Object.keys(D.pr).length?cb('st','pr','PR open',nSt('pr')):''}${cb('st','ok','Up to date',UPTODATE.length)}
     <div class="cx-dv"></div><div class="cx-ph">Repository</div>${packageRepositories.map(repository=>cb('repo',repository,repository,packageFacetCount('repo',repository))).join('')}
     <div class="cx-dv"></div><div class="cx-ph">Ecosystem</div>${cb('eco','npm','npm',packageFacetCount('eco','npm'))}${cb('eco','go','Go',packageFacetCount('eco','go'))}
     <div class="cx-pf"><button class="lnk" data-pk="fclear">Clear all</button><span class="sp"></span><button class="btn primary sm" data-pk="fdone">Done</button></div></div>`; }
@@ -16592,7 +16592,7 @@ function packageStatusText(key) {
   const packageData = PK[key];
   const affected = uOf(key).length;
   const direct = brkUcs(key).size;
-  const status = `${RISK[packageData.risk]} update · ${affected} affected use case${affected === 1 ? '' : 's'}.`;
+  const status = `${packageData.risk==='maj'||packageData.risk==='min'?'Update available':RISK[packageData.risk]+' update'}, ${affected} affected use case${affected === 1 ? '' : 's'}.`;
   const impact = direct && packageData.risk === 'brk' ? ` ${direct} call a changed method.` : '';
   const decision = D.pr[key] ? ' Pull request open.' : D.snz[key] ? ' ' + D.snz[key].short + '.' : '';
   return status + impact + decision;
@@ -16668,7 +16668,7 @@ ucRight = function () {
       return `<div class="pk-acc ${expanded ? 'on' : ''}"><button data-pk="ucsel" data-a="${E(id)}" aria-expanded="${expanded}"><span class="chev">${I(expanded ? 'chevron-down' : 'chevron-right', 15)}</span><span class="nm" title="${E(ucName(id))}">${E(ucName(id))}</span>${direct.has(id) ? '<span class="pk-c brk">Calls a changed method</span>' : ''}<span class="pkg-case-context">${E(ctxName(UCB[id]?.ctx))}</span></button>
         ${expanded ? `<div class="bd"><p class="pkg-trace-note">This path shows where the use case reaches ${E(p.name)}.</p>${ucPath(owner, id)}<p>${baseline}</p>
           ${change ? `<details class="pkg-method-change"><summary>Review method change</summary><div><b>${change[0]}</b><p>${change[1]}.</p><p>Test the target version to see whether this call needs a code change.</p></div></details>` : ''}
-          <button class="pk-btn sm" data-pk="testone" data-a="${E(id)}">${I('play', 14)} Test this use case</button></div>` : ''}</div>`;
+          ${window.__pkUcTest ? window.__pkUcTest(id, owner) : ''}</div>` : ''}</div>`;
     }).join('')}</div></section>`;
 };
 const originalPackagePlan = planRight;
@@ -16806,18 +16806,18 @@ const cbLabel=([r,path])=> path==='.'?r:`${r.split('/').pop()} · ${path}`;
 const vChip=k=>{ const p=PK[k]; if(p.risk==='ok') return '<span class="pk-c ok">Up to date</span>';
   const st=D.pr[k]?'pr':D.snz[k]?'snz':p.risk; if(st==='pr') return '<span class="pk-c acc">PR ready for review</span>'; if(st==='snz') return `<span class="pk-c mute">${E(D.snz[k].short)}</span>`;
   const st2= st==='brk'&&p.ver&&p.ver.kind&&!p.mine.some(m=>m[2].length) ? 'maj' : st; /* FB114: only “Breaking” when a change reaches a use case on this version */
-  return `<span class="pk-c ${st2}">${st2==='brk'?'Breaking':RISK[st2]} → ${E(p.next)}</span>`; };
+  return st2==='maj'||st2==='min' ? `<span class="pk-c upd">Update → ${E(p.next)}</span>` : `<span class="pk-c ${st2}">${st2==='brk'?'Breaking':RISK[st2]} → ${E(p.next)}</span>`; };
 
 /* a package row redirects to its most-used version that needs attention */
 { const _pk=pk; pk=function(v, extra){ if(v==='pkg'&&extra&&extra.p&&!isVer(extra.p)&&VERS[extra.p]) extra=Object.assign({}, extra, {p:mainVer(extra.p)}); return _pk(v, extra); }; }
 
 /* list: one card per package. Name + official page, then "n versions in use", collapsible. Each version: number, codebases, status. */
-D.vopen=new Set(['stripe','express']);
-const vOpen=()=> D.vopen||(D.vopen=new Set(['stripe','express']));
+D.vopen=new Set();
+const vOpen=()=> D.vopen||(D.vopen=new Set());
 function verRow(k){ const p=PK[k], x=p.ver, n=x.cb.length, on=S.pk&&S.pk.p===k;
   const note = x.kind==='tests'?'Tests only':x.kind==='build'?'Build only':(p.uc==='ALL'?'All use cases':`${uOf(k).length} use case${uOf(k).length===1?'':'s'}`);
   return `<button type="button" class="pkv-ver ${on?'on':''}" data-pk="pkg" data-a="${E(k)}" ${on?'aria-current="true"':''} title="${E(x.cb.map(cbLabel).join('\n'))}">
-    <span class="pk-v">${E(x.v)}</span><span class="pkv-cb">${n} codebase${n===1?'':'s'}<em>· ${E(note)}</em></span>${vChip(k)}<span class="chev">${I('chevron-right',14)}</span></button>`; }
+    <span class="pk-v">${E(x.v)}</span><span class="pkv-cb">${n} codebase${n===1?'':'s'}</span>${vChip(k)}<span class="chev">${I('chevron-right',14)}</span></button>`; }
 function pkgCard(b){ const p=PK[b], vs=versOf(b), open=vOpen().has(b);
   const urgent=p.risk==='sec'||p.risk==='brk';
   const badge = status(b)==='pr' ? '<span class="pk-c acc">PR ready</span>' : status(b)==='snz' ? `<span class="pk-c mute">${E(D.snz[b].short)}</span>` : `<span class="pkg-update-badge ${urgent?'urgent':'standard'}">Update available</span>`;
@@ -16826,7 +16826,7 @@ function pkgCard(b){ const p=PK[b], vs=versOf(b), open=vOpen().has(b);
       <span class="pkv-nm"><span class="nm">${E(p.name)}</span>${badge}</span>
       <span class="pkv-n">${vs.length} version${vs.length===1?'':'s'} in use</span><span class="chev">${I(open?'chevron-down':'chevron-right',15)}</span></button>
       <a class="pkv-link" href="${OFFICIAL(p.name)}" target="_blank" rel="noopener" title="Open ${E(p.name)} on ${p.eco==='go'?'pkg.go.dev':'npm'}" aria-label="Official page of ${E(p.name)}">${J('ext',14)}</a></div>
-    ${open?`<div class="pkv-vs">${vs.map(verRow).join('')}</div>`:''}</div>`; }
+    ${open?`<div class="pkv-vs ${D.justOpened===b?'anim':''}">${vs.map(verRow).join('')}</div>`:''}</div>`; }
 function upCard([n,v,eco]){ const repos=currentPackageRepositories[n]||[MD]; const open=vOpen().has(n);
   return `<div class="pkv ${open?'open':''}"><div class="pkv-h"><button type="button" class="pkv-tog" data-pk="vtog" data-a="${E(n)}" aria-expanded="${open}">${packageStatusIcon(null, packageStatusText(null))}
       <span class="pkv-nm"><span class="nm">${E(n)}</span></span><span class="pkv-n">1 version in use</span><span class="chev">${I(open?'chevron-down':'chevron-right',15)}</span></button>
@@ -16838,8 +16838,7 @@ listRows = function(){
   const remaining = current.length && !D.q && !D.f.repo.length && !D.f.eco.length && !D.f.st.length ? UP - current.length : 0;
   return `<div class="pkv-list">${updated.map(pkgCard).join('')}${current.map(upCard).join('')}</div>` + (remaining>0?`<div class="pk-more">+${remaining} more up to date</div>`:'');
 };
-{ const _ll=listLeft; listLeft=function(){ const multi=ORDER.filter(b=>versOf(b).length>1).length;
-  return _ll().replace('<div class="scroll" id="pkRows">', `<p class="pk-sub pkv-sum2">${needN()} need attention · ${multi} on more than one version</p><div class="scroll" id="pkRows">`); }; }
+/* FB116 · summary line under the title removed */
 
 /* left: one version of a package */
 function downstream(k){ const ucs=new Set(uOf(k)); const evs=(window.codonaRegistry&&window.codonaRegistry.events)?window.codonaRegistry.events():[];
@@ -16866,7 +16865,7 @@ function verLeft(k){ const p=PK[k], x=p.ver, b=p.base, ok=p.risk==='ok', sec=p.r
     ${ok?'':`<div class="pk-s"><h3>Breaking change for you<small>${mine.length} of ${p.changes} change${p.changes===1?'':'s'}</small></h3>
       ${sec?`<p><b>Reachable.</b> ${p.mine[0][1]}.</p>`:brk?`<p class="pkv-yes"><b>Yes.</b> ${mine.length===1?'One change reaches':mine.length+' changes reach'} code you call:</p><ul>${mine.map(m=>`<li><b>${m[0]}</b><br>${m[1]}</li>`).join('')}</ul>`:`<p class="pkv-no"><b>No.</b> No change in ${E(p.next)} touches code you call.</p>`}
       <div class="rows" style="margin-top:6px"><button class="row" data-pk="rp" data-a="chg" ${S.pk.r==='chg'?'style="background:var(--row-sel)"':''}><span class="nm" style="font:500 13px/22px var(--font);color:var(--text-2)">All ${p.changes} change${p.changes===1?'':'s'} and where you call them</span><span class="chev">${I('chevron-right',16)}</span></button></div></div>`}
-    ${c.uc?`<div class="pk-s"><h3>Affected<small>lit on the Galaxy</small></h3>${affRows([k])}
+    ${c.uc?`<div class="pk-s"><h3>Affected</h3>${affRows([k]).replace(/(<span class="nm"[^>]*>)([^<]*)<\/span><span class="n">(\d+)<\/span><span class="of">[^<]*<\/span>/g,'$1$2 ($3)</span>')}
       <div class="rows"><button class="row" data-pk="rp" data-a="down" aria-expanded="${S.pk.r==='down'}" ${S.pk.r==='down'?'style="background:var(--row-sel)"':''}><span class="ic" style="color:var(--l6,#a3a7b5)">${J('down',16)}</span><span class="nm" style="font:500 13.5px/22px var(--font)">Downstream to test</span><span class="n">${T.contract}</span><span class="of">subscriber${T.contract===1?'':'s'}</span><span class="chev">${I('chevron-right',16)}</span></button></div></div>`
       :`<div class="pk-s"><h3>Affected</h3><p>No use case, API or integration point runs this version, so nothing lights up on the Galaxy.</p></div>`}
     ${ok?'':`<div class="pk-s"><h3>Tests worth running<small>${T.total}</small></h3>
@@ -16936,7 +16935,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-pk]'); i
 }, true);
 window.codonaPackages.versions = ()=>Object.values(VERS).reduce((a,l)=>a+l.length,0);
 window.codonaPackages.open = ()=>pk('list',{p:null});
-window.PKG_FLOW7 = function(id){ flow('home'); D.vopen=new Set(['stripe','express']);
+window.PKG_FLOW7 = function(id){ flow('home'); D.vopen=new Set();
   switch(id){
    case 'list': pk('list',{p:null}); break;
    case 'ver': pk('pkg',{p:'stripe@15.12.0'}); break;
@@ -16957,15 +16956,22 @@ const brkOf=k=>{ const p=PK[k], x=p.ver; return p.mine.filter(m=>(m[2].length||!
 const stepsOf=k=>{ const p=PK[k], x=p.ver, b=brkOf(k), n=counts([k]).uc?p.noTest.length:0;
   return [`Branch syntroper/${p.name}-${p.next}`, `Update ${p.name} to ${p.next} in ${x.cb.length} codebase${x.cb.length===1?'':'s'}`,
     ...(b.length?[`Change the code for ${b.length===1?'the breaking change':b.length+' breaking changes'}`]:[]), ...(n?[`Write ${n} missing test${n===1?'':'s'}`]:[]), 'Open the pull request, so your CI runs the checks']; };
-function startAgent2(k){ D.agent={k, n:0}; if(S.pk){ S.pk.r=null; } render(); const L=stepsOf(k).length;
-  const step=()=>{ if(!D.agent||D.agent.k!==k) return; D.agent.n++; if(D.agent.n>=L){ D.pr[k]=true; D.pr[baseOf(k)]=true; toast('PR #2481 is ready for review'); } render(); if(D.agent.n<L) later(800, step); }; later(700, step); }
+function startAgent2(k){ D.agent={k, n:0, t0:Date.now()}; if(S.pk){ S.pk.r=null; } render(); const L=stepsOf(k).length; const DUR=6500;
+  const tick=()=>{ const a=D.agent; if(!a||a.k!==k) return; const f=Math.min(1,(Date.now()-a.t0)/DUR); a.n=Math.min(L-1,Math.floor(f*L));
+    const el=document.querySelector('#pkR .pkv-upd'); if(el){ el.querySelector('.pkv-prog i').style.width=Math.round(f*100)+'%'; el.querySelector('.pkv-now').textContent=stepsOf(k)[a.n]; el.querySelector('.pkv-eta').textContent=etaTxt(DUR*(1-f)); }
+    if(f>=1){ a.n=L; a.done=Date.now(); D.pr[k]=true; D.pr[baseOf(k)]=true; toast('PR #2481 is ready for review'); render(); return; } later(250, tick); }; later(250, tick); }
+const etaTxt=ms=>{ const s=Math.max(1,Math.round(ms/1000)); return s>59?`About ${Math.round(s/60)} min left`:`About ${s} s left`; };
 const chk=(n,f,s,m)=>`<div class="ci-chk"><span class="pk-dot ${s}">${s==='ok'?'✓':s==='run'?'':'↻'}</span><span class="t"><b>${n}</b><small>${f}</small></span><span class="m">${m}</span></div>`;
 function agentBlock(k){ const p=PK[k], a=D.agent; const b=brkOf(k);
-  if(D.pr[k]){ const tested=D.run&&D.run.done&&D.run.keys.includes(k);
+  if(D.pr[k]){ const tested=D.run&&D.run.done&&D.run.keys.includes(k); const L=stepsOf(k);
     return `<div class="pk-s pkv-prok"><h3>${J('pr',15)} PR #2481 is ready for review</h3><p>Updates ${E(p.name)} to ${E(p.next)}${b.length?`, with the code change for ${b.length===1?'the breaking change':b.length+' breaking changes'}`:''}. ${E(p.owners[0])} is asked to review it.</p>
+      <details class="pkv-did"><summary>What the update did</summary><ul>${L.map(t=>`<li>${E(t)}</li>`).join('')}${b.length?b.map(m=>`<li>Fixed the call that broke: ${m[0]}</li>`).join(''):''}</ul></details>
       <div class="ci-checks" style="margin-top:8px">${chk('Unit tests','test-unit.yml','ok','Passed')}${chk('Integration tests','test-integration.yml','ok','Passed')}${chk('Lint','lint.yml','ok','Passed')}${tested?chk('Tests Syntroper picked','syntroper-tests.yml','ok',`${D.run.tot} use cases`):''}</div>
       <button class="pk-btn sm" style="margin-top:10px">${J('ext',14)} Review in GitHub</button></div>`; }
-  if(a&&a.k===k){ const L=stepsOf(k); return `<div class="pk-s pkv-agent"><h3>Preparing the pull request</h3><ol class="ci-steps">${L.map((t,i)=>`<li class="${i<a.n?'done':''}" ${i===a.n?'style="color:var(--text)"':''}><span>${E(t)}</span></li>`).join('')}</ol><button class="lnk" style="margin-top:8px" data-pk="agentstop">Stop</button></div>`; }
+  if(a&&a.k===k){ const L=stepsOf(k); const f=Math.min(1,(Date.now()-a.t0)/6500);
+    return `<div class="pk-s pkv-upd"><h3>Updating to ${E(p.next)}</h3><div class="pkv-prog"><i style="width:${Math.round(f*100)}%"></i></div>
+      <p class="pkv-line"><span class="pkv-now">${E(L[Math.min(a.n,L.length-1)])}</span><span class="pkv-eta">${etaTxt(6500*(1-f))}</span></p>
+      <button class="pk-btn sm" data-pk="agentcancel">Cancel update</button></div>`; }
   return ''; }
 function verCard(k){ const p=PK[k], x=p.ver, b=p.base, ok=p.risk==='ok', sec=p.risk==='sec', c=counts([k]);
   const mine=p.mine.filter(m=>!x.kind||x.kind==='base'||m[2].length); const brk=(p.risk==='brk'||p.risk==='maj')&&mine.length; const bk=brkOf(k);
@@ -16973,7 +16979,8 @@ function verCard(k){ const p=PK[k], x=p.ver, b=p.base, ok=p.risk==='ok', sec=p.r
   const skips=(p.skipped||[]).filter(v=>v!==p.next);
   const busy=D.agent&&D.agent.k===k&&!D.pr[k];
   const runtime = x.kind==='tests' ? 'Only test code uses this version, so no use case runs it.' : x.kind==='build' ? 'Only build tooling uses this version, so no use case runs it.' : 'No use case runs this version.';
-  return `<section class="card pk-card grow pk-x2 pk2 pkv-detail"><div class="ch"><div class="ch-row"><h2>${E(p.name)} <span class="pk-v">${E(x.v)}</span></h2><span class="pk-chips">${vChip(k)}</span>
+  const prev=(D.vstack||[]).slice(-1)[0];
+  return `<section class="card pk-card grow pk-x2 pk2 pkv-detail"><div class="ch">${prev&&PK[prev]?`<button class="back pkv-back" data-pk="vpop">${I('arrow-left',16)}${E(PK[prev].name)} ${E(PK[prev].cur)}</button>`:''}<div class="ch-row"><h2>${E(p.name)} <span class="pk-v">${E(x.v)}</span></h2><span class="pk-chips">${vChip(k)}</span>
       <a class="ib pkv-link" href="${OFFICIAL(p.name)}" target="_blank" rel="noopener" title="Official page" aria-label="Official page of ${E(p.name)}">${J('ext',15)}</a><button class="pk-x" data-pk="list" aria-label="Close">${I('x',18)}</button></div>
     <p class="pk-sub">${ok?`${E(x.v)} is the latest version`:`Installed ${E(x.v)}, latest ${E(p.next)}${skips.length?`, skips ${skips.map(E).join(' and ')}`:''}`}</p>${sec?`<p class="pk-sub">${E(p.cve)}, severity ${E(p.sev)}</p>`:''}</div>
    <div class="pk-scroll">
@@ -16984,8 +16991,8 @@ function verCard(k){ const p=PK[k], x=p.ver, b=p.base, ok=p.risk==='ok', sec=p.r
     ${ok?'':`<div class="pk-s"><h3>Breaking change for you<small>${mine.length} of ${p.changes}</small></h3>
       ${sec?`<p><b>Reachable.</b> ${p.mine[0][1]}.</p>`:brk?`<p class="pkv-yes"><b>Yes.</b> ${mine.length===1?'One change reaches':mine.length+' changes reach'} code you call:</p><ul>${mine.map(m=>`<li><b>${m[0]}</b><br>${m[1]}</li>`).join('')}</ul>`:`<p class="pkv-no"><b>No.</b> No change in ${E(p.next)} touches code you call.</p>`}
       <div class="rows" style="margin-top:6px"><button class="row" data-pk="rp" data-a="chg"><span class="nm" style="font:500 13px/22px var(--font);color:var(--text-2)">All ${p.changes} change${p.changes===1?'':'s'} and where you call them</span><span class="chev">${I('chevron-right',16)}</span></button></div></div>`}
-    ${c.uc?`<div class="pk-s"><h3>Affected<small>lit on the Galaxy</small></h3>${affRows([k])}
-      ${T.contract?`<div class="rows"><button class="row" data-pk="rp" data-a="down"><span class="ic" style="color:var(--l6,#a3a7b5)">${J('down',16)}</span><span class="nm" style="font:500 13.5px/22px var(--font)">Downstream subscribers</span><span class="n">${T.contract}</span><span class="chev">${I('chevron-right',16)}</span></button></div>`:''}</div>
+    ${c.uc?`<div class="pk-s"><h3>Affected</h3>${affRows([k]).replace(/(<span class="nm"[^>]*>)([^<]*)<\/span><span class="n">(\d+)<\/span><span class="of">[^<]*<\/span>/g,'$1$2 ($3)</span>')}
+      ${T.contract?`<div class="rows"><button class="row" data-pk="rp" data-a="down"><span class="ic" style="color:var(--l6,#a3a7b5)">${J('down',16)}</span><span class="nm" style="font:500 13.5px/22px var(--font)">Downstream subscribers (${T.contract})</span><span class="chev">${I('chevron-right',16)}</span></button></div>`:''}</div>
       ${ok?'':`<div class="pk-s"><h3>Tests worth running<small>${T.total}</small></h3><div class="rows"><button class="row" data-pk="rp" data-a="tests"><span class="ic" style="color:var(--text-2)">${J('test',16)}</span><span class="nm" style="font:500 13px/22px var(--font)">${T.uc} end-to-end, ${T.unit} unit${T.contract?`, ${T.contract} contract`:''}</span><span class="chev">${I('chevron-right',16)}</span></button></div>
         ${T.noTest?`<p style="margin-top:4px">${T.noTest} affected use case${T.noTest===1?' has':'s have'} no test yet.</p>`:''}</div>`}`
       :`<div class="pk-s"><h3>Affected</h3><p>${runtime} Nothing lights up on the Galaxy, and there is no use case to test. The pull request still runs your CI.</p></div>`}
@@ -17000,16 +17007,23 @@ const backBtn=k=>`<button class="back pkv-back" data-pk="vback">${I('arrow-left'
 const withBack=(html,k)=>html.replace('<div class="ch">',`<div class="ch">${backBtn(k)}`);
 function planPanel(){ const k=S.pk.p, p=PK[k], c=counts([k]), T=testPlanOf(k); const bu=brkUcs(k); const sc=S.pk.scope==='brk'?'brk':'all'; const write=S.pk.write!==false;
   const ucs=sc==='brk'?[...bu]:[...c.ucs]; const noT=p.noTest.filter(u=>ucs.includes(u)); const mins=Math.max(4,Math.round(ucs.length*1.8+T.unit/80+T.contract));
-  const ready=!window.codonaCI||window.codonaCI.ready();
-  const row=(n,f,m)=>`<div class="ci-chk"><span class="t"><b>${n}</b><small>${f}</small></span><span class="m">${m}</span></div>`;
-  return `<section class="card pk-card grow pk-x2"><div class="ch">${backBtn(k)}<div class="ch-row"><h2>Test plan</h2></div><p class="pk-sub">${E(p.name)} ${E(p.next)} on a branch, before any pull request</p></div>
+  const ready=!window.codonaCI||window.codonaCI.ready(); const conn=!window.codonaCI||window.codonaCI.connected();
+  const dir=u=>({cart:'cart',orders:'order',payments:'payment',inventory:'inventory',fulfillment:'fulfillment',products:'product',customers:'customer',pricing:'pricing'})[(UCB[u]||{}).ctx]||'core';
+  const e2e=ucs.map(u=>`<li><b>${E(ucName(u))}</b><code>${p.noTest.includes(u)?(write?'written first by Syntroper':'no test, skipped'):`integration-tests/http/__tests__/${dir(u)}/${u}.spec.ts`}</code></li>`).join('');
+  const unit=p.cb.map(([r,path])=>`<li><b>${E(path==='.'?r:path)}</b><code>${UNIT[path]||10} unit tests</code></li>`).join('');
+  const con=T.down.flatMap(({e,subs})=>subs.map(s=>`<li><b>${E(e.id)} → ${E(s.name)}</b><code>${s.code?E(s.code.replace(/\.ts:\d+$/,'.spec.ts')):'no consumer code found'}</code></li>`)).join('');
+  return `<section class="card pk-card grow pk-x2"><div class="ch">${backBtn(k)}<div class="ch-row"><h2>Test plan</h2></div><p class="pk-sub">${E(p.name)} ${E(p.next)}, tested before any pull request</p></div>
    <div class="pk-scroll">
-    <div class="pk-s"><h3>What runs</h3><div class="ci-checks">${row('End-to-end tests','One for each affected use case',ucs.length)}${row('Unit tests','In the codebases that change',T.unit)}${T.contract?row('Contract tests','For the downstream subscribers',T.contract):''}</div></div>
-    ${bu.size&&bu.size<c.uc?`<div class="pk-s"><h3>Use cases</h3><label class="pk-opt"><input type="radio" name="pksc" data-pk="scope" data-a="all" ${sc==='all'?'checked':''}><span>All ${c.uc} affected use cases</span></label><label class="pk-opt"><input type="radio" name="pksc" data-pk="scope" data-a="brk" ${sc==='brk'?'checked':''}><span>Only the ${bu.size} that call a changed method<small>Faster, but misses side effects</small></span></label></div>`:''}
+    <div class="pk-s"><h3>What happens</h3><ol class="ci-steps"><li><span>Syntroper creates the branch <code>syntroper/${E(p.name)}-${E(p.next)}</code> with ${E(p.name)} ${E(p.next)}.</span></li><li><span>Your GitHub Actions runs the tests below on that branch.</span></li><li><span>You get a result for each use case. Nothing is merged; you decide whether to update.</span></li></ol></div>
+    <div class="pk-s"><h3>Tests that run<small>${ucs.length+T.unit+T.contract}</small></h3>
+      <details class="pkv-tg" open><summary>End-to-end, one per affected use case<span>${ucs.length}</span></summary><ul>${e2e}</ul></details>
+      <details class="pkv-tg"><summary>Unit tests in the codebases that change<span>${T.unit}</span></summary><ul>${unit}</ul></details>
+      ${T.contract?`<details class="pkv-tg"><summary>Contract tests for downstream subscribers<span>${T.contract}</span></summary><ul>${con}</ul></details>`:''}</div>
+    ${bu.size&&bu.size<c.uc?`<div class="pk-s"><h3>Which use cases</h3><label class="pk-opt"><input type="radio" name="pksc" data-pk="scope" data-a="all" ${sc==='all'?'checked':''}><span>All ${c.uc} affected use cases</span></label><label class="pk-opt"><input type="radio" name="pksc" data-pk="scope" data-a="brk" ${sc==='brk'?'checked':''}><span>Only the ${bu.size} that call a changed method<small>Faster, but misses side effects</small></span></label></div>`:''}
     ${noT.length?`<div class="pk-s"><h3>Missing tests</h3><label class="pk-opt"><input type="checkbox" data-pk="write" ${write?'checked':''}><span>Write ${noT.length===1?'it':'them'} first<small>${noT.map(ucName).join(' and ')} ${noT.length===1?'has':'have'} no test. Without one, ${noT.length===1?'it':'they'} can’t be checked.</small></span></label></div>`:''}
-    <div class="pk-s"><p>Runs in GitHub Actions with <code>syntroper-tests.yml</code>. About ${mins} minutes.</p></div>
+    <div class="pk-s"><p>${ready?`Runs in your GitHub Actions with <code>syntroper-tests.yml</code>. About ${mins} minutes.`:conn?'GitHub Actions is connected, but the setup pull request for <code>syntroper-tests.yml</code> isn’t merged yet, so these tests can’t run.':'GitHub Actions isn’t connected, so these tests can’t run. Syntroper never runs your tests on its own machines.'}</p></div>
    </div>
-   <div class="pk-acts">${ready?`<button class="pk-btn p w" data-pk="go">${I('play',15)} Start test run</button>`:`<button class="pk-btn p w" data-act="cicd">Connect GitHub Actions to run tests</button>`}</div></section>`; }
+   <div class="pk-acts">${ready?`<button class="pk-btn p w" data-pk="go">${I('play',15)} Start test run</button>`:`<button class="pk-btn p w" data-act="cicd">${conn?'Finish GitHub Actions setup':'Connect GitHub Actions'}</button>`}</div></section>`; }
 const OUT={ok:'Passed',chg:'Needs a change',skip:'Couldn’t run',flk:'Flaky'};
 function outcomeText(u,s,k){ const p=PK[k];
   if(s==='chg') return `<p><b>${E(u)}.spec.ts</b> fails: Stripe rejects <code>amount</code> because <code>updatePayment()</code> sends it as a string.</p>${packageSuggestedFix().replace(/<p>In this demo[\s\S]*?<\/p>/,'').replace(/<p>The demo rerun[\s\S]*?<\/p>/,'')}<p>The change goes into the update pull request.</p>`;
@@ -17030,19 +17044,54 @@ function runPanel(){ const r=D.run, k=r.keys[0], p=PK[k]; const pct=Math.round(r
   return `<section class="card pk-card grow pk-x2"><div class="ch">${backBtn(k)}<div class="ch-row"><h2>Test results</h2></div><p class="pk-sub">${E(r.label)}: ${tally.ok} of ${r.tot} passed</p></div>
    <div class="pk-scroll"><div class="pk-s">${where}</div><div class="pk-s pkv-rl">${list}</div></div>
    <div class="pk-acts">${pr?`<p class="pkv-hint">PR #2481 is open with ${tally.chg?'the update and the fix':'the update'}.</p>`:`<button class="pk-btn p w" data-pk="agent2" data-a="${E(k)}">${J('pr',16)} Update to ${E(p.next)}${tally.chg?' with the fix':''}</button>`}<button class="pk-btn w" data-pk="go">Run again</button></div></section>`; }
-{ const _af=after; after=function(){ _af(); const q=S.pk; if(!q||S.tab!=='codona'||S.level!==0) return; if(q.v!=='pkg'&&q.v!=='run') return;
+let rKey=''; { const _af=after; after=function(){ const rs0=document.querySelector('#pkR .pk-scroll'); const rTop=rs0?rs0.scrollTop:0; _af(); const q=S.pk; if(!q||S.tab!=='codona'||S.level!==0) return; if(q.v!=='pkg'&&q.v!=='run') return;
   const P=$('#cBody'), R2=$('#pkR'); if(!P||!R2) return; const k=q.v==='run'&&D.run?D.run.keys[0]:q.p; if(!PK[k]||!isVer(k)) return;
-  vOpen().add(baseOf(k));
+  { const s=vOpen(), bb=baseOf(k); if(D.vForced!==k){ D.vForced=k; if(!s.has(bb)){ s.clear(); s.add(bb); } } }
   let right='';
   if(q.v==='run'&&D.run) right=runPanel(); else if(q.r==='plan') right=planPanel(); else if(q.r&&R2.innerHTML) right=withBack(R2.innerHTML,k);
   if(!right) right=verCard(k);
   const sc=P.querySelector('.scroll'); const top=sc?sc.scrollTop:0;
   P.innerHTML=listLeft(); const s2=P.querySelector('.scroll'); if(s2) s2.scrollTop=top;
-  R2.innerHTML=right; R2.hidden=false; document.body.classList.add('pk-panel'); }; }
+  R2.innerHTML=right; R2.hidden=false; document.body.classList.add('pk-panel'); const nk=[q.v,k,q.r||''].join('|'); if(nk===rKey){ const rs=R2.querySelector('.pk-scroll'); if(rs) rs.scrollTop=rTop; } rKey=nk; }; }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-pk]'); if(!b) return; const a=b.dataset.pk, x=b.dataset.a;
   if(a==='agent2'){ e.preventDefault(); const k=x||S.pk.p; if(S.pk&&S.pk.v==='run') pk('pkg',{p:k, r:null}); startAgent2(k); }
   else if(a==='vback'){ e.preventDefault(); if(S.pk&&S.pk.v==='run'){ if(D.run) D.run.bg=!D.run.done; pk('pkg',{p:D.run?D.run.keys[0]:S.pk.p, r:null}); } else { S.pk.r=null; S.pk.sel=null; render(); } }
   else if(a==='write1'){ e.preventDefault(); S.pk.write=true; startRun(D.run.keys); }
+}, true);
+
+
+/* FB121 · one package open at a time, with a smooth open and close */
+const pkvAnimClose=(el,done)=>{ const vs=el&&el.querySelector('.pkv-vs'); if(!vs){ done(); return; } vs.style.maxHeight=vs.scrollHeight+'px'; vs.getBoundingClientRect(); vs.classList.add('closing'); vs.style.maxHeight='0px'; setTimeout(done,190); };
+window.addEventListener('click', e=>{ const b=e.target.closest('[data-pk="vtog"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  const x=b.dataset.a, s=vOpen(); const keep=()=>{ const r=$('#pkRows'); return r?r.scrollTop:0; }; const restore=t=>{ const r=$('#pkRows'); if(r) r.scrollTop=t; };
+  const card=b.closest('.pkv');
+  if(s.has(x)){ pkvAnimClose(card,()=>{ const t=keep(); s.delete(x); D.justOpened=null; render(); restore(t); }); return; }
+  const others=[...document.querySelectorAll('#pkRows .pkv.open')];
+  const open=()=>{ const t=keep(); s.clear(); s.add(x); D.justOpened=x; render(); restore(t); setTimeout(()=>{ D.justOpened=null; },400); };
+  if(others.length){ let n=others.length; others.forEach(o=>pkvAnimClose(o,()=>{ if(--n===0) open(); })); } else open(); }, true);
+/* FB118 · one use case tests itself in its row; the update can be cancelled; back to the version you came from */
+Object.values(PK).forEach(x=>{ if(x.risk==='min') x.risk='maj'; }); RISK.maj='Update';
+const UCT_DUR=5000;
+window.__pkUcTest=function(id, owner){ const k=S.pk&&S.pk.p&&PK[S.pk.p]?S.pk.p:owner; const p=PK[k]; const t=(D.uct||{})[id+'|'+k];
+  const ready=!window.codonaCI||window.codonaCI.ready();
+  const nt=p.noTest.includes(id);
+  if(!t) return ready?`<button class="pk-btn sm" data-pk="uctest" data-a="${E(id)}">${I('play',14)} ${nt?'Write a test and run it on':'Test on'} ${E(p.next)}</button>`:`<button class="pk-btn sm" data-act="cicd">Connect GitHub Actions to test it</button>`;
+  if(!t.done){ const f=Math.min(1,(Date.now()-t.t0)/UCT_DUR); return `<div class="pkv-ut" data-uct="${E(id)}"><div class="pkv-prog"><i style="width:${Math.round(f*100)}%"></i></div><p class="pkv-line"><span>${nt?'Writing the test, then running it':'Testing on '+E(p.next)+' in GitHub Actions'}</span><span class="pkv-eta">${etaTxt(UCT_DUR*(1-f))}</span></p><button class="lnk" data-pk="uccancel" data-a="${E(id)}">Cancel</button></div>`; }
+  const out=baseOf(k)==='stripe'?(RES[id]||'ok'):'ok'; const dir=(UCB[id]||{}).ctx||'core';
+  const body= out==='chg' ? packageSuggestedFix().replace(/<p>In this demo[\s\S]*?<\/p>/,'').replace(/<p>The demo rerun[\s\S]*?<\/p>/,'')+'<p>Update with the fix to include this change.</p>'
+    : out==='skip' ? '<p>The test needs <code>STRIPE_WEBHOOK_SECRET</code>, which isn’t set for GitHub Actions.</p>' : out==='flk' ? `<p>Failed once on a timeout, passed on retry. It does the same on ${E(p.cur)}.</p>` : `<p>The test passed with ${E(p.name)} ${E(p.next)}.</p>`;
+  return `<div class="pkv-ut done"><p class="pkv-res-l"><span class="pk-dot ${out}">${DOT[out]}</span><b>${OUT[out]}</b> on ${E(p.next)}</p><details class="pkv-did"><summary>What ran</summary><p>${nt?'Syntroper wrote ':''}<code>integration-tests/http/__tests__/${E(dir)}/${E(id)}.spec.ts</code>${nt?' from the use case steps and ran it':' ran'} in <code>syntroper-tests.yml</code>, 1 min 12 s.${nt?' The new test goes into the update pull request.':''}</p>${body}</details><button class="lnk" data-pk="uctest" data-a="${E(id)}">Run again</button></div>`; };
+function ucTick(key){ const t=(D.uct||{})[key]; if(!t||t.done) return; const f=Math.min(1,(Date.now()-t.t0)/UCT_DUR); const id=key.split('|')[0];
+  const el=document.querySelector(`#pkR [data-uct="${CSS.escape(id)}"]`); if(el){ el.querySelector('.pkv-prog i').style.width=Math.round(f*100)+'%'; el.querySelector('.pkv-eta').textContent=etaTxt(UCT_DUR*(1-f)); }
+  if(f>=1){ t.done=true; render(); return; } later(250,()=>ucTick(key)); }
+window.addEventListener('click', e=>{ const b=e.target.closest('[data-pk]'); if(!b||!S.pk) return; const a=b.dataset.pk; D.vstack=D.vstack||[];
+  if(a==='pkg'){ if(b.closest('#pkR')&&S.pk.p&&S.pk.p!==b.dataset.a) D.vstack.push(S.pk.p); else if(!b.closest('#pkR')) D.vstack=[]; }
+  if(a==='list'||a==='off') D.vstack=[]; }, true);
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-pk]'); if(!b) return; const a=b.dataset.pk, x=b.dataset.a;
+  if(a==='uctest'){ e.preventDefault(); const key=x+'|'+S.pk.p; (D.uct=D.uct||{})[key]={t0:Date.now()}; render(); later(250,()=>ucTick(key)); }
+  else if(a==='uccancel'){ e.preventDefault(); if(D.uct) delete D.uct[x+'|'+S.pk.p]; toast('Test cancelled','info'); render(); }
+  else if(a==='agentcancel'){ e.preventDefault(); D.agent=null; toast('Update cancelled. Nothing was pushed.','info'); render(); }
+  else if(a==='vpop'){ e.preventDefault(); const k=(D.vstack||[]).pop(); if(k) pk('pkg',{p:k, r:null}); }
 }, true);
 { const _f7=window.PKG_FLOW7; window.PKG_FLOW7=function(id){ const k='stripe@15.12.0';
   if(id==='agent'){ flow('home'); pk('pkg',{p:k}); startAgent2(k); return; }
@@ -17367,9 +17416,56 @@ function ctxRight(){ const a=apiOf(S.ap.id); const by={}; a.users.forEach(u=>{ c
   return card(rHead(`Bounded contexts (${Object.keys(by).length})`,'Where the calling use cases live'),`<div class="rows" style="padding:4px 0">${Object.entries(by).map(([c,n])=>`<div class="row" style="cursor:default"><span class="ic" style="color:var(--l4)">${J('ctx',16)}</span><span class="nm" style="font:500 13.5px/22px var(--font)">${E(ctxName(c))}</span><span class="count">${n}</span></div>`).join('')}</div>`); }
 function diffRight(){ const a=apiOf(S.ap.id);
   return card(rHead(`Spec vs code (${a.x.diffs.length})`,`<code>${E(a.spec)}</code> compared with the code`),a.x.diffs.map(([t,d],i)=>`<div class="pk-s"><h3>${i+1} · ${t}</h3><p><code>${d}</code></p><div style="display:flex;gap:8px;margin-top:8px"><button class="pk-btn sm p" data-ap="fixspec">Update the spec</button><button class="pk-btn sm">Create a task to change the code</button></div></div>`).join('')); }
+/* FB116 · Compare versions: what is new, what changed, what was removed, what is wrong, and who is affected */
+const VC={
+ 'POST /store/carts/:id/complete':{
+   rows:[
+    ['add','Response','<code>409 Conflict</code>','Not returned','Returned when the cart is already completed','<code>cart/route.ts:61</code>'],
+    ['add','Response field','<code>cart.promotions</code> · array&lt;Promotion&gt; · optional','Not in the response','Present when the cart has promotions. Callers can ignore it.','<code>StoreCart</code> 1.4'],
+    ['chg','Behaviour','Completing the same cart twice','<code>200</code> with the existing order','<code>409</code> with <code>{ type: "not_allowed" }</code>','<code>cart/route.ts:61</code>']],
+   diff:[[' ','POST /store/carts/{id}/complete'],[' ','  responses:'],[' ','    200: StoreCompleteCartResponse'],['+','    409: Error · cart already completed','not in the spec yet'],[' ','  StoreCart:'],[' ','    id, region_id, items, total, completed_at'],['+','    promotions?: Promotion[]']],
+   verdict:['warn','Mostly compatible, with one behaviour change','Nothing was removed. A caller that retries Place order now gets 409 instead of 200, so a caller built on 1.3 can show an error to a customer whose order went through.'],
+   probs:[
+    ['brk','The spec is behind the code','<code>409</code> is returned in code but <code>openapi/store.yaml</code> 1.4 does not list it. Clients generated from the spec do not know about it.','<button class="pk-btn sm p" data-ap="fixspec">Add 409 to the spec</button>'],
+    ['maj','Mobile app has not been checked against 1.4','It is still built on 1.3 and has no contract test, so no one knows how it handles the new 409.','<button class="pk-btn sm" data-ap="tell" data-a="Mobile app team">Create a task for Mobile app team</button>'],
+    ['maj','<code>order.display_id</code> differs from the spec','The spec returns it every time. The code returns only <code>order.id</code> on errors (<code>complete-cart.ts:212</code>). The same in 1.3 and 1.4.','<button class="pk-btn sm" data-ap="fixspec">Update the spec</button>']],
+   who:{'1.4':'Handles 409. Contract test passes.','1.3':'Gets 409 on a retry. Not tested.'}}
+};
+function vcCounts(rows){ const n=k=>rows.filter(r=>r[0]===k).length; return {add:n('add'),chg:n('chg'),del:n('del')}; }
+const VCL={add:'Added',chg:'Changed',del:'Removed'};
+function vcHTML({from,to,fromLbl,toLbl,rows,diff,diffSrc,verdict,probs,who}){
+  const c=vcCounts(rows);
+  const pill=(k,n)=>`<span class="vc-n ${k}${n?'':' z'}"><b>${n}</b> ${VCL[k].toLowerCase()}</span>`;
+  const row=([k,where,what,a,b,src])=>`<div class="vc-row"><div class="vc-rh"><span class="vc-k ${k}">${VCL[k]}</span><span class="vc-w">${where}</span></div><p class="vc-what">${what}</p>
+     <div class="vc-ab"><div class="a"><small>${E(from)}</small><span>${a}</span></div><div class="b"><small>${E(to)}</small><span>${b}</span></div></div>${src?`<p class="vc-src">Source ${src}</p>`:''}</div>`;
+  const grp=k=>{ const r=rows.filter(x=>x[0]===k); return `<div class="vc-g"><h4>${VCL[k]} in ${E(to)} <span>${r.length}</span></h4>${r.length?r.map(row).join(''):`<p class="vc-none">Nothing ${VCL[k].toLowerCase()}.</p>`}</div>`; };
+  return `<div class="pk-s vc-vers"><div class="vc-v"><small>From</small><b>${E(from)}</b><span>${fromLbl}</span></div><span class="vc-arr">→</span><div class="vc-v to"><small>To</small><b>${E(to)}</b><span>${toLbl}</span></div></div>
+   <div class="pk-s"><div class="vc-verdict ${verdict[0]}"><b>${verdict[1]}</b><p>${verdict[2]}</p></div><div class="vc-nums">${pill('add',c.add)}${pill('chg',c.chg)}${pill('del',c.del)}<span class="vc-n prob${probs.length?'':' z'}"><b>${probs.length}</b> ${probs.length===1?'problem':'problems'}</span></div></div>
+   <div class="pk-s"><h3>What is different</h3>${grp('add')}${grp('chg')}${grp('del')}</div>
+   <div class="pk-s"><h3>What is wrong (${probs.length})</h3>${probs.length?probs.map(([k,t,d,act],i)=>`<div class="vc-prob ${k}"><p class="t"><span class="vc-i">${i+1}</span>${t}</p><p>${d}</p>${act?`<div class="vc-act">${act}</div>`:''}</div>`).join(''):'<p class="vc-none">No problems found.</p>'}</div>
+   <div class="pk-s"><h3>Who is on which version</h3><div class="vc-who">${who.map(([n,v,t,note,cur])=>`<div class="vc-wr"><span class="nm">${E(n)}</span><span class="pk-v ${cur?'to':''}">${E(v)}</span><span class="pk-c ${t==='verified'?'ok':t==='failing'?'brk':'mute'}">${t==='verified'?'Test passes':t==='failing'?'Test fails':'No test'}</span><p>${note}</p></div>`).join('')}</div></div>
+   ${diff&&diff.length?`<div class="pk-s"><h3>Contract diff</h3><p class="vc-src" style="margin:0 0 6px">${diffSrc}</p><pre class="vc-diff">${diff.map(([m,l,n])=>`<span class="${m==='+'?'p':m==='-'?'m':''}">${m} ${E(l)}${n?`<em>  ← ${E(n)}</em>`:''}</span>`).join('')}</pre></div>`:''}`; }
 function verRight(){ const q=S.ap;
-  if(q.v==='api'){ const a=apiOf(q.id); return card(rHead('Compare versions',`${E(a.x.old||'1.0')} → ${E(a.ver)}`),`<div class="pk-s"><h3>Changes</h3>${a.x.old?'<ul><li>Added response <code>409</code> when the cart is already completed</li><li>Added optional <code>promotions</code> to the cart</li></ul><p style="margin-top:6px"><b style="color:#b3efbd">Backward compatible.</b> Only additions.</p>':'<p>Only one version so far.</p>'}</div><div class="pk-s"><h3>Who is on which version</h3>${a.cons.map(([id,n,v])=>`<p>${E(n)} <span class="pk-v ${v===a.ver?'to':''}">${E(v)}</span></p>`).join('')}</div>`); }
-  const e=ev(q.id); return card(rHead('Versions',`<code>${E(e.id)}</code>`),`<div class="pk-s">${(SCH[e.schema]||{vers:[e.ver]}).vers.map(v=>`<p><span class="pk-v">${v}</span> ${v===e.ver?'Released · current':'Released'}</p>`).join('')}</div><div class="pk-s"><h3>Who is on which version</h3>${e.subs.map(s=>`<p>${E(s.name)} <span class="pk-v ${s.ver===e.ver?'to':''}">${E(s.ver)}</span>${s.ver!==e.ver&&s.ver!=='unknown'?' <span class="pk-c maj">Old version</span>':''}</p>`).join('')||'<p>No subscribers.</p>'}</div>`); }
+  if(q.v==='api'){ const a=apiOf(q.id), d=VC[q.id];
+    if(!a.x.old) return card(rHead('Compare versions',`<code>${E(a.id)}</code>`),'<div class="pk-s"><p>Only one version so far. Nothing to compare.</p></div>');
+    const D2=d||{rows:[],diff:[],verdict:['ok','Backward compatible','No differences on record.'],probs:[],who:{}};
+    return card(rHead('Compare versions',`<code>${E(a.id)}</code>`),vcHTML({from:a.x.old,to:a.ver,fromLbl:'Released · previous',toLbl:'Released · current',rows:D2.rows,diff:D2.diff,diffSrc:`<code>${E(a.spec||'')}</code> ${E(a.x.old)} and the code for ${E(a.ver)}`,verdict:D2.verdict,probs:D2.probs,
+      who:a.cons.map(([id,n,v,t])=>[n,v,t,D2.who[v]||(v===a.ver?'On the current version.':'On an older version.'),v===a.ver])})); }
+  const e=ev(q.id), sc=SCH[e.schema]||{vers:[e.ver],fields:{}}; const vs=sc.vers; const from=vs.length>1?vs[vs.length-2]:e.ver, to=vs[vs.length-1];
+  const A1=sc.fields[from], B1=sc.fields[to];
+  if(vs.length<2||!A1||!B1) return card(rHead('Compare versions',`<code>${E(e.id)}</code>`),`<div class="pk-s">${vs.map(v=>`<p><span class="pk-v">${E(v)}</span> ${v===e.ver?'Released · current':e.draft===v?'Draft':'Released'}</p>`).join('')}<p style="margin-top:6px">${vs.length<2?'Only one version so far. Nothing to compare.':`The field list for ${E(from)} is not on record, so the two can’t be compared field by field.`}</p></div><div class="pk-s"><h3>Who is on which version</h3>${e.subs.map(s=>`<p>${E(s.name)} <span class="pk-v ${s.ver===e.ver?'to':''}">${E(s.ver)}</span></p>`).join('')||'<p>No subscribers.</p>'}</div>`);
+  const mA=Object.fromEntries(A1.map(f=>[f[0],f])), mB=Object.fromEntries(B1.map(f=>[f[0],f]));
+  const fl=f=>`<code>${E(f[0])}</code> · ${E(f[1])} · ${f[2]?'required':'optional'}`;
+  const rows=[...B1.filter(f=>!mA[f[0]]).map(f=>['add','Field',fl(f),'Not in the payload',f[2]?'Required: every publisher must send it':'Optional',`<code>${E(e.schema)}</code> ${E(to)}`]),
+    ...B1.filter(f=>mA[f[0]]&&(mA[f[0]][1]!==f[1]||mA[f[0]][2]!==f[2])).map(f=>['chg','Field',`<code>${E(f[0])}</code>`,fl(mA[f[0]]),fl(f),'']),
+    ...A1.filter(f=>!mB[f[0]]).map(f=>['del','Field',fl(f),'Sent in every message','Not sent any more',`<code>${E(e.schema)}</code> ${E(to)}`])];
+  const gone=A1.filter(f=>!mB[f[0]]).map(f=>f[0]); const breaking=gone.some(n=>mA[n][2])||rows.some(r=>r[0]==='chg');
+  const readers=e.subs.filter(s=>s.reads&&gone.includes(s.reads));
+  const probs=[...readers.map(s=>['brk',`${E(s.name)} reads <code>${E(s.reads)}</code>, which ${E(to)} removes`,`<code>${E(s.code||'')}</code> reads it. Its contract test ${s.test==='failing'?'already fails against '+E(to):'has not run against '+E(to)}.`,`<button class="pk-btn sm" data-ap="tell" data-a="${E(s.name)} team">Create a task for ${E(s.name)} team</button>`]),
+    ...e.subs.filter(s=>s.ver==='unknown').map(s=>['maj',`${E(s.name)} has no declared version`,`It receives the event${s.seen?' ('+E(s.seen)+')':''} but there is ${s.spec?'no version in its spec':'no spec'}${s.code?'':' and no matching code'}, so no one can tell if ${E(to)} breaks it.`,s.spec?'':'<button class="pk-btn sm p" data-ap="resok" data-a="sub:analytics">Add to catalog</button>'])];
+  const verdict=breaking?['brk','Breaking change',`A required field is ${gone.length?'removed':'changed'}. Subscribers that read it stop working when ${E(to)} ships.`]:['ok','Backward compatible','Only additions. Subscribers on '+E(from)+' keep working.'];
+  return card(rHead('Compare versions',`<code>${E(e.id)}</code> · <code>${E(e.schema)}</code>`),vcHTML({from,to,fromLbl:from===e.ver?'Released · current':'Released',toLbl:e.draft===to?'Draft · not released':'Released · current',rows,diff:[...A1.map(f=>mB[f[0]]?[' ',`${f[0]}: ${f[1]}${f[2]?'':'?'}`]:['-',`${f[0]}: ${f[1]}${f[2]?'':'?'}`]),...B1.filter(f=>!mA[f[0]]).map(f=>['+',`${f[0]}: ${f[1]}${f[2]?'':'?'}`])],diffSrc:`<code>${E(e.spec||'')}</code> · ${E(from)} → ${E(to)}`,verdict,probs,
+    who:e.subs.map(s=>[s.name,s.ver,s.test,s.reads&&gone.includes(s.reads)?`Reads <code>${E(s.reads)}</code>. Breaks on ${E(to)}.`:s.ver==='unknown'?'Version not declared.':`Doesn’t read removed fields. Safe on ${E(to)}.`,s.ver===to])})); }
 function schemaRight(){ const q=S.ap; const n=q.v==='schema'?q.id:ev(q.id).schema; const s=SCH[n]; const v=s.vers[s.vers.length-1];
   if(q.r==='diff2'||(n==='OrderPlacedPayload'&&q.v==='schema')){ const a=s.fields['1.0'], b=s.fields['2.0']; return card(rHead('Schema comparison',`<code>${n}</code> 1.0 → 2.0`),`<div class="ap-cmp"><div><h4>1.0 · released</h4>${tree(a,{email:'del'})}</div><div><h4>2.0 · draft</h4>${tree(b,{customer_email:'add'})}</div></div><div class="pk-s"><p><b style="color:#ffb27a">Breaking:</b> required <code>email</code> removed, required <code>customer_email</code> added.</p></div>`); }
   return card(rHead(n,`Version ${v} · JSON Schema`),`<div class="pk-s">${tree(s.fields[v]||Object.values(s.fields)[0])}</div>`); }
@@ -17460,6 +17556,7 @@ document.addEventListener('click', e=>{
    case 'resok': A.resolved[x]=true; if(x==='sub:analytics'){ const o=ev('order.placed'); const s=o.subs.find(z=>z.id==='analytics'); if(s){ s.spec='asyncapi/analytics.yaml'; s.code=null; } } toast('Resolved'); render(); break;
    case 'gen': AX['POST /store/carts/:id/promotions'].st='ok'; AX['POST /store/carts/:id/promotions'].spec='openapi/store.yaml'; toast('Added to openapi/store.yaml in a draft PR'); render(); break;
    case 'fixspec': toast('Spec update drafted in a PR'); break;
+   case 'tell': toast('Task sent to '+x); break;
    case 'dep': depModal(); break;
    case 'depsave': { const repl=($('#apRepl')||{}).value, date=($('#apSun')||{}).value; A.dep[S.ap.v==='api'?S.ap.id:'ev:'+S.ap.id]={repl,date}; modal(''); toast('Deprecated · consumers notified'); render(); break; }
    case 'import': importModal(); break;
@@ -19523,7 +19620,7 @@ function repoCard(id){ const r=REPO_BY[id], w=WF[id];
   const sy = C.conn ? `<div class="ci-wf sy"><span class="ci-dot ${C.setup==='ready'?'ok':''}"></span><span class="tx"><b>Syntroper · selected tests</b><small>.github/workflows/syntroper-tests.yml · runs the tests Syntroper picks, reusing your Postgres and Redis setup</small></span><span class="m">${C.setup==='ready'?'Added in PR #2479':C.setup==='pr'?'In setup PR #2479':'Not added yet'}</span></div>` : '';
   return `<div class="ci-repo"><div class="hd">${I('github',18)}<span class="tx"><b>${X(r.name)}</b><small>GitHub Actions · ${w.wfs.filter(x=>!x.none).length} workflow${w.wfs.filter(x=>!x.none).length===1?'':'s'} run tests</small></span>${C.conn?'':'<span class="tag out">Found in code</span>'}</div>${w.wfs.map(wfRow).join('')}${sy}</div>`; }
 function callout(){
-  if(!C.conn) return `<div class="ci-banner"><p>Connect GitHub Actions so Syntroper can run tests on a branch and read the checks on its pull requests. GitHub Actions was found in 2 of your 3 repositories.</p><button class="btn primary" data-ci="connect">${I('github',16)}Connect GitHub Actions</button></div>`;
+  if(!C.conn) return `<div class="ci-banner"><p>Connect GitHub Actions to run the tests in your repositories from Syntroper.</p><button class="btn primary" data-ci="connect">${I('github',16)}Connect GitHub Actions</button></div>`;
   if(C.setup==='none') return `<div class="ci-banner warn"><p>To run only the tests Syntroper picks, each repository needs one workflow file, <code>syntroper-tests.yml</code>.</p><button class="btn" data-ci="preview">See the file</button><button class="btn primary" data-ci="setup">Open setup pull request</button></div>`;
   if(C.setup==='pr') return `<div class="ci-banner warn"><p>Setup pull request #2479 adds <code>syntroper-tests.yml</code> and is waiting for review.</p><button class="btn" data-act="toast" data-arg="Opens PR #2479 on GitHub.">Review in GitHub</button><button class="btn" data-ci="merged">Mark as merged (demo)</button></div>`;
   return ''; }
@@ -19536,16 +19633,24 @@ function actCell(id){ const r=REPO_T[id]; if(!C.conn) return ''; if(r.ci!=='GitH
   if(r.last==='fail'&&!C.repoRun[id]) return `<button class="btn sm" data-ci="log">View log</button><button class="btn sm" data-ci="wffix">Fix with agent</button>`;
   return `<button class="btn sm" data-ci="reporun" data-arg="${id}" ${C.repoRun[id]==='run'||!ready()?'disabled':''}>${I('play',14)}Run tests</button>`; }
 function pageHTML(){ const miss=UC.filter(u=>!testsOf(u.id).length); const covered=UC.length-miss.length; const cn2=id=>(CTB[id]&&CTB[id].name)||'No context';
+  const head=`<div class="pg-h"><div><h1>CI/CD</h1><p>${!C.conn?'Not connected':ready()?'Connected to GitHub Actions':'Connected to GitHub Actions. One setup step left.'}</p></div>${C.conn?'<button class="btn" data-ci="disconnect">Disconnect</button>':''}</div>`;
+  if(!C.conn) return `<div class="ci-pg">${head}${callout()}</div>`;
   const wcell=u=>C.writes[u.id]==='pr'?'<span class="tag acc">Test in PR #2490</span>':typeof C.writes[u.id]==='number'?'<span class="tag acc">Writing</span>':`<button class="btn sm" data-ci="gowrite" data-arg="${X(u.id)}">Write a test</button>`;
-  return `<div class="ci-pg"><div class="pg-h"><div><h1>CI/CD</h1><p>${!C.conn?'Not connected':ready()?'Connected to GitHub Actions':'Connected to GitHub Actions. Setup isn’t finished.'}</p></div>${C.conn?'<button class="btn" data-ci="disconnect">Disconnect</button>':''}</div>
-   ${callout()}
+  const runs=[...(C.repoRun.md?[[C.repoRun.md==='run'?'run':'ok','medusajs/medusa tests','Repository','main',C.repoRun.md==='run'?'Running':'1,496 passed','just now']]:[]),
+    ['ok','stripe 15.12.0 → 17.0.0','Package update','syntroper/stripe-17.0.0','33 of 34 passed','today 14:02'],
+    ['fail','order.placed 2.0','Contract change','syntroper/order-placed-2.0','1 failed','yesterday'],
+    ['ok','Cancel Order','Use case','main','3 passed','2 Dec']];
+  return `<div class="ci-pg">${head}${callout()}
+   <h3 class="pg-sec">Test coverage</h3>
+   <p class="ci-p">${covered} of ${UC.length} use cases have a test. Tests are the test files in your repositories; Syntroper links each one to the use case whose API or workflow it calls.</p>
+   ${miss.length?`<table class="ci-tbl ci-tests"><thead><tr><th>Use cases without a test</th><th>Bounded context</th><th></th></tr></thead><tbody>${miss.map(u=>`<tr><td><b>${X(u.name)}</b></td><td>${X(cn2(u.ctx))}</td><td class="act">${wcell(u)}</td></tr>`).join('')}</tbody></table>`:''}
    <h3 class="pg-sec">Repositories</h3>
    <table class="ci-tbl"><thead><tr><th>Repository</th><th>CI</th><th class="num">Tests</th><th>Last run on main</th><th></th></tr></thead><tbody>
    ${['md','ns','sr'].map(id=>`<tr><td><b>${X(REPO_BY[id].name)}</b></td><td>${REPO_T[id].ci}</td><td class="num">${REPO_T[id].tests.toLocaleString('en')}</td><td>${lastCell(id)}</td><td class="act">${actCell(id)}</td></tr>`).join('')}</tbody></table>
-   ${C.conn&&!C.secret?`<p class="ci-note">${I('alert',14)}<span>Webhook tests can’t run until <code>STRIPE_WEBHOOK_SECRET</code> is added to medusajs/medusa.</span><button class="btn sm" data-ci="secret">Add in GitHub</button></p>`:''}
-   <h3 class="pg-sec">Tests</h3>
-   <p class="ci-p">Syntroper reads the test files in your repositories on every sync, and links each test to the use case whose API or workflow it calls. ${covered} of ${UC.length} use cases have a test.</p>
-   ${miss.length?`<table class="ci-tbl ci-tests"><thead><tr><th>Use cases without a test</th><th>Bounded context</th><th></th></tr></thead><tbody>${miss.map(u=>`<tr><td><b>${X(u.name)}</b></td><td>${X(cn2(u.ctx))}</td><td class="act">${wcell(u)}</td></tr>`).join('')}</tbody></table>`:'<p class="ci-p">Every use case has at least one test.</p>'}
+   ${!C.secret?`<p class="ci-note">${I('alert',14)}<span>Webhook tests can’t run until <code>STRIPE_WEBHOOK_SECRET</code> is added to medusajs/medusa.</span><button class="btn sm" data-ci="secret">Add in GitHub</button></p>`:''}
+   <h3 class="pg-sec">Runs started by Syntroper</h3>
+   <table class="ci-tbl ci-runs"><thead><tr><th>What was tested</th><th>Started from</th><th>Branch</th><th>Result</th><th class="num">When</th></tr></thead><tbody>
+   ${runs.map(([s,t,f,b,r,w])=>`<tr><td><b>${X(t)}</b></td><td>${X(f)}</td><td><code>${X(b)}</code></td><td><span class="ci-st"><i class="ci-dot ${s}"></i>${X(r)}</span></td><td class="num">${X(w)}</td></tr>`).join('')}</tbody></table>
   </div>`; }
 function filePreview(){ document.body.insertAdjacentHTML('beforeend',`<div id="pkModal"><div class="dl"><div class="dh">${I('file',18)} .github/workflows/syntroper-tests.yml<button class="pk-x" data-ci="mclose" style="margin-left:auto">${I('x',18)}</button></div><div class="db">
   <p class="pk-p">The only file Syntroper adds. It runs when Syntroper starts it, on a <code>syntroper/*</code> branch, with the list of tests to run. It reuses the services your integration tests already start.</p>
@@ -19668,10 +19773,10 @@ try{
   const E1='1 · Connect GitHub Actions', E2='2 · Which tests exist', E3='3 · Write a missing test', E4='4 · Run tests and act on the result', E5='5 · Test an update and review the PR';
   const W=[
    Q(E1,'Start in Repositories','CI/CD is the first row in Repositories. Here nothing is connected yet.','row-off',['.ci-row'],'CI runs the code in the repositories, so it lives with them.'),
-   Q(E1,'Connect','The page says GitHub Actions was found in 2 of 3 repositories, with one Connect button.','off',['.ci-banner'],'The user sees what was found before giving permission.'),
+   Q(E1,'Connect','Until GitHub Actions is connected, the page shows only one row with Connect GitHub Actions.','off',['.ci-banner'],'Nothing else on this page means anything before the connection.'),
    Q(E1,'One file to add','Once connected, Syntroper can read the checks on its pull requests. To run only the tests it picks, it adds syntroper-tests.yml. “See the file” shows it.','file',['#pkModal .dl'],'Nothing in the existing pipelines changes.'),
    Q(E1,'Setup pull request','A person reviews PR #2479 like any change. “Mark as merged” moves the demo on.','pr',['.ci-banner'],'Changes to CI go through review.'),
-   Q(E1,'Connected','Each repository shows its CI, how many tests it has, and the last run on main. CircleCI is not supported yet. Disconnect is in the header.','ready',['.ci-tbl','[data-ci="disconnect"]'],'Connect and disconnect are the only settings.'),
+   Q(E1,'Connected','Three sections: Test coverage (use cases without a test, Write a test), Repositories (CI, tests, last run on main, Run tests), Runs started by Syntroper (what, from where, branch, result). Disconnect is in the header.','ready',['.ci-tests','.ci-runs'],'Each section answers one question: what isn’t tested, can I run it, what ran.'),
    Q(E2,'Where tests come from','Tests are the test files in each repository, read on every sync. Each one is linked to the use case whose API or workflow it calls. The table lists the use cases with no test.','found',['.ci-tests'],'Nobody uploads tests. The team writes them, or the agent does.'),
    Q(E2,'Tests on a use case','The use case detail lists its tests and the last result on main.','uc',['.ci-uc'],'Answers “is this tested?” where people look at the use case.'),
    Q(E3,'Write a test','Apply Promotion Code has no test. “Write a test” hands it to the coding agent.','uctest',['.ci-uc'],'Arsalan: tests need to keep up with code.'),
@@ -20208,10 +20313,11 @@ function rows(){ document.querySelectorAll('#cPanel .cta.hasi').forEach(c=>{ con
 function back(){ document.querySelectorAll('#cPanel .sys-back').forEach(x=>x.remove()); const v=document.getElementById('vCodona'); const card=document.querySelector('#cPanel .sys'); let b=document.getElementById('sysBack');
   if(!v||!card||S.tab!=='codona'||!card.offsetParent){ if(b) b.hidden=true; return; }
   if(!b){ v.insertAdjacentHTML('beforeend',`<button type="button" id="sysBack" class="sys-fback" aria-label="All business systems" title="All business systems">${I('arrow-left',16)}</button>`); b=document.getElementById('sysBack'); }
-  const r=card.getBoundingClientRect(), vr=v.getBoundingClientRect(); const t=card.querySelector('.sys-h .tx > b'); const tr=t?t.getBoundingClientRect():null; b.hidden=false; b.style.left=Math.max(0,r.left-vr.left-14)+'px'; b.style.top=Math.round((tr?tr.top+tr.height/2:r.top+30)-vr.top-14)+'px'; }
+  const r=card.getBoundingClientRect(), vr=v.getBoundingClientRect(); const t=card.querySelector('.sys-h .tx > b'); const tr=t?t.getBoundingClientRect():null; b.hidden=false; b.style.left=Math.max(0,r.left-vr.left-14)+'px'; b.style.top=Math.round((tr?tr.top+tr.height/2:r.top+30)-vr.top-12)+'px'; b.style.left=Math.max(0,r.left-vr.left-12)+'px'; }
 addEventListener('resize',()=>{ try{ back(); }catch(e){} });
 document.addEventListener('click', e=>{ const b=e.target.closest('#sysBack'); if(!b) return; e.preventDefault(); e.stopPropagation(); S.pk=null; S.ap=null; try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){} ACT.sysl(); }, true);
-{ const _r=render; render=function(){ const x=_r.apply(this,arguments); try{ rows(); back(); }catch(e){} return x; }; }
+{ const _r=render; render=function(){ const x=_r.apply(this,arguments); try{ rows(); back(); requestAnimationFrame(back); }catch(e){} return x; }; }
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ try{ back(); }catch(e){} });
 { const _s=renderSide; renderSide=function(){ const x=_s.apply(this,arguments); try{ rows(); back(); }catch(e){} return x; }; window.renderSide=renderSide; }
 try{ render(); }catch(e){}
 })();
@@ -20238,6 +20344,101 @@ html body.light:not(.nodots) .stage,html body.light:not(.nodots) #ucFlow,html bo
 #vCodona .card,#vCodona .panel>.card,#vCodona .panel>section,#pkR .card,#pkR>section,
 #vCodona .float:not(.menu):not(.lvmenu):not(.cx-dmenu):not(.cx-pop),
 #vCodona #bsSet.bss,#vCodona .pagev,#cxItem>section,#cxItem .card{border-radius:20px!important}
+</style>
+<style>
+/* FB118 · packages */
+.pk-c.upd{background:transparent;color:#c4b5fd;box-shadow:inset 0 0 0 1px rgba(167,139,250,.55)}
+.pkv.open{background:var(--canvas)}
+.pkv.open .pkv-vs{box-shadow:inset 3px 0 0 var(--accent-hover)}
+.pkv .pkv-ver:hover,.pkv .pkv-ver.on{background:var(--panel)!important;box-shadow:none!important}
+.pkv.open .pkv-tog:hover{background:var(--panel)}
+#pkR .pkv-upd .pkv-prog,#pkR .pkv-ut .pkv-prog{margin-top:8px}
+#pkR .pkv-line{display:flex;align-items:center;gap:8px;margin:8px 0 10px;color:var(--text-2);font:400 13px/20px var(--font)}
+#pkR .pkv-line .pkv-eta{margin-left:auto;color:var(--text-3);white-space:nowrap}
+#pkR .pkv-ut{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%}
+#pkR .pkv-ut .pkv-prog{width:100%}
+#pkR .pkv-ut .pkv-line{width:100%;margin:6px 0 2px}
+#pkR .pkv-res-l{display:flex;align-items:center;gap:8px;margin:0}
+#pkR details.pkv-did{width:100%;margin-top:6px}
+#pkR details.pkv-did summary,#pkR details.pkv-tg summary{cursor:pointer;color:var(--text-2);font:500 13px/22px var(--font)}
+#pkR details.pkv-did summary:hover,#pkR details.pkv-tg summary:hover{color:var(--text)}
+#pkR details.pkv-did ul{margin:6px 0 0;padding-left:18px} #pkR details.pkv-did li{color:var(--text-2);font:400 13px/20px var(--font)}
+#pkR details.pkv-did p{margin:6px 0 0}
+#pkR details.pkv-tg{border-top:1px solid var(--border);padding:6px 0}
+#pkR details.pkv-tg:first-of-type{border-top:0}
+#pkR details.pkv-tg summary{display:flex;align-items:center;gap:8px;color:var(--text)}
+#pkR details.pkv-tg summary span{margin-left:auto;color:var(--text-2);font-variant-numeric:tabular-nums}
+#pkR details.pkv-tg ul{list-style:none;margin:4px 0 2px;padding:0}
+#pkR details.pkv-tg li{display:flex;flex-direction:column;padding:5px 0 5px 12px}
+#pkR details.pkv-tg li b{font:500 13px/18px var(--font);color:var(--text)}
+#pkR details.pkv-tg li code{background:none;padding:0;color:var(--text-3);font-size:12px}
+</style>
+<style>
+/* FB119 · expanded package: one purple line from the package row to the last version; header row --panel, hover --panel, selected version --surface */
+.pkv{position:relative}
+.pkv.open .pkv-vs{box-shadow:none!important}
+.pkv.open::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent-hover);z-index:2;pointer-events:none}
+.pkv.open>.pkv-h{background:var(--panel)}
+.pkv.open .pkv-tog:hover{background:transparent!important}
+.pkv .pkv-ver:hover{background:var(--panel)!important;box-shadow:none!important}
+.pkv .pkv-ver.on,.pkv .pkv-ver.on:hover{background:var(--surface)!important;box-shadow:none!important}
+</style>
+<style>
+/* FB120 · version rows: hover --surface, selected --selected (distinct from the --panel package row) */
+.pkv .pkv-ver:hover{background:var(--surface)!important}
+.pkv .pkv-ver.on,.pkv .pkv-ver.on:hover{background:var(--selected)!important}
+</style>
+<style>
+/* FB121 */
+.pkv.open::before{background:var(--border-strong)!important}
+.pkv .pkv-ver{position:relative}
+.pkv .pkv-ver.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent-hover);z-index:3}
+.pkv-vs{overflow:hidden;transition:max-height .19s ease-in,opacity .19s ease-in}
+.pkv-vs.anim{animation:pkvOpen .24s cubic-bezier(.22,1,.36,1)}
+.pkv-vs.closing{opacity:0}
+@keyframes pkvOpen{from{max-height:0;opacity:0}to{max-height:520px;opacity:1}}
+.pkv.open .pkv-tog .chev svg{animation:pkvChev .2s ease-out}
+@keyframes pkvChev{from{transform:rotate(-90deg)}to{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.pkv-vs,.pkv-vs.anim,.pkv.open .pkv-tog .chev svg{animation:none;transition:none}}
+.bcc-m > span[data-tip] svg{color:var(--text-3)!important;stroke:currentColor}
+.bcc-m > span[data-tip] svg *{stroke:currentColor}
+.sys-fback{width:24px!important;height:24px!important;box-shadow:0 1px 3px rgba(0,0,0,.25)!important;border-color:var(--border)!important}
+.sys-fback svg{width:14px;height:14px}
+.ci-runs code{font:500 12px var(--mono);color:var(--text-2)}
+/* FB116 compare versions */
+.vc-vers{display:flex;align-items:stretch;gap:8px}
+.vc-v{flex:1;border:1px solid var(--border,rgba(255,255,255,.08));border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+.vc-v small{font:500 11px/14px var(--font);color:var(--text-3)}.vc-v b{font:600 16px/22px var(--mono,ui-monospace,monospace);color:var(--text)}.vc-v span{font:400 12px/16px var(--font);color:var(--text-2)}
+.vc-v.to{border-color:rgba(124,108,240,.5);background:rgba(124,108,240,.08)}
+.vc-arr{align-self:center;color:var(--text-3)}
+.vc-verdict{border-radius:10px;padding:10px 12px;border:1px solid}
+.vc-verdict b{font:600 13.5px/20px var(--font)}.vc-verdict p{margin:2px 0 0;font:400 12.5px/18px var(--font);color:var(--text-2)}
+.vc-verdict.ok{border-color:rgba(52,199,89,.35);background:rgba(52,199,89,.06)}.vc-verdict.ok b{color:#b3efbd}
+.vc-verdict.warn{border-color:rgba(255,204,77,.4);background:rgba(255,204,77,.06)}.vc-verdict.warn b{color:#ffe299}
+.vc-verdict.brk{border-color:rgba(255,138,61,.45);background:rgba(255,138,61,.07)}.vc-verdict.brk b{color:#ffb27a}
+.vc-nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vc-n{font:400 12px/20px var(--font);padding:0 8px;border-radius:6px;background:var(--surface);color:var(--text-2)}.vc-n b{font-weight:600}
+.vc-n.add b{color:#b3efbd}.vc-n.chg b{color:#ffe299}.vc-n.del b{color:#ffb27a}.vc-n.prob b{color:#ff9a9a}.vc-n.z{opacity:.55}.vc-n.z b{color:inherit}
+.vc-g{margin-top:8px}.vc-g h4{margin:0 0 6px;font:500 12px/16px var(--font);color:var(--text-3)}.vc-g h4 span{margin-left:4px;color:var(--text-2)}
+.vc-none{margin:0 0 4px;font:400 12.5px/18px var(--font);color:var(--text-3)}
+.vc-row{border:1px solid var(--border,rgba(255,255,255,.08));border-radius:10px;padding:9px 10px;margin-bottom:8px}
+.vc-rh{display:flex;align-items:center;gap:8px}.vc-w{font:400 12px/16px var(--font);color:var(--text-3)}
+.vc-k{font:600 11px/18px var(--font);padding:0 7px;border-radius:5px}
+.vc-k.add{background:rgba(52,199,89,.14);color:#b3efbd}.vc-k.chg{background:rgba(255,204,77,.14);color:#ffe299}.vc-k.del{background:rgba(255,138,61,.16);color:#ffb27a}
+.vc-what{margin:6px 0 8px;font:500 13px/19px var(--font);color:var(--text)}
+.vc-ab{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vc-ab>div{border-radius:7px;padding:6px 8px;background:var(--surface);display:flex;flex-direction:column;gap:2px;font:400 12px/17px var(--font);color:var(--text-2)}
+.vc-ab small{font:600 10.5px/14px var(--mono,ui-monospace,monospace);color:var(--text-3)}
+.vc-ab .a{box-shadow:inset 2px 0 0 rgba(255,138,61,.5)}.vc-ab .b{box-shadow:inset 2px 0 0 rgba(52,199,89,.55)}
+.vc-src{margin:6px 0 0;font:400 11.5px/16px var(--font);color:var(--text-3)}
+.vc-prob{border-left:2px solid;padding:2px 0 2px 10px;margin:0 0 12px}.vc-prob.brk{border-color:#ff8a3d}.vc-prob.maj{border-color:#ffcc4d}
+.vc-prob p{margin:0;font:400 12.5px/18px var(--font);color:var(--text-2)}.vc-prob p.t{font:500 13px/19px var(--font);color:var(--text);margin-bottom:2px;display:flex;gap:6px;align-items:baseline}
+.vc-i{font:600 11px/16px var(--font);color:var(--text-3)}.vc-act{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.vc-who{display:flex;flex-direction:column;gap:8px}
+.vc-wr{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center}
+.vc-wr .nm{font:500 13px/20px var(--font);color:var(--text)}.vc-wr p{grid-column:1/-1;margin:0;font:400 12px/17px var(--font);color:var(--text-3)}
+.vc-diff{margin:0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.28);font:400 11.5px/18px var(--mono,ui-monospace,monospace);color:var(--text-2);white-space:pre-wrap;overflow-x:auto}
+.vc-diff span{display:block}.vc-diff .p{color:#b3efbd;background:rgba(52,199,89,.07)}.vc-diff .m{color:#ffb27a;background:rgba(255,138,61,.08)}.vc-diff em{font-style:normal;color:#ffe299}
 </style>
 </body>
 </html>
