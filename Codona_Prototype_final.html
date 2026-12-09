@@ -19098,6 +19098,13 @@ try{ render(); requestAnimationFrame(()=>{ try{ wnApplyGuide(); wnSync(); }catch
   <p>Transcript and Granola summary: <a href="https://notes.granola.ai/t/b12ce8ed-dae9-48e6-a5da-47f7100f387c" target="_blank" rel="noopener" style="color:var(--accent-on)">notes.granola.ai</a></p>
 </section>
 
+<section data-k="d89">
+  <h2>8 and 9 Dec</h2>
+  <h3>8 Dec</h3>
+  <table><tr><th>Feedback</th><th>What we did</th><th></th></tr><tr><td>Bring Schemas back.</td><td>Schemas is the first row inside Exposed APIs again. Back from a schema returns to Exposed APIs.</td><td><span class="tag done">Built</span></td></tr><tr><td>Merge the Integrations Registry into the layers.</td><td>Integration points lists every REST API, event (publish and subscribe), GraphQL field, gRPC method and module call. One icon and one dot per row. Filter by type, status, role and source. Import contracts from the title row.</td><td><span class="tag done">Built</span></td></tr><tr><td>Contract diagrams as levels.</td><td>Opening a contract switches to its map. Levels: Galaxy, Contract map, Code. Fields open inside the cards, versions compare inside the payload card, change impact is a toggle on the event.</td><td><span class="tag done">Built</span></td></tr><tr><td>Packages: list on the left, version on the right.</td><td>One action, “Update to X”, opens one pull request. Test first only shows when the version reaches a use case. A test run can continue in the background.</td><td><span class="tag done">Built</span></td></tr><tr><td>Breaking only when it reaches you.</td><td>A version is marked Breaking only when a change reaches a use case on that version.</td><td><span class="tag done">Built</span></td></tr><tr><td>Compare versions of an API.</td><td>Shows what was added, changed and removed, what is wrong, who is on which version, and the contract diff.</td><td><span class="tag done">Built</span></td></tr><tr><td>Every package card can expand.</td><td>Fixed. One package open at a time. The “need attention” summary line is removed.</td><td><span class="tag done">Built</span></td></tr><tr><td>No animated dotted lines.</td><td>Removed from the contract map, the Galaxy and the level diagrams.</td><td><span class="tag done">Built</span></td></tr></table>
+  <h3>9 Dec</h3>
+  <table><tr><th>Feedback</th><th>What we did</th><th></th></tr><tr><td>CI/CD was hard to understand.</td><td>Rebuilt as one flow: connect GitHub, set up each repository, see tests by use case, run, write, fix.</td><td><span class="tag done">Built</span></td></tr><tr><td>Can we run all tests at once?</td><td>Run all tests, with progress and cancel.</td><td><span class="tag done">Built</span></td></tr><tr><td>Can we create a test?</td><td>New test for any use case, and Write a test for a use case with none. You pick what to check; the agent writes the code; a developer approves the PR.</td><td><span class="tag done">Built</span></td></tr><tr><td>Opening a test shouldn’t show a code file.</td><td>A test shows its result, a facts line and every step with what happened to it.</td><td><span class="tag done">Built</span></td></tr><tr><td>Group tests by bounded context and let them collapse.</td><td>Done, with Expand all and Collapse all.</td><td><span class="tag done">Built</span></td></tr><tr><td>Keep repositories visible after setup.</td><td>A fourth card shows the repositories. It opens the list, where each one can be opened or managed.</td><td><span class="tag done">Built</span></td></tr><tr><td>Review guide as user actions.</td><td>One line per action, grouped by Packages, CI/CD, Integration points, Exposed APIs and Schemas.</td><td><span class="tag done">Built</span></td></tr><tr><td>Rename CI/CD to Tests?</td><td>There is no deployment on this page.</td><td><span class="tag prop">Proposal</span></td></tr></table>
+</section>
 <section data-k="pkg">
   <h2>Package management · spec v0.1</h2>
   <h3>Objects</h3>
@@ -19127,32 +19134,25 @@ try{ render(); requestAnimationFrame(()=>{ try{ wnApplyGuide(); wnSync(); }catch
 </section>
 
 <section data-k="ci">
-  <h2>CI/CD · concept v0.1</h2>
-  <h3>What it is, in one paragraph</h3>
-  <p>Every code change goes through an automatic line before it goes live: build it, run the tests, then deploy it. That line is CI/CD. <b>CI</b> (continuous integration) builds and tests every change. <b>CD</b> (continuous delivery) ships what passed. The steps are written in a file in the repository and run by a tool: GitHub Actions, CircleCI, GitLab CI. Octopus Deploy covers deployment. Each tool has its own format, which is the complexity Arsalan raised.</p>
-  <h3>What Syntroper needs from it</h3>
-  <p>Syntroper never builds or deploys. It needs three things: know which tests exist and what they cover, run a chosen set on a branch, and get the results back. Deployment stays with the customer’s pipeline.</p>
-  <h3>User objectives</h3>
+  <h2>CI/CD · 9 Dec</h2>
+  <p>Syntroper runs the customer’s tests in their own CI and shows which use cases are tested and whether they work. It doesn’t deploy.</p>
+  <h3>What a user does</h3>
   <table>
-    <tr><th>#</th><th>Objective</th><th>Where in the prototype</th></tr>
-    <tr><td>1</td><td>Let Syntroper run my tests (connect once)</td><td>Repositories → CI/CD</td></tr>
-    <tr><td>2</td><td>See which use cases have tests, and which don’t</td><td>Use case detail → Tests</td></tr>
-    <tr><td>3</td><td>Before an update or contract change, test only what it affects</td><td>Package version → Test first</td></tr>
-    <tr><td>4</td><td>Review the agent’s pull request and trust that it passed</td><td>Agent panel → Checks on PR</td></tr>
-    <tr><td>5</td><td>Be told when a run finishes or fails</td><td>Updates inbox and Slack (existing)</td></tr>
-    <tr><td>6</td><td>Understand why a test couldn’t run</td><td>CI/CD → Needs attention</td></tr>
-    <tr><td>7</td><td>Keep tests in step with code changes</td><td>Write a test; the agent updates tests in its PRs</td></tr>
+    <tr><th>#</th><th>Action</th></tr>
+    <tr><td>1</td><td>Connect GitHub, or ask a GitHub admin to approve</td></tr>
+    <tr><td>2</td><td>Set up each repository with one pull request that adds syntroper-tests.yml</td></tr>
+    <tr><td>3</td><td>See tests by use case, grouped by bounded context</td></tr>
+    <tr><td>4</td><td>Run one use case, or run all tests</td></tr>
+    <tr><td>5</td><td>Open a test: result, facts, each step</td></tr>
+    <tr><td>6</td><td>Create a test, or edit what a test checks; the agent writes it, a developer approves</td></tr>
+    <tr><td>7</td><td>Act on the result: fix with the agent, add a missing secret, make a flaky test stable</td></tr>
+    <tr><td>8</td><td>See and manage the repositories, add a test repository, disconnect</td></tr>
   </table>
-  <h3>Two ways Syntroper uses the customer’s CI</h3>
-  <table>
-    <tr><th></th><th>How</th><th>Works with</th><th>Limit</th></tr>
-    <tr><td><b>A · Checks on Syntroper’s PRs</b></td><td>The agent opens a PR; the customer’s normal pipeline runs on it, as on any PR. Syntroper reads the results from GitHub.</td><td>Any CI that reports to GitHub (Actions, CircleCI, Jenkins, Buildkite)</td><td>Runs the whole suite; can’t pick tests</td></tr>
-    <tr><td><b>B · Test first</b></td><td>One setup PR adds <code>syntroper-tests.yml</code>. Syntroper starts it on a <code>syntroper/*</code> branch with the tests it picked, reusing the customer’s Postgres and Redis setup.</td><td>GitHub Actions</td><td>Needs the setup PR and the secrets the tests use</td></tr>
-  </table>
-  <p>Support ladder: GitHub Actions (A and B) → any CI that reports checks to GitHub (A only) → GitLab CI (A and B) → CircleCI. Deployment tools such as Octopus Deploy are out of scope for tests.</p>
-  <h3>Not in this concept</h3>
-  <p>Deploying, editing the customer’s existing workflows, running tests on Syntroper’s own machines, and CI tools other than GitHub Actions for Test first.</p>
-  <div class="note">To check with Murtaza and Hassan: who updates tests today when code changes; whether our test repositories use GitHub Actions and the tests run there; how long a full run takes (if short, A alone may be enough for the demo); which services and secrets the integration tests need.</div>
+  <h3>Results</h3>
+  <p>Passed, Failed, Flaky, Couldn’t run (setup problem), Couldn’t start (no CI minutes), Waiting, Running, Cancelled. A setup problem is never shown as a failed test.</p>
+  <h3>Supported</h3>
+  <p>GitHub Actions can start tests. CircleCI, GitLab CI and Jenkins show results only for now.</p>
+  <div class="note">Full flow, edge cases and open questions: CICD_Flow_Spec.md in the repository.</div>
 </section>
 <section data-k="onto">
   <h2>Vocabulary · proposal</h2>
@@ -19227,6 +19227,11 @@ try{ render(); requestAnimationFrame(()=>{ try{ wnApplyGuide(); wnSync(); }catch
   <p>7. How are tests updated today when code changes, and who owns that?</p>
   <p>8. Can the scan map imports to use case code paths well enough to say a use case is not affected?</p>
   <p>9. Are the three sequence diagram levels (system, bounded context, code) needed technically?</p>
+  <h3>CI/CD (9 Dec)</h3>
+  <p>11. Rename the page from CI/CD to Tests?</p>
+  <p>12. Should a Viewer be able to run tests, since runs use the customer’s CI minutes?</p>
+  <p>13. When a new test finds a bug, keep it in the PR as a known bug, or wait for the fix?</p>
+  <p>14. Show tests that aren’t linked to a use case, or only their count?</p>
   <h3>For Hamza</h3>
   <p>10. Send Arsalan the dev screenshot or Figma link showing which repositories each sync covered.</p>
 </section>
@@ -19455,8 +19460,8 @@ const sysEl=document.querySelector('#cPanel .sys'); if(sysEl) new MutationObserv
 new MutationObserver(soon).observe(document.body,{childList:true});
 
 /* ---------- 7 Dec notes: spec, vocabulary and open questions, inside the prototype ---------- */
-const DOC_TABS=[['sum','What changed'],['pkg','Package spec'],['ci','CI/CD'],['onto','Vocabulary'],['nav','Navigation'],['dia','Diagrams'],['q','Open questions']];
-function docHTML(tab){ return `<div class="dw" role="dialog" aria-label="7 Dec notes"><div class="dh"><b>7 Dec · spec and proposals</b><small>From the call with Arsalan. Pink tags are proposals to decide on.</small><button class="x" data-fb7="docx" aria-label="Close">${I('x',18)}</button></div>
+const DOC_TABS=[['sum','7 Dec'],['d89','8–9 Dec'],['pkg','Package spec'],['ci','CI/CD'],['onto','Vocabulary'],['nav','Navigation'],['dia','Diagrams'],['q','Open questions']];
+function docHTML(tab){ return `<div class="dw" role="dialog" aria-label="Notes 7–9 Dec"><div class="dh"><b>Notes · 7 to 9 Dec</b><small>From the calls with Arsalan and the reviews since. Pink tags are proposals to decide on.</small><button class="x" data-fb7="docx" aria-label="Close">${I('x',18)}</button></div>
   <div class="tabs">${DOC_TABS.map(([k,l])=>`<button type="button" data-fb7="doct" data-arg="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
   <div class="db">${document.getElementById('fb7DocSrc').innerHTML.replace(/<section data-k="(\w+)"/g,(m,k)=>`<section data-k="${k}" class="${k===tab?'on':''}"`)}</div></div>`; }
 function openDoc(tab){ let d=$('#fb7Doc'); if(!d){ document.body.insertAdjacentHTML('beforeend','<div id="fb7Doc"></div>'); d=$('#fb7Doc'); } d.innerHTML=docHTML(tab||'sum'); d.scrollTop=0; }
@@ -19468,7 +19473,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-fb7]'); 
   else if(k==='go'){ e.preventDefault(); $('#fb7Doc')?.remove(); const f=WN.find(x=>x.key===b.dataset.arg); if(f){ try{ WN_RESET&&WN_RESET(); }catch(err){} f.go(); } } }, true);
 document.addEventListener('click', e=>{ if(e.target.id==='fb7Doc') e.target.remove(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'&&$('#fb7Doc')){ $('#fb7Doc').remove(); e.stopPropagation(); } }, true);
-{ const _t=topHTML; topHTML=function(){ return _t().replace('<button type="button" class="wn-top', `<button type="button" class="fb7-docbtn" data-fb7="doc" title="Spec, vocabulary and open questions from the 7 Dec call">7 Dec notes</button><button type="button" class="wn-top`); }; }
+{ const _t=topHTML; topHTML=function(){ return _t().replace('<button type="button" class="wn-top', `<button type="button" class="fb7-docbtn" data-fb7="doc" title="Notes from 7, 8 and 9 Dec: changes, spec, vocabulary and open questions">Notes 7–9 Dec</button><button type="button" class="wn-top`); }; }
 
 /* ---------- review guide: this round only ---------- */
 try{
@@ -20440,5 +20445,1055 @@ html body.light:not(.nodots) .stage,html body.light:not(.nodots) #ucFlow,html bo
 .vc-diff{margin:0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.28);font:400 11.5px/18px var(--mono,ui-monospace,monospace);color:var(--text-2);white-space:pre-wrap;overflow-x:auto}
 .vc-diff span{display:block}.vc-diff .p{color:#b3efbd;background:rgba(52,199,89,.07)}.vc-diff .m{color:#ffb27a;background:rgba(255,138,61,.08)}.vc-diff em{font-style:normal;color:#ffe299}
 </style>
+
+<!-- CI2 · CI/CD page rebuilt as one end-to-end flow (spec: CICD_Flow_Spec.md) · v6 9 Dec -->
+<style>
+/* CI2 · CI/CD page, end-to-end flow (CICD_Flow_Spec.md) */
+.c2pg{max-width:860px}
+.c2pg code{font:500 12px var(--font);background:var(--surface);padding:1px 5px;border-radius:5px;color:var(--text)}
+.c2pg .pg-h{align-items:center}
+.c2-menu{position:relative}
+.c2-pop{position:absolute;right:0;top:36px;z-index:20;min-width:240px;background:var(--panel);border:1px solid var(--border-strong);border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.c2-pop button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:6px;font:400 13px/20px var(--font);color:var(--text)}
+.c2-pop button:hover{background:var(--surface)} .c2-pop button.d{color:var(--danger-text,#ff9a9a)}
+.c2-sec{margin:28px 0 10px;display:flex;align-items:center;gap:10px;font:500 14px/22px var(--font);color:var(--text)}
+.c2-sec small{font:400 13px/20px var(--font);color:var(--text-3)} .c2-sec .sp{flex:1}
+/* empty state */
+.c2-empty{border:1px solid var(--border);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.c2-empty h2{margin:0;font:500 16px/24px var(--font)}
+.c2-empty p{margin:0;font:400 14px/22px var(--font);color:var(--text-2)}
+.c2-3{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.c2-3 li{display:flex;gap:10px;align-items:flex-start;font:400 14px/22px var(--font);color:var(--text);counter-increment:s}
+.c2-3 li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--surface-strong);font:500 12px/22px var(--font);text-align:center}
+.c2-3 li.done::before{content:"✓";background:var(--ok-sub);color:var(--ok-text)}
+.c2-3 li.now::before{background:var(--accent);color:#fff}
+.c2-3 li small{display:block;color:var(--text-3);font-size:12.5px;line-height:18px}
+.c2-row-a{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.c2-lnk{font:500 13px/20px var(--font);color:var(--accent-on);cursor:pointer;background:none;border:0;padding:0}
+.c2-lnk:hover{text-decoration:underline;text-underline-offset:3px}
+.c2-hint{font:400 12.5px/18px var(--font);color:var(--text-3)}
+/* banners */
+.c2-ban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--surface);margin-bottom:16px;font:400 13.5px/20px var(--font);color:var(--text)}
+.c2-ban p{flex:1;min-width:240px;margin:0} .c2-ban p small{display:block;color:var(--text-3);font-size:12.5px}
+.c2-ban.bad{box-shadow:inset 3px 0 0 #ea4d44} .c2-ban.warn{box-shadow:inset 3px 0 0 var(--warn)}
+/* setup list */
+.c2-setup{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.c2-setup>.hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface)}
+.c2-setup>.hd b{font:500 14px/20px var(--font)} .c2-setup>.hd small{flex:1;font:400 13px/20px var(--font);color:var(--text-3)}
+.c2-rp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--border)}
+.c2-rp .nm{display:flex;align-items:center;gap:8px;font:500 13.5px/20px var(--font);color:var(--text);min-width:0}
+.c2-rp .nm .tag{font-family:var(--font)}
+.c2-rp .fd{grid-column:1;font:400 12.5px/18px var(--font);color:var(--text-3)}
+.c2-rp .st{grid-column:1;display:flex;align-items:center;gap:8px;font:500 13px/20px var(--font);color:var(--text)}
+.c2-rp .st.warn{color:var(--warn-text)} .c2-rp .st.ok{color:var(--ok-text)} .c2-rp .st.mute{color:var(--text-2)}
+.c2-rp .ac{grid-column:2;grid-row:1/span 3;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.c2-rp input{height:30px;border-radius:7px;border:1px solid var(--border-strong);background:var(--canvas,transparent);color:var(--text);padding:0 8px;font:500 12px var(--font);width:240px}
+.c2-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.10);overflow:hidden;width:160px} body.light .c2-bar{background:rgba(0,0,0,.08)}
+.c2-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#7c6cf0,#b3a6ff);animation:c2slide 1.2s ease-in-out infinite}
+.c2-bar.dt i{animation:none;transition:width .4s}
+@keyframes c2slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+/* summary */
+.c2-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}
+.c2-sum>div{border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.c2-sum .n{font:500 20px/28px var(--font);color:var(--text)} .c2-sum .n span{font:400 14px var(--font);color:var(--text-3)} .c2-sum .n.sm{font-size:15px}
+.c2-sum small{font:400 12.5px/18px var(--font);color:var(--text-3)}
+.c2-sum .bad .n{color:#ff8f87} .c2-sum .ok .n{color:var(--ok-text)}
+/* attention */
+.c2-att{border:1px solid rgba(255,204,77,.35);border-radius:12px;overflow:hidden}
+body.light .c2-att{border-color:rgba(180,130,0,.35)}
+.c2-ai{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--border);font:400 13.5px/20px var(--font);color:var(--text)}
+.c2-ai:first-child{border-top:0} .c2-ai p{flex:1;margin:0;min-width:0} .c2-ai p small{display:block;color:var(--text-3);font-size:12.5px;line-height:18px}
+/* dots */
+.c2-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:#7d8497}
+.c2-dot.pass{background:var(--ok,#34c759)} .c2-dot.fail{background:#ea4d44} .c2-dot.flaky,.c2-dot.cant,.c2-dot.quota{background:#ffcc4d}
+.c2-dot.run,.c2-dot.queue{background:#9b8cff;animation:pkpulse 1s infinite} .c2-dot.none{background:transparent;box-shadow:inset 0 0 0 1.5px #7d8497}
+/* tests list */
+.c2-fl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.c2-chip{height:28px;padding:0 10px;border-radius:999px;font:500 12.5px/28px var(--font);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--border-strong);background:none;cursor:pointer}
+.c2-chip span{margin-left:4px;color:var(--text-3)} .c2-chip.on{background:var(--surface-strong);color:var(--text);box-shadow:none}
+.c2-q{margin-left:auto;height:30px;width:220px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text);padding:0 10px;font:400 13px var(--font)}
+.c2-list{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.c2-tr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1.4fr) 150px;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--border);cursor:pointer;font:400 13px/20px var(--font);color:var(--text-2)}
+.c2-tr:hover{background:var(--surface)} .c2-tr.on{background:var(--accent-sub)}
+.c2-tr .n{font:500 13.5px/20px var(--font);color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c2-tr .r{display:flex;align-items:center;gap:8px;min-width:0} .c2-tr .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c2-tr .a{display:flex;justify-content:flex-end}
+.c2-none{padding:18px 14px;font:400 13px/20px var(--font);color:var(--text-3)}
+/* runs */
+.c2-run{display:grid;grid-template-columns:16px minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) 90px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--border);cursor:pointer;font:400 13px/20px var(--font);color:var(--text-2)}
+.c2-run:first-child{border-top:0} .c2-run:hover{background:var(--surface)} .c2-run b{font-weight:500;color:var(--text)} .c2-run .w{text-align:right;color:var(--text-3)}
+/* repositories */
+.c2-rt{width:100%;border-collapse:collapse;font:400 13px/20px var(--font);color:var(--text)}
+.c2-rt th{text-align:left;font:500 12px/18px var(--font);color:var(--text-3);padding:8px 14px;border-bottom:1px solid var(--border)}
+.c2-rt td{padding:10px 14px;border-bottom:1px solid var(--border)} .c2-rt tr:last-child td{border-bottom:0}
+.c2-rt td.nm{font:500 13px var(--font)} .c2-rt td.ac{text-align:right;white-space:nowrap}
+/* drawer */
+#c2Dr{position:fixed;top:12px;right:12px;bottom:12px;width:500px;max-width:calc(100vw - 24px);z-index:150;background:var(--panel);border:1px solid var(--border-strong);border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:c2in .22s cubic-bezier(.22,1,.36,1)}
+@keyframes c2in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+#c2Dr .dh{padding:18px 20px 12px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
+#c2Dr .dh .tx{flex:1;min-width:0} #c2Dr .dh h2{margin:0;font:500 17px/24px var(--font);color:var(--text)} #c2Dr .dh p{margin:2px 0 0;font:400 13px/20px var(--font);color:var(--text-3)}
+#c2Dr .db{flex:1;overflow:auto;padding:4px 20px 20px}
+#c2Dr .df{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+#c2Dr .df .btn.primary{flex:1}
+#c2Dr h3{margin:18px 0 8px;font:500 13px/20px var(--font);color:var(--text)}
+#c2Dr h3 span{font-weight:400;color:var(--text-3);margin-left:4px}
+#c2Dr p.t{margin:0 0 8px;font:400 13.5px/21px var(--font);color:var(--text-2)} #c2Dr p.t b{color:var(--text);font-weight:500}
+.c2-res{border-radius:12px;padding:12px 14px;margin-top:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.c2-res .h{display:flex;align-items:center;gap:8px;font:500 13.5px/20px var(--font);color:var(--text)}
+.c2-res .h small{margin-left:auto;font:400 12px var(--font);color:var(--text-3)}
+.c2-res p{margin:0;font:400 13px/20px var(--font);color:var(--text-2)}
+.c2-res.fail{box-shadow:inset 3px 0 0 #ea4d44} .c2-res.pass{box-shadow:inset 3px 0 0 var(--ok)} .c2-res.flaky,.c2-res.cant,.c2-res.quota{box-shadow:inset 3px 0 0 var(--warn)} .c2-res.run,.c2-res.queue{box-shadow:inset 3px 0 0 #9b8cff}
+.c2-res .a{display:flex;gap:6px;flex-wrap:wrap}
+.c2-tc{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.c2-tc .h{display:flex;align-items:center;gap:8px;font:500 13px/20px var(--font);color:var(--text)}
+.c2-tc .h .tag{margin-left:auto}
+.c2-tc .w{margin:2px 0 10px;font:400 12px/18px var(--font);color:var(--text-3);word-break:break-all}
+.c2-tc .w span{font-family:var(--font)}
+.c2-st{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+.c2-st li{display:flex;gap:8px;font:400 13px/19px var(--font);color:var(--text-2);counter-increment:s}
+.c2-st li::before{content:counter(s);flex:none;width:18px;height:18px;border-radius:50%;background:var(--surface-strong);color:var(--text-2);font:500 10.5px/18px var(--font);text-align:center;margin-top:1px}
+.c2-st li.ex{color:var(--text)} .c2-st li.ex::before{content:"✓";background:var(--accent-sub);color:var(--accent-on)}
+.c2-st li.bad{color:#ff8f87} .c2-st li.bad::before{content:"✕";background:rgba(234,77,68,.18);color:#ff8f87}
+body.light .c2-st li.bad{color:#c62828}
+.c2-tc .ft{display:flex;gap:12px;margin-top:10px}
+.c2-code{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,.28);font:400 11.5px/18px var(--font);color:var(--text-2);white-space:pre;overflow:auto;max-height:320px}
+body.light .c2-code{background:#f3f4f8;color:#2a2f3a}
+.c2-also{font:400 12px/18px var(--font);color:var(--text-3);margin-top:8px}
+.c2-hist{display:flex;flex-direction:column}
+.c2-hist>div{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font:400 12.5px/18px var(--font);color:var(--text-2)}
+.c2-hist>div:first-child{border-top:0} .c2-hist span.w{margin-left:auto;color:var(--text-3)}
+.c2-ck{display:flex;flex-direction:column;gap:6px}
+.c2-ck label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:400 13px/19px var(--font);color:var(--text);cursor:pointer}
+.c2-ck label.off{color:var(--text-3)} .c2-ck input{margin-top:2px;accent-color:#7c6cf0}
+.c2-ck label .x{margin-left:auto;color:var(--text-3)}
+.c2-add{display:flex;gap:6px;margin-top:8px}
+.c2-add input{flex:1;height:32px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text);padding:0 10px;font:400 13px var(--font)}
+.c2-steps{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.c2-steps li{display:flex;gap:10px;align-items:center;font:400 13px/20px var(--font);color:var(--text-3)}
+.c2-steps li i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--border-strong)}
+.c2-steps li.done{color:var(--text-2)} .c2-steps li.done i{background:var(--ok-sub);box-shadow:none;position:relative}
+.c2-steps li.done i::after{content:"✓";position:absolute;inset:0;text-align:center;font:700 11px/18px var(--font);color:var(--ok-text)}
+.c2-steps li.now{color:var(--text)} .c2-steps li.now i{box-shadow:inset 0 0 0 2px #9b8cff;animation:pkpulse 1s infinite}
+.c2-q2{border-left:2px solid var(--warn);padding:2px 0 2px 12px;margin:12px 0}
+.c2-q2 b{display:block;font:500 13.5px/20px var(--font);color:var(--text)} .c2-q2 p{margin:4px 0 0;font:400 13px/20px var(--font);color:var(--text-2)}
+.c2-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.c2-opts .btn{justify-content:flex-start;height:auto;min-height:36px;padding:8px 12px;text-align:left;white-space:normal}
+/* modal */
+#c2M{position:fixed;inset:0;z-index:210;background:rgba(3,6,12,.6);display:grid;place-items:center}
+#c2M .dl{width:480px;max-width:92vw;background:var(--panel);border:1px solid var(--border-strong);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.6);overflow:hidden}
+#c2M .dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);font:500 15px/22px var(--font);color:var(--text)}
+#c2M .dh .sp{flex:1}
+#c2M .db{padding:16px 18px;display:flex;flex-direction:column;gap:12px;font:400 13.5px/21px var(--font);color:var(--text-2)}
+#c2M .db p{margin:0} #c2M .db b{color:var(--text);font-weight:500}
+#c2M .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--border)}
+#c2M label.ck{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;color:var(--text);font:500 13px var(--font);cursor:pointer}
+#c2M label.ck small{margin-left:auto;font:400 12px var(--font);color:var(--text-3)}
+#c2M label.ck input,#c2M label.ln input{accent-color:#7c6cf0}
+#c2M label.ln{display:flex;align-items:center;gap:8px;font:400 13px/20px var(--font);color:var(--text-2);cursor:pointer}
+#c2M select{height:34px;border-radius:8px;border:1px solid var(--border-strong);background:var(--panel);color:var(--text);padding:0 8px;font:400 13px var(--font);width:100%}
+#c2M ul{margin:0;padding-left:18px} #c2M ul li{margin:2px 0}
+.c2-x{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--text-2);flex:none} .c2-x:hover{background:var(--surface)}
+
+/* CI2 v2 · Inter only, no bold, no code chips */
+.c2pg,#c2Dr,#c2M{font-family:var(--font)}
+.c2pg *,#c2Dr *,#c2M *{font-family:var(--font)!important}
+.c2pg code,#c2Dr code,#c2M code{font:inherit;background:none;padding:0;color:inherit}
+.c2pg b,#c2Dr b,#c2M b,.c2pg strong,#c2Dr strong{font-weight:inherit;color:inherit}
+.c2pg .pg-h h1{font-weight:500}
+.c2-sec{font-weight:500} .c2-sec small{margin-left:2px}
+.c2-sec .btn+.btn{margin-left:6px}
+#c2Dr .dh h2{font-weight:500} #c2Dr h3{font-weight:500}
+.c2-setup>.hd .t{font:500 14px/20px var(--font);color:var(--text)}
+.c2-tc .h .t{font:500 13px/20px var(--font);color:var(--text)}
+.c2-run .t{font:400 13px/20px var(--font);color:var(--text)}
+.c2-tr .n{font-weight:400}
+.c2-ghn{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--text)} .c2-ghn svg{flex:none;color:var(--text-2)}
+.c2-rp .nm{font:500 13.5px/20px var(--font)}
+.c2-tc .w{display:flex;align-items:center;gap:6px;margin:2px 0 10px;font:400 12.5px/18px var(--font);color:var(--text-3)}
+.c2-tc .w .c2-ghn{color:var(--text-2)}
+.c2-code{font:400 12px/18px var(--font)!important}
+.c2-gh{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;background:var(--surface);border:0;border-top:1px solid var(--border);font:500 12.5px/18px var(--font);color:var(--text-2);text-align:left;cursor:pointer}
+.c2-gh:first-child{border-top:0} .c2-gh:hover{color:var(--text)} .c2-gh .chev{display:grid;place-items:center;color:var(--text-3)}
+.c2-gh .c{color:var(--text-3);font-weight:400} .c2-gh .s{margin-left:auto;font-weight:400;color:var(--text-3)}
+.c2-fl .c2-lnk{margin-left:8px;white-space:nowrap}
+.c2-allrun{display:flex;align-items:center;gap:10px;margin:-2px 0 10px;padding:8px 12px;border-radius:10px;background:var(--surface);font:400 13px/20px var(--font);color:var(--text)}
+.c2-allrun .c2-bar{flex:1;width:auto}
+.c2-bar.dt{display:block;width:100%;height:4px} .c2-allrun .c2-bar.dt{width:auto}
+.c2-facts{display:flex;flex-wrap:wrap;gap:2px 0;font:400 12.5px/18px var(--font);color:var(--text-3)}
+.c2-facts span+span::before{content:"·";margin:0 7px;color:var(--text-3)}
+.c2-st li{align-items:flex-start}
+.c2-st li span{display:flex;flex-direction:column}
+.c2-st li em{font-style:normal;font-size:12px;line-height:17px;color:#ff8f87}
+.c2-st li.retry em{color:#ffe299}
+.c2-st li.ok::before{content:"✓";background:var(--ok-sub);color:var(--ok-text)}
+.c2-st li.ok{color:var(--text)}
+.c2-st li.bad::before{content:"✕";background:rgba(234,77,68,.18);color:#ff8f87}
+.c2-st li.bad{color:var(--text)}
+.c2-st li.retry::before{content:"↻";background:var(--warn-sub);color:var(--warn-text)}
+.c2-st li.skip{color:var(--text-3)} .c2-st li.skip::before{content:"–";background:var(--surface);color:var(--text-3)}
+.c2-st li.wait{color:var(--text-2)}
+.c2-st li.run::before{animation:pkpulse 1s infinite}
+.c2-st li.ex::before{content:counter(s)}
+.c2-hist .m{color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.c2-np{margin-bottom:12px} .c2-np .g{font:500 12px/18px var(--font);color:var(--text-3);margin:0 0 4px}
+.c2-npr{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer;font:400 13px/20px var(--font);color:var(--text)}
+.c2-npr:hover,.c2-npr.on{background:var(--surface)} .c2-npr small{margin-left:auto;color:var(--text-3);font-size:12px} .c2-npr input{accent-color:#7c6cf0}
+.c2-sel{height:30px;border-radius:8px;border:1px solid var(--border-strong);background:var(--panel);color:var(--text);padding:0 8px;font:400 13px var(--font);width:220px}
+#c2M label.ck{font:400 13px var(--font)}
+.c2-opts .btn{font-weight:500}
+/* CI2 v3 · full width, repositories card, one-line guide */
+.pg.c2pg{max-width:none;width:100%;box-sizing:border-box}
+.c2pg .pg-h>.c2-menu{flex:none}
+.c2-sum{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c2-repc{position:relative;border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;cursor:pointer;color:inherit}
+.c2-repc:hover{background:var(--surface);border-color:var(--border-strong)}
+.c2-repc small{display:inline-flex;align-items:center;gap:6px;font:400 12.5px/18px var(--font);color:var(--text-3)}
+.c2-repc .go{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-3)}
+.c2-empty,.c2-setup,.c2-att,.c2-list{width:100%;box-sizing:border-box}
+#wnPanel .wn-i.wn1 .tx{display:flex;flex-direction:column;gap:6px}
+#wnPanel .wn-i.wn1 .tx .l{font:400 13px/19px var(--font);color:var(--text)}
+#wnPanel .wn-i.wn1 .tx button{align-self:flex-start}
+/* CI2 v4 · test files → scenarios → steps and checks; real code view; When/Then */
+.c2-tc .h{flex-wrap:wrap}
+.c2-seg{margin-left:auto;display:inline-flex;padding:2px;border-radius:8px;background:var(--surface)}
+.c2-seg button{height:24px;padding:0 10px;border-radius:6px;font:500 12px/24px var(--font);color:var(--text-2);background:none;border:0;cursor:pointer}
+.c2-seg button.on{background:var(--surface-strong);color:var(--text)}
+.c2-tc .h .tag+.c2-seg{margin-left:8px}
+.c2-scl{display:flex;flex-direction:column;border-top:1px solid var(--border);margin:0 -14px}
+.c2-sc{border-bottom:1px solid var(--border)} .c2-sc:last-child{border-bottom:0}
+.c2-sch{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 14px;background:none;border:0;text-align:left;cursor:pointer;font:400 13px/19px var(--font);color:var(--text)}
+.c2-sch:hover{background:var(--surface)} .c2-sch .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.c2-sch .t em{font-style:normal;font-size:12px;line-height:17px;color:#ff8f87} .c2-sch .chev{color:var(--text-3);margin-top:2px}
+.c2-si{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:600 10.5px/18px var(--font);background:var(--surface);color:var(--text-3);margin-top:1px}
+.c2-si.pass{background:var(--ok-sub);color:var(--ok-text)} .c2-si.fail{background:rgba(234,77,68,.18);color:#ff8f87}
+.c2-si.flaky,.c2-si.cant{background:var(--warn-sub);color:var(--warn-text)} .c2-si.run{background:#9b8cff;animation:pkpulse 1s infinite}
+.c2-sch:has(.c2-si.flaky) .t em,.c2-sch:has(.c2-si.cant) .t em{color:var(--warn-text)}
+.c2-sb{padding:2px 14px 12px 42px}
+.c2-lab{display:block;margin:10px 0 4px;font:500 12px/16px var(--font);color:var(--text-3)}
+.c2-plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font:400 13px/19px var(--font);color:var(--text-2)}
+.c2-sb .ft{margin-top:10px}
+#c2Dr .c2-code,#c2Dr .c2-code *{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important}
+.c2-code{white-space:pre;max-height:420px;margin:4px 0 0;padding:10px 0}
+.c2-code span{display:block;padding:0 12px;min-height:18px}
+.c2-code span.bad{background:rgba(234,77,68,.16);box-shadow:inset 3px 0 0 #ea4d44;color:#ffb3ad}
+body.light .c2-code span.bad{color:#b42318}
+.c2-in{width:100%;box-sizing:border-box;height:36px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text);padding:0 10px;font:400 13px var(--font)}
+.c2-in:focus,.c2-sel.w:focus{outline:2px solid rgba(124,108,240,.5);outline-offset:0}
+.c2-sel.w{width:100%;height:36px}
+.c2-sugs{display:flex;flex-direction:column;gap:6px}
+.c2-sug{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:none;text-align:left;cursor:pointer;color:var(--text)}
+.c2-sug:hover{background:var(--surface);border-color:var(--border-strong)} .c2-sug span{font:400 13px/18px var(--font)} .c2-sug small{font:400 12px/17px var(--font);color:var(--text-3)}
+/* CI2 v5 · code editor look */
+.c2-ed{margin:6px 0 0;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#0d1117}
+.c2-edh{display:flex;align-items:center;gap:10px;height:34px;padding:0 6px 0 10px;background:#161b22;border-bottom:1px solid rgba(255,255,255,.06)}
+.c2-edh .tab{display:inline-flex;align-items:center;gap:6px;font:400 12px var(--font);color:#c9d1d9}
+.c2-edh .tab svg{color:#8b949e}
+.c2-edh .lang{font:400 11.5px var(--font);color:#8b949e}
+.c2-cp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;border:0;background:none;color:#c9d1d9;font:500 12px var(--font);cursor:pointer}
+.c2-cp:hover{background:rgba(255,255,255,.08)}
+#c2Dr .c2-ed .c2-code{margin:0;border-radius:0;background:#0d1117;color:#c9d1d9;padding:8px 0;max-height:440px;overflow:auto;font-size:12px;line-height:19px}
+#c2Dr .c2-code span{display:flex;padding:0 12px 0 0;min-height:19px}
+#c2Dr .c2-code .ln{flex:none;width:34px;padding-right:12px;text-align:right;color:#6e7681;font-weight:400;user-select:none}
+#c2Dr .c2-code code{white-space:pre;font:inherit;background:none;padding:0;color:inherit}
+#c2Dr .c2-code i{font-style:normal}
+.c2-code .tk{color:#ff7b72} .c2-code .ts{color:#a5d6ff} .c2-code .tc{color:#8b949e} .c2-code .tn{color:#79c0ff} .c2-code .tf{color:#d2a8ff} .c2-code .tt{color:#ffa657} .c2-code .ty{color:#ffa657}
+#c2Dr .c2-code span.bad{background:rgba(248,81,73,.15);box-shadow:inset 3px 0 0 #f85149}
+#c2Dr .c2-code span.bad .ln{color:#f85149}
+body.light .c2-ed{background:#ffffff;border-color:var(--border)} body.light .c2-edh{background:#f6f8fa;border-color:#d0d7de}
+body.light .c2-edh .tab,body.light .c2-cp{color:#1f2328} body.light #c2Dr .c2-ed .c2-code{background:#fff;color:#1f2328}
+body.light .c2-code .tk{color:#cf222e} body.light .c2-code .ts{color:#0a3069} body.light .c2-code .tc{color:#6e7781} body.light .c2-code .tn{color:#0550ae} body.light .c2-code .tf{color:#8250df} body.light .c2-code .tt,body.light .c2-code .ty{color:#953800}
+/* CI2 v6 · Add tests: proposed scenarios, ask Syntroper, batch review */
+.c2-pks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.c2-pk{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.c2-pk.off{opacity:.6}
+.c2-pkh{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.c2-pkh input{margin-top:3px;accent-color:#7c6cf0}
+.c2-pkh .t{display:flex;flex-direction:column;gap:1px;font:400 13px/19px var(--font);color:var(--text)}
+.c2-pkh .t small{font:400 12.5px/18px var(--font);color:var(--text-2)}
+.c2-pkf{display:flex;align-items:center;gap:12px;margin:6px 0 0 24px}
+.c2-pkf .src{font:400 11.5px/16px var(--font);color:var(--text-3);padding:1px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--border-strong)}
+.c2-pkf .c2-lnk{font-size:12px}
+.c2-pke{margin:6px 0 0 24px}
+.c2-ask{margin-top:14px;padding:12px;border-radius:12px;background:linear-gradient(140deg,rgba(236,72,153,.10),rgba(98,78,213,.10));box-shadow:inset 0 0 0 1px rgba(217,119,255,.22)}
+.c2-askb{display:flex;gap:8px;align-items:flex-end}
+.c2-askb textarea{flex:1;min-height:44px;resize:vertical;border-radius:8px;border:1px solid var(--border-strong);background:var(--panel);color:var(--text);padding:8px 10px;font:400 13px/19px var(--font)}
+.c2-ask .c2-hint{margin:6px 0 0}
+.c2-aim{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font:400 13px/19px var(--font);color:var(--text)}
+.c2-aim svg{flex:none;margin-top:2px}
+.c2-btn-ai svg,.c2-sec .btn svg{flex:none}
+.c2-gl{display:flex;align-items:center;gap:10px;font:400 13px/20px var(--font);color:var(--text-3)}
+.c2-gl i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--border-strong);position:relative}
+.c2-gl.done{color:var(--text-2)} .c2-gl.done i{background:var(--ok-sub);box-shadow:none}
+.c2-gl.done i::after{content:"✓";position:absolute;inset:0;text-align:center;font:700 10px/16px var(--font);color:var(--ok-text)}
+.c2-gl.now{color:var(--text)} .c2-gl.now i{box-shadow:inset 0 0 0 2px #9b8cff;animation:pkpulse 1s infinite}
+.c2-rvl{margin:0;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.c2-rv .c2-sch .t em.ok{color:var(--text-3)}
+.c2-rv .c2-sb .c2-seg{margin-left:0}
+.c2-rv .c2-opts{margin-top:8px}
+</style>
+<script>
+(function(){
+'use strict';
+try{
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const OLD=(window.codonaCI&&window.codonaCI.state)?window.codonaCI.state():null;
+/* ---------- state ---------- */
+const T0=()=>({conn:'on', repos:{md:'ready', ns:'ready', sr:'circle'}, pick:{md:true,ns:true,sr:true}, secret:false, broken:false, quota:false, fixed:false, linked:{}, testRepo:false,
+  w:{}, run:{}, fix:{}, edit:{}, add:{}, tv:{}, sco:{}, filter:'all', q:'', dr:null, m:null, menu:false, repoOpen:false, runs:[], cmd:{}, bugs:{}, shut:{}, all:null, newPick:''});
+let T=T0();
+const isCI=()=>S.side&&S.side.v==='repos'&&S.side.id==='ci'&&S.tab==='codona';
+const REP={
+ md:{name:'medusajs/medusa', desc:'Commerce server', ci:'GitHub Actions', tests:'212 tests', pr:2479, type:'Code'},
+ ns:{name:'medusajs/nextjs-starter-medusa', desc:'Storefront', ci:'GitHub Actions', tests:'38 tests', pr:2480, type:'Code'},
+ sr:{name:'acme/shipping-rates', desc:'Shipping rates service, written in Go', ci:'CircleCI', tests:'46 tests', type:'Code'},
+ tr:{name:'acme/shop-e2e-tests', desc:'End-to-end tests for Commerce platform', ci:'GitHub Actions', tests:'6 tests', pr:2482, type:'Test repository'}};
+const GH=r=>`<span class="c2-ghn">${I('github',15)}<span>${X(REP[r].name)}</span></span>`;
+const repoIds=()=>['md','ns','sr'].concat(T.testRepo?['tr']:[]);
+const rReady=r=>T.conn==='on'&&!T.broken&&T.repos[r]==='ready';
+const anyReady=()=>repoIds().some(rReady);
+const setupLeft=()=>repoIds().filter(r=>['todo','pr','closed','checking','nocmd','noaccess','removed'].includes(T.repos[r]));
+function sync(){ const ok=T.conn==='on'&&!T.broken&&rReady('md');
+  if(OLD){ OLD.conn=T.conn==='on'&&!T.broken; OLD.setup=ok?'ready':(T.repos.md==='pr'?'pr':'none'); OLD.secret=T.secret; } }
+window.codonaCI={ready:()=>T.conn==='on'&&!T.broken&&rReady('md'), connected:()=>T.conn==='on'&&!T.broken, state:()=>OLD||{}, v2:()=>T};
+
+/* ---------- tests found in the code: test file → scenarios (each “it” block) → steps and checks (each “expect”) ---------- */
+const SC=(t,steps,checks,o)=>Object.assign({t,steps,checks},o||{});
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const FILES={
+ 'checkout':[
+  {k:'End-to-end test', repo:'md', name:'Complete Checkout', also:['view-order'], code:'checkout', sc:[
+    SC('Places an order when the shopper pays',['Create a cart in the Europe region','Add 1 T-shirt, €25.00','Add an address and Standard shipping','Pay with a Stripe test card','Complete the cart'],['The response is 200 OK','The order total is €25.00','1 T-shirt is reserved in stock']),
+    SC('Refuses to complete the same cart twice',['Complete a cart','Complete the same cart again'],['The response is 409 Conflict'])]},
+  {k:'Storefront test', repo:'ns', name:'Checkout in the storefront', sc:[
+    SC('A guest can check out',['Open the storefront as a guest','Add a T-shirt to the bag','Check out and pay with a test card'],['“Order confirmed” shows the order number'])]}],
+ 'cancel-order':[{k:'End-to-end test', repo:'md', name:'Cancel Order', sc:[
+    SC('Refunds the full amount when an order is canceled',['Place an order for €49.00 and capture the payment','Cancel the order'],['The order status is Canceled','A refund of €49.00 is created'],{fail:{at:1, exp:'a refund of €49.00', got:'€0.00'}}),
+    SC('Refuses to cancel a shipped order',['Place and ship an order','Cancel the order'],['The response is 400','The order stays Shipped'])]}],
+ 'capture-payment':[{k:'End-to-end test', repo:'md', name:'Capture Payment', sc:[
+    SC('Captures an authorized payment',['Authorize a payment of €25.00','Capture the payment'],['The payment status is Captured'],{flaky:'Timed out after 5 s once, passed on retry'}),
+    SC('Refuses to capture more than was authorized',['Authorize €25.00','Capture €30.00'],['The response is 400'])]}],
+ 'refund-payment':[{k:'End-to-end test', repo:'md', name:'Refund Payment', sc:[
+    SC('Refunds part of a captured payment',['Capture a payment of €25.00','Refund €10.00','Wait for Stripe’s refund event'],['€10.00 shows as refunded'],{cant:true}),
+    SC('Refuses a refund larger than the payment',['Capture €25.00','Refund €30.00'],['The response is 400','No refund is created'])]}],
+ 'authorize-payment':[{k:'End-to-end test', repo:'md', name:'Authorize Payment', sc:[
+    SC('Authorizes a payment with a test card',['Create a payment session for €25.00','Authorize it with a test card','Wait for Stripe’s event'],['The payment status is Authorized'],{cant:true}),
+    SC('Declines an expired card',['Authorize with an expired test card'],['The response is 402','The payment status is Declined'])]}],
+ 'calc-shipping':[{k:'Unit test', repo:'sr', name:'Calculate rates', sc:[
+    SC('Returns rates for a parcel',['Ask for rates for a 1 kg parcel, Berlin to Paris'],['At least one rate comes back','Standard costs €4.90'])]}]};
+const TRFILE={k:'End-to-end test', repo:'tr', name:'Guest checkout on staging', sc:[SC('A guest checks out on staging',['Check out as a guest with a Stripe test card'],['The order shows in the admin','The confirmation email is sent'])]};
+const NOTEST=['apply-promo','provider-webhook','create-exchange','release-reservation','addresses'];
+const SF=['checkout','add-item','set-address','view-order','register','authenticate'];
+const uc=id=>UCB[id]||{id,name:id,ctx:'',apis:[],goal:''};
+const cn=c=>(CTB[c]&&CTB[c].name)||'Not in a bounded context';
+const apiOfUc=id=>((uc(id).apis||[])[0]||'');
+const genFile=id=>{ const u=uc(id), api=apiOfUc(id); return {k:'End-to-end test', repo:'md', name:u.name, sc:[
+  SC(cap((u.goal||u.name).replace(/\.$/,'')),['Prepare test data',`Call ${api||'the workflow'}`],['The response is 200 OK','The change is saved']),
+  SC('Rejects a request with a missing field',[`Call ${api||'the workflow'} without a required field`],['The response is 400','Nothing is saved'])]}; };
+const sfFile=id=>{ const u=uc(id); return {k:'Storefront test', repo:'ns', name:`${u.name} in the storefront`, sc:[SC(`A shopper can ${u.name.toLowerCase()}`,['Open the storefront as a shopper',`${u.name} on the page`],['The page shows the result'])]}; };
+const cloneF=f=>Object.assign({},f,{sc:f.sc.slice()});
+function testsOf(id){ const u=uc(id);
+  let L=NOTEST.includes(id)?[]:(FILES[id]||[genFile(id)].concat(SF.includes(id)?[sfFile(id)]:[])).map(cloneF);
+  if(id==='checkout'&&T.testRepo&&T.repos.tr==='ready') L.push(cloneF(TRFILE));
+  Object.keys(T.edit).forEach(k=>{ const [i,fi,si]=k.split('|'); if(i===id&&L[+fi]&&L[+fi].sc[+si]) L[+fi].sc[+si]=T.edit[k]; });
+  (T.add[id]||[]).forEach(({fi,sc})=>{ if(fi==='new'||!L[fi]){ let f=L.find(x=>x.nw); if(!f){ f={k:'End-to-end test', repo:'md', name:u.name, nw:true, sc:[]}; L.push(f); } f.sc.push(sc); } else L[fi].sc.push(sc); });
+  return L; }
+/* suggested scenarios for “Add a scenario”, from the use case and its API contract */
+const SUG={
+ 'apply-promo':[['Shopper applies a valid code','The cart total drops by the discount'],['Shopper applies an expired code','Error 400 “Code expired”, total unchanged'],['Shopper applies the same code twice','The discount is applied once']],
+ 'release-reservation':[['A reservation is released','The stock is available again'],['The same reservation is released twice','Error 404 “Not found”']],
+ 'addresses':[['Customer adds an address','It is saved on their account'],['Customer deletes an address','It is no longer on their account']],
+ 'provider-webhook':[['Stripe sends “payment succeeded”','The payment is marked Captured'],['A webhook has a wrong signature','Error 401, nothing changes']],
+ 'create-exchange':[['Customer exchanges an item for another size','A return and a new order line are created']],
+ 'refund-payment':[['A refund is requested with no amount','Error 400 “Amount is required”, no refund is created'],['The same refund is sent twice','Only one refund is created']],
+ 'checkout':[['Shopper pays with an expired card','Error 402, no order is created'],['An item runs out of stock before paying','Error 409, no order is created']]};
+const sugFor=id=>SUG[id]||[[`${uc(id).name} with a missing required field`,'Error 400, nothing is saved'],[`${uc(id).name} by someone who isn’t signed in`,'Error 401, nothing is saved']];
+const lc1=x=>x?x[0].toLowerCase()+x.slice(1):x;
+const splitThen=t=>String(t||'').split(/,\s+/).map(x=>cap(x.trim())).filter(Boolean);
+const UNLINKED=[['health','Health check','md'],['tax-regions','Tax regions','md'],['footer','Footer links','ns']];
+/* ---------- results: a test runner reports pass or fail per scenario, and for a failure the check that failed ---------- */
+function scRes(id,f,s){ if(f.repo==='sr') return 'pass';
+  if(s.fail) return id==='cancel-order'&&T.fixed?'pass':'fail';
+  if(s.bug) return 'fail';
+  if(s.cant) return T.secret?'pass':'cant';
+  if(s.flaky) return T.run[id]&&T.run[id].s==='pass'?'pass':'flaky';
+  return 'pass'; }
+const allSc=id=>{ const o=[]; testsOf(id).forEach((f,fi)=>{ if(f.repo==='sr') return; f.sc.forEach((s,si)=>o.push({f,fi,s,si,r:scRes(id,f,s)})); }); return o; };
+function baseRes(id){ const R=allSc(id).map(x=>x.r); return R.includes('fail')?'fail':R.includes('cant')?'cant':R.includes('flaky')?'flaky':'pass'; }
+function whyOf(id){ const A=allSc(id); const f=A.find(x=>x.r==='fail'); if(f){ const d=f.s.fail||f.s.bug; return `${f.s.t}: expected ${d.exp}, got ${d.got}`; }
+  if(A.some(x=>x.r==='cant')) return 'Missing secret STRIPE_WEBHOOK_SECRET'; const k=A.find(x=>x.r==='flaky'); if(k) return `${k.s.t}: ${k.s.flaky.toLowerCase()}`; return ''; }
+function stateOf(id){ const L=testsOf(id), w=T.w[id];
+  if(!L.length){ if(w&&['writing','gen'].includes(w.st)) return {k:'writing'}; if(w&&['preview','found','wcant','review'].includes(w.st)) return {k:'draft'}; if(w&&['pr','prb'].includes(w.st)) return {k:'review'}; return {k:'none'}; }
+  if(L[0].repo==='sr') return {k:'only'};
+  if(T.conn!=='on') return {k:'unknown'};
+  const r=T.run[id]; if(r) return {k:r.s, fresh:true};
+  if(!rReady('md')) return {k:'unknown'};
+  return {k:baseRes(id)}; }
+const RL={pass:'Passed',fail:'Failed',flaky:'Flaky',cant:'Couldn’t run',quota:'Couldn’t start',queue:'Waiting',run:'Running',cancel:'Cancelled',none:'No test',writing:'Writing a test',draft:'Draft test',review:'In review',only:'Results only',unknown:'Not run yet'};
+const prOf=id=>({ 'apply-promo':2490,'release-reservation':2492,'addresses':2493,'provider-webhook':2494 })[id]||2495;
+function resLine(id){ const s=stateOf(id);
+  const t={none:'No test', writing:'Writing a test…', draft:'Draft, not in a PR yet', review:`In review · PR #${prOf(id)}`, only:'Passed in CircleCI', unknown:T.conn!=='on'?'Not connected':'Finish setup to run', queue:'Waiting for a runner…', run:'Running…', cancel:'Cancelled'}[s.k];
+  const dot={none:'none',draft:'none',review:'none',unknown:'none',writing:'run',queue:'run',run:'run',only:'pass',cancel:''}[s.k];
+  if(t) return `<span class="c2-dot ${dot==null?s.k:dot}"></span><span>${t}</span>`;
+  return `<span class="c2-dot ${s.k}"></span><span>${RL[s.k]} · ${s.fresh?'just now':'18 min ago'}</span>`; }
+/* ---------- counts ---------- */
+const ALL=()=>UC.map(u=>u.id);
+const NOT=['none','writing','draft','review'];
+const cnt=()=>{ const a=ALL(); const k=id=>stateOf(id).k; return {all:a.length, none:a.filter(i=>NOT.includes(k(i))).length, tested:a.filter(i=>testsOf(i).length).length,
+  fail:a.filter(i=>k(i)==='fail').length, flaky:a.filter(i=>k(i)==='flaky').length, cant:a.filter(i=>['cant','quota'].includes(k(i))).length}; };
+const pass=id=>{ const k=stateOf(id).k, f=T.filter; if(T.q&&!uc(id).name.toLowerCase().includes(T.q.toLowerCase())) return false;
+  return f==='all'||(f==='none'&&NOT.includes(k))||(f==='fail'&&k==='fail')||(f==='flaky'&&k==='flaky')||(f==='cant'&&['cant','quota'].includes(k)); };
+const runnable=()=>ALL().filter(id=>{ const L=testsOf(id); return L.length&&L[0].repo!=='sr'&&rReady(L[0].repo)&&!['queue','run'].includes((T.run[id]||{}).s); });
+
+/* ---------- page ---------- */
+const DOTS=`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>`;
+function head(){ const run=repoIds().filter(rReady).length;
+  const sub=T.conn!=='on'?'':T.broken?'GitHub connection stopped working':`GitHub Actions · ${run} ${run===1?'repository':'repositories'}`;
+  return `<div class="pg-h"><div><h1>CI/CD</h1>${sub?`<p>${sub}</p>`:''}</div>${T.conn==='on'?`<div class="c2-menu"><button class="btn sm" data-c2="menu" aria-label="More">${DOTS}</button>${T.menu?`<div class="c2-pop"><button data-c2="testrepo">Add a test repository</button><button data-c2="access">Give access to more repositories</button><button class="d" data-c2="disc">Disconnect</button></div>`:''}</div>`:''}</div>`; }
+function empty(){ const c=cnt();
+  return `<div class="c2-empty"><h2>Run your tests from Syntroper</h2><p>See which use cases are tested and whether they work.</p>
+   <ol class="c2-3"><li><span>Connect GitHub</span></li><li><span>Approve one setup pull request per repository</span></li><li><span>Syntroper runs a first check</span></li></ol>
+   <div class="c2-row-a"><button class="btn primary" data-c2="connect">${I('github',16)}Connect GitHub</button><button class="c2-lnk" data-c2="other">We use another CI tool</button></div>
+   <p class="c2-hint">${c.tested} of ${c.all} use cases already have a test.</p></div>`; }
+function waiting(){ return `<div class="c2-empty"><h2>Waiting for a GitHub admin</h2><p>Sam K. needs to approve the install for medusajs.</p>
+   <div class="c2-row-a"><button class="btn" data-c2="remind">Send a reminder</button><button class="btn" data-c2="approve">Sam approves (demo)</button><button class="c2-lnk" data-c2="cancelreq">Cancel request</button></div></div>`; }
+function repoRow(r){ const R=REP[r], s=T.repos[r];
+  let st='', ac='';
+  if(s==='todo'){ st='<span class="st mute">Ready to add</span>'; ac=`<button class="btn sm" data-c2="file" data-a="${r}">See the file</button><button class="btn sm primary" data-c2="setpr" data-a="${r}">Open setup pull request</button>`; }
+  else if(s==='pr'){ st=`<span class="st warn"><span class="c2-dot cant"></span>Waiting for review · PR #${R.pr}</span>`; ac=`<button class="btn sm" data-c2="gh" data-a="Opens PR #${R.pr} on GitHub.">Review in GitHub</button><button class="btn sm" data-c2="merge" data-a="${r}">Mark as merged (demo)</button>`; }
+  else if(s==='closed'){ st=`<span class="st warn"><span class="c2-dot cant"></span>PR #${R.pr} was closed</span>`; ac=`<button class="btn sm primary" data-c2="setpr" data-a="${r}">Open it again</button>`; }
+  else if(s==='checking'){ st=`<span class="st"><span class="c2-bar"><i></i></span>Running a first check</span>`; }
+  else if(s==='ready'){ st=`<span class="st ok"><span class="c2-dot pass"></span>Ready</span>`; }
+  else if(s==='circle'){ st='<span class="st mute">Results only</span>'; ac='<button class="btn sm" data-c2="circle">Learn more</button>'; }
+  else if(s==='skip'){ st='<span class="st mute">Not set up</span>'; ac=`<button class="btn sm" data-c2="unskip" data-a="${r}">Set up</button>`; }
+  else if(s==='nocmd'){ st='<span class="st warn">Test command not found</span>'; ac=`<input id="c2cmd_${r}" placeholder="e.g. npm test" value="${X(T.cmd[r]||'')}"><button class="btn sm primary" data-c2="savecmd" data-a="${r}">Save</button>`; }
+  else if(s==='noaccess'){ st='<span class="st warn">No access</span>'; ac='<button class="btn sm" data-c2="access">Give access</button>'; }
+  else if(s==='removed'){ st='<span class="st warn"><span class="c2-dot cant"></span>Setup file was removed</span>'; ac=`<button class="btn sm primary" data-c2="setpr" data-a="${r}">Add it again</button>`; }
+  return `<div class="c2-rp"><span class="nm">${GH(r)}${R.type==='Test repository'?'<span class="tag out">Test repository</span>':''}</span><span class="fd">${X(R.desc)} · ${R.ci} · ${R.tests}</span>${st}<span class="ac">${ac}</span></div>`; }
+function setupBlock(){ const L=setupLeft(); if(!L.length) return '';
+  const need=repoIds().filter(r=>!['circle','skip'].includes(T.repos[r])); const done=need.filter(r=>T.repos[r]==='ready').length; const todo=repoIds().filter(r=>T.repos[r]==='todo').length;
+  return `<div class="c2-setup"><div class="hd"><span class="t">${L.every(r=>T.repos[r]==='removed')?'Setup needs attention':'Finish setup'}</span><small>${done} of ${need.length} ready</small>${todo>1?'<button class="btn sm primary" data-c2="setall">Set up all</button>':''}</div>${repoIds().map(repoRow).join('')}</div>`; }
+function summary(){ const c=cnt(); const last=T.runs[0]; const ready=anyReady();
+  return `<div class="c2-sum"><div><span class="n">${c.tested}<span> of ${c.all}</span></span><small>use cases have a test</small></div>
+   <div class="${ready?(c.fail?'bad':'ok'):''}"><span class="n">${ready?c.fail:'–'}</span><small>${c.fail===1?'use case fails':'use cases fail'}</small></div>
+   <div><span class="n sm">${ready?(last?RL[last.s]+' · '+last.when:'Passed · 18 min ago'):'Not run yet'}</span><small>last run</small></div>
+   <button class="c2-repc" data-c2="repos"><span class="n">${repoIds().length}</span><small>${I('github',13)}repositories${repoIds().filter(r=>T.repos[r]==='circle').length?' · '+repoIds().filter(r=>T.repos[r]==='circle').length+' results only':''}</small><span class="go">${I('chevron-right',16)}</span></button></div>`; }
+function attention(){ if(T.conn!=='on'||T.broken) return ''; const c=cnt(), A=[];
+  if(T.quota) A.push(['quota','GitHub Actions minutes are used up','<button class="btn sm" data-c2="gh" data-a="Opens GitHub billing for medusajs.">Open billing</button><button class="btn sm" data-c2="quotaok">Minutes added (demo)</button>']);
+  if(rReady('md')&&!T.secret) A.push(['cant','2 Payments tests can’t run: a GitHub secret is missing','<button class="btn sm" data-c2="secret">How to fix</button>']);
+  if(rReady('md')&&!T.fixed) A.push(['fail','Cancel Order fails','<button class="btn sm" data-c2="open" data-a="cancel-order">Open</button>']);
+  if(rReady('md')) A.push(['flaky','Capture Payment is flaky','<button class="btn sm" data-c2="open" data-a="capture-payment">Open</button>']);
+  if(c.none) A.push(['none',`${c.none} use case${c.none===1?' has':'s have'} no test`,'<button class="btn sm" data-c2="filter" data-a="none">Show</button>']);
+  const ul=UNLINKED.filter(t=>!T.linked[t[0]]).length;
+  if(ul) A.push(['none',`${ul} test${ul===1?' isn’t':'s aren’t'} linked to a use case`,'<button class="btn sm" data-c2="unlinked">Link</button>']);
+  if(!A.length) return '';
+  return `<div class="c2-sec">Needs attention</div><div class="c2-att">${A.map(([k,t,a])=>`<div class="c2-ai"><span class="c2-dot ${k}"></span><p>${t}</p>${a}</div>`).join('')}</div>`; }
+function rowAct(id){ const s=stateOf(id);
+  if(s.k==='none') return `<button class="btn sm" data-c2="write" data-a="${id}">Write a test</button>`;
+  if(s.k==='writing') return '<span class="tag acc">Writing</span>';
+  if(s.k==='draft') return `<button class="btn sm" data-c2="open" data-a="${id}">Review</button>`;
+  if(s.k==='review') return '<span class="tag acc">In review</span>';
+  if(s.k==='only') return '<span class="tag out">CircleCI</span>';
+  if(s.k==='queue'||s.k==='run') return `<button class="btn sm" data-c2="cancel" data-a="${id}">Cancel</button>`;
+  if(s.k==='fail') return `<button class="btn sm" data-c2="open" data-a="${id}">Fix</button>`;
+  if(s.k==='cant') return `<button class="btn sm" data-c2="secret">How to fix</button>`;
+  const can=rReady('md');
+  return `<button class="btn sm" data-c2="run" data-a="${id}" ${can?'':'disabled title="Finish setup to run"'}>${I('play',14)}Run</button>`; }
+const groupsAll=()=>{ const G=CTX.map(g=>({id:g.id,name:g.name})); if(UC.some(u=>!CTB[u.ctx])) G.push({id:'_none',name:'Not in a bounded context'}); return G; };
+const inG=(u,g)=>g.id==='_none'?!CTB[u.ctx]:u.ctx===g.id;
+function testsSec(){ const c=cnt(); const chip=(k,l,n)=>`<button class="c2-chip ${T.filter===k?'on':''}" data-c2="filter" data-a="${k}">${l}<span>${n}</span></button>`;
+  const groups=groupsAll().map(g=>[g, UC.filter(u=>inG(u,g)&&pass(u.id))]).filter(([g,L])=>L.length);
+  const allShut=groups.length&&groups.every(([g])=>T.shut[g.id]);
+  const gsum=L=>{ const f=L.filter(u=>stateOf(u.id).k==='fail').length, n=L.filter(u=>NOT.includes(stateOf(u.id).k)).length; return [f?`${f} failing`:'',n?`${n} without a test`:''].filter(Boolean).join(' · '); };
+  const body=groups.length?groups.map(([g,L])=>{ const sh=!!T.shut[g.id]&&!T.q;
+    return `<button class="c2-gh" data-c2="gtog" data-a="${g.id}" aria-expanded="${!sh}"><span class="chev">${I(sh?'chevron-right':'chevron-down',14)}</span><span class="t">${X(g.name)}</span><span class="c">${L.length}</span><span class="s">${gsum(L)}</span></button>`+(sh?'':L.map(u=>{ const n=testsOf(u.id).length;
+    return `<div class="c2-tr ${T.dr&&T.dr.t==='uc'&&T.dr.id===u.id?'on':''}" data-c2="open" data-a="${u.id}" role="button" tabindex="0"><span class="n">${X(u.name)}</span><span>${n?n+' test'+(n===1?'':'s'):'–'}</span><span class="r">${resLine(u.id)}</span><span class="a">${rowAct(u.id)}</span></div>`; }).join('')); }).join('')
+    :`<div class="c2-none">Nothing matches. <button class="c2-lnk" data-c2="fclear">Clear the filter</button></div>`;
+  const A=T.all; const R=runnable().length;
+  const allBar=A?`<div class="c2-allrun"><span class="c2-dot run"></span><span>Running ${A.n} use cases · ${A.done} done</span><span class="c2-bar dt"><i style="width:${Math.round(A.done/A.n*100)}%"></i></span><button class="btn sm" data-c2="cancelall">Cancel</button></div>`:'';
+  return `<div class="c2-sec">Tests<small>grouped by bounded context</small><span class="sp"></span><button class="btn sm" data-c2="gaps">${sIcon()}Find missing tests</button><button class="btn sm" data-c2="new">${I('plus',14)}New test</button><button class="btn sm primary" data-c2="runall" ${R&&!A?'':'disabled'} title="${rReady('md')?'Runs every test Syntroper can start':'Finish setup to run'}">${I('play',14)}Run all tests</button></div>${allBar}
+   <div class="c2-fl">${chip('all','All',c.all)}${chip('none','No test',c.none)}${chip('fail','Failing',c.fail)}${chip('flaky','Flaky',c.flaky)}${chip('cant','Can’t run',c.cant)}<input class="c2-q" id="c2q" placeholder="Search use cases" value="${X(T.q)}"><button class="c2-lnk" data-c2="gall">${allShut?'Expand all':'Collapse all'}</button></div><div class="c2-list">${body}</div>`; }
+const BASE_RUNS=()=>[
+ {s:'pass', t:'stripe 15.12.0 → 17.0.0', by:'Package update · Hamza M.', br:'syntroper/stripe-17.0.0', res:'33 of 34 passed', when:'today 14:02', dur:'6 min 40 s', items:[['checkout','pass'],['add-item','pass'],['capture-payment','flaky'],['refund-payment','cant'],['authorize-payment','cant'],['payment-session','pass']]},
+ {s:'fail', t:'order.placed 2.0', by:'Contract change · Amy N.', br:'syntroper/order-placed-2.0', res:'1 of 3 failed', when:'yesterday', dur:'3 min 5 s', items:[['checkout','pass'],['view-order','pass'],['cancel-order','fail']]},
+ {s:'fail', t:'First check · medusajs/medusa', by:'Setup · Syntroper', br:'main', res:'1 failed · 2 couldn’t run', when:'2 Dec', dur:'21 min', items:[['cancel-order','fail'],['refund-payment','cant'],['authorize-payment','cant'],['checkout','pass']]}];
+const allRuns=()=>T.runs.concat(BASE_RUNS());
+function runsSec(){ if(T.conn!=='on'||!anyReady()) return ''; const L=allRuns().slice(0,5);
+  return `<div class="c2-sec">Recent runs</div><div class="c2-list">${L.map((r,i)=>`<div class="c2-run" data-c2="runopen" data-a="${i}" role="button" tabindex="0"><span class="c2-dot ${r.s}"></span><span class="t">${X(r.t)}</span><span>${X(r.by)}</span><span>${X(r.res)}</span><span class="w">${X(r.when)}</span></div>`).join('')}</div>`; }
+function reposSec(){ if(T.conn!=='on'||setupLeft().length) return ''; const L=repoIds(); const rd=L.filter(rReady).length, only=L.filter(r=>T.repos[r]==='circle').length;
+  const stt=r=>{ const s=T.repos[r]; return s==='ready'?'<span class="c2-dot pass"></span> Ready':s==='circle'?'Results only':s==='skip'?'Not set up':s; };
+  return `<div class="c2-sec">Repositories<small>${rd} ready${only?` · ${only} results only`:''}</small><span class="sp"></span><button class="c2-lnk" data-c2="repoopen">${T.repoOpen?'Hide':'Show'}</button></div>
+   ${T.repoOpen?`<div class="c2-list"><table class="c2-rt"><thead><tr><th>Repository</th><th>What it is</th><th>CI</th><th>Setup</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${GH(r)}</td><td>${X(REP[r].desc)}</td><td>${REP[r].ci}</td><td>${stt(r)}</td><td class="ac">${T.repos[r]==='circle'?'<button class="btn sm" data-c2="circle">Learn more</button>':T.repos[r]==='skip'?`<button class="btn sm" data-c2="unskip" data-a="${r}">Set up</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+   <div class="c2-row-a" style="margin-top:10px"><button class="btn sm" data-c2="testrepo">${I('plus',14)}Add a test repository</button></div>`:''}`; }
+function pageHTML(){ if(T.conn==='off') return `<div class="pg c2pg">${head()}${empty()}</div>`; if(T.conn==='perm') return `<div class="pg c2pg">${head()}${waiting()}</div>`;
+  const ban=T.broken?`<div class="c2-ban bad"><p>GitHub connection stopped working. Nothing runs until you reconnect.</p><button class="btn primary sm" data-c2="reconnect">Reconnect</button></div>`:'';
+  return `<div class="pg c2pg">${head()}${ban}${setupBlock()}${summary()}${attention()}${testsSec()}${runsSec()}</div>`; }
+
+/* ---------- drawer: one use case ---------- */
+const RUN_MS=2600, Q_MS=900;
+const steps=(L,n)=>`<ol class="c2-steps">${L.map((t,i)=>`<li class="${i<n?'done':i===n?'now':''}"><i></i>${X(t)}${i===n?'…':''}</li>`).join('')}</ol>`;
+/* ---------- the test code, written from the scenarios (hand-written for Complete Checkout and Cancel Order) ---------- */
+const BAD='\u0000';
+function expectFor(c){ let m;
+  if((m=c.match(/(?:response is|error)\s*(\d{3})/i))) return `expect(res.status).toBe(${m[1]})`;
+  if((m=c.match(/total is €([\d.]+)/i))) return `expect(res.data.order.total).toBe(${Math.round(parseFloat(m[1])*100)})`;
+  if((m=c.match(/refund of €([\d.]+)/i))) return `expect(await refundTotal(order)).toBe(${Math.round(parseFloat(m[1])*100)})`;
+  if((m=c.match(/status is (\w+)/i))) return `expect(res.data.status).toBe("${m[1].toLowerCase()}")`;
+  if((m=c.match(/(\d+) T-shirt is reserved/i))) return `expect(await reservedQuantity(tshirt)).toBe(${m[1]})`;
+  if(/nothing is saved|no .* is created|nothing changes/i.test(c)) return `expect(await countRows()).toBe(before)`;
+  return `expect(result).toMatchObject(expected)   // ${c}`; }
+function itBlock(s,route,ind,badAt){ const P=' '.repeat(ind);
+  return [`${P}it("${s.t.replace(/"/g,'\\"')}", async () => {`, ...s.steps.map(x=>`${P}  // ${x}`), `${P}  const res = await api.post("${route}")`, '', ...s.checks.map((c,i)=>(i===badAt?BAD:'')+`${P}  ${expectFor(c)}`), `${P}})`].join('\n'); }
+function codeFor(id,f){ const route=(apiOfUc(id).split(' ')[1])||'/';
+  const bad=s=>{ const d=s.fail||s.bug; return d&&scRes(id,f,s)==='fail'?(s.fail?s.fail.at:s.checks.length-1):-1; };
+  if(f.repo==='sr') return `func TestCalculateRates(t *testing.T) {\n  rates, err := Calculate(Parcel{Weight: 1000, From: "DE-10115", To: "FR-75001"})\n  require.NoError(t, err)\n  require.NotEmpty(t, rates)\n  require.Equal(t, 490, rates.Find("standard").Amount)\n}`;
+  if(f.repo==='ns'||f.repo==='tr') return f.sc.map(s=>`test("${s.t}", async ({ page }) => {\n${s.steps.map(x=>'  // '+x).join('\n')}\n  await page.goto("/")\n  await page.getByRole("button", { name: "Add to bag" }).click()\n  await checkoutWithTestCard(page)\n\n${s.checks.map(c=>'  await expect(page.getByText(/'+c.replace(/[“”"]/g,'').split(' ').slice(0,2).join(' ')+'/)).toBeVisible()').join('\n')}\n})`).join('\n\n');
+  const edited=Object.keys(T.edit).some(k=>k.startsWith(id+'|'));
+  if(!edited&&f.code==='checkout'&&f.sc.length>=2&&f.sc[0].t.startsWith('Places')) { const extra=f.sc.slice(2).map(s=>'\n\n'+itBlock(s,route,2,bad(s))).join('');
+    return `describe("Complete Checkout", () => {\n  it("places an order when the shopper pays", async () => {\n    // 1. Set up: a cart with one item\n    const cart = await api.post("/store/carts", { region_id: "eu" })\n    await api.post(\`/store/carts/\${cart.id}/line-items\`, { variant_id: "shirt-m", quantity: 1 })\n\n    // 2. Do what the shopper does: add an address, pay, complete\n    await api.post(\`/store/carts/\${cart.id}\`, { shipping_address: testAddress })\n    await api.post("/store/payment-collections", { cart_id: cart.id })\n    const res = await api.post(\`/store/carts/\${cart.id}/complete\`)\n\n    // 3. Check the result\n    expect(res.status).toBe(200)\n    expect(res.data.order.total).toBe(2500)\n    expect(await reservedQuantity(tshirtM)).toBe(1)\n  })\n\n  it("refuses to complete the same cart twice", async () => {\n    const res = await api.post(\`/store/carts/\${completedCart.id}/complete\`)\n    expect(res.status).toBe(409)\n  })${extra}\n})`; }
+  if(!edited&&id==='cancel-order'&&f.sc[0]&&f.sc[0].fail){ const extra=f.sc.slice(2).map(s=>'\n\n'+itBlock(s,route,2,bad(s))).join('');
+    return `describe("Cancel Order", () => {\n  it("refunds the full amount when an order is canceled", async () => {\n    // Place an order for €49.00 and capture the payment\n    const order = await placeOrder({ total: 4900, capture: true })\n    // Cancel the order\n    const res = await api.post(\`/admin/orders/\${order.id}/cancel\`)\n\n    expect(res.data.order.status).toBe("canceled")\n${T.fixed?'':BAD}    expect(await refundTotal(order)).toBe(4900)\n  })\n\n  it("refuses to cancel a shipped order", async () => {\n    const order = await placeOrder({ total: 2500, ship: true })\n    const res = await api.post(\`/admin/orders/\${order.id}/cancel\`)\n\n    expect(res.status).toBe(400)\n    expect((await getOrder(order.id)).status).toBe("shipped")\n  })${extra}\n})`; }
+  return `describe("${f.name}", () => {\n${f.sc.map(s=>itBlock(s,route,2,bad(s))).join('\n\n')}\n})`; }
+/* code editor look: file tab, line numbers, colours, copy */
+const CODES={}; let codeN=0;
+const KW=new Set(['const','let','var','async','await','return','func','if','else','new','import','from','export','true','false','null','undefined','package']);
+const FNW=new Set(['describe','it','test','expect','require']);
+function hl(line){ const re=/(\/\/.*$)|(`(?:\\.|[^`])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_$][\w$]*)\b(\s*\()?/g; let out='', last=0, m;
+  while((m=re.exec(line))){ out+=X(line.slice(last,m.index)); last=re.lastIndex;
+    if(m[1]) out+=`<i class="tc">${X(m[1])}</i>`; else if(m[2]) out+=`<i class="ts">${X(m[2])}</i>`; else if(m[3]) out+=`<i class="tn">${X(m[3])}</i>`;
+    else if(m[4]){ const w=m[4]; out+=KW.has(w)?`<i class="tk">${X(w)}</i>`:FNW.has(w)?`<i class="tt">${X(w)}</i>`:m[5]?`<i class="tf">${X(w)}</i>`:/^[A-Z]/.test(w)?`<i class="ty">${X(w)}</i>`:X(w); if(m[5]) out+=X(m[5]); } }
+  return out+X(line.slice(last)); }
+const codeHTML=(t,file)=>{ const k='c'+(++codeN); const lines=t.split('\n'); CODES[k]=lines.map(l=>l.startsWith(BAD)?l.slice(1):l).join('\n');
+  const lang=/\.go$/.test(file||'')?'Go':'TypeScript';
+  return `<div class="c2-ed"><div class="c2-edh"><span class="tab">${I('file',13)}${X(file||'test.spec.ts')}</span><span class="lang">${lang}</span><button class="c2-cp" data-c2="copy" data-a="${k}" title="Copy code">${I('copy',14)}<span>Copy</span></button></div>
+   <pre class="c2-code">${lines.map((l,i)=>{ const bad=l.startsWith(BAD), raw=bad?l.slice(1):l; return `<span class="${bad?'bad':''}"><b class="ln">${i+1}</b><code>${hl(raw)||' '}</code></span>`; }).join('')}</pre></div>`; };
+const fileOf=(id,f)=>f.repo==='sr'?'calc_test.go':f.repo==='tr'?'checkout-guest.spec.ts':f.repo==='ns'?`${id}.spec.ts`:`${id}.spec.ts`;
+/* ---------- one scenario: its steps, then its checks with what the run said about each ---------- */
+const ICO={pass:'✓',fail:'✕',flaky:'↻',cant:'–',run:'',unknown:'',cancel:'–',quota:'–'};
+function scBody(id,f,fi,s,si,r){ const d=s.fail||s.bug; const at=r==='fail'&&d?(s.fail?s.fail.at:s.checks.length-1):-1;
+  const ck=(c,i)=>{ let k='wait', note='';
+    if(r==='pass'||r==='flaky') k='ok';
+    else if(r==='fail'){ k=i<at?'ok':i===at?'bad':'skip'; if(i===at) note=`Expected ${d.exp}, got ${d.got}`; else if(i>at) note='Not checked: the scenario stopped at the failed check'; }
+    else if(r==='cant'){ k='skip'; if(i===0) note='Didn’t run: missing secret STRIPE_WEBHOOK_SECRET'; }
+    else if(r==='run') k='run';
+    return `<li class="${k}"><span>${X(c)}${note?`<em>${X(note)}</em>`:''}</span></li>`; };
+  return `<div class="c2-sb"><p class="c2-lab">Steps</p><ol class="c2-plain">${s.steps.map(x=>`<li>${X(x)}</li>`).join('')}</ol>
+    <p class="c2-lab">Checks</p><ol class="c2-st">${s.checks.map(ck).join('')}</ol>
+    ${r==='flaky'?`<p class="c2-hint" style="margin-top:6px">${X(s.flaky)}</p>`:''}
+    <div class="ft">${f.repo==='sr'?'':`<button class="c2-lnk" data-c2="sced" data-a="${id}|${fi}|${si}">Edit scenario</button>`}<button class="c2-lnk" data-c2="tv" data-a="${id}|${fi}|c">See it in the code</button></div></div>`; }
+function testCards(id){ const L=testsOf(id), st=stateOf(id).k;
+  return `<h3>Tests<span>${L.length}</span></h3>`+L.map((f,fi)=>{ const v=T.tv[id+'|'+fi]||'s';
+    const n=f.sc.length, rs=f.sc.map(s=>['run','queue'].includes(st)?'run':st==='unknown'?'unknown':st==='cancel'?'cancel':st==='quota'?'quota':scRes(id,f,s)), p=rs.filter(x=>x==='pass'||x==='flaky').length;
+    const sum=['run','unknown','cancel','quota'].includes(rs[0])?`${n} scenario${n===1?'':'s'}`:`${p} of ${n} scenario${n===1?'':'s'} passed`;
+    return `<div class="c2-tc"><div class="h"><span class="t">${X(f.name)}</span>${f.nw?'<span class="tag acc">Written by Syntroper</span>':f.repo==='tr'?'<span class="tag out">Test repository</span>':''}
+       <span class="c2-seg"><button class="${v==='s'?'on':''}" data-c2="tv" data-a="${id}|${fi}|s">Scenarios</button><button class="${v==='c'?'on':''}" data-c2="tv" data-a="${id}|${fi}|c">Code</button></span></div>
+     <div class="w">${GH(f.repo)}<span>· ${X(f.k)} · ${sum}</span></div>
+     ${v==='c'?`${codeHTML(codeFor(id,f),fileOf(id,f))}<p class="c2-hint" style="margin-top:6px">Read-only. Developers change it in GitHub, or through Edit scenario.</p>`:
+       `<div class="c2-scl">${f.sc.map((s,si)=>{ const key=`${id}|${fi}|${si}`, open=!!T.sco[key], r=rs[si]; const d=s.fail||s.bug;
+         return `<div class="c2-sc ${open?'open':''}"><button class="c2-sch" data-c2="sco" data-a="${key}" aria-expanded="${open}"><span class="c2-si ${r}">${ICO[r]||''}</span><span class="t">${X(s.t)}${r==='fail'&&d?`<em>Expected ${X(d.exp)}, got ${X(d.got)}</em>`:r==='cant'?'<em>Didn’t run: a secret is missing</em>':r==='flaky'?'<em>Passed on retry</em>':''}</span><span class="chev">${I(open?'chevron-down':'chevron-right',14)}</span></button>${open?scBody(id,f,fi,s,si,r):''}</div>`; }).join('')}</div>`}
+     ${f.also?`<p class="c2-also">Also checks ${f.also.map(a=>X(uc(a).name)).join(', ')}</p>`:''}
+     <div class="ft"><button class="c2-lnk" data-c2="gh" data-a="Opens the test on GitHub.">Open in GitHub</button></div></div>`; }).join(''); }
+function resBlock(id){ const s=stateOf(id), fx=T.fix[id];
+  if(fx!=null&&fx!=='done'){ if(fx==='pr') return `<div class="c2-res run"><div class="h">Fix ready for review<small>PR #2491</small></div><p>The scenario passes with the fix.</p><div class="a"><button class="btn sm" data-c2="gh" data-a="Opens PR #2491 on GitHub.">Review in GitHub</button><button class="btn sm" data-c2="fixmerge" data-a="${id}">Mark as merged (demo)</button></div></div>`;
+    return `<div class="c2-res run"><div class="h">The agent is fixing it</div>${steps(['Read the failing scenario','Find the cause','Change the code','Run the test again','Open a pull request'],fx)}</div>`; }
+  const k=s.k; if(['none','writing','draft','review'].includes(k)) return '';
+  const A=allSc(id), n=A.length, p=A.filter(x=>x.r==='pass'||x.r==='flaky').length, F=testsOf(id).filter(f=>f.repo!=='sr').length;
+  const facts=a=>`<div class="c2-facts">${a.filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</div>`;
+  const when=s.fresh?'just now':'18 min ago', who=s.fresh?'Hamza M.':'Push to main';
+  if(k==='only') return `<div class="c2-res pass"><div class="h"><span class="c2-dot pass"></span>Passed in CircleCI<small>1 h ago</small></div>${facts(['Results only','Can’t be started from Syntroper'])}</div>`;
+  if(k==='unknown') return `<div class="c2-res"><div class="h"><span class="c2-dot none"></span>${T.conn!=='on'?'Not connected':'Not run yet'}</div>${T.conn!=='on'?'<div class="a"><button class="btn sm" data-c2="connect">Connect GitHub</button></div>':''}</div>`;
+  if(k==='queue'||k==='run'){ const r=T.run[id]; const f=k==='run'&&r.t1?Math.min(.95,(Date.now()-r.t1)/RUN_MS):0;
+    return `<div class="c2-res run"><div class="h"><span class="c2-dot run"></span>${k==='queue'?'Waiting for a GitHub runner':'Running in GitHub Actions'}<small>${k==='run'?`${n} scenarios · about 1 min left`:''}</small></div>${k==='run'?`<span class="c2-bar dt"><i style="width:${Math.round(f*100)}%"></i></span>`:''}<div class="a"><button class="btn sm" data-c2="cancel" data-a="${id}">Cancel</button><button class="btn sm" data-c2="gh" data-a="Opens the run in GitHub Actions.">View in GitHub</button></div></div>`; }
+  const base=[`${p} of ${n} scenarios passed`,`${F} test${F===1?'':'s'}`,'1 min 12 s','main',who];
+  if(k==='pass') return `<div class="c2-res pass"><div class="h"><span class="c2-dot pass"></span>Passed<small>${when}</small></div>${facts(base)}</div>`;
+  if(k==='fail'){ const bug=A.some(x=>x.r==='fail'&&x.s.bug);
+    return `<div class="c2-res fail"><div class="h"><span class="c2-dot fail"></span>Failed<small>${when}</small></div><p>${X(whyOf(id))}</p>${facts(base.concat([!s.fresh&&!bug?'Failing since before Syntroper':bug?'Known bug · INV-212':'']))}<div class="a">${bug?'<button class="btn sm" data-c2="gh" data-a="Opens task INV-212.">Open task</button>':`<button class="btn sm primary" data-c2="fix" data-a="${id}">Ask the agent to fix</button>`}<button class="btn sm" data-c2="gh" data-a="Opens the GitHub Actions log at the failing check.">View log</button><button class="btn sm" data-c2="run" data-a="${id}">Run again</button></div></div>`; }
+  if(k==='flaky') return `<div class="c2-res flaky"><div class="h"><span class="c2-dot flaky"></span>Flaky<small>${when}</small></div><p>${X(whyOf(id))}</p>${facts(base)}<div class="a"><button class="btn sm" data-c2="stable" data-a="${id}">Ask the agent to make it stable</button><button class="btn sm" data-c2="run" data-a="${id}">Run again</button></div></div>`;
+  if(k==='cant'){ const c=A.filter(x=>x.r==='cant').length; return `<div class="c2-res cant"><div class="h"><span class="c2-dot cant"></span>Couldn’t run<small>${when}</small></div><p>${c} scenario${c===1?'':'s'} didn’t run: missing secret STRIPE_WEBHOOK_SECRET. Not a failing test.</p>${facts([`${p} of ${n} scenarios passed`,`${c} didn’t run`,'main',who])}<div class="a"><button class="btn sm" data-c2="secret">How to fix</button><button class="btn sm" data-c2="secretok">Check again</button></div></div>`; }
+  if(k==='quota') return `<div class="c2-res quota"><div class="h"><span class="c2-dot quota"></span>Couldn’t start<small>just now</small></div><p>GitHub Actions minutes are used up. Nothing ran.</p><div class="a"><button class="btn sm" data-c2="gh" data-a="Opens GitHub billing for medusajs.">Open billing</button><button class="btn sm" data-c2="run" data-a="${id}">Try again</button></div></div>`;
+  if(k==='cancel') return `<div class="c2-res"><div class="h"><span class="c2-dot"></span>Cancelled<small>just now</small></div>${facts(['By Hamza M.','Nothing reported'])}<div class="a"><button class="btn sm" data-c2="run" data-a="${id}">Run again</button></div></div>`;
+  return ''; }
+function hist(id){ const L=allRuns().filter(r=>r.items.some(x=>x[0]===id)).slice(0,3); if(!L.length) return '';
+  return `<h3>Recent runs</h3><div class="c2-hist">${L.map(r=>{ const it=r.items.find(x=>x[0]===id); return `<div><span class="c2-dot ${it[1]}"></span><span>${RL[it[1]]}</span><span class="m">${X(r.t)}</span><span class="w">${X(r.when)}</span></div>`; }).join('')}</div>`; }
+/* ---------- add or edit a scenario: When and Then, the agent writes the code, a developer approves ---------- */
+function draftSc(id){ const w=T.w[id]; const sc=SC(cap(w.when.trim()),[cap(w.when.trim())],splitThen(w.then)); return sc; }
+function writer(id){ const u=uc(id), w=T.w[id], L=testsOf(id); const edit=w.si!=null; if(w.mode==='batch') return batchView(id);
+  const fileName=w.fi==='new'||!L[w.fi]?`New test · ${u.name}`:L[w.fi].name;
+  if(w.st==='form'){ const S=sugFor(id);
+    return {b:`<p class="t" style="margin-top:14px">${edit?'Edit the scenario':'Add a scenario'}</p>
+      ${L.length&&!edit?`<label class="c2-lab" for="c2wf">Test</label><select id="c2wf" class="c2-sel w" data-c2="wfile" data-a="${id}">${L.map((f,i)=>f.repo==='sr'?'':`<option value="${i}" ${w.fi===i?'selected':''}>${X(f.name)} · ${X(REP[f.repo].name)}</option>`).join('')}<option value="new" ${w.fi==='new'?'selected':''}>New test file</option></select>`:`<p class="c2-hint" style="margin:0 0 10px">${edit?X(fileName):`Creates a new end-to-end test in ${X(REP.md.name)}`}</p>`}
+      ${edit?'':`<p class="c2-lab">Suggestions</p><div class="c2-sugs">${S.map((x,i)=>`<button class="c2-sug" data-c2="sug" data-a="${id}|${i}"><span>${X(x[0])}</span><small>${X(x[1])}</small></button>`).join('')}</div>`}
+      <label class="c2-lab" for="c2when">When</label><input id="c2when" class="c2-in" data-c2w="when" data-a="${id}" placeholder="What happens, e.g. A refund is requested with no amount" value="${X(w.when)}">
+      <label class="c2-lab" for="c2then">Then</label><input id="c2then" class="c2-in" data-c2w="then" data-a="${id}" placeholder="What should happen, e.g. Error 400 “Amount is required”, no refund is created" value="${X(w.then)}">
+      <p class="c2-hint" style="margin-top:8px">Be specific: a status code, a message, an amount. Separate checks with commas.</p>`,
+     f:`<button class="btn primary" data-c2="wgo" data-a="${id}">${edit?'Update the scenario':'Write the scenario'}</button><button class="btn" data-c2="wcancel" data-a="${id}">Cancel</button>`}; }
+  if(w.st==='writing') return {b:`<div class="c2-res run" style="margin-top:14px"><div class="h">${edit?'Updating the scenario':'Writing the scenario'}</div>${steps(['Read the use case and its API contract','Find the code it calls','Write the scenario in '+fileName,'Run it in GitHub Actions'],w.step||0)}</div>`, f:''};
+  const sc=draftSc(id), route=(apiOfUc(id).split(' ')[1])||'/';
+  const pv=(res)=>`<div class="c2-tc" style="margin-top:12px"><div class="h"><span class="t">${X(fileName)}</span><span class="c2-seg"><button class="${w.v!=='c'?'on':''}" data-c2="wv" data-a="${id}|s">Scenario</button><button class="${w.v==='c'?'on':''}" data-c2="wv" data-a="${id}|c">Code</button></span></div><div class="w">${GH('md')}<span>· ${edit?'Changes 1 scenario':'Adds 1 scenario'}</span></div>
+     ${w.v==='c'?codeHTML(itBlock(sc,route,0,res==='fail'?sc.checks.length-1:-1),`${id}.spec.ts`):`<div class="c2-sc open"><div class="c2-sch"><span class="c2-si ${res}">${ICO[res]||''}</span><span class="t">${X(sc.t)}</span></div>${scBody(id,{repo:'md'},0,Object.assign({},sc,res==='fail'?{bug:{exp:lc1(sc.checks[sc.checks.length-1]),got:'500'}}:{}),0,res).replace(/<div class="ft">[\s\S]*<\/div><\/div>$/,'</div>')}</div>`}</div>`;
+  if(w.st==='preview') return {b:`<div class="c2-res pass" style="margin-top:14px"><div class="h"><span class="c2-dot pass"></span>The scenario passed</div><div class="c2-facts"><span>${sc.checks.length} of ${sc.checks.length} checks passed</span><span>48 s</span><span>syntroper/test-${id}</span></div></div>${pv('pass')}`,
+    f:`<button class="btn primary" data-c2="wpr" data-a="${id}">Open pull request</button><button class="btn" data-c2="wedit" data-a="${id}">Edit</button>`};
+  if(w.st==='found') return {b:`<div class="c2-res fail" style="margin-top:14px"><div class="h"><span class="c2-dot fail"></span>The scenario found a difference</div><p>Expected ${X(lc1(sc.checks[sc.checks.length-1]))}, got 500.</p></div>
+     <div class="c2-q2"><p>Is the app wrong, or the scenario?</p></div>
+     <div class="c2-opts"><button class="btn" data-c2="wbug" data-a="${id}">The app is wrong: create a task, keep the scenario</button><button class="btn" data-c2="wedit" data-a="${id}">The scenario is wrong: edit it</button></div>${pv('fail')}`, f:''};
+  if(w.st==='wcant') return {b:`<div class="c2-res cant" style="margin-top:14px"><div class="h"><span class="c2-dot cant"></span>Written, but it couldn’t run</div><p>Missing secret STRIPE_WEBHOOK_SECRET.</p><div class="a"><button class="btn sm" data-c2="secret">How to fix</button><button class="btn sm" data-c2="wgo" data-a="${id}">Run it again</button></div></div>${pv('cant')}`,
+    f:`<button class="btn" data-c2="wpr" data-a="${id}">Open pull request anyway</button>`};
+  if(w.st==='nocode') return {b:`<div class="c2-res cant" style="margin-top:14px"><div class="h"><span class="c2-dot cant"></span>Couldn’t write the scenario</div><p>No API route or workflow found for this use case, so the agent doesn’t know what to call.</p><div class="a"><button class="btn sm" data-c2="wretry" data-a="${id}">Add more detail and try again</button><button class="btn sm" data-c2="gh" data-a="Creates a task for the ${X(cn(u.ctx))} team.">Ask a developer</button></div></div>`, f:''};
+  if(w.st==='pr') return {b:`<div class="c2-res run" style="margin-top:14px"><div class="h">In review<small>PR #${prOf(id)}</small></div><p>${w.bug?'Task INV-212 created. The scenario is kept as a known bug.':'A developer reviews the code in GitHub.'}</p><div class="a"><button class="btn sm" data-c2="gh" data-a="Opens PR #${prOf(id)} on GitHub.">Review in GitHub</button><button class="btn sm" data-c2="wmerge" data-a="${id}">Mark as merged (demo)</button></div></div>${pv(w.bug?'fail':'pass')}`, f:''};
+  return {b:'',f:''}; }
+/* ---------- Add tests: Syntroper proposes the missing scenarios, you pick or ask for more, the agent writes them in one batch ---------- */
+const MISS={
+ 'apply-promo':[['Shopper applies a valid code','The cart total drops by the discount','Main flow'],['Shopper applies an expired code','Error 400 “Code expired”, total unchanged','API contract · 400'],['Shopper applies the same code twice','The discount is applied once','Alternate flow 2'],['Shopper applies a code for another region','Error 400 “Code not valid in this region”','Code · promotion.ts:88']],
+ 'release-reservation':[['A reservation is released','The stock is available again','Main flow'],['The same reservation is released twice','Error 404 “Not found”','API contract · 404']],
+ 'addresses':[['Customer adds an address','It is saved on their account','Main flow'],['Customer deletes an address','It is no longer on their account','Alternate flow 1'],['Customer adds an address with no postcode','Error 400 “Postal code is required”','API contract · 400']],
+ 'provider-webhook':[['Stripe sends “payment succeeded”','The payment is marked Captured','Main flow'],['A webhook has a wrong signature','Error 401, nothing changes','Code · webhooks.ts:31']],
+ 'create-exchange':[['Customer exchanges an item for another size','A return and a new order line are created','Main flow']],
+ 'refund-payment':[['A refund is requested with no amount','Error 400 “Amount is required”, no refund is created','API contract · 400'],['The same refund is sent twice','Only one refund is created','Alternate flow 1']],
+ 'checkout':[['Shopper pays with an expired card','Error 402, no order is created','API contract · 402'],['An item runs out of stock before paying','Error 409, no order is created','Alternate flow 3']],
+ 'cancel-order':[['An order is canceled twice','Error 409, only one refund is created','API contract · 409']]};
+const missFor=id=>{ const have=new Set(testsOf(id).flatMap(f=>f.sc.map(s=>s.t.toLowerCase())));
+  const L=MISS[id]||[[`${uc(id).name} with a missing required field`,'Error 400, nothing is saved','API contract · 400'],[`${uc(id).name} by someone who isn’t signed in`,'Error 401, nothing is saved','API contract · 401']];
+  return L.filter(x=>!have.has(x[0].toLowerCase())); };
+let itemN=0;
+function startPick(id){ const L=testsOf(id); const fi=L.findIndex(f=>f.repo!=='sr');
+  T.dr={t:'uc',id}; T.w[id]={mode:'batch', st:'pick', fi:fi>=0?fi:'new', items:missFor(id).map(([when,then,src])=>({k:++itemN, when, then, src, on:true})), chat:'', think:false, msg:''}; }
+/* turn a message or pasted acceptance criteria into draft scenarios */
+function draftsFrom(text){ return String(text||'').split(/\n|;|•|(?:^|\s)-\s/).map(x=>x.trim().replace(/^[\d.)\s]+/,'')).filter(x=>x.length>3).map(line=>{
+  let when=line, then='';
+  const m=line.match(/^(.*?)\s*(?:→|->|=>|\bthen\b|\bshould\b|\bexpect(?:s)?\b)\s*(.+)$/i);
+  if(m){ when=m[1]; then=m[2]; }
+  else if(/can[’']?t|cannot|not be able|isn[’']?t allowed|is rejected|must not|never/i.test(line)){ when=line.replace(/\b(?:can[’']?t|cannot|must not|should not) be\b/i,'is').replace(/\b(can[’']?t|cannot|must not|never)\b/i,'tries to').replace(/\s+/g,' '); then='It is rejected with an error, nothing changes'; }
+  else then='It succeeds and the change is saved';
+  return {k:++itemN, when:cap(when.replace(/^(when|if)\s+/i,'').trim()), then:cap(then.trim()), src:'From your message', on:true}; }); }
+const resOfItem=(id,it)=>id==='release-reservation'&&/twice/i.test(it.when)?'found':id==='provider-webhook'&&!T.secret?'cant':id==='create-exchange'&&!it.more?'nocode':'pass';
+function itemCard(id,it,mode){ const w=T.w[id];
+  if(mode==='pick'){ const ed=!!it.ed;
+    return `<div class="c2-pk ${it.on?'':'off'}"><label class="c2-pkh"><input type="checkbox" data-c2="pk" data-a="${id}|${it.k}" ${it.on?'checked':''}><span class="t"><span>${X(it.when)}</span><small>→ ${X(it.then)}</small></span></label>
+      <div class="c2-pkf"><span class="src">${X(it.src)}</span><button class="c2-lnk" data-c2="pked" data-a="${id}|${it.k}">${ed?'Done':'Edit'}</button>${it.src==='From your message'?`<button class="c2-lnk" data-c2="pkdel" data-a="${id}|${it.k}">Remove</button>`:''}</div>
+      ${ed?`<div class="c2-pke"><label class="c2-lab">When</label><input class="c2-in" data-c2w="when" data-a="${id}|${it.k}" value="${X(it.when)}"><label class="c2-lab">Then</label><input class="c2-in" data-c2w="then" data-a="${id}|${it.k}" value="${X(it.then)}"><p class="c2-hint" style="margin-top:6px">Separate checks with commas.</p></div>`:''}</div>`; }
+  /* review: one scenario with its result, plain view or code */
+  const r=it.res, sc=SC(cap(it.when),[cap(it.when)],splitThen(it.then)); const open=!!it.open, v=it.v||'s';
+  const tag={pass:'Passed',found:'Found a difference',cant:'Couldn’t run',nocode:'Couldn’t write'}[r];
+  const icon={pass:'pass',found:'fail',cant:'cant',nocode:'cant'}[r];
+  const note=r==='found'?`Expected ${X(lc1(sc.checks[sc.checks.length-1]))}, got 500`:r==='cant'?'Missing secret STRIPE_WEBHOOK_SECRET':r==='nocode'?'No API route or workflow found for this use case':'';
+  const route=(apiOfUc(id).split(' ')[1])||'/';
+  return `<div class="c2-sc ${open?'open':''} c2-rv"><button class="c2-sch" data-c2="rvo" data-a="${id}|${it.k}"><span class="c2-si ${it.bug?'fail':icon}">${ICO[it.bug?'fail':icon]||''}</span><span class="t">${X(sc.t)}<em class="${r==='pass'?'ok':''}">${it.bug?'Kept as a known bug · INV-212':r==='pass'?`${sc.checks.length} of ${sc.checks.length} checks passed`:note}</em></span><span class="chev">${I(open?'chevron-down':'chevron-right',14)}</span></button>
+    ${open?`<div class="c2-sb"><span class="c2-seg" style="margin:6px 0 4px"><button class="${v==='s'?'on':''}" data-c2="rvv" data-a="${id}|${it.k}|s">Scenario</button><button class="${v==='c'?'on':''}" data-c2="rvv" data-a="${id}|${it.k}|c">Code</button></span>
+      ${v==='c'?codeHTML(itBlock(sc,route,0,r==='found'?sc.checks.length-1:-1),`${id}.spec.ts`):`${scBody(id,{repo:'md'},0,Object.assign({},sc,r==='found'?{bug:{exp:lc1(sc.checks[sc.checks.length-1]),got:'500'}}:{}),0,r==='found'?'fail':r==='pass'?'pass':'cant').replace(/<div class="ft">[\s\S]*<\/div><\/div>$/,'</div>')}`}
+      ${r==='found'&&!it.bug?`<div class="c2-q2"><p>Is the app wrong, or the scenario?</p></div><div class="c2-opts"><button class="btn" data-c2="bbug" data-a="${id}|${it.k}">The app is wrong: create a task, keep the scenario</button><button class="btn" data-c2="bwrong" data-a="${id}|${it.k}">The scenario is wrong: edit it</button></div>`:''}
+      ${r==='cant'?`<div class="c2-opts"><button class="btn" data-c2="secret">How to fix the secret</button></div>`:''}
+      ${r==='nocode'?`<div class="c2-opts"><button class="btn" data-c2="bwrong" data-a="${id}|${it.k}">Add more detail and try again</button></div>`:''}
+      <div class="ft"><button class="c2-lnk" data-c2="bdrop" data-a="${id}|${it.k}">Leave it out of the pull request</button></div></div>`:''}</div>`; }
+function batchView(id){ const u=uc(id), w=T.w[id], L=testsOf(id);
+  const fileName=w.fi==='new'||!L[w.fi]?`New test · ${u.name}`:L[w.fi].name; const on=w.items.filter(x=>x.on);
+  if(w.st==='pick') return {b:`<p class="t" style="margin-top:14px">${w.items.some(x=>x.src!=='From your message')?(L.length?'These aren’t tested yet. Syntroper found them in the use case, its API contract and the code.':'Nothing tests this use case yet. Syntroper found these in the use case, its API contract and the code.'):'Syntroper found nothing else untested here. Describe what to add.'}</p>
+     <div class="c2-pks">${w.items.map(it=>itemCard(id,it,'pick')).join('')}</div>
+     <div class="c2-ask">${w.msg?`<p class="c2-aim">${sIcon()}<span>${X(w.msg)}</span></p>`:''}
+      <div class="c2-askb"><textarea id="c2chat" rows="2" placeholder="Describe another scenario, or paste acceptance criteria. For example: a promo code can’t be used after checkout">${X(w.chat)}</textarea><button class="btn sm primary" data-c2="ask" data-a="${id}" ${w.think?'disabled':''}>${w.think?'Thinking…':'Add'}</button></div>
+      <p class="c2-hint">Paste from Jira, ChatGPT or Claude. One scenario per line.</p></div>
+     ${L.length?`<label class="c2-lab" for="c2wf">Add them to</label><select id="c2wf" class="c2-sel w" data-c2="wfile" data-a="${id}">${L.map((f,i)=>f.repo==='sr'?'':`<option value="${i}" ${w.fi===i?'selected':''}>${X(f.name)} · ${X(REP[f.repo].name)}</option>`).join('')}<option value="new" ${w.fi==='new'?'selected':''}>A new test file</option></select>`:`<p class="c2-hint" style="margin-top:12px">Creates a new end-to-end test in ${X(REP.md.name)}.</p>`}`,
+    f:`<button class="btn primary" data-c2="bgo" data-a="${id}" ${on.length?'':'disabled'}>Write ${on.length} scenario${on.length===1?'':'s'}</button><button class="btn" data-c2="wcancel" data-a="${id}">Cancel</button>`};
+  if(w.st==='gen'){ const n=on.length, d=Math.min(n,w.step||0);
+    return {b:`<div class="c2-res run" style="margin-top:14px"><div class="h">Writing ${n} scenario${n===1?'':'s'}<small>${d} of ${n}</small></div><span class="c2-bar dt"><i style="width:${Math.round(d/n*100)}%"></i></span><p>The agent reads the use case and its API contract, writes each scenario in ${X(fileName)}, then runs it in GitHub Actions on syntroper/test-${id}.</p></div>
+      <div class="c2-pks">${on.map((it,i)=>`<div class="c2-gl ${i<d?'done':i===d?'now':''}"><i></i><span>${X(it.when)}</span></div>`).join('')}</div>`, f:''}; }
+  if(w.st==='review'){ const R=on.filter(x=>!x.drop); const ok=R.filter(x=>x.res==='pass'||x.bug).length, open=R.filter(x=>x.res==='found'&&!x.bug).length;
+    const cnt=k=>R.filter(x=>x.res===k&&!x.bug).length;
+    return {b:`<div class="c2-res ${open?'fail':cnt('cant')||cnt('nocode')?'cant':'pass'}" style="margin-top:14px"><div class="h">${ok} of ${R.length} ready for the pull request</div><div class="c2-facts">${[cnt('pass')?`${cnt('pass')} passed`:'',R.filter(x=>x.bug).length?`${R.filter(x=>x.bug).length} known bug`:'',open?`${open} found a difference`:'',cnt('cant')?`${cnt('cant')} couldn’t run`:'',cnt('nocode')?`${cnt('nocode')} couldn’t be written`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}<span>${X(fileName)}</span></div></div>
+      <h3>Scenarios<span>${R.length}</span></h3><div class="c2-scl c2-rvl">${R.map(it=>itemCard(id,it,'review')).join('')}</div>`,
+     f:`<button class="btn primary" data-c2="bpr" data-a="${id}" ${ok&&!open?'':'disabled'} title="${open?'Decide on the scenarios that found a difference first':''}">Open pull request with ${ok} scenario${ok===1?'':'s'}</button><button class="btn" data-c2="bback" data-a="${id}">Back</button>`}; }
+  if(w.st==='prb'){ const R=on.filter(x=>!x.drop&&(x.res==='pass'||x.bug));
+    return {b:`<div class="c2-res run" style="margin-top:14px"><div class="h">In review<small>PR #${prOf(id)}</small></div><p>Adds ${R.length} scenario${R.length===1?'':'s'} to ${X(fileName)}. A developer reviews the code in GitHub.</p><div class="a"><button class="btn sm" data-c2="gh" data-a="Opens PR #${prOf(id)} on GitHub.">Review in GitHub</button><button class="btn sm" data-c2="bmerge" data-a="${id}">Mark as merged (demo)</button></div></div>
+      <h3>Scenarios<span>${R.length}</span></h3><div class="c2-scl c2-rvl">${R.map(it=>itemCard(id,it,'review')).join('')}</div>`, f:''}; }
+  return {b:'',f:''}; }
+const sIcon=()=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#b3a6ff" d="M10 2.5l1.9 5.1 5.1 1.9-5.1 1.9L10 16.5l-1.9-5.1L3 9.5l5.1-1.9zM18 13l.95 2.55L21.5 16.5l-2.55.95L18 20l-.95-2.55L14.5 16.5l2.55-.95z"/></svg>`;
+function startBatch(id){ const w=T.w[id]; const on=w.items.filter(x=>x.on); clearTimeout(tm['b'+id]); w.st='gen'; w.step=0; paint();
+  const t=()=>{ const w=T.w[id]; if(!w||w.st!=='gen') return; if(w.step>=on.length){ on.forEach(it=>{ it.res=resOfItem(id,it); it.drop=false; it.bug=false; it.open=it.res!=='pass'; }); w.st='review'; paint(); return; } w.step++; paint(); tm['b'+id]=setTimeout(t,650); };
+  tm['b'+id]=setTimeout(t,650); }
+/* across the whole page: every use case with scenarios nothing tests */
+function gapsList(){ return ALL().map(id=>({id, n:missFor(id).length, none:!testsOf(id).length})).filter(x=>x.n&&(x.none||MISS[x.id])); }
+
+function ucDrawer(id){ const u=uc(id), L=testsOf(id), w=T.w[id];
+  const chipK=stateOf(id).k; const chip=`<span class="tag ${chipK==='pass'?'ok':chipK==='fail'?'bad':['flaky','cant','quota'].includes(chipK)?'warn':'out'}">${RL[chipK]}</span>`;
+  const h=`<div class="dh"><div class="tx"><h2>${X(u.name)}</h2><p>${X(cn(u.ctx))}</p></div>${w&&L.length?'':chip}<button class="c2-x" data-c2="close" aria-label="Close">${I('x',18)}</button></div>`;
+  if(w){ const W=writer(id); return h+`<div class="db">${W.b}</div>${W.f?`<div class="df">${W.f}</div>`:''}`; }
+  if(!L.length) return h+`<div class="db"><p class="t" style="margin-top:14px">Nothing tests this use case yet.</p></div><div class="df"><button class="btn primary" data-c2="write" data-a="${id}">Write a test</button></div>`;
+  const can=rReady(L[0].repo)&&!['queue','run'].includes(chipK);
+  return h+`<div class="db">${resBlock(id)}${testCards(id)}${hist(id)}</div><div class="df">${L[0].repo==='sr'?'<p class="c2-hint" style="margin:0">Runs in CircleCI. Can’t be started from here.</p>':`<button class="btn primary" data-c2="run" data-a="${id}" ${can?'':'disabled'}>${I('play',15)}Run tests</button><button class="btn" data-c2="addsc" data-a="${id}">${I('plus',14)}Add a scenario</button>`}</div>`; }
+function runDrawer(i){ const r=allRuns()[+i]; if(!r) return '';
+  return `<div class="dh"><div class="tx"><h2>${X(r.t)}</h2><p>${X(r.by)}</p></div><button class="c2-x" data-c2="close" aria-label="Close">${I('x',18)}</button></div><div class="db">
+   <div class="c2-res ${r.s}"><div class="h"><span class="c2-dot ${r.s}"></span>${X(r.res)}<small>${X(r.when)}</small></div><div class="c2-facts"><span>GitHub Actions</span><span>${X(r.br)}</span><span>${X(r.dur)}</span></div></div>
+   <h3>Use cases<span>${r.items.length}</span></h3><div class="c2-hist">${r.items.map(([id,s])=>`<div style="cursor:pointer" data-c2="open" data-a="${id}"><span class="c2-dot ${s}"></span><span>${X(uc(id).name)}</span><span class="w">${RL[s]}</span></div>`).join('')}</div></div>
+   <div class="df"><button class="btn" data-c2="gh" data-a="Opens the run in GitHub Actions.">View in GitHub</button></div>`; }
+function infoDrawer(t){ const x=`<button class="c2-x" data-c2="close" aria-label="Close">${I('x',18)}</button>`;
+  if(t==='file') return `<div class="dh"><div class="tx"><h2>syntroper-tests.yml</h2><p>The one file Syntroper adds</p></div>${x}</div><div class="db"><p class="t" style="margin-top:14px">It runs only when Syntroper starts it. Your other workflows don’t change.</p><pre class="c2-code">name: Syntroper · selected tests
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        required: true
+jobs:
+  selected:
+    runs-on: ubuntu-latest
+    services:
+      postgres: { image: postgres:16 }
+      redis:    { image: redis:7 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: yarn install --frozen-lockfile
+      - run: yarn jest \${{ inputs.tests }}</pre></div>`;
+  if(t==='secret') return `<div class="dh"><div class="tx"><h2>Add a GitHub secret</h2><p>STRIPE_WEBHOOK_SECRET · medusajs/medusa</p></div>${x}</div><div class="db">
+   <ol class="c2-3" style="margin-top:14px"><li><span>Open the repository settings in GitHub, then Secrets</span></li><li><span>Add STRIPE_WEBHOOK_SECRET</span></li><li><span>Paste the signing secret from Stripe</span></li><li><span>Come back and check again</span></li></ol><p class="c2-hint" style="margin-top:12px">Syntroper never sees the secret.</p></div>
+   <div class="df"><button class="btn" data-c2="gh" data-a="Opens the secrets settings of medusajs/medusa.">Open GitHub</button><button class="btn primary" data-c2="secretok">Check again</button></div>`;
+  if(t==='circle') return `<div class="dh"><div class="tx"><h2>Results only</h2><p>${GH('sr')}</p></div>${x}</div><div class="db"><p class="t" style="margin-top:14px">${X(REP.sr.desc)}. Its tests run in CircleCI.</p><p class="t">Syntroper shows their results but can’t start them yet.</p></div><div class="df"><button class="btn" data-c2="notify">Tell me when it’s supported</button></div>`;
+  if(t==='other') return `<div class="dh"><div class="tx"><h2>Another CI tool</h2><p>CircleCI · GitLab CI · Jenkins · Buildkite</p></div>${x}</div><div class="db"><p class="t" style="margin-top:14px">Syntroper can show their results.</p><p class="t">It can’t start tests there yet.</p></div><div class="df"><button class="btn primary" data-c2="resonly">Use results only</button><button class="btn" data-c2="notify">Tell me when it’s supported</button></div>`;
+  if(t==='unlinked') return `<div class="dh"><div class="tx"><h2>Tests without a use case</h2><p>Pick the use case each one tests</p></div>${x}</div><div class="db">${UNLINKED.map(([f,n,r])=>`<div class="c2-tc" style="margin-top:12px"><div class="h"><span class="t">${X(n)}</span></div><div class="w">${GH(r)}</div>${T.linked[f]?`<p class="c2-hint" style="margin:0">${T.linked[f]==='-'?'Not about a use case':'Linked to '+X(uc(T.linked[f]).name)}</p>`:`<div class="c2-row-a"><select class="c2-sel" data-c2s="${X(f)}"><option value="">Pick a use case…</option>${UC.map(u=>`<option value="${u.id}">${X(u.name)}</option>`).join('')}</select><button class="c2-lnk" data-c2="nolink" data-a="${X(f)}">Not about a use case</button></div>`}</div>`).join('')}</div>`;
+  if(t==='repos'){ const st=r=>{ const s=T.repos[r]; return s==='ready'?'<span class="tag ok">Runs tests</span>':s==='circle'?'<span class="tag out">Results only</span>':s==='skip'?'<span class="tag out">Not set up</span>':s==='pr'?'<span class="tag warn">Setup in review</span>':s==='checking'?'<span class="tag acc">Checking</span>':'<span class="tag warn">Needs setup</span>'; };
+    const cnt=r=>ALL().filter(id=>testsOf(id).some(t=>t.repo===r)).length;
+    return `<div class="dh"><div class="tx"><h2>Repositories</h2><p>${repoIds().length} in this CI/CD</p></div>${x}</div><div class="db">${repoIds().map(r=>`<div class="c2-tc" style="margin-top:12px"><div class="h">${GH(r)}${st(r)}</div><div class="w">${X(REP[r].desc)} · ${REP[r].ci} · ${REP[r].tests} · ${cnt(r)} use case${cnt(r)===1?'':'s'}</div>
+      <div class="ft"><button class="c2-lnk" data-c2="ropen" data-a="${r}">Open repository</button>${T.repos[r]==='ready'?`<button class="c2-lnk" data-c2="rcheck" data-a="${r}">Run first check again</button><button class="c2-lnk" data-c2="rstop" data-a="${r}">Stop running tests here</button>`:T.repos[r]==='skip'?`<button class="c2-lnk" data-c2="unskip" data-a="${r}">Set up</button>`:T.repos[r]==='circle'?'<button class="c2-lnk" data-c2="circle">Why results only</button>':''}</div></div>`).join('')}</div>
+      <div class="df"><button class="btn" data-c2="testrepo">${I('plus',14)}Add a test repository</button><button class="btn" data-c2="access">Give access to more</button></div>`; }
+  if(t==='gaps'){ const G=gapsList(), g=T.gap; const sel=G.filter(x=>T.gsel[x.id]); const n=sel.reduce((a,x)=>a+x.n,0);
+    if(g&&g.st==='gen') return `<div class="dh"><div class="tx"><h2>Find missing tests</h2><p>Writing ${n} scenarios</p></div>${x}</div><div class="db"><div class="c2-res run" style="margin-top:14px"><div class="h">Writing and running<small>${g.step} of ${g.ids.length} use cases</small></div><span class="c2-bar dt"><i style="width:${Math.round(g.step/g.ids.length*100)}%"></i></span></div><div class="c2-pks">${g.ids.map((id,i)=>`<div class="c2-gl ${i<g.step?'done':i===g.step?'now':''}"><i></i><span>${X(uc(id).name)}</span></div>`).join('')}</div></div>`;
+    if(g&&(g.st==='done'||g.st==='pr')){ const P=g.res.reduce((a,r)=>a+r.pass,0), O=g.res.filter(r=>r.other);
+      return `<div class="dh"><div class="tx"><h2>Find missing tests</h2><p>${P} scenarios ready for one pull request</p></div>${x}</div><div class="db">
+       ${g.st==='pr'?`<div class="c2-res run" style="margin-top:14px"><div class="h">In review<small>PR #2496</small></div><p>Adds ${P} scenarios across ${g.res.filter(r=>r.pass).length} use cases.</p><div class="a"><button class="btn sm" data-c2="gh" data-a="Opens PR #2496 on GitHub.">Review in GitHub</button><button class="btn sm" data-c2="gapmerge">Mark as merged (demo)</button></div></div>`:''}
+       <h3>Use cases<span>${g.res.length}</span></h3><div class="c2-hist">${g.res.map(r=>`<div><span class="c2-dot ${r.other?'cant':'pass'}"></span><span>${X(uc(r.id).name)}</span><span class="m">${r.pass} passed${r.other?` · ${r.other} need${r.other===1?'s':''} you`:''}</span>${r.other?`<button class="c2-lnk" data-c2="gapopen" data-a="${r.id}" style="margin-left:auto">Review</button>`:'<span class="w">Ready</span>'}</div>`).join('')}</div>
+       ${O.length?'<p class="c2-hint" style="margin-top:10px">Scenarios that found a difference or couldn’t run stay out of the pull request until you decide.</p>':''}</div>
+       ${g.st==='done'?`<div class="df"><button class="btn primary" data-c2="gappr" ${P?'':'disabled'}>Open one pull request with ${P} scenarios</button></div>`:''}`; }
+    return `<div class="dh"><div class="tx"><h2>Find missing tests</h2><p>Scenarios nothing tests yet, from the use cases, API contracts and code</p></div>${x}</div><div class="db"><div class="c2-pks" style="margin-top:14px">${G.map(gx=>`<label class="c2-npr ${T.gsel[gx.id]?'on':''}"><input type="checkbox" data-c2="gk" data-a="${gx.id}" ${T.gsel[gx.id]?'checked':''}><span>${X(uc(gx.id).name)}<small style="display:block;margin:0">${X(cn(uc(gx.id).ctx))}${gx.none?' · no test yet':''}</small></span><small>${gx.n} missing</small><button class="c2-lnk" data-c2="gapopen" data-a="${gx.id}">Review</button></label>`).join('')||'<p class="c2-hint">Nothing missing.</p>'}</div></div>
+     <div class="df"><button class="btn primary" data-c2="gapgo" ${n?'':'disabled'}>Write ${n} scenarios for ${sel.length} use case${sel.length===1?'':'s'}</button></div>`; }
+  if(t==='new') return `<div class="dh"><div class="tx"><h2>New test</h2><p>Pick the use case it tests</p></div>${x}</div><div class="db"><div style="margin-top:14px">${groupsAll().map(g=>{ const L=UC.filter(u=>inG(u,g)); return L.length?`<div class="c2-np"><div class="g">${X(g.name)}</div>${L.map(u=>{ const n=testsOf(u.id).length; return `<label class="c2-npr ${T.newPick===u.id?'on':''}"><input type="radio" name="c2np" data-c2="npick" data-a="${u.id}" ${T.newPick===u.id?'checked':''}><span>${X(u.name)}</span><small>${n?n+' test'+(n===1?'':'s'):'No test'}</small></label>`; }).join('')}</div>`:''; }).join('')}</div></div><div class="df"><button class="btn primary" data-c2="newgo" ${T.newPick?'':'disabled'}>Continue</button><button class="btn" data-c2="close">Cancel</button></div>`;
+  return ''; }
+/* ---------- modals ---------- */
+function modalHTML(){ const m=T.m; if(!m) return ''; const x=`<button class="c2-x" data-c2="mclose" aria-label="Close">${I('x',18)}</button>`;
+  if(m==='connect') return `<div class="dl"><div class="dh">${I('github',18)}Install Syntroper on GitHub<span class="sp"></span>${x}</div><div class="db"><p>Pick the repositories Syntroper can use.</p>
+    ${['md','ns','sr'].map(r=>`<label class="ck"><input type="checkbox" data-c2="pick" data-a="${r}" ${T.pick[r]?'checked':''}>${GH(r)}<small>${X(REP[r].desc)}</small></label>`).join('')}
+    <p class="c2-hint">Syntroper can read code, start test runs and open pull requests. It never pushes to main.</p></div>
+    <div class="df"><button class="c2-lnk" data-c2="admin" style="margin-right:auto">I’m not a GitHub admin</button><button class="btn" data-c2="mclose">Cancel</button><button class="btn primary" data-c2="install">Install</button></div></div>`;
+  if(m==='disc') return `<div class="dl"><div class="dh">Disconnect GitHub?<span class="sp"></span>${x}</div><div class="db"><p>Runs stop. Results stay.</p><label class="ln"><input type="checkbox" id="c2rm" checked>Also remove syntroper-tests.yml</label></div><div class="df"><button class="btn" data-c2="mclose">Cancel</button><button class="btn primary" data-c2="discok" style="background:#c9372c">Disconnect</button></div></div>`;
+  if(m==='testrepo') return `<div class="dl"><div class="dh">Add a test repository<span class="sp"></span>${x}</div><div class="db"><p>For tests kept in their own repository.</p><select id="c2tr"><option>acme/shop-e2e-tests</option><option>acme/load-tests</option></select><p>It tests</p><select><option>Commerce platform</option></select></div><div class="df"><button class="btn" data-c2="mclose">Cancel</button><button class="btn primary" data-c2="trok">Add</button></div></div>`;
+  return ''; }
+
+/* ---------- paint ---------- */
+let lastKey='';
+function paintExtras(){ let d=document.getElementById('c2Dr'), mm=document.getElementById('c2M');
+  const on=isCI();
+  let dh=''; if(on&&T.dr){ dh=T.dr.t==='uc'?ucDrawer(T.dr.id):T.dr.t==='run'?runDrawer(T.dr.id):infoDrawer(T.dr.t); }
+  if(dh){ if(!d){ d=document.createElement('aside'); d.id='c2Dr'; document.body.appendChild(d); } if(d.dataset.k!==dh){ const db=d.querySelector('.db'), st=db?db.scrollTop:0, same=d.dataset.id===JSON.stringify(T.dr); const fa=document.activeElement&&document.activeElement.id==='c2add'?document.activeElement.value:null; d.innerHTML=dh; d.dataset.k=dh; d.dataset.id=JSON.stringify(T.dr); const db2=d.querySelector('.db'); if(db2&&same) db2.scrollTop=st; if(fa!=null){ const i=document.getElementById('c2add'); if(i){ i.value=fa; i.focus(); } } } } else if(d) d.remove();
+  const mh=on?modalHTML():''; if(mh){ if(!mm){ mm=document.createElement('div'); mm.id='c2M'; document.body.appendChild(mm); } if(mm.dataset.k!==mh){ mm.innerHTML=mh; mm.dataset.k=mh; } } else if(mm) mm.remove(); }
+{ const _rp=renderPage; renderPage=function(){ const p=$('#cPage');
+  if(isCI()&&p){ sync(); p.hidden=false; $('#vCodona').classList.add('paged'); const h=pageHTML(); if(p.dataset.key!=='c2'||lastKey!==h){ const st=p.dataset.key==='c2'?p.scrollTop:0; const fa=document.activeElement&&document.activeElement.id==='c2q'; p.innerHTML=h; p.dataset.key='c2'; lastKey=h; p.scrollTop=st; if(fa){ const q=$('#c2q'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } } } paintExtras(); return; }
+  if(p&&p.dataset.key==='c2'){ p.dataset.key=''; lastKey=''; }
+  paintExtras(); return _rp.apply(this,arguments); }; }
+const paint=()=>{ sync(); try{ render(); }catch(e){ console.error(e); } };
+window.CI2={T:()=>T, paint, pageHTML, ucDrawer, infoDrawer, runDrawer, modalHTML};
+
+/* ---------- timers ---------- */
+const tm={};
+function finish(id){ const s=baseRes(id)==='flaky'?'pass':baseRes(id); T.run[id]={s}; return s; }
+function startRun(id){ clearTimeout(tm[id]);
+  T.run[id]={s:'queue'}; paint();
+  tm[id]=setTimeout(()=>{ if(!T.run[id]||T.run[id].s!=='queue') return; if(T.quota){ T.run[id]={s:'quota'}; paint(); return; } T.run[id]={s:'run',t1:Date.now()}; paint();
+    const tk=()=>{ if(!T.run[id]||T.run[id].s!=='run') return; if(Date.now()-T.run[id].t1>=RUN_MS){ const s=finish(id);
+      const n=testsOf(id).length; T.runs.unshift({s, t:uc(id).name, by:'Use case · Hamza M.', br:'main', res:s==='pass'?`${n} of ${n} passed`:RL[s], when:'just now', dur:'1 min 12 s', items:[[id,s]]});
+      if(!(T.dr&&T.dr.t==='uc'&&T.dr.id===id)) toast(`${uc(id).name}: ${RL[s].toLowerCase()}`, s==='pass'?'ok':'info'); paint(); return; } paint(); tm[id]=setTimeout(tk,400); };
+    tm[id]=setTimeout(tk,400); },Q_MS); }
+function startAll(){ const ids=runnable(); if(!ids.length) return; clearTimeout(tm.all);
+  ids.forEach(id=>T.run[id]={s:'queue'}); T.all={n:ids.length, done:0, ids}; paint();
+  if(T.quota){ tm.all=setTimeout(()=>{ ids.forEach(id=>T.run[id]={s:'quota'}); T.all=null; toast('Couldn’t start: GitHub Actions minutes are used up','info'); paint(); },Q_MS); return; }
+  let i=0; const tk=()=>{ if(!T.all) return; const end=Math.min(ids.length,i+4); for(;i<end;i++){ finish(ids[i]); } for(let j=i;j<Math.min(ids.length,i+4);j++) T.run[ids[j]]={s:'run',t1:Date.now()}; T.all.done=i;
+    if(i>=ids.length){ const R={}; ids.forEach(x=>{ const s=T.run[x].s; R[s]=(R[s]||0)+1; }); const bad=(R.fail||0);
+      T.runs.unshift({s:bad?'fail':'pass', t:'All tests', by:'Run all · Hamza M.', br:'main', res:`${R.pass||0} passed${bad?` · ${bad} failed`:''}${R.cant?` · ${R.cant} couldn’t run`:''}`, when:'just now', dur:'8 min 30 s', items:ids.map(x=>[x,T.run[x].s])});
+      T.all=null; toast(`All tests: ${R.pass||0} passed${bad?`, ${bad} failed`:''}${R.cant?`, ${R.cant} couldn’t run`:''}`, bad?'info':'ok'); paint(); return; }
+    paint(); tm.all=setTimeout(tk,300); };
+  tm.all=setTimeout(tk,Q_MS); }
+function ticker(obj,id,max,done){ clearTimeout(tm['w'+id]); obj[id]=0; paint(); const t=()=>{ if(typeof obj[id]!=='number') return; if(obj[id]>=max){ done(); paint(); return; } obj[id]++; paint(); tm['w'+id]=setTimeout(t,750); }; tm['w'+id]=setTimeout(t,750); }
+function startWrite(id){ const w=T.w[id]; if(!w) return; clearTimeout(tm['w'+id]); w.st='writing'; w.step=0; paint();
+  const t=()=>{ const w=T.w[id]; if(!w||w.st!=='writing') return; if(w.step>=4){ w.st=id==='release-reservation'&&/twice|404|not found/i.test(w.when+' '+w.then)?'found':id==='provider-webhook'&&!T.secret?'wcant':id==='create-exchange'&&!w.retry?'nocode':'preview'; paint(); return; } w.step++; paint(); tm['w'+id]=setTimeout(t,750); };
+  tm['w'+id]=setTimeout(t,750); }
+function startFix(id){ ticker(T.fix,id,5,()=>{ T.fix[id]='pr'; }); }
+function merge(r){ T.repos[r]='checking'; paint(); clearTimeout(tm['r'+r]); tm['r'+r]=setTimeout(()=>{ T.repos[r]='ready'; toast(REP[r].name+' is ready'); paint(); },2400); }
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-c2]'); if(!b){ if(T.menu&&!e.target.closest('.c2-menu')){ T.menu=false; paint(); } return; }
+  if(b.tagName==='INPUT'||b.tagName==='SELECT') return;
+  e.preventDefault(); e.stopPropagation(); const k=b.dataset.c2, a=b.dataset.a;
+  if(k!=='menu') T.menu=false;
+  switch(k){
+   case 'menu': T.menu=!T.menu; break;
+   case 'connect': T.m='connect'; T.dr=null; break;
+   case 'mclose': T.m=null; break;
+   case 'install': T.m=null; T.conn='on'; T.broken=false; ['md','ns','sr'].forEach(r=>{ T.repos[r]=!T.pick[r]?'noaccess':r==='sr'?'circle':'todo'; }); toast('GitHub connected'); break;
+   case 'admin': T.m=null; T.conn='perm'; toast('Request sent to Sam K.'); break;
+   case 'remind': toast('Reminder sent to Sam K.'); return;
+   case 'approve': T.conn='on'; T.repos={md:'todo',ns:'todo',sr:'circle'}; toast('GitHub connected'); break;
+   case 'cancelreq': T.conn='off'; break;
+   case 'other': T.dr={t:'other'}; break;
+   case 'resonly': T.dr=null; T.conn='on'; T.repos={md:'circle',ns:'circle',sr:'circle'}; toast('Results only'); break;
+   case 'notify': toast('We’ll tell you when it’s supported'); return;
+   case 'file': T.dr={t:'file'}; break;
+   case 'setpr': T.repos[a]='pr'; toast(`Setup PR #${REP[a].pr} opened`); break;
+   case 'setall': repoIds().filter(r=>T.repos[r]==='todo').forEach(r=>T.repos[r]='pr'); toast('Setup pull requests opened'); break;
+   case 'merge': merge(a); return;
+   case 'unskip': T.repos[a]='todo'; break;
+   case 'savecmd': { const v=(($('#c2cmd_'+a)||{}).value||'').trim(); if(!v){ toast('Type the command your team uses to run tests','info'); return; } T.cmd[a]=v; T.repos[a]='todo'; toast('Saved'); break; }
+   case 'access': toast('Opens GitHub to give access to more repositories','info'); ['md','ns','sr'].forEach(r=>{ if(T.repos[r]==='noaccess') T.repos[r]=r==='sr'?'circle':'todo'; }); break;
+   case 'gh': toast(a||'Opens GitHub','info'); return;
+   case 'circle': T.dr={t:'circle'}; break;
+   case 'secret': T.dr={t:'secret'}; break;
+   case 'secretok': T.secret=true; ['refund-payment','authorize-payment'].forEach(i=>delete T.run[i]); if(T.dr&&T.dr.t==='secret') T.dr=null; toast('Secret found. The Payments tests can run'); break;
+   case 'quotaok': T.quota=false; Object.keys(T.run).forEach(i=>{ if(T.run[i].s==='quota') delete T.run[i]; }); toast('Runs can start again'); break;
+   case 'filter': T.filter=T.filter===a&&a!=='all'?'all':a; break;
+   case 'fclear': T.filter='all'; T.q=''; break;
+   case 'gtog': T.shut[a]=!T.shut[a]; break;
+   case 'gall': { const G=groupsAll(); const all=G.every(g=>T.shut[g.id]); G.forEach(g=>T.shut[g.id]=!all); break; }
+   case 'open': T.dr={t:'uc',id:a}; break;
+   case 'runopen': T.dr={t:'run',id:a}; break;
+   case 'close': T.dr=null; break;
+   case 'unlinked': T.dr={t:'unlinked'}; break;
+   case 'nolink': T.linked[a]='-'; break;
+   case 'repoopen': T.repoOpen=!T.repoOpen; break;
+   case 'repos': T.dr={t:'repos'}; break;
+   case 'ropen': T.dr=null; ACT.repo(a); return;
+   case 'rcheck': T.dr=null; merge(a); return;
+   case 'rstop': T.repos[a]='skip'; toast('Stopped running tests in '+REP[a].name); break;
+   case 'run': if(!rReady('md')){ toast('Finish setup to run tests','info'); return; } startRun(a); return;
+   case 'runall': if(!rReady('md')){ toast('Finish setup to run tests','info'); return; } startAll(); return;
+   case 'cancelall': clearTimeout(tm.all); if(T.all){ T.all.ids.forEach(x=>{ if(['queue','run'].includes((T.run[x]||{}).s)) T.run[x]={s:'cancel'}; }); } T.all=null; toast('Run cancelled'); break;
+   case 'cancel': clearTimeout(tm[a]); T.run[a]={s:'cancel'}; toast('Run cancelled'); break;
+   case 'new': T.dr={t:'new'}; T.newPick=''; break;
+   case 'newgo': { const id=T.newPick; if(!id) return; startPick(id); break; }
+   case 'write': startPick(a); break;
+   case 'addsc': startPick(a); break;
+   case 'sced': { const [id,fi,si]=a.split('|'); const sc=testsOf(id)[+fi].sc[+si]; T.dr={t:'uc',id}; T.w[id]={st:'form', fi:+fi, si:+si, when:sc.t, then:sc.checks.join(', ')}; break; }
+   case 'sug': { const [id,k]=a.split('|'); const x=sugFor(id)[+k]; Object.assign(T.w[id],{when:x[0], then:x[1]}); break; }
+   case 'wgo': { const w=T.w[a]; const wv=$('#c2when'), tv=$('#c2then'); if(wv) w.when=wv.value; if(tv) w.then=tv.value; if(!w.when.trim()||!w.then.trim()){ toast('Fill in When and Then','info'); return; } startWrite(a); return; }
+   case 'wretry': T.w[a].retry=true; T.w[a].st='form'; break;
+   case 'wcancel': delete T.w[a]; break;
+   case 'wedit': T.w[a].st='form'; break;
+   case 'wv': { const [id,v]=a.split('|'); T.w[id].v=v; break; }
+   case 'tv': { const p=a.split('|'); T.tv[p[0]+'|'+p[1]]=p[2]; break; }
+   case 'sco': T.sco[a]=!T.sco[a]; break;
+   case 'pked': { const [id,k]=a.split('|'); const it=T.w[id].items.find(x=>String(x.k)===k); if(it) it.ed=!it.ed; break; }
+   case 'pkdel': { const [id,k]=a.split('|'); T.w[id].items=T.w[id].items.filter(x=>String(x.k)!==k); break; }
+   case 'ask': { const w=T.w[a]; const el=$('#c2chat'); const txt=((el&&el.value)||w.chat||'').trim(); if(!txt){ toast('Describe a scenario first','info'); return; } w.chat=txt; w.think=true; paint();
+     setTimeout(()=>{ const w=T.w[a]; if(!w) return; const D=draftsFrom(txt); w.items.push(...D); w.chat=''; w.think=false; w.msg=D.length?`Added ${D.length} scenario${D.length===1?'':'s'} from your message. Check what each one expects.`:'I couldn’t find a scenario in that. Try “When …, then …”.'; paint(); },900); return; }
+   case 'bgo': { const w=T.w[a]; w.items.forEach(it=>{ it.ed=false; }); if(!w.items.some(x=>x.on)){ toast('Pick at least one scenario','info'); return; } startBatch(a); return; }
+   case 'rvo': { const [id,k]=a.split('|'); const it=T.w[id].items.find(x=>String(x.k)===k); if(it) it.open=!it.open; break; }
+   case 'rvv': { const [id,k,v]=a.split('|'); const it=T.w[id].items.find(x=>String(x.k)===k); if(it) it.v=v; break; }
+   case 'bbug': { const [id,k]=a.split('|'); const it=T.w[id].items.find(x=>String(x.k)===k); if(it){ it.bug=true; it.open=false; } toast('Task INV-212 created for the '+cn(uc(id).ctx)+' team'); break; }
+   case 'bwrong': { const [id,k]=a.split('|'); const w=T.w[id]; const it=w.items.find(x=>String(x.k)===k); if(it){ it.ed=true; it.more=true; it.res=null; } w.st='pick'; w.msg='Edit the scenario, then write again.'; break; }
+   case 'bdrop': { const [id,k]=a.split('|'); const it=T.w[id].items.find(x=>String(x.k)===k); if(it) it.drop=true; break; }
+   case 'bback': T.w[a].st='pick'; break;
+   case 'bpr': T.w[a].st='prb'; toast(`PR #${prOf(a)} opened`); break;
+   case 'bmerge': { const w=T.w[a]; const R=w.items.filter(x=>x.on&&!x.drop&&(x.res==='pass'||x.bug)); R.forEach(it=>{ const sc=SC(cap(it.when),[cap(it.when)],splitThen(it.then)); sc.nw=true; if(it.bug) sc.bug={exp:lc1(sc.checks[sc.checks.length-1]),got:'500'}; (T.add[a]=T.add[a]||[]).push({fi:w.fi, sc}); });
+     delete T.w[a]; toast(`PR #${prOf(a)} merged · ${R.length} scenario${R.length===1?'':'s'} added`); break; }
+   case 'gaps': T.dr={t:'gaps'}; T.gsel={}; gapsList().forEach(g=>T.gsel[g.id]=true); T.gap=null; break;
+   case 'gapgo': { const ids=gapsList().filter(g=>T.gsel[g.id]).map(g=>g.id); if(!ids.length) return; T.gap={st:'gen', ids, step:0}; paint(); const t=()=>{ if(!T.gap||T.gap.st!=='gen') return; if(T.gap.step>=ids.length){ T.gap.st='done'; T.gap.res=ids.map(id=>{ const R=missFor(id).map(([when,then])=>resOfItem(id,{when,then})); return {id, pass:R.filter(x=>x==='pass').length, other:R.filter(x=>x!=='pass').length}; }); paint(); return; } T.gap.step++; paint(); tm.gap=setTimeout(t,500); }; tm.gap=setTimeout(t,500); return; }
+   case 'gappr': T.gap.st='pr'; toast('PR #2496 opened'); break;
+   case 'gapmerge': { T.gap.res.forEach(r=>{ const L=testsOf(r.id); const fi=L.findIndex(f=>f.repo!=='sr'); missFor(r.id).forEach(([when,then])=>{ if(resOfItem(r.id,{when,then})!=='pass') return; const sc=SC(cap(when),[cap(when)],splitThen(then)); sc.nw=true; (T.add[r.id]=T.add[r.id]||[]).push({fi:fi>=0?fi:'new', sc}); }); }); const n=T.gap.res.reduce((a,r)=>a+r.pass,0); T.gap=null; T.dr=null; toast(`PR #2496 merged · ${n} scenarios added`); break; }
+   case 'gapopen': startPick(a); break;
+   case 'copy': { const t=CODES[a]||''; try{ navigator.clipboard.writeText(t).then(()=>toast('Code copied'),()=>toast('Couldn’t copy. Select the code instead','info')); }catch(err){ toast('Couldn’t copy. Select the code instead','info'); } return; }
+   case 'wpr': if(T.w[a].mode==='batch'){ T.w[a].st='prb'; break; } T.w[a].st='pr'; toast(`PR #${prOf(a)} opened`); break;
+   case 'wbug': T.w[a].bug=true; T.w[a].st='pr'; toast('Task INV-212 created'); break;
+   case 'wmerge': { const w=T.w[a]; if(w.mode==='batch'){ T.w[a].st='prb'; break; } const sc=draftSc(a); if(w.bug) sc.bug={exp:lc1(sc.checks[sc.checks.length-1]), got:'500'}; sc.nw=true;
+     if(w.si!=null) T.edit[`${a}|${w.fi}|${w.si}`]=sc; else (T.add[a]=T.add[a]||[]).push({fi:w.fi, sc});
+     delete T.w[a]; toast(`PR #${prOf(a)} merged`); break; }
+   case 'fix': startFix(a); return;
+   case 'stable': toast('The agent will make the test wait properly and open a pull request.','info'); return;
+   case 'fixmerge': T.fix[a]='done'; T.fixed=true; T.run[a]={s:'pass'}; T.runs.unshift({s:'pass', t:uc(a).name, by:'Fix · PR #2491', br:'main', res:'1 of 1 passed', when:'just now', dur:'1 min 4 s', items:[[a,'pass']]}); toast('PR #2491 merged · Cancel Order passes'); break;
+   case 'reconnect': T.broken=false; toast('GitHub reconnected'); break;
+   case 'disc': T.m='disc'; break;
+   case 'discok': { const rm=($('#c2rm')||{}).checked; const keep=T.runs; Object.keys(tm).forEach(x=>clearTimeout(tm[x])); T=T0(); T.conn='off'; T.runs=keep; toast(rm?'Disconnected · removal pull requests opened':'Disconnected'); break; }
+   case 'testrepo': T.m='testrepo'; break;
+   case 'trok': T.m=null; T.dr=null; T.testRepo=true; T.repos.tr='todo'; toast('acme/shop-e2e-tests added'); break;
+  }
+  paint(); }, true);
+document.addEventListener('change', e=>{ const t=e.target;
+  if(t.matches('[data-c2="pick"]')){ T.pick[t.dataset.a]=t.checked; }
+  else if(t.matches('[data-c2="npick"]')){ T.newPick=t.dataset.a; paintExtras(); }
+  else if(t.matches('[data-c2="pk"]')){ const [id,k]=t.dataset.a.split('|'); const it=T.w[id].items.find(x=>String(x.k)===k); if(it){ it.on=t.checked; paint(); } }
+  else if(t.matches('[data-c2="gk"]')){ T.gsel[t.dataset.a]=t.checked; paint(); }
+  else if(t.matches('[data-c2="wfile"]')){ const w=T.w[t.dataset.a]; if(w){ w.fi=t.value==='new'?'new':+t.value; } }
+  else if(t.matches('[data-c2s]')){ if(t.value){ T.linked[t.dataset.c2s]=t.value; toast('Linked to '+uc(t.value).name); paint(); } } }, true);
+document.addEventListener('input', e=>{ if(e.target.id==='c2q'){ T.q=e.target.value; paint(); } else if(e.target.matches&&e.target.matches('[data-c2w]')){ const [id,k]=e.target.dataset.a.split('|'); const w=T.w[id]; if(!w) return; if(k){ const it=w.items.find(x=>String(x.k)===k); if(it) it[e.target.dataset.c2w]=e.target.value; } else w[e.target.dataset.c2w]=e.target.value; } else if(e.target.id==='c2chat'){ const d=document.getElementById('c2Dr'); const id=T.dr&&T.dr.id; if(id&&T.w[id]) T.w[id].chat=e.target.value; } }, true);
+document.addEventListener('keydown', e=>{ if(!isCI()) return;
+  if(e.key==='Escape'&&(T.m||T.dr)){ if(T.m) T.m=null; else T.dr=null; paint(); return; }
+  if(e.key==='Enter'&&(e.target.id==='c2when'||e.target.id==='c2then')){ e.preventDefault(); const b=document.querySelector('[data-c2="wgo"]'); if(b) b.click(); return; }
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.c2-tr,.c2-run')){ e.preventDefault(); e.target.click(); } }, true);
+{ const _c=ACT.cicd; ACT.cicd=function(){ T.dr=null; T.m=null; T.menu=false; return _c.apply(this,arguments); }; }
+
+/* ---------- use case detail elsewhere: one short Tests block that opens this page ---------- */
+{ const _dp=detailParts; detailParts=function(sel){ const d=_dp.apply(this,arguments); if(d&&sel&&sel.t==='uc'&&UCB[sel.id]&&typeof d.acts==='string'){ const i=d.acts.indexOf('<div class="ci-uc">'); if(i>=0) d.acts=d.acts.slice(0,i);
+    const id=sel.id, n=testsOf(id).length;
+    d.acts+=`<div class="ci-uc"><div class="h">Tests<span class="n">${n?n+' test'+(n===1?'':'s'):'None yet'}</span></div><div class="r" style="gap:8px">${resLine(id)}</div><div class="a"><button class="btn sm" data-c2go="${id}">${n?'View tests':'Write a test'}</button></div></div>`; } return d; }; }
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-c2go]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const id=b.dataset.c2go; ACT.cicd(); T.dr={t:'uc',id}; if(!testsOf(id).length&&!T.w[id]) startPick(id); paint(); }, true);
+
+/* ---------- review guide ---------- */
+window.CI2_FLOW=function(id){ Object.keys(tm).forEach(k=>clearTimeout(tm[k])); T=T0(); try{ if(window.PKG_FLOW) window.PKG_FLOW('home'); }catch(e){}
+  const go=()=>ACT.cicd();
+  switch(id){
+   case 'off': T.conn='off'; go(); break;
+   case 'other': T.conn='off'; go(); T.dr={t:'other'}; break;
+   case 'connect': T.conn='off'; go(); T.m='connect'; break;
+   case 'admin': T.conn='perm'; go(); break;
+   case 'setup': T.repos={md:'todo',ns:'todo',sr:'circle'}; go(); break;
+   case 'file': T.repos={md:'todo',ns:'todo',sr:'circle'}; go(); T.dr={t:'file'}; break;
+   case 'pr': T.repos={md:'pr',ns:'pr',sr:'circle'}; go(); break;
+   case 'edge-setup': T.repos={md:'pr',ns:'closed',sr:'noaccess'}; go(); break;
+   case 'nocmd': T.repos={md:'ready',ns:'nocmd',sr:'circle'}; go(); break;
+   case 'checking': T.repos={md:'pr',ns:'ready',sr:'circle'}; go(); setTimeout(()=>merge('md'),300); break;
+   case 'ready': go(); break;
+   case 'collapse': go(); groupsAll().forEach(g=>T.shut[g.id]=g.id!=='orders'); break;
+   case 'runall': go(); setTimeout(startAll,300); break;
+   case 'new': go(); T.dr={t:'new'}; T.newPick='checkout'; break;
+   case 'secret': go(); T.dr={t:'secret'}; break;
+   case 'notest': go(); T.filter='none'; break;
+   case 'view': go(); T.dr={t:'uc',id:'checkout'}; T.sco['checkout|0|0']=true; break;
+   case 'code': go(); T.dr={t:'uc',id:'checkout'}; T.tv['checkout|0']='c'; break;
+   case 'edit': go(); T.dr={t:'uc',id:'checkout'}; T.w.checkout={st:'form', fi:0, si:1, when:'Refuses to complete the same cart twice', then:'The response is 409 Conflict'}; break;
+   case 'addsc': go(); startPick('refund-payment'); break;
+   case 'write': go(); startPick('apply-promo'); break;
+   case 'chat': go(); startPick('apply-promo'); T.w['apply-promo'].chat='A promo code can’t be used after checkout\nTwo codes on one cart → only the larger discount applies'; break;
+   case 'writing': go(); startPick('apply-promo'); setTimeout(()=>startBatch('apply-promo'),200); break;
+   case 'preview': go(); startPick('apply-promo'); { const w=T.w['apply-promo']; w.items.forEach(it=>{ it.res='pass'; }); w.st='review'; w.items[0].open=true; } break;
+   case 'found': go(); startPick('release-reservation'); { const w=T.w['release-reservation']; w.items.forEach(it=>{ it.res=resOfItem('release-reservation',it); it.open=it.res!=='pass'; }); w.st='review'; } break;
+   case 'nocode': go(); startPick('create-exchange'); { const w=T.w['create-exchange']; w.items.forEach(it=>{ it.res='nocode'; it.open=true; }); w.st='review'; } break;
+   case 'wpr': go(); startPick('apply-promo'); { const w=T.w['apply-promo']; w.items.forEach(it=>{ it.res='pass'; }); w.st='prb'; } break;
+   case 'gaps': go(); T.dr={t:'gaps'}; T.gsel={}; gapsList().forEach(g=>T.gsel[g.id]=true); break;
+   case 'run': go(); T.dr={t:'uc',id:'checkout'}; setTimeout(()=>startRun('checkout'),200); break;
+   case 'fail': go(); T.dr={t:'uc',id:'cancel-order'}; T.sco['cancel-order|0|0']=true; break;
+   case 'fix': go(); T.dr={t:'uc',id:'cancel-order'}; T.fix['cancel-order']='pr'; break;
+   case 'flaky': go(); T.dr={t:'uc',id:'capture-payment'}; break;
+   case 'cant': go(); T.dr={t:'uc',id:'refund-payment'}; break;
+   case 'quota': go(); T.quota=true; T.dr={t:'uc',id:'add-item'}; T.run['add-item']={s:'quota'}; break;
+   case 'only': go(); T.dr={t:'uc',id:'calc-shipping'}; break;
+   case 'runs': go(); T.dr={t:'run',id:0}; break;
+   case 'unlinked': go(); T.dr={t:'unlinked'}; break;
+   case 'testrepo': go(); T.repoOpen=true; T.m='testrepo'; break;
+   case 'trready': go(); T.testRepo=true; T.repos.tr='ready'; T.dr={t:'uc',id:'checkout'}; break;
+   case 'broken': go(); T.broken=true; break;
+   case 'removed': T.repos={md:'ready',ns:'removed',sr:'circle'}; go(); break;
+   case 'disc': go(); T.m='disc'; break;
+   case 'repos': go(); T.dr={t:'repos'}; break;
+  } paint(); };
+/* ---------- review guide, 9 Dec: one line per user action, across the new capabilities ---------- */
+try{
+  if(typeof WN!=='undefined'){
+    const later=(f,ms)=>setTimeout(()=>{ try{ f(); }catch(e){ console.error(e); } }, ms||80);
+    const click=sel=>later(()=>{ const b=document.querySelector(sel); if(b) b.click(); },120);
+    const PK7=id=>()=>window.PKG_FLOW7(id), PKF=id=>()=>window.PKG_FLOW(id), APF=id=>()=>window.API_FLOW(id), CLF=id=>()=>window.CL_FLOW(id), CIF=id=>()=>window.CI2_FLOW(id);
+    const REG=(v,x)=>()=>{ window.API_FLOW('home'); window.codonaRegistry.open(v,x); };
+    const LAYER=n=>()=>{ window.PKG_FLOW('home'); ACT.layer(n); };
+    const API1='POST /store/carts/:id/complete';
+    const G=(r,n,go,key)=>({a:'', r, n, how:'', why:'', sel:[], key:key||(r+'-'+n.slice(0,24)), go});
+    const L=[
+     /* External packages */
+     G('pkg','As a user, I can open External packages to see every package my code installs.',PK7('list'),'list'),
+     G('pkg','As a user, I can expand a package to see each version in use and how many codebases use it.',PK7('express'),'card'),
+     G('pkg','As a user, I can open a package’s official page on npm or pkg.go.dev.',PK7('list')),
+     G('pkg','As a user, I can open a version to see why to update, which codebases change and what it affects.',PK7('detail'),'detail'),
+     G('pkg','As a user, I can see every change in the new version and where my code calls it.',PK7('chg')),
+     G('pkg','As a user, I can see the subscribers downstream that react to the update.',PK7('down'),'down'),
+     G('pkg','As a user, I can see the tests worth running for the update.',PK7('tests'),'tests'),
+     G('pkg','As a user, I can see when a version is only used by tests and affects no use case.',PK7('testsonly'),'testsonly'),
+     G('pkg','As a user, I can update an outdated version to the latest with one pull request.',PK7('agent'),'agent'),
+     G('pkg','As a user, I can see the update pull request and its CI checks.',PK7('agentdone'),'pr'),
+     G('pkg','As a user, I can test the update first, before updating.',PK7('plan'),'plan2'),
+     G('pkg','As a user, I can run the tests in the background and keep working.',PKF('bgrun')),
+     G('pkg','As a user, I can see each test result and what to do next.',PK7('result'),'result2'),
+     G('pkg','As a user, I can snooze an update.',()=>{ window.PKG_FLOW7('detail'); click('#pkR [data-pk="notnow"]'); }),
+     /* CI/CD */
+     G('ci','As a user, I can connect GitHub to run my tests from Syntroper.',CIF('connect')),
+     G('ci','As a user, I can ask a GitHub admin to approve the connection.',CIF('admin')),
+     G('ci','As a user, I can use results only when my team uses another CI tool.',CIF('other')),
+     G('ci','As a user, I can set up each repository with one pull request.',CIF('setup')),
+     G('ci','As a user, I can see the one file Syntroper adds before approving it.',CIF('file')),
+     G('ci','As a user, I can see the first check run after setup.',CIF('checking')),
+     G('ci','As a user, I can see all tests grouped by bounded context.',CIF('ready')),
+     G('ci','As a user, I can open and close each bounded context in the list.',CIF('collapse')),
+     G('ci','As a user, I can run all tests at once.',CIF('runall')),
+     G('ci','As a user, I can run the tests of one use case.',CIF('run')),
+     G('ci','As a user, I can open a test and see its scenarios and checks.',CIF('view')),
+     G('ci','As a user, I can see the actual test code.',CIF('code')),
+     G('ci','As a user, I can see the scenarios nothing tests yet and pick which to add.',CIF('write')),
+     G('ci','As a user, I can describe a scenario to Syntroper, or paste acceptance criteria.',CIF('chat')),
+     G('ci','As a user, I can let the agent write and run the picked scenarios in one go.',CIF('writing')),
+     G('ci','As a user, I can review each new scenario’s result and code before the pull request.',CIF('preview')),
+     G('ci','As a user, I can decide whether the app or the scenario is wrong.',CIF('found')),
+     G('ci','As a user, I can add scenarios to a use case that already has tests.',CIF('addsc')),
+     G('ci','As a user, I can start a new test from any use case.',CIF('new')),
+     G('ci','As a user, I can find missing tests across all use cases and add them in one pull request.',CIF('gaps')),
+     G('ci','As a user, I can edit a scenario.',CIF('edit')),
+     G('ci','As a user, I can see why a test failed and ask the agent to fix it.',CIF('fail')),
+     G('ci','As a user, I can review the agent’s fix.',CIF('fix')),
+     G('ci','As a user, I can see a flaky test and make it stable.',CIF('flaky')),
+     G('ci','As a user, I can fix a missing secret so a test can run.',CIF('secret')),
+     G('ci','As a user, I can link a test to the use case it checks.',CIF('unlinked')),
+     G('ci','As a user, I can see all repositories in this CI/CD and open each one.',CIF('repos')),
+     G('ci','As a user, I can add a repository that only holds tests.',CIF('testrepo')),
+     G('ci','As a user, I can open a past run and see each use case in it.',CIF('runs')),
+     G('ci','As a user, I can reconnect when the GitHub connection breaks.',CIF('broken')),
+     G('ci','As a user, I can disconnect GitHub.',CIF('disc')),
+     /* Integration points */
+     G('ip','As a user, I can open Integration points to see every API, event, GraphQL, gRPC and module call.',LAYER(5),'ip1'),
+     G('ip','As a user, I can filter integration points by type, status, role and source.',()=>{ window.PKG_FLOW('home'); ACT.layer(5); S.cx.pop='filter'; renderSide(); },'ip3'),
+     G('ip','As a user, I can import OpenAPI, AsyncAPI, GraphQL and .proto files.',()=>{ window.PKG_FLOW('home'); ACT.layer(5); click('#cBody [data-ap="import"]'); },'ip4'),
+     G('ip','As a user, I can open an event to see who publishes it, its schema and every subscriber.',APF('ev')),
+     G('ip','As a user, I can see each subscriber’s version and contract test.',APF('subs')),
+     G('ip','As a user, I can check how we know a connection exists: code, spec, config and traffic.',APF('conn')),
+     G('ip','As a user, I can switch the environment and time window for live traffic.',APF('runtime')),
+     G('ip','As a user, I can add an undeclared subscriber to the catalog.',APF('share')),
+     G('ip','As a user, I can see the documented flow an integration point is part of.',APF('flow')),
+     G('ip','As a user, I can see the impact of a new event version before it ships.',APF('chg')),
+     G('ip','As a user, I can see an integration point as a contract map.',CLF('map'),'map-map'),
+     G('ip','As a user, I can hover or select a card to trace its path.',CLF('trace')),
+     G('ip','As a user, I can see both ends of a contract in the code, with their tests.',CLF('code')),
+     G('ip','As a user, I can see the exact line that breaks.',CLF('codeimpact')),
+     /* Exposed APIs */
+     G('api','As a user, I can open Exposed APIs to see what the system exposes.',LAYER(3),'exposed'),
+     G('api','As a user, I can open one API to see its contract, versions and consumers.',APF('api')),
+     G('api','As a user, I can see the request and response of an API.',APF('contract')),
+     G('api','As a user, I can try an API call.',APF('try')),
+     G('api','As a user, I can see where the spec and the code disagree, and fix the spec.',APF('diff')),
+     G('api','As a user, I can compare two versions of an API.',REG('api',{id:API1, r:'ver'})),
+     G('api','As a user, I can see which use cases call an API.',REG('api',{id:API1, r:'uc'})),
+     G('api','As a user, I can document an API that has no spec.',APF('undoc')),
+     G('api','As an owner, I can deprecate an API and set its replacement.',()=>{ window.API_FLOW('api'); click('[data-ap="dep"]'); }),
+     G('api','As a user, I can see a deprecated API and who still calls it.',APF('dep')),
+     G('api','As a user, I can see an API as a contract map.',CLF('exposed')),
+     G('api','As a user, I can open the response fields inside the map.',CLF('apifields')),
+     /* Schemas */
+     G('sch','As a user, I can open Schemas to see every payload and type.',APF('schemas')),
+     G('sch','As a user, I can open a schema to see its fields.',APF('schema')),
+     G('sch','As a user, I can compare two versions of a schema.',APF('cmp')),
+     G('sch','As a user, I can see who uses a schema and who reads each field.',CLF('schema')),
+     G('sch','As a user, I can open the fields inside the map.',CLF('fields')),
+     G('sch','As a user, I can switch between versions inside the schema card.',CLF('cmp')),
+     G('sch','As a user, I can turn on change impact to see who breaks.',CLF('impact')),
+     G('sch','As a user, I can see subscribers still on an old version.',APF('old'))
+    ];
+    WN.length=0; WN.push(...L); WN.forEach((x,i)=>x.i=i+1);
+    const KIND={pkg:'External packages',ci:'CI/CD',ip:'Integration points',api:'Exposed APIs',sch:'Schemas'};
+    const ORDER=['pkg','ci','ip','api','sch'];
+    wnListHTML=function(){ const L=WN.filter(f=>S.wn.r==='all'||f.r===S.wn.r);
+      return ORDER.map(k=>{ const K=L.filter(f=>f.r===k); if(!K.length) return '';
+        return `<div class="wn-kind">${KIND[k]}<span>${K.length}</span></div>`+K.map(f=>`<div class="wn-i wn1 ${S.wn.active===f.i?'on':''}" data-i="${f.i}" role="button" tabindex="0"><span class="no">${f.i}</span><div class="tx"><span class="l">${X(f.n)}</span><button type="button" data-wn="go" data-arg="${f.i}">Show me</button></div></div>`).join(''); }).join(''); };
+    const _s=wnSync; wnSync=function(){ _s(); const p=document.querySelector('#wnPanel'); if(!p) return;
+      const b=p.querySelector('.wn-h b'); if(b&&b.textContent!=='Review guide · 9 Dec') b.textContent='Review guide · 9 Dec';
+      const fb=p.querySelector('.wn-f'); if(!fb) return; const tabs=[['all','All'],['pkg','Packages'],['ci','CI/CD'],['ip','Integration points'],['api','Exposed APIs'],['sch','Schemas']];
+      const h=tabs.map(([k,l])=>`<button type="button" data-wn="r" data-arg="${k}" class="${S.wn.r===k?'on':''}">${l} <span>${WN.filter(f=>k==='all'||f.r===k).length}</span></button>`).join('');
+      if(fb.innerHTML!==h) fb.innerHTML=h;
+      const l=p.querySelector('.wn-l'); if(l&&!l.querySelector('.wn1')){ l.innerHTML=wnListHTML(); l.scrollTop=0; }
+      const n=p.querySelector('.wn-h .n'); if(n) n.textContent=WN.filter(f=>S.wn.r==='all'||f.r===S.wn.r).length; };
+    /* the panel may have been built while an older guide was loaded: rebuild its list once the page is ready */
+    const fresh=()=>{ try{ const l=document.querySelector('#wnPanel .wn-l'); if(l) l.innerHTML=wnListHTML(); wnSync(); }catch(e){ console.error(e); } };
+    requestAnimationFrame(fresh); window.addEventListener('load', fresh); setTimeout(fresh, 1500);
+    if(S.wn&&!['all',...ORDER].includes(S.wn.r)) S.wn.r='all';
+  }
+}catch(e){ console.error('CI2 guide',e); }
+try{ render(); }catch(e){ console.error(e); }
+}catch(e){ console.error('CI2', e); }
+})();
+</script>
 </body>
 </html>
