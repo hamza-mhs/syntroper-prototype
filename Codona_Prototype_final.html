@@ -6737,7 +6737,7 @@ Object.assign(ACT,{ fbqtab(a){ S.fb.qtab=a; renderDisc(); }, fbqclose(){ S.cx.di
 { const _oq=openQuestion; openQuestion=function(id){ if(S.side.v!=='question'||S.side.id!==id) S.fb.qtab='q'; _oq(id); }; }
 
 /* ---------- 4 · org settings: show every page ---------- */
-const ORG_PAGES = [['general','General','building'],['teams','Teams','users'],['users','Users','user'],['roles','Roles & permissions','shield'],['billing','Billing','credit-card'],['security','Security','lock'],['integrations','Integrations','link'],['audit','Audit log','file']];
+const ORG_PAGES = [['general','General','building'],['teams','Teams','users'],['users','Users','user'],['roles','Roles & permissions','shield'],['billing','Billing','credit-card'],['security','Security','lock'],['integrations','Apps','link'],['audit','Audit log','file']];
 const ORG_ADMINS = ['Hamza M.','Oliver F.'];
 const ORG_OPEN = new Set(['teams','users']);   /* what a member can see */
 orgNavHTML = function(){ const p=S.cx.org.page||'teams'; const mem=S.fb.role==='member';
@@ -6752,7 +6752,7 @@ function orgPageHTML(p){
   if(p==='roles') return sec('Roles & permissions', [['Admin','Billing, security, members and every workspace',2],['Member','Workspaces and teams they belong to',247],['Viewer','Read-only access to the Galaxy',12]].map(([r,d,n])=>row(r,`${esc(d)}`,`<span class="tag">${n} people</span>`)).join(''));
   if(p==='billing') return sec('Billing', row('Plan','Business · yearly','<button class="btn sm">Change plan</button>')+row('Seats','261 of 300 used')+row('Next invoice','1 Dec 2026 · $7,830')+row('Payment method','Visa ending 4242','<button class="btn sm">Update</button>'));
   if(p==='security') return sec('Security', row('Single sign-on','Okta · enforced')+row('Two-step sign-in','Required for everyone')+row('Session length','12 hours')+row('IP allow list','Off','<button class="btn sm">Set up</button>'));
-  if(p==='integrations') return sec('Integrations', [['GitHub','3 repositories connected'],['Slack','Posts to #codona-alerts'],['Jira','Not connected']].map(([n,s])=>row(n,esc(s),`<button class="btn sm">${s.startsWith('Not')?'Connect':'Manage'}</button>`)).join(''));
+  if(p==='integrations') return sec('Apps', [['GitHub','3 repositories connected'],['Slack','Posts to #codona-alerts'],['Jira','Not connected']].map(([n,s])=>row(n,esc(s),`<button class="btn sm">${s.startsWith('Not')?'Connect':'Manage'}</button>`)).join(''));
   if(p==='audit') return sec('Audit log', [['Oliver F.','Changed the scan schedule','Today, 09:02'],['Hamza M.','Added acme/shipping-rates','14 Oct, 11:30'],['Sarah R.','Invited 3 people','12 Oct, 16:15']].map(([w,a,t])=>`<div class="orow">${pAv(w,22)}<b>${esc(a)}</b><span class="tm">${esc(w)} · ${esc(t)}</span></div>`).join(''));
   return '';
 }
@@ -21493,6 +21493,964 @@ try{
 }catch(e){ console.error('CI2 guide',e); }
 try{ render(); }catch(e){ console.error(e); }
 }catch(e){ console.error('CI2', e); }
+})();
+</script>
+<!-- FB122 · navigation proposal notes -->
+<template id="nvpDocSrc">
+<section data-k="nav">
+  <h2>One idea</h2>
+  <p>Today the sidebar has one link, <b>Codona</b>, that opens a page of business system cards. You pick a card, and everything about that system (APIs, schemas, packages, repositories, sync) is reached from the floating card on the Galaxy.</p>
+  <p>In the proposal, <b>the sidebar belongs to the business system you are in</b>. Everything you can view and manage for that system has its own link: its Galaxy, its contracts, its code, its cloud, its changes. You move between systems the way you move between Slack workspaces: a rail of system icons on the far left, plus a searchable switcher at the top of the sidebar.</p>
+  <div class="note">Use the switch above to compare <b>Current</b> and <b>Proposed</b>, and <b>Rail + menu</b> against <b>Menu only</b>. Nothing else in the prototype changes. Every page the sidebar opens already existed; only the way you get there is new (apart from Cloud, which is a sample page).</div>
+  <h2>Three levels</h2>
+  <div class="tree">
+    <div class="col"><h4>1 · Organization</h4><ul><li><b>Syntroper’s Org</b></li><li>Switch org: the org cards at the bottom of the workspace sidebar, as today</li><li>Organization settings, billing, plans</li></ul></div>
+    <div class="col"><h4>2 · Workspace home</h4><ul><li>Home (dashboard)</li><li>Business systems (all, archived, create)</li><li>Architecture library</li><li>Teams</li><li class="g">Your business systems</li><li>Commerce platform · Warehouse operations · …</li><li>+ Add business system</li><li class="g">Settings</li><li>Organization · My Account</li></ul></div>
+    <div class="col"><h4>3 · Inside a business system</h4><ul><li><b>[Commerce platform ▾]</b> switcher</li><li>Galaxy · Stories · Questions</li><li class="g">Domain</li><li>Channel apps · Use cases · Bounded contexts</li><li class="g">Contracts</li><li>APIs · Events · Schemas · Integrations</li><li class="g">Code</li><li>Repositories · Packages · CI/CD and tests</li><li class="g">Cloud</li><li>Workloads · Snapshots</li><li class="g">Changes</li><li>Change specifications · Sync history</li><li class="g">Bottom</li><li>System settings · Help Center</li></ul></div>
+  </div>
+  <h2>Three ways to switch, one switcher</h2>
+  <table><thead><tr><th>Where</th><th>What it does</th><th>Why</th></tr></thead><tbody>
+    <tr><td><b>Rail</b> (far left)</td><td>Your org on top (workspace home), then one tile per business system with a red count for open questions and a dot when it is out of sync or syncing. “+” adds a system; the search tile opens the switcher.</td><td>Status at a glance and one click to switch. Same model as Slack and Discord.</td></tr>
+    <tr><td><b>Sidebar header</b></td><td>The current system with its sync state. Click to open the switcher: search, every system with owner team and status, Add business system, All business systems.</td><td>Scales to 30+ systems, where a rail stops working. Same model as Vercel, Supabase and Linear.</td></tr>
+    <tr><td><b>Top bar</b></td><td>Breadcrumb “Syntroper’s Org / Commerce platform ▾”. Also opens the switcher. <b>⌘K</b> opens it from anywhere.</td><td>Always shows where you are, even with the sidebar collapsed.</td></tr>
+    <tr><td><b>Business system card</b></td><td>The switch button that used to show a toast now opens the same switcher.</td><td>Keeps the existing entry point.</td></tr>
+  </tbody></table>
+  <h2>What happens to the floating card on the Galaxy</h2>
+  <p>It stays. The sidebar answers <i>where am I</i> (which system, which part of it); the floating card lists <i>what is in it</i> (the use cases, the APIs, the packages). Clicking <b>Use cases</b> in the sidebar opens the use case list in the card, the same as clicking the Use cases row on the card home. Both entry points stay.</p>
+</section>
+
+<section data-k="take">
+  <h2>Your idea, my take</h2>
+  <table><thead><tr><th style="width:30%">You said</th><th style="width:12%"></th><th>My take</th></tr></thead><tbody>
+    <tr><td>The sidebar should be contextual to a business system, not one link to a page of cards.</td><td><span class="tag ok">Agree</span></td><td>People spend long stretches inside one system, so the card page is an extra stop every time. It also hides that APIs, schemas or packages exist at all until you find the text links on the card. Keep the cards page, but as <b>All business systems</b> (browse, archive, create), not as the way in.</td></tr>
+    <tr><td>A switcher to change and add business systems, maybe like Slack.</td><td><span class="tag tw">Agree, with a twist</span></td><td>A Slack rail is great at 3 to 10 systems and shows status per system. A bank or retailer may have 30 or more, where a rail turns into a scroll of initials. So: rail <b>and</b> a searchable switcher in the sidebar header. If we must pick one, keep the switcher; the rail is the optional extra. Later the rail could show only pinned and recent systems.</td></tr>
+    <tr><td>Galaxy, Stories, Cloud, then Events, APIs, Schemas.</td><td><span class="tag tw">Mostly agree</span></td><td>Galaxy first, as the home of the system: yes. Stories next: yes. Cloud at the same level as Galaxy: no. Cloud is “where it runs” and has more than one page (workloads, snapshots, later cost), so it is a group near Code. You also left out the Galaxy layers people use most: <b>use cases, bounded contexts and channel apps</b>. They are the heart of the product, so they get a <b>Domain</b> group.</td></tr>
+    <tr><td>Should APIs, events and schemas be grouped together or kept separate?</td><td><span class="tag ok">Both</span></td><td>Group them under one heading, <b>Contracts</b>, but give each its own page. They share one model (who provides it, who uses it, which version, which data shape), and schemas are used by both APIs and events, so they belong side by side. But people arrive with different jobs: an API consumer wants a Swagger-like catalogue, an event owner wants a Solace-like view of publishers and subscribers, a data owner wants the schema and its versions. One merged page would serve none of them well. <b>Integrations</b> (the link between two points) goes in the same group, because a contract without who uses it is only half the story.</td></tr>
+    <tr><td>“Better full-fledged options, like Swagger or Solace.”</td><td><span class="tag ok">Agree</span></td><td>A sidebar link per contract type is what makes room for that: each page can grow its own list, detail, versions and compare without squeezing into the floating card. That growth is the next step, not part of this round. Today the links open the existing lists.</td></tr>
+    <tr><td>(Not mentioned) Repositories, packages, sync.</td><td><span class="tag tw">Addition</span></td><td>They were small text links on the card. Now they are a <b>Code</b> group (Repositories, Packages, CI/CD and tests) and a <b>Changes</b> group (Change specifications, Sync history). The card links stay as a second way in.</td></tr>
+    <tr><td>(Not mentioned) Integration points.</td><td><span class="tag no">Left out on purpose</span></td><td>In the 7 Dec vocabulary, APIs and events are both <i>integration points</i>. As a menu item it reads like jargon next to APIs and Events. <b>APIs</b> and <b>Events</b> are views of the integration point catalogue; the full catalogue is still Galaxy layer 5. See open questions.</td></tr>
+  </tbody></table>
+</section>
+
+<section data-k="cmp">
+  <h2>How others do it</h2>
+  <table><thead><tr><th>Product</th><th>Switcher</th><th>Sidebar inside the scope</th><th>What we take</th></tr></thead><tbody>
+    <tr><td><b>Slack</b></td><td>Workspace rail on the far left, with unread badges</td><td>Channels and DMs of that workspace</td><td>The rail with status badges per system</td></tr>
+    <tr><td><b>Vercel</b></td><td>Team / project breadcrumb in the top bar, searchable</td><td>Deployments, Logs, Storage, Settings of the project</td><td>The top-bar breadcrumb and ⌘K</td></tr>
+    <tr><td><b>Supabase</b></td><td>Org / project in the top bar</td><td>Icon sidebar per project: Table editor, SQL, Auth, Storage, Edge functions, Settings</td><td>One link per thing you manage; settings at the bottom</td></tr>
+    <tr><td><b>Backstage</b></td><td>Catalog filters (system, owner)</td><td>System → Components, APIs, Resources</td><td>The closest model to ours: a system owns its APIs and resources</td></tr>
+    <tr><td><b>SwaggerHub</b></td><td>Organization / API</td><td>APIs, each with versions and a compare</td><td>What the APIs page should grow into</td></tr>
+    <tr><td><b>Solace Event Portal</b></td><td>Application domains</td><td>Applications, Events, Schemas, each with versions</td><td>Events and Schemas as siblings under one heading</td></tr>
+  </tbody></table>
+  <p>The common pattern: <b>switch the scope at the top, manage what belongs to that scope in the sidebar</b>. Nobody keeps a list of scope cards as the main way in.</p>
+</section>
+
+<section data-k="try">
+  <h2>Try it</h2>
+  <ol>
+    <li>Hover the rail tiles: each shows the system name, sync state and open questions. Click <b>Warehouse operations</b>: the sidebar header, the top bar and the floating card all switch to it. (The Galaxy still shows Commerce platform data; the prototype has one data set.)</li>
+    <li>Click the system name in the sidebar header, or press <b>⌘K</b>, and type “cust”. Enter opens Customer support.</li>
+    <li>Click <b>+</b> in the rail, name the system, pick repositories, then Create and sync. It appears in the rail with a syncing dot, and you are inside it.</li>
+    <li>In the sidebar, open <b>Use cases</b>, <b>APIs</b>, <b>Events</b> (integration points filtered to events), <b>Schemas</b>, <b>Packages</b>, <b>CI/CD and tests</b>. The current page stays highlighted, even when you get there from the floating card.</li>
+    <li>Open <b>Cloud › Workloads</b> and <b>Snapshots</b>: sample pages showing what a system-scoped cloud view would hold.</li>
+    <li>Click a section heading (Domain, Contracts…) to fold it. Collapse the sidebar: the rail stays, the sidebar turns into icons with tooltips.</li>
+    <li>Click the org tile at the top of the rail: you are back in the workspace, where the sidebar lists Home, Business systems, the library, Teams and your systems.</li>
+    <li>Switch to <b>Menu only</b> above: the rail goes away, and a “← Syntroper’s Org” link above the switcher takes you back to the workspace.</li>
+  </ol>
+</section>
+
+<section data-k="q">
+  <h2>Open questions</h2>
+  <table><thead><tr><th style="width:34%">Question</th><th>Why it matters / my default</th></tr></thead><tbody>
+    <tr><td>How many business systems will a typical customer have?</td><td>Under ~10: rail + menu. Over ~10: menu only, or a rail of pinned systems. <b>Default:</b> rail + menu.</td></tr>
+    <tr><td>Name of the group: Contracts, Interfaces or Integrations?</td><td>“Contracts” matches the 7 Dec vocabulary (the document that defines what crosses the boundary). “Integrations” is already the name of layer 6. <b>Default:</b> Contracts.</td></tr>
+    <tr><td>Does “Integration points” need its own link?</td><td>It is the full catalogue (REST, events, GraphQL, gRPC, module calls). Options: a fifth link in Contracts, or APIs and Events as its only views. <b>Default:</b> no link; reachable from the Galaxy and the card.</td></tr>
+    <tr><td>Are Stories per business system or for the whole org?</td><td>Today Stories sit next to the Architecture library at org level. In this proposal they are under the system, because a story walks through that system’s use cases.</td></tr>
+    <tr><td>Can we map cloud resources to a business system?</td><td>Cloud pages per system need a mapping: tags, accounts, or matching deployed services to repositories. If not reliable, Cloud stays an org-level capability and the system only links to it.</td></tr>
+    <tr><td>Should the Galaxy layer list move out of the floating card into the page?</td><td>With layers in the sidebar, the floating card could become a plain list page for each layer, like Swagger’s. Bigger change; not in this round.</td></tr>
+    <tr><td>Sidebar open or collapsed by default inside a system?</td><td>Open costs ~265px of Galaxy width. Earlier (FB26) it collapsed itself when a system opened; in the proposal it stays the way the person left it.</td></tr>
+  </tbody></table>
+</section>
+</template>
+
+<style>
+/* FB122 · navigation proposal: the sidebar belongs to the business system; switch systems like Slack workspaces */
+body.nvp-rail.nav-open{--rail:329px}
+body.nvp-rail:not(.nav-open){--rail:128px}
+body.nvp-on #rail{overflow:visible}
+body.nvp-rail #rail{padding-left:76px!important}
+#rail .nvp-main{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+body.nav-open #rail .nvp-main{overflow:hidden}
+#rail .nvp-main .nv-items{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;gap:2px;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+#rail .nvp-main .nv-items::-webkit-scrollbar{display:none}
+body:not(.nav-open) #rail .nvp-main .nv-items{overflow:visible}
+#rail .nvp-main .nv-sp{display:none}
+/* the rail */
+.nvp-rail{position:absolute;left:0;top:0;bottom:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 0 16px;background:#06070b;border-right:1px solid var(--border);z-index:3}
+.nvp-rail .sep{width:28px;height:1px;background:var(--border-strong,rgba(255,255,255,.14));margin:2px 0}
+.nvp-rail .sp{flex:1}
+.nvp-t{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--text-2);transition:border-radius .15s,background .15s}
+.nvp-t:hover{background:var(--surface)}
+.nvp-t .nvp-av{width:40px!important;height:40px!important;border-radius:12px;font-size:14px}
+.nvp-t.on::before,.nvp-t:hover::before{content:"";position:absolute;left:-12px;top:50%;width:4px;border-radius:0 4px 4px 0;background:var(--text);transform:translateY(-50%)}
+.nvp-t:hover::before{height:10px}.nvp-t.on::before{height:28px}
+.nvp-t.on .nvp-av,.nvp-t.on .nv-av{box-shadow:0 0 0 2px #06070b,0 0 0 4px var(--accent,#7c6cf0)}
+.nvp-t .nv-av{width:40px!important;height:40px!important;border-radius:12px}
+.nvp-t.add,.nvp-t.all{border:1px dashed var(--border-strong,rgba(255,255,255,.18))}
+.nvp-t.all{border-style:solid;border-color:var(--border)}
+.nvp-t.add:hover,.nvp-t.all:hover{color:var(--text);border-color:var(--text-3)}
+.nvp-t .bdg{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 10.5px/18px var(--font);text-align:center;box-shadow:0 0 0 2px #06070b}
+.nvp-t .st{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2.5px #06070b}
+.nvp-t .st.warn{background:#ffb224}.nvp-t .st.run{background:#7c6cf0;animation:nvpPulse 1.2s infinite}.nvp-t .st.none{background:#6b7280}
+@keyframes nvpPulse{50%{opacity:.35}}
+.nvp-t .tipx,.nvp-sw-b .tipx{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;font:500 12px/17px var(--font);color:var(--text);opacity:0;pointer-events:none;transition:opacity .12s;z-index:60;text-align:left;box-shadow:var(--shadow)}
+.nvp-t .tipx small{display:block;color:var(--text-3);font-weight:400}
+.nvp-t:hover .tipx,.nvp-sw-b:hover .tipx{opacity:1}
+.nvp-av{display:inline-grid;place-items:center;flex:none;border-radius:8px;background:var(--c);color:#fff;font:700 12px/1 var(--font);letter-spacing:.02em}
+/* system header in the sidebar */
+.nvp-back{display:flex;align-items:center;gap:6px;height:24px;margin:-18px 0 10px;padding:0 6px;border-radius:6px;font:500 12px/16px var(--font);color:var(--text-3)}
+.nvp-back:hover{color:var(--text);background:var(--surface)}
+.nvp-sw-b{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px 8px 8px;margin-bottom:14px;border-radius:12px;border:1px solid var(--border);background:var(--panel);text-align:left}
+.nvp-sw-b:hover,.nvp-sw-b[aria-expanded="true"]{border-color:var(--border-strong);background:var(--surface)}
+.nvp-sw-b .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.nvp-sw-b .tx b{font:600 13px/18px var(--font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvp-sw-b .tx small{display:flex;align-items:center;gap:6px;font:400 11.5px/16px var(--font);color:var(--text-3);white-space:nowrap}
+.nvp-sw-b .tx small i{width:6px;height:6px;border-radius:50%;background:#34c759}.nvp-sw-b .tx small i.warn{background:#ffb224}.nvp-sw-b .tx small i.run{background:#7c6cf0}.nvp-sw-b .tx small i.none{background:#6b7280}
+.nvp-sw-b .ic{color:var(--text-3);flex:none}
+body:not(.nav-open) .nvp-sw-b{width:40px;height:40px;padding:0;margin:0 auto 14px;justify-content:center;border:0;background:none}
+body:not(.nav-open) .nvp-sw-b .tx,body:not(.nav-open) .nvp-sw-b>.ic{display:none}
+body:not(.nav-open) .nvp-back{display:none}
+/* sections and items */
+.nvp-sec{display:flex;align-items:center;gap:4px;width:100%;height:28px;margin-top:10px;padding:0 10px;border-radius:6px;font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);text-align:left;flex:none}
+.nvp-sec .sp{flex:1}.nvp-sec svg{opacity:0;transition:opacity .12s,transform .15s}
+.nvp-sec:hover{color:var(--text-2)}.nvp-sec:hover svg,.nvp-sec[aria-expanded="false"] svg{opacity:1}
+.nvp-sec[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.nvp-sec.has{color:var(--text-2)}
+body:not(.nav-open) .nvp-sec{display:none}
+body:not(.nav-open) .nvp-sec+.nvp-gap{display:block}
+.nvp-gap{display:none;width:24px;height:1px;background:var(--border);margin:6px auto;flex:none}
+#rail .nvp-main .nv2{height:32px;flex:none}
+.nv2 .nvp-n{flex:none;font:500 12px/16px var(--font);color:var(--text-3)}
+.nv2 .nvp-b{flex:none;min-width:18px;height:18px;padding:0 6px;border-radius:9px;background:rgba(124,108,240,.22);color:#cfc7ff;font:600 11px/18px var(--font);text-align:center}
+.nv2 .nvp-b.red{background:rgba(229,72,77,.2);color:#ffb3b5}
+.nv2 .nvp-new{flex:none;font:600 10px/16px var(--font);padding:0 6px;border-radius:5px;background:rgba(255,79,196,.16);color:#ffb3e6}
+body:not(.nav-open) .nv2 .nvp-n,body:not(.nav-open) .nv2 .nvp-new{display:none}
+body:not(.nav-open) .nv2 .nvp-b{position:absolute;right:-2px;top:-2px;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}
+.nvp-foot{display:flex;flex-direction:column;gap:2px;padding-top:10px;margin-top:8px;border-top:1px solid var(--border)}
+.nvp-sys{gap:10px!important}.nvp-sys .nvp-av{width:20px;height:20px;border-radius:6px;font-size:9px}
+.nvp-sys .dot{flex:none;width:7px;height:7px;border-radius:50%;background:#34c759}.nvp-sys .dot.warn{background:#ffb224}.nvp-sys .dot.run{background:#7c6cf0}.nvp-sys .dot.none{background:#6b7280}
+/* top bar breadcrumb */
+.nvp-tsep{color:var(--text-3);font:400 16px/1 var(--font);margin:0 2px}
+.nvp-tsys{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 8px 0 4px;border-radius:8px;font:600 13px/18px var(--font);color:var(--text)}
+.nvp-tsys:hover{background:var(--surface)}.nvp-tsys .nvp-av{width:22px;height:22px;border-radius:6px;font-size:9.5px}.nvp-tsys .ic{color:var(--text-3)}
+/* switcher popover */
+#nvpSw{position:fixed;z-index:8000;width:320px;max-height:min(560px,calc(100vh - 24px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+#nvpSw .h{padding:10px 10px 6px}
+#nvpSw .h .field{height:34px}
+#nvpSw .lbl{padding:8px 14px 4px;font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+#nvpSw .ls{overflow:auto;padding:0 6px 6px}
+#nvpSw .r{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:9px;text-align:left}
+#nvpSw .r:hover,#nvpSw .r.kb{background:var(--surface)}
+#nvpSw .r .nvp-av{width:32px;height:32px;border-radius:9px}
+#nvpSw .r .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+#nvpSw .r .tx b{font:600 13px/18px var(--font);color:var(--text)}
+#nvpSw .r .tx small{font:400 12px/16px var(--font);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nvpSw .r .ck{color:var(--accent-on,#b3a6ff)}
+#nvpSw .r .q{font:600 11px/18px var(--font);min-width:18px;padding:0 6px;border-radius:9px;background:rgba(229,72,77,.2);color:#ffb3b5;text-align:center}
+#nvpSw .none{padding:12px 14px;color:var(--text-3);font:400 13px/18px var(--font)}
+#nvpSw .ft{display:flex;flex-direction:column;gap:2px;padding:6px;border-top:1px solid var(--border)}
+#nvpSw .ft button{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;font:500 13px/18px var(--font);color:var(--text-2);text-align:left}
+#nvpSw .ft button:hover{background:var(--surface);color:var(--text)}
+#nvpSw kbd{margin-left:auto;font:500 11px/16px var(--font);color:var(--text-3);padding:0 5px;border:1px solid var(--border);border-radius:4px}
+/* add business system */
+#nvpAdd{position:fixed;inset:0;z-index:8500;background:rgba(6,7,12,.66);display:grid;place-items:center;padding:16px}
+#nvpAdd .dw{width:min(520px,100%);background:var(--panel);border:1px solid var(--border-strong);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+#nvpAdd .dh{display:flex;align-items:center;gap:10px;padding:18px 20px 6px}
+#nvpAdd .dh b{font:700 16px/22px var(--font);color:var(--text)}#nvpAdd .dh .x{margin-left:auto}
+#nvpAdd .db{padding:6px 20px 8px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#nvpAdd .db>p{margin:0;font:400 13px/19px var(--font);color:var(--text-3)}
+#nvpAdd .f{display:flex;flex-direction:column;gap:6px}
+#nvpAdd .f>label,#nvpAdd .f>span{font:500 12.5px/18px var(--font);color:var(--text-2)}
+#nvpAdd .f .field{height:36px}
+#nvpAdd select{height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:0 10px;font:400 13px var(--font)}
+#nvpAdd .rp{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+#nvpAdd .rp label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--border);font:500 13px/18px var(--font);color:var(--text);cursor:pointer}
+#nvpAdd .rp label:first-child{border-top:0}#nvpAdd .rp label:hover{background:var(--surface)}
+#nvpAdd .rp label small{margin-left:auto;font:400 12px var(--font);color:var(--text-3)}
+#nvpAdd .rp input{accent-color:#7c6cf0}
+#nvpAdd .df{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px 18px;border-top:1px solid var(--border);margin-top:8px}
+/* proposal pages (Cloud) */
+#vNvp{overflow:auto}
+.nvp-pg{padding:28px 32px 40px;max-width:1180px}
+.nvp-pg h1{margin:0;font:700 22px/30px var(--font);color:var(--text);display:flex;align-items:center;gap:10px}
+.nvp-pg .sub{margin:4px 0 20px;font:400 14px/21px var(--font);color:var(--text-2);max-width:760px}
+.nvp-tag{display:inline-block;padding:0 8px;border-radius:9px;font:600 11px/20px var(--font);background:rgba(255,79,196,.16);color:#ffb3e6}
+.nvp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.nvp-kpi{padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--border)}
+.nvp-kpi b{display:block;font:700 20px/26px var(--font);color:var(--text)}.nvp-kpi small{font:400 12.5px/18px var(--font);color:var(--text-3)}
+.nvp-tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;font:400 13px/19px var(--font)}
+.nvp-tbl th{text-align:left;font:600 12px/16px var(--font);color:var(--text-3);padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+.nvp-tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:top}
+.nvp-tbl tr:last-child td{border-bottom:0}.nvp-tbl td b{color:var(--text);font-weight:600}.nvp-tbl code{font:500 12px var(--mono);color:var(--text-2)}
+.nvp-pill{display:inline-flex;align-items:center;gap:6px;font:500 12px/18px var(--font)}.nvp-pill i{width:7px;height:7px;border-radius:50%;background:#34c759}.nvp-pill.warn i{background:#ffb224}
+.nvp-uc{display:inline-block;margin:0 4px 4px 0;padding:0 7px;border-radius:6px;background:rgba(180,167,255,.14);color:#d6ceff;font:500 11.5px/20px var(--font)}
+.nvp-pg .note{margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--wn,#ff4fc4);background:rgba(255,79,196,.07);border-radius:0 10px 10px 0;font:400 13px/20px var(--font);color:var(--text-2)}
+/* proposal notes */
+.nvp-docbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;margin-right:8px;border-radius:8px;font:600 12.5px/18px var(--font);color:#1a0f1d;background:var(--wn,#ff4fc4)}
+.nvp-docbtn:hover{filter:brightness(1.08)}
+#nvpDoc{position:fixed;inset:0;z-index:9000;background:rgba(6,7,12,.72);display:flex;justify-content:center;padding:28px 16px;overflow:auto}
+#nvpDoc .dw{width:min(980px,100%);background:var(--panel,#16181f);border:1px solid var(--border-strong,#333);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.5);color:var(--text-2);font:400 14px/22px var(--font);align-self:flex-start}
+#nvpDoc .dh{position:sticky;top:-28px;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--border);background:var(--panel,#16181f);border-radius:14px 14px 0 0;flex-wrap:wrap}
+#nvpDoc .dh b{font:700 16px/22px var(--font);color:var(--text)}#nvpDoc .dh small{color:var(--text-3)}
+#nvpDoc .dh .x{margin-left:auto;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--text-2)}#nvpDoc .dh .x:hover{background:var(--surface)}
+#nvpDoc .ctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 22px;border-bottom:1px solid var(--border);background:rgba(255,79,196,.05)}
+#nvpDoc .seg{display:inline-flex;padding:3px;border-radius:9px;background:var(--surface);gap:2px}
+#nvpDoc .seg button{height:28px;padding:0 12px;border-radius:7px;font:600 12.5px/18px var(--font);color:var(--text-2)}
+#nvpDoc .seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+#nvpDoc .ctl span{font:500 12.5px var(--font);color:var(--text-3)}
+#nvpDoc .tabs{display:flex;gap:4px;padding:10px 22px 0;border-bottom:1px solid var(--border);overflow-x:auto}
+#nvpDoc .tabs button{flex:none;padding:8px 10px;color:var(--text-2);font:600 13px/18px var(--font)}
+#nvpDoc .tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--wn,#ff4fc4)}
+#nvpDoc .db{padding:6px 22px 26px}
+#nvpDoc section{display:none}#nvpDoc section.on{display:block}
+#nvpDoc h2{margin:22px 0 6px;font:700 15px/22px var(--font);color:var(--text)}
+#nvpDoc h3{margin:16px 0 4px;font:600 14px/20px var(--font);color:var(--text)}
+#nvpDoc p{margin:6px 0}#nvpDoc b{color:var(--text)}
+#nvpDoc table{width:100%;border-collapse:collapse;margin:8px 0 4px;font:400 13px/19px var(--font)}
+#nvpDoc th{text-align:left;font-weight:600;color:var(--text);padding:7px 8px;border-bottom:1px solid var(--border-strong,#333);vertical-align:bottom}
+#nvpDoc td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+#nvpDoc .tag{display:inline-block;padding:0 7px;border-radius:9px;font:600 11px/18px var(--font);background:var(--surface);color:var(--text-2);white-space:nowrap}
+#nvpDoc .tag.ok{background:rgba(52,199,89,.14);color:#b3efbd}#nvpDoc .tag.tw{background:rgba(255,178,36,.14);color:#ffd88a}#nvpDoc .tag.no{background:rgba(229,72,77,.16);color:#ffb3b5}
+#nvpDoc .note{margin:12px 0;padding:10px 12px;border-left:3px solid var(--wn,#ff4fc4);background:rgba(255,79,196,.07);border-radius:0 8px 8px 0}
+#nvpDoc .tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+#nvpDoc .col{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--canvas,#0b0c11)}
+#nvpDoc .col h4{margin:0 0 8px;font:700 12px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+#nvpDoc .col ul{margin:0;padding:0;list-style:none}
+#nvpDoc .col li{padding:3px 0;font:400 13px/19px var(--font);color:var(--text-2)}
+#nvpDoc .col li.g{margin-top:8px;font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+#nvpDoc .col li b{font-weight:600}
+#nvpDoc ol{margin:6px 0;padding-left:20px}#nvpDoc ol li{margin:4px 0}
+@media (max-width:820px){#nvpDoc .tree{grid-template-columns:1fr}.nvp-kpis{grid-template-columns:1fr 1fr}}
+/* light mode */
+body.light .nvp-rail{background:#f1f2f6;border-color:#e4e7f0}
+body.light .nvp-t .bdg,body.light .nvp-t .st{box-shadow:0 0 0 2.5px #f1f2f6}
+body.light .nvp-t.on .nvp-av,body.light .nvp-t.on .nv-av{box-shadow:0 0 0 2px #f1f2f6,0 0 0 4px #7c3aed}
+body.light .nvp-sw-b{background:#fff;border-color:#e4e7f0}
+body.light #nvpSw,body.light #nvpAdd .dw,body.light #nvpDoc .dw,body.light #nvpDoc .dh{background:#fff;border-color:#e4e7f0;box-shadow:0 18px 60px rgba(16,24,40,.18)}
+body.light #nvpDoc .col{background:#f9fafb}
+body.light .nv2 .nvp-b{background:#ede9fe;color:#5b21b6}body.light .nv2 .nvp-b.red,body.light #nvpSw .r .q{background:#fee2e2;color:#b91c1c}
+body.light .nvp-uc{background:#ede9fe;color:#5b21b6}
+</style>
+<script>
+/* FB122 · navigation proposal (8 Dec): the left sidebar belongs to the open business system.
+   Switch systems from a Slack-style rail, the sidebar header or the top bar. Toggle Current / Proposed in “Navigation proposal”. */
+(function(){
+'use strict';
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const SYS=window.SYS_LIST||[];
+const NV=S.nv={on:true, rail:true, cur:'commerce', sw:null, userOpen:true, g:{}, page:null, add:false, doc:false, tab:'nav', q:''};
+const COL={commerce:'#624ed5',warehouse:'#0d9488',support:'#db2777',internal:'#ea580c',legacy:'#6b7280'};
+const PAL=['#2563eb','#0891b2','#7c3aed','#ca8a04','#16a34a','#dc2626'];
+const ini=s=>s.name.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const av=(s,z)=>`<span class="nvp-av" style="--c:${COL[s.id]||PAL[s.id.length%PAL.length]}${z?`;width:${z}px;height:${z}px`:''}">${X(ini(s))}</span>`;
+const cur=()=>SYS.find(s=>s.id===NV.cur)||SYS[0];
+const live=()=>SYS.filter(s=>!s.archived);
+const STL={ok:'In sync',warn:'Out of sync',run:'Syncing',none:'Not synced yet'};
+const qn=s=>{ try{ const n=s.q(); return n||0; }catch(e){ return 0; } };
+const owner=s=>s.owner&&window.TEAM_BY&&TEAM_BY[s.owner]?TEAM_BY[s.owner].name:'No owner team';
+const SV=(p,s=18)=>`<svg class="nic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={
+ galaxy:'<circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="9.5" ry="4.6" transform="rotate(-28 12 12)"/><circle cx="19.2" cy="6.6" r="1.1"/>',
+ stories:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.4 4.6 2.6-4.6 2.6z"/>',
+ qs:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12Z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 2-2.2 2M12 15.5h.01"/>',
+ ch:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ uc:'<ellipse cx="12" cy="12" rx="9" ry="6"/><path d="M8 12h8"/>',
+ ctx:'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/>',
+ apis:'<path d="M8 4H7a2 2 0 0 0-2 2v3.5a2 2 0 0 1-2 2 2 2 0 0 1 2 2V17a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v3.5a2 2 0 0 0 2 2 2 2 0 0 0-2 2V17a2 2 0 0 1-2 2h-1"/>',
+ events:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ schemas:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+ int:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ repos:'<path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9"/>',
+ pkgs:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+ cicd:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+ work:'<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5z"/>',
+ snap:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ specs:'<path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16M9 12h6M9 16h4"/>',
+ hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ lib:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ teams:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ bld:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', sel:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>', back:'<path d="M15 18l-6-6 6-6"/>', chev:'<path d="m6 9 6 6 6-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'
+};
+const ic=(k,s)=>SV(P[k]||'',s);
+const safe=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
+
+/* ---------- where am I ---------- */
+const SYS_TABS=new Set(['codona','stories','specs','nvp']);
+const inSys=()=>NV.on && SYS_TABS.has(S.tab);
+const SELK={uc:'uc',api:'apis',op:'apis',ctx:'ctx',pt:'ip',int:'int',ch:'ch',chan:'ch',ev:'events',schema:'schemas'};
+function activeKey(){ const T=S.tab, sd=S.side||{};
+  if(T==='stories') return 'stories'; if(T==='nvp') return NV.page; if(T==='specs'||(T==='codona'&&S.cs2)) return 'specs';
+  if(T!=='codona') return null;
+  if(S.pk) return 'pkgs';
+  if(S.ap){ const v=S.ap.v; if(v==='schemas'||v==='schema') return 'schemas'; if(v==='ev') return 'events'; if(v==='api') return 'apis'; return 'ip'; }
+  if(sd.v==='layer'){ if(+sd.n===5){ const f=S.lf&&S.lf[5]; return f&&f.ipk&&f.ipk.length===1&&f.ipk[0]==='ev'?'events':'ip'; } return ({1:'ch',2:'uc',3:'apis',4:'ctx',6:'int'})[+sd.n]||'galaxy'; }
+  if(sd.v==='repos') return sd.id==='ci'?'cicd':'repos';
+  if(sd.v==='scans') return 'hist';
+  if(sd.v==='questions'||sd.v==='question') return 'qs';
+  if(sd.v==='item'&&sd.sel) return SELK[sd.sel.t]||'galaxy';
+  return 'galaxy'; }
+
+/* ---------- going places ---------- */
+function clear(){ S.pk=null; S.ap=null; S.cs2=false; NV.page=null; }
+function proxy(attr,val){ const b=document.createElement('button'); b.type='button'; b.dataset[attr]=val; b.style.display='none'; document.body.appendChild(b); try{ b.click(); }finally{ b.remove(); } }
+function freshLF(ipk){ return {q:'',st:[],m:[],dir:[],callee:[],kind:[],type:[],context:[],owner:[],ipk:ipk||[],find:[],src:[]}; }
+const GO={
+ galaxy(){ clear(); ACT.home(); },
+ stories(){ clear(); ACT.tab('stories'); },
+ qs(){ clear(); S.tab='codona'; ACT.questions(); },
+ ch(){ clear(); ACT.layer(1); }, uc(){ clear(); ACT.layer(2); }, apis(){ clear(); ACT.layer(3); }, ctx(){ clear(); ACT.layer(4); }, int(){ clear(); ACT.layer(6); },
+ ip(){ clear(); S.lf=S.lf||{}; S.lf[5]=freshLF(); ACT.layer(5); },
+ events(){ clear(); S.lf=S.lf||{}; S.lf[5]=freshLF(['ev']); ACT.layer(5); },
+ schemas(){ clear(); S.tab='codona'; S.level=0; render(); proxy('ap','schemas'); },
+ repos(){ clear(); ACT.repos(); },
+ pkgs(){ clear(); S.tab='codona'; S.level=0; render(); proxy('pk','list'); },
+ cicd(){ clear(); ACT.cicd ? ACT.cicd() : toast('CI/CD is not part of this build.','info'); },
+ hist(){ clear(); ACT.scans(); },
+ specs(){ clear(); ACT.tab('specs'); },
+ work(){ clear(); NV.page='work'; S.tab='nvp'; render(); },
+ snap(){ clear(); NV.page='snap'; S.tab='nvp'; render(); },
+ set(){ if(S.tab!=='codona'){ clear(); S.tab='codona'; render(); } ACT.bsopen ? ACT.bsopen('general') : toast('Business system settings are not part of this build.','info'); },
+ help(){ toast('Help Center is not part of this prototype.','info'); },
+ /* workspace */
+ ws(){ clear(); ACT.sysl(); },
+ all(){ clear(); ACT.sysl(); },
+ dash(){ toast('The workspace Home (dashboard) is not part of this prototype.','info'); },
+ lib(){ ACT.tab('library'); },
+ teams(){ ACT.tab('teams'); },
+ org(){ ACT.cxorg('teams'); },
+ me(){ toast('My Account is not part of this prototype.','info'); }
+};
+function openSys(id){ const s=SYS.find(x=>x.id===id); if(!s) return; closeSw(); NV.cur=id; clear();
+  if(typeof ACT.sysopen==='function') ACT.sysopen(id); else { S.tab='codona'; goHome(); } }
+
+/* ---------- sidebar pieces ---------- */
+const open=()=>!!S.nav.open;
+function it(k,label,o){ o=o||{}; const on=activeKey()===k;
+  const right = o.b?`<span class="nvp-b ${o.red?'red':''}">${o.b}</span>`:o.n!=null?`<span class="nvp-n">${o.n}</span>`:o.tag?`<span class="nvp-new">${o.tag}</span>`:'';
+  return `<button class="nv2 ${on?'on':''}" data-nvp="${k}" aria-label="${X(label)}" ${on?'aria-current="page"':''}>${o.av||ic(o.i||k)}<span class="l">${X(label)}</span>${right}${open()?'':`<span class="tipx">${X(label)}</span>`}</button>`; }
+function sec(key,label,kids){ const shut=NV.g[key]===false; const has=shut&&kids.some(h=>/class="nv2 on/.test(h));
+  return `<button class="nvp-sec ${has?'has':''}" data-nvpg="${key}" aria-expanded="${!shut}"><span>${X(label)}</span><span class="sp"></span>${SV(P.chev,14)}</button><div class="nvp-gap"></div>${shut&&open()?'':kids.join('')}`; }
+let TOGGLE_IC=null;
+function head(){ return `<div class="nv-h">${open()?`<span class="nv-brand">${safe(()=>MARK,'')}<b>Syntroper AI</b></span>`:''}<button class="ib nv-tg" data-act="nvtoggle" aria-label="${open()?'Collapse navigation':'Expand navigation'}">${TOGGLE_IC||SV(P.grid)}</button></div>`; }
+function switcherBtn(){ const s=cur(); const st=s.sync||'ok';
+  return `<button class="nvp-sw-b" data-nvp="sw" aria-haspopup="menu" aria-expanded="${NV.sw==='side'}" aria-label="Switch business system">${av(s,32)}<span class="tx"><b>${X(s.name)}</b><small><i class="${st}"></i>${STL[st]||''} · ${s.repos} repo${s.repos===1?'':'s'}</small></span>${SV(P.sel,16).replace('class="nic"','class="ic"')}${open()?'':`<span class="tipx"><b>${X(s.name)}</b><br>Switch business system</span>`}</button>`; }
+function sysNav(){ const s=cur(); const n=k=>safe(k,null);
+  const pk=window.codonaPackages; const pkn=pk?safe(()=>pk.count(),null):null, pku=pk?safe(()=>pk.updates(),0):0;
+  const evn=safe(()=>window.codonaRegistry.x.items().filter(p=>p.kind==='ev').length,null);
+  const q=qn(s);
+  const items=[
+    it('galaxy','Galaxy'), it('stories','Stories'), it('qs','Questions',{b:q||null,red:true}),
+    sec('dom','Domain',[it('ch','Channel apps',{n:n(()=>Object.keys(CHANNELS).length)}), it('uc','Use cases',{n:n(()=>UC.length)}), it('ctx','Bounded contexts',{n:n(()=>CTX.length)})]),
+    sec('con','Contracts',[it('apis','APIs',{n:n(()=>Object.keys(OPS).length)}), it('events','Events',{n:evn}), it('schemas','Schemas'), it('int','Integrations')]),
+    sec('code','Code',[it('repos','Repositories',{n:s.repos}), it('pkgs','Packages',pku?{b:pku}:{n:pkn}), it('cicd','CI/CD and tests')]),
+    sec('cloud','Cloud',[it('work','Workloads',{tag:'New'}), it('snap','Snapshots',{tag:'New'})]),
+    sec('chg','Changes',[it('specs','Change specifications'), it('hist','Sync history')])
+  ].join('');
+  const back = !NV.rail ? `<button class="nvp-back" data-nvp="ws">${SV(P.back,14)}${X(safe(()=>SPACES.find(x=>x.cur).name,'Workspace'))}</button>` : '';
+  const foot = `<div class="nvp-foot">${it('set','System settings')}${it('help','Help Center')}</div>`;
+  return head()+back+switcherBtn()+`<div class="nv-items">${items}</div>`+foot; }
+function wsItems(){ const T=S.tab;
+  const w=(k,label,on,o)=>{ o=o||{}; return `<button class="nv2 ${on?'on':''} ${o.cls||''}" data-nvp="${k}" ${o.arg?`data-a="${X(o.arg)}"`:''} aria-label="${X(label)}">${o.av||ic(o.i||k)}<span class="l">${X(label)}</span>${o.right||''}${open()?'':`<span class="tipx">${X(label)}</span>`}</button>`; };
+  const sys=live().map(s=>w('open',s.name,false,{cls:'nvp-sys',arg:s.id,av:av(s,20),right:`<span class="dot ${s.sync}" title="${X(STL[s.sync]||'')}"></span>`}));
+  return [w('dash','Home',false,{i:'home'}), w('all','Business systems',T==='systems',{i:'grid',right:`<span class="nvp-n">${live().length}</span>`}), w('lib','Architecture library',T==='library'), w('teams','Teams',T==='teams'),
+    sec('wsys','Your business systems',[...sys, w('add','Add business system',false,{i:'plus'})]),
+    sec('wset','Settings',[w('org','Organization',T==='org',{i:'bld'}), w('me','My Account',false,{i:'user'})])].join(''); }
+function railCol(){ const ws=!inSys(); const sp=safe(()=>SPACES.find(x=>x.cur),null);
+  const org = `<button class="nvp-t ${ws?'on':''}" data-nvp="ws" aria-label="Workspace home">${sp&&typeof spaceAv==='function'?spaceAv(sp,40):ic('home',20)}<span class="tipx"><b>${X(sp?sp.name:'Workspace')}</b><small>Workspace home · all business systems</small></span></button>`;
+  const tiles = live().map(s=>{ const q=qn(s), on=!ws&&s.id===NV.cur;
+    return `<button class="nvp-t ${on?'on':''}" data-nvp="open" data-a="${s.id}" aria-label="${X(s.name)}">${av(s,40)}${q?`<i class="bdg">${q}</i>`:''}${s.sync&&s.sync!=='ok'?`<i class="st ${s.sync}"></i>`:''}<span class="tipx"><b>${X(s.name)}</b><small>${X(STL[s.sync]||'')}${q?` · ${q} open question${q===1?'':'s'}`:''}</small></span></button>`; }).join('');
+  return `<div class="nvp-rail" aria-label="Business systems">${org}<div class="sep"></div>${tiles}<button class="nvp-t add" data-nvp="add" aria-label="Add business system">${ic('plus',18)}<span class="tipx"><b>Add business system</b><small>Connect repositories and sync</small></span></button><div class="sp"></div><button class="nvp-t all" data-nvp="swr" aria-label="Find a business system">${ic('search',18)}<span class="tipx"><b>Find a business system</b><small>Search all systems · ⌘K</small></span></button></div>`; }
+
+/* ---------- hook the shell ---------- */
+const _rail=railHTML;
+railHTML=function(){ const h=_rail.apply(this,arguments); if(!NV.on) return h;
+  const m=h.match(/<button class="ib nv-tg"[^>]*>([\s\S]*?)<\/button>/); if(m) TOGGLE_IC=m[1];
+  let body;
+  if(inSys()) body=sysNav();
+  else { const a=h.indexOf('<div class="nv-items">'), b=h.indexOf('<div class="nv-sp">');
+    body = a>=0&&b>a ? h.slice(0,a)+`<div class="nv-items">${wsItems()}</div>`+h.slice(b) : h; }
+  return (NV.rail?railCol():'')+`<div class="nvp-main">${body}</div>`; };
+const _rs=renderShell;
+renderShell=function(){ const b=document.body; b.classList.toggle('nvp-on',NV.on); b.classList.toggle('nvp-rail',NV.on&&NV.rail); return _rs.apply(this,arguments); };
+const _top=topHTML;
+topHTML=function(){ let h=_top.apply(this,arguments);
+  const btn=`<button type="button" class="nvp-docbtn" data-nvp="doc" title="The business-system navigation proposal, with a Current / Proposed switch">${SV(P.map,14)}Navigation proposal</button>`;
+  if(h.includes('<button type="button" class="fb7-docbtn"')) h=h.replace('<button type="button" class="fb7-docbtn"', btn+'<button type="button" class="fb7-docbtn"');
+  else h=h.replace('<button class="tb-me', btn+'<button class="tb-me');
+  if(inSys()){ const s=cur(); h=h.replace(/(<div class="tb-l">[\s\S]*?)(<\/div>)/, `$1<span class="nvp-tsep">/</span><button class="nvp-tsys" data-nvp="swt" aria-label="Switch business system">${av(s,22)}${X(s.name)}${SV(P.sel,14).replace('class="nic"','class="ic"')}</button>$2`); }
+  return h; };
+if(ACT.nvtoggle){ const _t=ACT.nvtoggle; ACT.nvtoggle=function(){ const r=_t.apply(this,arguments); NV.userOpen=!!S.nav.open; return r; }; }
+if(ACT.sysopen){ const _o=ACT.sysopen; ACT.sysopen=function(id){ if(SYS.some(s=>s.id===id)) NV.cur=id; return _o.apply(this,arguments); }; }
+
+/* ---------- switcher popover ---------- */
+function swHTML(){ const q=NV.q.trim().toLowerCase(); const L=live().filter(s=>!q||s.name.toLowerCase().includes(q));
+  const rows=L.map((s,i)=>{ const qq=qn(s);
+    return `<button class="r ${i===0&&q?'kb':''}" data-nvp="open" data-a="${s.id}">${av(s)}<span class="tx"><b>${X(s.name)}</b><small>${X(owner(s))} · ${X(STL[s.sync]||'')}</small></span>${qq?`<span class="q" title="Open questions">${qq}</span>`:''}${s.id===NV.cur&&inSys()?`<span class="ck">${SV(P.check,16)}</span>`:''}</button>`; }).join('');
+  return `<div class="h"><label class="field">${SV(P.search,16)}<input id="nvpSwQ" placeholder="Find a business system" value="${X(NV.q)}" autocomplete="off" aria-label="Find a business system"></label></div>
+   <div class="lbl">Business systems in ${X(safe(()=>SPACES.find(x=>x.cur).name,'this workspace'))}</div>
+   <div class="ls">${rows||`<div class="none">No business system called “${X(NV.q)}”.</div>`}</div>
+   <div class="ft"><button data-nvp="add">${SV(P.plus,16)}Add business system</button><button data-nvp="all">${SV(P.grid,16)}All business systems<kbd>⌘K</kbd></button></div>`; }
+function openSw(where, anchor){ NV.sw=where; NV.q=''; let el=document.getElementById('nvpSw'); if(!el){ el=document.createElement('div'); el.id='nvpSw'; el.setAttribute('role','menu'); document.body.appendChild(el); }
+  el.innerHTML=swHTML(); const r=anchor?anchor.getBoundingClientRect():{left:80,top:60,bottom:60,right:80};
+  let x, y; if(where==='rail'){ x=r.right+12; y=Math.max(12,r.bottom-el.offsetHeight); } else { x=r.left; y=r.bottom+6; }
+  x=Math.max(12,Math.min(x, innerWidth-el.offsetWidth-12)); y=Math.max(12,Math.min(y, innerHeight-el.offsetHeight-12));
+  el.style.left=x+'px'; el.style.top=y+'px'; setTimeout(()=>{ const i=document.getElementById('nvpSwQ'); if(i) i.focus(); },0); }
+function closeSw(){ const el=document.getElementById('nvpSw'); if(el) el.remove(); NV.sw=null; }
+document.addEventListener('input', e=>{ if(e.target.id!=='nvpSwQ') return; NV.q=e.target.value; const el=document.getElementById('nvpSw'); const ls=el&&el.querySelector('.ls'); if(!ls) return; const tmp=document.createElement('div'); tmp.innerHTML=swHTML(); ls.replaceWith(tmp.querySelector('.ls')); });
+document.addEventListener('keydown', e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&NV.on){ e.preventDefault(); e.stopPropagation(); if(NV.sw) closeSw(); else openSw('top', document.querySelector('.nvp-tsys')||document.querySelector('.nvp-sw-b')||document.querySelector('.nvp-t.all')); return; }
+  if(e.key==='Escape'){ if(NV.sw){ closeSw(); e.stopPropagation(); } else if(NV.add){ NV.add=false; addEl(); e.stopPropagation(); } else if(NV.doc){ NV.doc=false; docEl(); e.stopPropagation(); } }
+  if(e.key==='Enter'&&e.target.id==='nvpSwQ'){ const f=document.querySelector('#nvpSw .ls .r'); if(f) f.click(); } }, true);
+
+/* ---------- add a business system ---------- */
+const REPOS=[['syntroper/billing-service','Kotlin · main'],['syntroper/billing-web','TypeScript · main'],['syntroper/warehouse-api','Go · main'],['syntroper/notifications','TypeScript · develop'],['syntroper/data-pipelines','Python · main']];
+function addEl(){ let el=document.getElementById('nvpAdd'); if(!NV.add){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='nvpAdd'; document.body.appendChild(el); }
+  const T=safe(()=>TEAMS,[]);
+  el.innerHTML=`<div class="dw" role="dialog" aria-label="Add business system"><div class="dh"><b>Add business system</b><button class="ib x" data-nvp="addx" aria-label="Close">${SV(P.x,18)}</button></div>
+   <div class="db"><p>A business system is built from the repositories you connect. It gets its own Galaxy, contracts, code and cloud pages, and its own place in the rail and sidebar.</p>
+    <div class="f"><label for="nvpAN">Name</label><label class="field"><input id="nvpAN" placeholder="Billing" autocomplete="off"></label></div>
+    <div class="f"><label for="nvpAO">Owner team</label><select id="nvpAO">${T.map(t=>`<option value="${X(t.id)}">${X(t.name)}</option>`).join('')}</select></div>
+    <div class="f"><span>Repositories</span><div class="rp">${REPOS.map((r,i)=>`<label><input type="checkbox" value="${X(r[0])}" ${i<2?'checked':''}>${safe(()=>I('github',16),'')}${X(r[0])}<small>${X(r[1])}</small></label>`).join('')}</div></div></div>
+   <div class="df"><button class="btn" data-nvp="addx">Cancel</button><button class="btn primary" data-nvp="addgo">Create and sync</button></div></div>`;
+  setTimeout(()=>{ const i=document.getElementById('nvpAN'); if(i) i.focus(); },0); }
+function addGo(){ const nm=(document.getElementById('nvpAN').value||'').trim()||'Billing';
+  const n=document.querySelectorAll('#nvpAdd .rp input:checked').length||1; const ow=document.getElementById('nvpAO').value;
+  const id='sys'+Date.now().toString(36); const s={id, name:nm, owner:ow, repos:n, sync:'run', q:()=>0};
+  const i=SYS.findIndex(x=>x.archived); i<0?SYS.push(s):SYS.splice(i,0,s);
+  NV.add=false; addEl(); NV.cur=id; clear(); S.tab='codona'; goHome();
+  requestAnimationFrame(()=>{ window.dispatchEvent(new Event('resize')); try{ gC.fit(false); }catch(e){} });
+  toast(`${nm} is syncing ${n} repositor${n===1?'y':'ies'} and now has its own place in the rail and sidebar. This prototype shows Commerce platform data while it syncs.`,'info'); }
+
+/* ---------- Cloud pages (proposal) ---------- */
+(document.getElementById('vSys')||document.getElementById('vOrg')).insertAdjacentHTML('afterend','<main id="vNvp" class="view" aria-label="Business system page" hidden></main>');
+const WL=[['medusa-server','ECS Fargate service','eu-west-1 · 3 tasks','ok',['Complete Checkout','Add to cart','Create product']],
+ ['medusa-worker','ECS Fargate service','eu-west-1 · 2 tasks','ok',['Order placed → notify','Inventory sync']],
+ ['commerce-db','RDS PostgreSQL 15','db.r6g.large · Multi-AZ','ok',['Every use case that reads or writes orders, carts or products']],
+ ['commerce-cache','ElastiCache Redis','cache.t4g.medium','warn',['Cart sessions','Event bus (Redis)']],
+ ['order-events','EventBridge bus','12 rules','ok',['order.placed','order.canceled','payment.captured']],
+ ['media-bucket','S3 bucket','product images · 41 GB','ok',['Upload product media']]];
+const SN=[['#14','Today 09:12','No drift','ok','Matches sync #47'],['#13','6 Dec 18:40','2 changes','warn','Redis node type changed; new EventBridge rule for payment.captured'],['#12','1 Dec 10:05','No drift','ok','—']];
+function pageHTML(){ const s=cur(); const k=NV.page;
+  const crumb=`<nav class="libtop"><button class="lnk" data-nvp="galaxy">${X(s.name)}</button><span style="margin:0 8px;color:var(--text-3)">›</span><span class="cur">Cloud · ${k==='snap'?'Snapshots':'Workloads'}</span></nav>`;
+  if(k==='snap') return crumb+`<div class="nvp-pg"><h1>Snapshots <span class="nvp-tag">Proposal · sample data</span></h1><p class="sub">A snapshot is a dated record of the cloud resources this business system runs on. Compare two snapshots to see drift, or a snapshot with the latest sync to see whether the code and the cloud still agree.</p>
+   <table class="nvp-tbl"><thead><tr><th>Snapshot</th><th>Taken</th><th>Drift</th><th>What changed</th></tr></thead><tbody>${SN.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="nvp-pill ${r[3]==='warn'?'warn':''}"><i></i>${r[2]}</span></td><td>${X(r[4])}</td></tr>`).join('')}</tbody></table>
+   <p class="note">Today Snapshots sit under Syntroper Infra for the whole organization. In this proposal they belong to one business system, so drift shows up next to the code and use cases it affects. The organization-wide view can stay for platform teams.</p></div>`;
+  return crumb+`<div class="nvp-pg"><h1>Workloads <span class="nvp-tag">Proposal · sample data</span></h1><p class="sub">The services, databases, queues and buckets ${X(s.name)} runs on, read from the cloud account and matched to the code. Each workload lists the use cases that depend on it, so a cloud change shows its business impact.</p>
+   <div class="nvp-kpis"><div class="nvp-kpi"><b>6</b><small>workloads in AWS eu-west-1</small></div><div class="nvp-kpi"><b>2</b><small>services matched to repositories</small></div><div class="nvp-kpi"><b>1</b><small>changed since the last snapshot</small></div><div class="nvp-kpi"><b>#14</b><small>last snapshot, today 09:12</small></div></div>
+   <table class="nvp-tbl"><thead><tr><th>Workload</th><th>Type</th><th>Size</th><th>Status</th><th>Use cases that depend on it</th></tr></thead><tbody>${WL.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="nvp-pill ${r[3]}"><i></i>${r[3]==='warn'?'Changed since #13':'Healthy'}</span></td><td>${r[4].map(u=>`<span class="nvp-uc">${X(u)}</span>`).join('')}</td></tr>`).join('')}</tbody></table>
+   <p class="note">The 7 Dec notes say cloud workloads will also become a Galaxy layer. This page would be the list view of that layer, the same way Use cases or APIs have a list beside the Galaxy.</p></div>`; }
+{ const _r=render; render=function(){ const on=S.tab==='nvp'; const V=document.getElementById('vNvp'); if(V) V.hidden=!on;
+    if(on){ document.querySelectorAll('main.view').forEach(v=>{ if(v.id!=='vNvp') v.hidden=true; }); V.innerHTML=pageHTML(); renderShell(); return; }
+    const r=_r.apply(this,arguments); post(); return r; }; }
+function post(){
+  /* the sidebar stays as the person left it (FB26 collapsed it whenever a system opened) */
+  if(NV.on && inSys() && !!S.nav.open!==NV.userOpen && !(S.ai&&S.ai.open)){ S.nav.open=NV.userOpen; renderShell(); requestAnimationFrame(()=>{ window.dispatchEvent(new Event('resize')); try{ if(document.getElementById('gxC').style.display!=='none') gC.fit(false); }catch(e){} }); }
+  const b=document.querySelector('#cPanel .sys-h .tx > b'); const s=cur(); if(b&&s&&b.children.length===0){ const nm=NV.on?s.name:'Commerce platform'; if(b.textContent!==nm) b.textContent=nm; } }
+
+/* ---------- notes ---------- */
+function docEl(){ let el=document.getElementById('nvpDoc'); if(!NV.doc){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='nvpDoc'; document.body.appendChild(el); }
+  const src=document.getElementById('nvpDocSrc'); const T=[['nav','The proposal'],['take','Your idea, my take'],['cmp','How others do it'],['try','Try it'],['q','Open questions']];
+  el.innerHTML=`<div class="dw" role="dialog" aria-label="Navigation proposal"><div class="dh"><b>Navigation proposal</b><small>8 Dec · the sidebar belongs to the business system</small><button class="x" data-nvp="docx" aria-label="Close">${SV(P.x,18)}</button></div>
+   <div class="ctl"><span>Navigation</span><div class="seg"><button class="${NV.on?'':'on'}" data-nvp="mode" data-a="cur">Current</button><button class="${NV.on?'on':''}" data-nvp="mode" data-a="new">Proposed</button></div>
+    <span>Switcher</span><div class="seg"><button class="${NV.rail?'on':''}" data-nvp="rail" data-a="1" ${NV.on?'':'disabled'}>Rail + menu</button><button class="${NV.rail?'':'on'}" data-nvp="rail" data-a="0" ${NV.on?'':'disabled'}>Menu only</button></div></div>
+   <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" class="${NV.tab===k?'on':''}" data-nvp="dtab" data-a="${k}">${l}</button>`).join('')}</div>
+   <div class="db">${src?src.innerHTML:''}</div></div>`;
+  el.querySelectorAll('section[data-k]').forEach(s=>s.classList.toggle('on', s.dataset.k===NV.tab)); }
+function relayout(){ renderShell(); requestAnimationFrame(()=>{ window.dispatchEvent(new Event('resize')); try{ gC.fit(false); }catch(e){} try{ gL.fit(false); }catch(e){} }); }
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e=>{
+  if(NV.sw && !e.target.closest('#nvpSw,[data-nvp="sw"],[data-nvp="swt"],[data-nvp="swr"],#cPanel .sys-h [aria-label="Switch business system"]')) closeSw();
+  if(NV.add && e.target.id==='nvpAdd'){ NV.add=false; addEl(); return; }
+  if(NV.doc && e.target.id==='nvpDoc'){ NV.doc=false; docEl(); return; }
+  /* the switch button on the business system card opens the same switcher */
+  const cardSw=e.target.closest('#cPanel .sys-h [aria-label="Switch business system"]');
+  if(cardSw && NV.on){ e.preventDefault(); e.stopPropagation(); NV.sw?closeSw():openSw('card',cardSw); return; }
+  const g=e.target.closest('[data-nvpg]'); if(g){ e.preventDefault(); e.stopPropagation(); const k=g.dataset.nvpg; NV.g[k]=NV.g[k]===false; renderShell(); return; }
+  const b=e.target.closest('[data-nvp]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  const k=b.dataset.nvp, a=b.dataset.a;
+  switch(k){
+   case 'sw': NV.sw?closeSw():openSw('side',b); break;
+   case 'swt': NV.sw?closeSw():openSw('top',b); break;
+   case 'swr': NV.sw?closeSw():openSw('rail',b); break;
+   case 'open': openSys(a); break;
+   case 'add': closeSw(); NV.add=true; addEl(); break;
+   case 'addx': NV.add=false; addEl(); break;
+   case 'addgo': addGo(); break;
+   case 'doc': NV.doc=true; docEl(); break;
+   case 'docx': NV.doc=false; docEl(); break;
+   case 'dtab': NV.tab=a; docEl(); break;
+   case 'mode': NV.on=a==='new'; if(NV.on){ NV.userOpen=true; S.nav.open=true; } closeSw(); if(S.tab==='nvp') S.tab='codona'; render(); relayout(); docEl(); break;
+   case 'rail': NV.rail=a==='1'; relayout(); docEl(); break;
+   case 'go': NV.doc=false; docEl(); (GO[a]||(()=>{}))(); break;
+   default: closeSw(); if(GO[k]) GO[k](); }
+}, true);
+
+try{ render(); }catch(err){ console.error(err); }
+})();
+</script>
+<script>
+/* FB123 · the sidebar keeps its scroll position when a link re-renders it */
+(function(){
+  const box=()=>document.querySelector('#rail .nv-items');
+  let y=0;
+  document.addEventListener('scroll',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('nv-items')&&e.target.closest('#rail')) y=e.target.scrollTop; },true);
+  const _rs=renderShell;
+  renderShell=function(){ const b=box(); if(b) y=b.scrollTop; const r=_rs.apply(this,arguments); const n=box(); if(n&&n.scrollTop!==y){ n.scrollTop=y; requestAnimationFrame(()=>{ const m=box(); if(m&&m.scrollTop!==y) m.scrollTop=y; }); } return r; };
+  /* keep the clicked link in view when it is the one that opened the page */
+  document.addEventListener('click',e=>{ const b=e.target.closest('#rail .nv-items [data-nvp]'); if(b) requestAnimationFrame(()=>{ const on=document.querySelector('#rail .nv-items .nv2.on'); if(on) on.scrollIntoView({block:'nearest'}); }); },true);
+})();
+</script>
+<style>
+/* FB124 · 9 Dec (Arsalan design jam): the left bar is only the business-system rail, with notifications and profile at the bottom.
+   No top bar. Every page link lives in the floating bar on the canvas, grouped the same way, and the floating bar collapses to a toolbar. */
+body.fn-on{--rail:64px!important;--top:0px!important;--fnw:0px;background:var(--canvas)}
+body.fn-on.fn-c{--fnw:64px}
+body.fn-on.fn-pg:not(.fn-c){--fnw:392px}
+body.fn-on #appTop{display:none!important}
+body.fn-on #rail{width:64px!important;padding:0!important;overflow:visible!important;background:none;border-right:0}
+body.fn-on .view{left:calc(var(--rail) + var(--fnw))}
+body.fn-on.wn-dock .view{left:calc(var(--rail) + var(--wnw) + var(--fnw))!important}
+body.fn-on .nvp-rail{padding:16px 0 14px;gap:6px}
+body.fn-on .nvp-rail .bot{display:flex;flex-direction:column;align-items:center;gap:6px}
+/* rail: review tools, notifications, profile */
+body.fn-on #rail .fnr{position:relative;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:12px;color:var(--text-2);background:none}
+body.fn-on #rail .fnr:hover{background:var(--surface);color:var(--text)}
+body.fn-on #rail .fnr::before{display:none!important}
+body.fn-on #rail .fnr.rv{color:#ff8fdc}
+body.fn-on #rail .fnr.rv:hover{background:rgba(255,79,216,.12);color:#ffb8ee}
+body.fn-on #rail .fnr.wn-top.on{background:rgba(255,79,216,.16);color:#ffb8ee}
+body.fn-on #rail .fnr.wn-top.on .wn-dot{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#ff4fd8}
+body.fn-on #rail .fnr.pk-bell.on{background:var(--surface);color:var(--text)}
+body.fn-on #rail .fnr.pk-bell .n{top:1px;right:0;box-shadow:0 0 0 2px #06070b}
+body.fn-on #rail .fnr.pk-bell.busy::after{left:5px;bottom:5px}
+body.fn-on #rail .fnr.me .cx-av{border-radius:50%}
+body.fn-on #rail .fnr.me.on{box-shadow:0 0 0 2px var(--accent-hover)}
+body.fn-on #rail .fnr .tipx{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;font:500 12px/17px var(--font);color:var(--text);opacity:0;pointer-events:none;transition:opacity .12s;z-index:60;text-align:left;box-shadow:var(--shadow)}
+body.fn-on #rail .fnr .tipx small{display:block;color:var(--text-3);font-weight:400}
+body.fn-on #rail .fnr:hover .tipx{opacity:1}
+body.fn-on #rail .nvp-rail .sep.rv{background:rgba(255,79,216,.35)}
+body.fn-on #pkInbox{left:calc(var(--rail) + 8px)!important;right:auto!important;top:auto!important;bottom:12px!important;max-height:calc(100vh - 24px)}
+/* profile menu, opens beside the rail */
+body.fn-on .tb-menu.fnr-menu{position:fixed;left:calc(var(--rail) + 8px);right:auto;top:auto;bottom:12px;width:300px;z-index:8100}
+.fnr-menu .tb-ph{padding:8px 16px 4px;font:600 12px/18px var(--font);color:var(--text-3)}
+.fnr-menu .tb-org{display:flex;align-items:center;gap:10px;width:100%;padding:7px 16px;text-align:left;font:500 13px/18px var(--font);color:var(--text)}
+.fnr-menu .tb-org:hover{background:var(--surface)}
+.fnr-menu .tb-org .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.fnr-menu .tb-org .tx small{font:400 12px/16px var(--font);color:var(--text-3)}
+.fnr-menu .tb-org .ck{color:var(--accent-on)}
+/* the floating nav card inside the business system card column (canvas) and on pages */
+.fnv-card{display:flex;flex-direction:column;min-height:0;flex:1 1 auto!important}
+.fnv-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 0 8px;scrollbar-width:none}
+.fnv-sc::-webkit-scrollbar{display:none}
+.fnv-sec{display:flex;align-items:center;gap:6px;width:100%;padding:14px 14px 6px;font:600 12px/18px var(--font);color:var(--text-2);text-align:left}
+.fnv-sec .sp{flex:1}
+.fnv-sec .ch{color:var(--text-3);opacity:0;transition:opacity .12s,transform .15s}
+.fnv-sec:hover .ch,.fnv-sec[aria-expanded="false"] .ch{opacity:1}
+.fnv-sec[aria-expanded="false"] .ch{transform:rotate(-90deg)}
+.fnv-sec.has{color:var(--text)}
+.fnv-sub{padding:6px 14px 2px 44px;font:500 11.5px/16px var(--font);color:var(--text-3)}
+.row.fnv-i{gap:12px;min-height:36px;padding:6px 14px}
+.row.fnv-i .fic{flex:none;display:grid;place-items:center;width:18px;height:18px;color:var(--text-2)}
+.row.fnv-i.on .fic,.row.fnv-i:hover .fic{color:var(--text)}
+.row.fnv-i .nm{font:500 14px/22px var(--font);color:var(--text)}
+.row.fnv-i.ind{padding-left:30px}
+.row.fnv-i .count.red{background:rgba(229,72,77,.2);color:#ffb3b5}
+.row.fnv-i .fnv-new{flex:none;font:600 10.5px/18px var(--font);padding:0 7px;border-radius:999px;background:rgba(255,79,196,.16);color:#ffb3e6}
+.row.fnv-i .dot{flex:none;width:7px;height:7px;border-radius:50%;background:#34c759}
+.row.fnv-i .dot.warn{background:#ffb224}.row.fnv-i .dot.run{background:#7c6cf0}.row.fnv-i .dot.none{background:#6b7280}
+.row.fnv-i .fnv-av{width:20px;height:20px;border-radius:6px;font-size:9px}
+.fnv-ft{flex:none;padding:6px 0;border-top:1px solid var(--border)}
+/* collapse button in the business system card */
+#cPanel .sys-h .fnv-col{flex:none;margin-top:-2px}
+body.fn-on.fn-c #cPanel .fnv-card,body.fn-on #cPanel .fnv-hide{display:none!important}
+/* floating nav on pages, and the collapsed toolbar everywhere */
+#fnav{position:fixed;left:calc(var(--rail) + 12px);top:12px;bottom:12px;width:380px;z-index:46;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+body.wn-dock #fnav{left:calc(var(--rail) + var(--wnw) + 12px)}
+#fnav[hidden]{display:none}
+#fnav>*{pointer-events:auto}
+#fnav>.card{border-radius:20px}
+#fnav .fnv-hd{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px}
+#fnav .fnv-hd .sw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;border-radius:10px;padding:2px}
+#fnav .fnv-hd .sw .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#fnav .fnv-hd .sw b{font:600 16px/20px var(--font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fnav .fnv-hd .sw small{display:flex;align-items:center;gap:6px;font:400 12px/18px var(--font);color:var(--text-2);white-space:nowrap}
+#fnav .fnv-hd .sw small i{width:6px;height:6px;border-radius:50%;background:#34c759}
+#fnav .fnv-hd .sw small i.warn{background:#ffb224}#fnav .fnv-hd .sw small i.run{background:#7c6cf0}#fnav .fnv-hd .sw small i.none{background:#6b7280}
+#fnav .fnv-hd .sw .sel{color:var(--text-3);flex:none}
+#fnav .fnv-hd .sw:hover .sel{color:var(--text)}
+#fnav .fnv-av{flex:none;width:32px;height:32px;border-radius:9px;font-size:12px}
+#fnav.tb{width:52px}
+#fnav.tb>.card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;padding:8px 0;border-radius:20px}
+#fnav .tbs{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px 0}
+#fnav .tbs::-webkit-scrollbar{display:none}
+#fnav .tbb{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--text-2)}
+#fnav .tbb:hover{background:var(--surface);color:var(--text)}
+#fnav .tbb.on{background:var(--row-sel,var(--surface));color:var(--text);box-shadow:inset 0 0 0 1px var(--border-strong)}
+#fnav .tbb .bd{position:absolute;right:1px;top:1px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:#e5484d;color:#fff;font:700 9.5px/15px var(--font);text-align:center}
+#fnav .tbb .fnv-av{width:30px;height:30px;border-radius:9px;font-size:11px}
+#fnav .tbsep{flex:none;width:24px;height:1px;background:var(--border);margin:6px 0}
+#fnav .tbft{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:6px;margin-top:4px;border-top:1px solid var(--border)}
+#fnvTip{position:fixed;z-index:8200;pointer-events:none;white-space:nowrap;background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;font:500 12px/17px var(--font);color:var(--text);box-shadow:var(--shadow)}
+#fnvTip small{display:block;color:var(--text-3);font-weight:400}
+.fnv-av{display:inline-grid;place-items:center;border-radius:8px;background:var(--c);color:#fff;font:700 12px/1 var(--font);letter-spacing:.02em}
+/* light mode */
+body.light.fn-on #rail .fnr.pk-bell .n{box-shadow:0 0 0 2px #f1f2f6}
+body.light.fn-on #rail .fnr.rv{color:#c026a3}
+body.light.fn-on #rail .fnr.rv:hover,body.light.fn-on #rail .fnr.wn-top.on{background:#fdf0fa;color:#a21caf}
+body.light .row.fnv-i .count.red,body.light #fnav .tbb .bd{background:#fee2e2;color:#b91c1c}
+body.light .row.fnv-i .fnv-new{background:#fdf0fa;color:#a21caf}
+body.light #fnav>.card{box-shadow:0 1px 2px rgba(19,22,32,.06)}
+</style>
+<script>
+/* FB124 · rail + floating navigation (9 Dec). Builds on FB122 (S.nv, data-nvp links). */
+(function(){
+'use strict';
+const NV=S.nv; if(!NV) return;
+NV.rail=true; NV.fc=false; NV.fg={};
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const SYS=window.SYS_LIST||[];
+const COL={commerce:'#624ed5',warehouse:'#0d9488',support:'#db2777',internal:'#ea580c',legacy:'#6b7280'};
+const PAL=['#2563eb','#0891b2','#7c3aed','#ca8a04','#16a34a','#dc2626'];
+const ini=s=>s.name.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const av=(s,z)=>`<span class="fnv-av nvp-av" style="--c:${COL[s.id]||PAL[s.id.length%PAL.length]};width:${z}px;height:${z}px">${X(ini(s))}</span>`;
+const cur=()=>SYS.find(s=>s.id===NV.cur)||SYS[0];
+const live=()=>SYS.filter(s=>!s.archived);
+const STL={ok:'In sync',warn:'Out of sync',run:'Syncing',none:'Not synced yet'};
+const safe=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
+const qn=s=>safe(()=>s.q(),0)||0;
+const SV=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={
+ galaxy:'<circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="9.5" ry="4.6" transform="rotate(-28 12 12)"/><circle cx="19.2" cy="6.6" r="1.1"/>',
+ stories:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.4 4.6 2.6-4.6 2.6z"/>',
+ qs:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12Z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 2-2.2 2M12 15.5h.01"/>',
+ ch:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ uc:'<ellipse cx="12" cy="12" rx="9" ry="6"/><path d="M8 12h8"/>',
+ ctx:'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/>',
+ apis:'<path d="M8 4H7a2 2 0 0 0-2 2v3.5a2 2 0 0 1-2 2 2 2 0 0 1 2 2V17a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v3.5a2 2 0 0 0 2 2 2 2 0 0 0-2 2V17a2 2 0 0 1-2 2h-1"/>',
+ events:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ cons:'<path d="M3 12h10M9.5 8.5 13 12l-3.5 3.5"/><rect x="15" y="4" width="6" height="16" rx="2"/>',
+ int:'<circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="12" r="2.5"/><path d="M8 12h8" stroke-dasharray="2 2.2"/>',
+ repos:'<path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9"/>',
+ pkgs:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+ cicd:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+ work:'<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5z"/>',
+ snap:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ specs:'<path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16M9 12h6M9 16h4"/>',
+ hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ apps:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+ dash:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ all:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ lib:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ teams:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ org:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',
+ add:'<path d="M12 5v14M5 12h14"/>', sel:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>', chev:'<path d="m6 9 6 6 6-6"/>', check:'<path d="M20 6 9 17l-5-5"/>',
+ bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ notes:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+ map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ guide:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ colx:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 10l-2 2 2 2"/>',
+ colo:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13.5 10l2 2-2 2"/>'
+};
+const ic=(k,s)=>SV(P[k]||'',s||18);
+
+/* ---------- vocabulary from the jam ---------- */
+try{ if(LAYERS[6]){ LAYERS[6].name='Connections'; LAYERS[6].one='Connection'; } }catch(e){}
+
+/* ---------- where am I ---------- */
+const SYS_TABS=new Set(['codona','stories','specs','nvp']);
+const inSys=()=>SYS_TABS.has(S.tab);
+const SELK={uc:'uc',api:'apis',op:'apis',ctx:'ctx',pt:'cons',int:'int',ch:'ch',chan:'ch',channel:'ch',ev:'events'};
+function activeKey(){ const T=S.tab, sd=S.side||{};
+  if(!inSys()){ if(T==='systems') return 'all'; if(T==='library') return 'lib'; if(T==='teams') return 'teams'; if(T==='org') return S.cx&&S.cx.org&&S.cx.org.page==='integrations'?'apps':'org'; return null; }
+  if(T==='stories') return 'stories'; if(T==='nvp') return NV.page; if(T==='specs'||(T==='codona'&&S.cs2)) return 'specs';
+  if(S.pk) return 'pkgs';
+  if(S.ap){ const v=S.ap.v; if(v==='ev') return 'events'; if(v==='api'||v==='schemas'||v==='schema') return 'apis'; return 'cons'; }
+  if(sd.v==='layer'){ const n=+sd.n; if(n===5){ const f=S.lf&&S.lf[5]||{}; if(f.ipk&&f.ipk.length===1&&f.ipk[0]==='ev') return 'events'; if(f.dir&&f.dir.length===1&&f.dir[0]==='out') return 'cons'; return 'cons'; } return ({1:'ch',2:'uc',3:'apis',4:'ctx',6:'int'})[n]||'galaxy'; }
+  if(sd.v==='repos') return sd.id==='ci'?'cicd':'repos';
+  if(sd.v==='scans') return 'hist';
+  if(sd.v==='questions'||sd.v==='question') return 'qs';
+  if(sd.v==='item'&&sd.sel) return SELK[sd.sel.t]||'galaxy';
+  if(sd.v==='bs') return 'set';
+  return 'galaxy'; }
+const isHome=()=>S.tab==='codona'&&!S.pk&&!S.ap&&!S.cs2&&(!S.side||S.side.v==='home')&&!(S.level>0);
+
+/* ---------- the menu, as data ---------- */
+const MY=new Set(['cons','apps']);   /* links FB122 does not know */
+function sysMenu(){ const s=cur(); const n=f=>safe(f,null);
+  const pk=window.codonaPackages; const pkn=pk?safe(()=>pk.count(),null):null, pku=pk?safe(()=>pk.updates(),0):0;
+  const evn=n(()=>window.codonaRegistry.x.items().filter(p=>p.kind==='ev').length);
+  const consn=n(()=>Object.values(GEO.pts).filter(p=>ptDir(p)==='out').length);
+  const q=qn(s);
+  return { top:[['stories','Stories'],['qs','Questions',{b:q||null,red:true}]],
+    groups:[
+      ['dom','Business domain',[['galaxy','Galaxy'],['ch','Channel apps',{n:n(()=>Object.keys(CHANNELS).length)}],['uc','Use cases',{n:n(()=>UC.length)}],['ctx','Bounded contexts',{n:n(()=>CTX.length)}]]],
+      ['int','Integrations',[['apis','APIs',{n:n(()=>Object.keys(OPS).length)}],['events','Events',{n:evn}],['cons','Consumers',{n:consn}],['int','Connections',{n:n(()=>LAYER_COUNT(6))}]]],
+      ['code','Code',[['repos','Repositories',{n:s.repos}],['pkgs','Packages',pku?{b:pku}:{n:pkn}],['cicd','CI/CD and tests']]],
+      ['cloud','Cloud',[['work','Workloads',{tag:'New'}],['snap','Snapshots',{tag:'New'}]]]
+    ],
+    foot:[] }; }
+function wsMenu(){ const sys=live().map(s=>['open',s.name,{a:s.id,av:av(s,20),dot:s.sync||'ok'}]);
+  return { top:[['dash','Home'],['all','Business systems',{n:live().length}],['lib','Architecture library'],['teams','Teams']],
+    groups:[['wsys','Your business systems',[...sys,['add','Add business system']]],['wset','Settings',[['org','Organization'],['apps','Apps'],['me','My Account']]]],
+    foot:[['help','Help Center']] }; }
+const menu=()=>inSys()?sysMenu():wsMenu();
+const attr=(k,o)=>`${MY.has(k)?`data-fnv="${k}"`:`data-nvp="${k}"`}${o&&o.a?` data-a="${X(o.a)}"`:''}`;
+
+/* ---------- expanded rows ---------- */
+function row(it,act){ const [k,label,o={}]=it; const on=act===k&&k!=='open'&&k!=='add';
+  const right=o.b?`<span class="count ${o.red?'red':''}">${o.b}</span>`:o.n!=null?`<span class="count">${o.n}</span>`:o.tag?`<span class="fnv-new">${o.tag}</span>`:o.dot?`<span class="dot ${o.dot}" title="${X(STL[o.dot]||'')}"></span>`:'';
+  return `<button class="row fnv-i ${on?'on':''} ${o.ind?'ind':''}" ${attr(k,o)} ${on?'aria-current="page"':''}><span class="fic">${o.av||ic(k)}</span><span class="nm">${X(label)}</span>${right}</button>`; }
+function listHTML(){ const M=menu(), act=activeKey();
+  const g=M.groups.map(([key,label,kids])=>{ const shut=NV.fg[key]===true; const has=shut&&kids.some(x=>Array.isArray(x)&&x[0]===act);
+    return `<button class="fnv-sec ${has?'has':''}" data-fnvg="${key}" aria-expanded="${!shut}"><span>${X(label)}</span><span class="sp"></span><span class="ch">${ic('chev',14)}</span></button>`
+      + (shut?'':kids.map(x=>Array.isArray(x)?row(x,act):`<div class="fnv-sub">${X(x.sub)}</div>`).join('')); }).join('');
+  return `<div class="fnv-sc">${M.top.map(x=>row(x,act)).join('')}${g}</div>${M.foot.length?`<div class="fnv-ft">${M.foot.map(x=>row(x,act)).join('')}</div>`:''}`; }
+
+/* ---------- collapsed toolbar ---------- */
+function tbb(it,act){ const [k,label,o={}]=it; const on=act===k&&k!=='open'&&k!=='add';
+  return `<button class="tbb ${on?'on':''}" ${attr(k,o)} data-fnt="${X(label)}" aria-label="${X(label)}">${o.av?av(SYS.find(s=>s.id===o.a)||cur(),24):ic(k,18)}${o.b?`<i class="bd">${o.b}</i>`:''}</button>`; }
+function toolbarHTML(){ const M=menu(), act=activeKey(); const s=cur();
+  const head = inSys()
+    ? `<button class="tbb" data-nvp="swr" data-fnt="${X(s.name)}" data-fns="Switch business system" aria-label="Switch business system">${av(s,30)}</button>`
+    : `<button class="tbb" data-nvp="ws" data-fnt="${X(safe(()=>SPACES.find(x=>x.cur).name,'Workspace'))}" aria-label="Workspace">${safe(()=>spaceAv(SPACES.find(x=>x.cur),30),ic('org'))}</button>`;
+  const body=[M.top.map(x=>tbb(x,act)).join(''), ...M.groups.map(([key,label,kids])=>kids.filter(Array.isArray).map(x=>tbb(x,act)).join(''))].join('<div class="tbsep"></div>');
+  return `<section class="card fnv-tb"><button class="tbb" data-fnv="col" data-fnt="Expand navigation" aria-label="Expand navigation">${ic('colo',18)}</button>${head}<div class="tbsep"></div><div class="tbs">${body}</div><div class="tbft">${M.foot.map(x=>tbb(x,act)).join('')}</div></section>`; }
+
+/* ---------- page header (Stories, Specs, Cloud and workspace pages) ---------- */
+function pageHeadHTML(){
+  if(inSys()){ const s=cur(), st=s.sync||'ok';
+    return `<section class="card fnv-hd"><button class="sw" data-nvp="swr" aria-label="Switch business system">${av(s,32)}<span class="tx"><b>${X(s.name)}</b><small><i class="${st}"></i>${X(STL[st]||'')} · ${s.repos} repositor${s.repos===1?'y':'ies'}</small></span><span class="sel">${ic('sel',16)}</span></button><button class="ib" data-fnv="col" aria-label="Collapse navigation" title="Collapse navigation">${ic('colx',18)}</button></section>`; }
+  const sp=safe(()=>SPACES.find(x=>x.cur),{name:'Workspace'});
+  return `<section class="card fnv-hd"><button class="sw" data-nvp="ws" aria-label="Workspace home">${safe(()=>spaceAv(sp,32),'')}<span class="tx"><b>${X(sp.name)}</b><small>${live().length} business systems</small></span></button><button class="ib" data-fnv="col" aria-label="Collapse navigation" title="Collapse navigation">${ic('colx',18)}</button></section>`; }
+
+/* ---------- the rail ---------- */
+function railMine(){ const ws=!inSys(); const sp=safe(()=>SPACES.find(x=>x.cur),null);
+  const org=`<div class="fnr-logo" role="img" aria-label="Syntroper">${'<svg width="23" height="26" viewBox="0 0 23 26" aria-hidden="true"><path d="M22.71 13.01a11.29 11.29 0 1 1-22.59 0 11.29 11.29 0 0 1 22.59 0Z" fill="#fff"/><path fill-rule="evenodd" d="M22.22 6.04c.39.22.64.64.64 1.1v11.73c0 .45-.25.87-.64 1.1l-10.16 5.86c-.39.23-.88.23-1.27 0L.63 19.96A1.27 1.27 0 0 1 0 18.87V7.13c0-.45.24-.87.63-1.1L10.79.17c.39-.23.88-.23 1.27 0l10.16 5.87ZM12.06 4.91a1.27 1.27 0 0 0-1.27 0L4.74 8.4c-.39.23-.64.65-.64 1.1v.39c0 .3.16.58.42.73l9.16 5.29c.28.16.28.57 0 .73l-1.69.98a.42.42 0 0 1-.42 0l-6.2-3.58a.85.85 0 0 0-1.27.73v1.72c0 .45.24.87.64 1.1l6.05 3.5c.39.22.88.22 1.27 0l6.06-3.5c.39-.23.63-.65.63-1.1v-.78c0-.3-.16-.58-.42-.73l-8.6-4.97a.42.42 0 0 1 0-.73l1.69-.98a.42.42 0 0 1 .42 0l5.64 3.26c.56.32 1.27-.08 1.27-.74V9.5c0-.45-.24-.87-.64-1.1l-6.05-3.49Z" fill="#624ED5"/></svg>'}</div>`;
+  const tiles=live().map(s=>{ const q=qn(s), on=!ws&&s.id===NV.cur;
+    return `<button class="nvp-t ${on?'on':''}" data-nvp="open" data-a="${s.id}" aria-label="${X(s.name)}">${av(s,40)}${q?`<i class="bdg">${q}</i>`:''}${s.sync&&s.sync!=='ok'?`<i class="st ${s.sync}"></i>`:''}<span class="tipx"><b>${X(s.name)}</b><small>${X(STL[s.sync]||'')}${q?` · ${q} open question${q===1?'':'s'}`:''}</small></span></button>`; }).join('');
+  const add=`<button class="nvp-t add" data-nvp="add" aria-label="Add business system">${ic('add',18)}<span class="tipx"><b>Add business system</b><small>Connect repositories and sync</small></span></button>`;
+  const find=`<button class="fnr" data-nvp="swr" aria-label="Find a business system">${ic('search',20)}<span class="tipx"><b>Find a business system</b><small>Search all systems · ⌘K</small></span></button>`;
+  /* review tools for this prototype (pink) */
+  const g=!!(S.wn&&S.wn.guide);
+  const rv=`<button type="button" class="fnr rv wn-top ${g?'on':''}" role="switch" aria-checked="${g}" data-wn="guide" aria-label="Review guide">${ic('guide',20)}<span class="tipx"><b>Review guide</b><small>Numbers mark what changed</small></span></button>`;
+  /* notifications: the package and contract updates inbox */
+  let bell=''; try{ const h=_top0(); const m=h.match(/<button type="button" class="pk-bell([^"]*)"[\s\S]*?<span class="n">([^<]*)<\/span><\/button>/);
+    if(m) bell=`<button type="button" class="fnr pk-bell${m[1]}" data-pk="bell" aria-label="Notifications">${ic('bell',20)}<span class="n">${X(m[2])}</span><span class="tipx"><b>Notifications</b><small>Packages, APIs and events</small></span></button>`; }catch(e){}
+  if(!bell) bell=`<button type="button" class="fnr" data-act="toast" data-arg="Notifications are not part of this build." aria-label="Notifications">${ic('bell',20)}</button>`;
+  const me=`<button class="fnr me ${S.nav.me?'on':''}" data-act="nvme" aria-expanded="${!!S.nav.me}" aria-label="Your account">${pAv(ME,32)}<span class="tipx"><b>${X(ME)}</b><small>Profile, organizations, dark mode</small></span></button>`;
+  return `<div class="nvp-rail" aria-label="Business systems">${org}<div class="sep"></div>${tiles}${add}<div class="sp"></div><div class="bot">${rv}<div class="sep"></div>${bell}${me}</div></div>${S.nav.me?meMenu():''}`; }
+function meMenu(){ const light=document.body.classList.contains('light');
+  const orgs=safe(()=>SPACES,[]).map(sp=>`<button class="tb-org" data-act="nvspace" data-arg="${X(sp.id)}">${spaceAv(sp,28)}<span class="tx">${X(sp.name)}<small>${sp.personal?'Free plan':X(sp.plan||'')}</small></span>${sp.cur?`<span class="ck">${ic('check',16)}</span>`:''}</button>`).join('');
+  return `<div class="tb-menu fnr-menu" role="menu"><div class="tb-who">${pAv(ME,44)}<span><b>${X(ME)}</b><small>${X(safe(()=>CXP[ME].mail,''))}</small></span></div>
+    <div class="tb-ph">Organizations</div>${orgs}<div class="tb-dv"></div>
+    <button data-act="toast" data-arg="My Settings is not part of this prototype." role="menuitem">${I('settings',18)}My Settings</button>
+    <button data-act="theme" role="menuitemcheckbox" aria-checked="${!light}">${I('moon',18)}Dark Mode<span class="sp"></span><span class="tb-sw ${light?'':'on'}"></span></button>
+    <div class="tb-dv"></div><button class="bad" data-act="toast" data-arg="Sign out is not part of this prototype." role="menuitem">${I('logout',18)}Sign out</button></div>`; }
+
+/* ---------- hook the shell ---------- */
+let _top0=()=>'';
+{ const _t=topHTML; _top0=function(){ return _t.apply(this,arguments); }; topHTML=function(){ return NV.on?'':_t.apply(this,arguments); }; }
+{ const _r=railHTML; railHTML=function(){ return NV.on?railMine():_r.apply(this,arguments); }; }
+function fnavEl(){ let el=document.getElementById('fnav'); if(!el){ el=document.createElement('div'); el.id='fnav'; el.setAttribute('aria-label','Navigation'); document.body.appendChild(el); } return el; }
+function paintFloat(){ const el=fnavEl(); const cv=S.tab==='codona';
+  if(!NV.on||(cv&&!NV.fc)){ el.hidden=true; el.innerHTML=''; el.className=''; return; }
+  const sc=el.querySelector('.fnv-sc,.tbs'); const y=sc?sc.scrollTop:0;
+  el.hidden=false; el.className=NV.fc?'tb':'';
+  el.innerHTML = NV.fc ? toolbarHTML() : pageHeadHTML()+`<section class="card fnv-card">${listHTML()}</section>`;
+  const n=el.querySelector('.fnv-sc,.tbs'); if(n) n.scrollTop=y; }
+function paintPanel(){ if(!NV.on||S.tab!=='codona') return; const body=document.getElementById('cBody'); if(!body) return;
+  /* collapse button in the business system card */
+  const h=document.querySelector('#cPanel .sys-h');
+  if(h){ let b=h.querySelector('.fnv-col'); if(!b){ b=document.createElement('button'); b.className='ib fnv-col'; b.dataset.fnv='col'; b.setAttribute('aria-label','Collapse navigation'); b.title='Collapse navigation'; b.innerHTML=ic('colx',18); h.appendChild(b); } else if(b!==h.lastElementChild) h.appendChild(b); }
+  /* home: the Galaxy layers card becomes the menu; Questions is in the menu, so its card goes */
+  let card=body.querySelector('.fnv-card');
+  const gh=[...body.querySelectorAll('.grp-h')].find(x=>x.textContent.trim()==='Galaxy layers');
+  if(gh){ const c=gh.closest('section.card'); if(c){ c.classList.add('fnv-card'); card=c; c.innerHTML=''; } }
+  if(card){ const sc=card.querySelector('.fnv-sc'); const y=sc?sc.scrollTop:0; card.innerHTML=listHTML(); const n=card.querySelector('.fnv-sc'); if(n) n.scrollTop=y;
+    body.querySelectorAll(':scope > section.card').forEach(c=>{ if(c!==card && !c.querySelector('.grp') && c.querySelector('.cta [data-act="questions"]')) c.classList.add('fnv-hide'); }); } }
+{ const _rs=renderShell; renderShell=function(){ const r=_rs.apply(this,arguments); const b=document.body;
+    b.classList.toggle('fn-on',!!NV.on); b.classList.toggle('fn-c',!!(NV.on&&NV.fc)); b.classList.toggle('fn-pg',!!(NV.on&&S.tab!=='codona')); b.classList.toggle('fn-cv',S.tab==='codona');
+    if(NV.on){ b.classList.add('nvp-on','nvp-rail'); }
+    try{ paintFloat(); paintPanel(); }catch(e){ console.error(e); } return r; }; }
+{ const _s=renderSide; renderSide=function(){ const r=_s.apply(this,arguments); try{ paintPanel(); }catch(e){ console.error(e); } return r; }; window.renderSide=renderSide; }
+function relayout(){ renderShell(); requestAnimationFrame(()=>{ window.dispatchEvent(new Event('resize')); try{ if(document.getElementById('gxC').style.display!=='none') gC.fit(false); }catch(e){} }); }
+
+/* ---------- links FB122 does not have ---------- */
+function clear(){ S.pk=null; S.ap=null; S.cs2=false; NV.page=null; }
+const GO2={
+  cons(){ clear(); S.tab='codona'; S.lf=S.lf||{}; S.lf[5]={q:'',st:[],m:[],dir:['out'],callee:[],kind:[],type:[],context:[],owner:[],ipk:[],find:[],src:[]}; ACT.layer(5); },
+  apps(){ clear(); ACT.cxorg('integrations'); }
+};
+/* the toolbar stays a toolbar on the Galaxy; opening a list on the canvas opens the card beside it */
+document.addEventListener('click', e=>{
+  const g=e.target.closest('[data-fnvg]'); if(g){ e.preventDefault(); e.stopPropagation(); const k=g.dataset.fnvg; NV.fg[k]=!NV.fg[k]; renderShell(); return; }
+  const b=e.target.closest('[data-fnv]'); if(!b) return; e.preventDefault(); e.stopPropagation(); hideTip();
+  const k=b.dataset.fnv;
+  if(k==='col'){ NV.fc=!NV.fc; relayout(); return; }
+  if(GO2[k]) GO2[k]();
+}, true);
+
+/* ---------- toolbar tooltips (the toolbar scrolls, so tooltips live outside it) ---------- */
+let tip=null;
+function hideTip(){ if(tip){ tip.remove(); tip=null; } }
+document.addEventListener('mouseover', e=>{ const b=e.target.closest('#fnav [data-fnt]'); if(!b){ hideTip(); return; }
+  if(!tip){ tip=document.createElement('div'); tip.id='fnvTip'; document.body.appendChild(tip); }
+  tip.innerHTML=`<b>${X(b.dataset.fnt)}</b>${b.dataset.fns?`<small>${X(b.dataset.fns)}</small>`:''}`;
+  const r=b.getBoundingClientRect(); tip.style.left=Math.round(r.right+12)+'px'; tip.style.top=Math.round(r.top+r.height/2-tip.offsetHeight/2)+'px'; });
+document.addEventListener('scroll', hideTip, true);
+
+try{ render(); }catch(err){ console.error(err); }
+})();
+</script>
+<style>
+/* FB125 · 9 Dec (Hamza): one collapse / expand button only; no expand button above the system tile;
+   "Use cases to review" and "Change specifications" move into the collapsed toolbar.
+   Option A: the business system card stays when collapsed.  Option B: everything collapses into the toolbar. */
+#fnav .tbft:empty{display:none}
+#fnav .tbb.tw .bd{background:var(--surface-strong);color:var(--text)}
+#fnav .tbft .tbb.tg{color:var(--text-3)}
+#fnav .tbft .tbb.tg:hover{color:var(--text)}
+/* Option B: nothing floats on the Galaxy home while collapsed; lists and details still open beside the toolbar */
+/* Option B: the business system card and the two home cards go; the two cards live under the toolbar as icons */
+body.fn-on.fn-c.fnB.fn-home #cPanel{display:none!important}
+body.fn-on.fn-c.fnB #cPanel section.card:has(> .ucrv-cta),body.fn-on.fn-c.fnB #cPanel section.card:has(> .cspec-cta){display:none!important}
+#fnav.tb>.card.fnv-mini{flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 0;border-radius:16px}
+body.fn-on.fn-c.fnB:not(.fn-home) #cPanel .sys{display:none!important}
+body.fn-on.fn-c.fnB #sysBack{display:none!important}
+body.light #fnav .tbb.tw .bd{background:#e4e7f0;color:#141821}
+</style>
+<script>
+/* FB125 · collapsed toolbar options (A / B). Builds on FB124. */
+(function(){
+'use strict';
+const OPT=window.FN_OPT||'B';
+const NV=S.nv; if(!NV) return;
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const safe=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
+const SV=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={
+ rv:'<ellipse cx="12" cy="12" rx="9" ry="6"/><path d="m9 12 2 2 4-4"/>',
+ sp:'<path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16M9 12h6M9 16h4"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ colo:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13.5 10l2 2-2 2"/>'
+};
+const isHome=()=>S.tab==='codona'&&!S.pk&&!S.ap&&!S.cs2&&(!S.side||S.side.v==='home')&&!(S.level>0);
+const rvN=()=>safe(()=>UC.filter(u=>ucOpenRv(u.id)).length,0);
+const spN=()=>safe(()=>(window.SPECS||[]).length,0);
+/* is the business system card (with the collapse button) on screen while collapsed? */
+const cardShows=()=>S.tab==='codona' && OPT==='A';
+
+function extras(){ const onSp=S.tab==='specs'||(S.tab==='codona'&&S.cs2); const onRv=S.tab==='codona'&&S.side&&S.side.v==='layer'&&+S.side.n===2&&S.side.f==='review';
+  const n=rvN(), m=spN();
+  return `<button class="tbb tw ${onRv?'on':''}" data-act="ucrvgo" data-fnt="Use cases to review" data-fns="${n?`${n} to review`:'All reviewed'}" aria-label="Use cases to review">${SV(P.rv)}${n?`<i class="bd">${n}</i>`:''}</button>`
+   + `<button class="tbb tw ${onSp?'on':''}" data-act="tab" data-arg="specs" data-fnt="Change specifications" data-fns="${m?`${m} in total`:'None yet'}" aria-label="Change specifications">${SV(P.sp)}${m?`<i class="bd">${m}</i>`:''}</button>`; }
+
+function fix(){ const b=document.body; b.classList.toggle('fnB',OPT==='B'); b.classList.toggle('fn-home',isHome());
+  const el=document.getElementById('fnav'); if(!el||el.hidden||!el.classList.contains('tb')) return;
+  const card=el.querySelector('.fnv-tb'); if(!card) return;
+  /* 1 · no expand button above the system tile */
+  const top=card.querySelector(':scope > [data-fnv="col"]'); if(top) top.remove();
+  /* 2 · the one expand button: in the card when the card shows, otherwise above Stories */
+  const tbs=card.querySelector('.tbs');
+  if(tbs && !cardShows() && !card.querySelector('.tg')){
+    if(OPT==='B'){ /* no system tile: expand, search, then Stories */
+      const h=card.querySelector(':scope > [data-nvp="swr"],:scope > [data-nvp="ws"]'); if(h){ const s=h.nextElementSibling; if(s&&s.classList.contains('tbsep')) s.remove(); h.remove(); }
+      tbs.insertAdjacentHTML('afterbegin',`<button class="tbb tg" data-fnv="col" data-fnt="Expand navigation" aria-label="Expand navigation">${SV(P.colo)}</button>`
+        +(S.tab==='codona'?`<button class="tbb" data-fnv2="find" data-fnt="Search business system" aria-label="Search business system">${SV(P.search)}</button>`:'')+'<div class="tbsep"></div>');
+      if(S.tab==='codona'&&!el.querySelector('.fnv-mini')){ const x=extras().split('</button>').filter(Boolean).map(b=>`<section class="card fnv-mini">${b}</button></section>`).join(''); card.insertAdjacentHTML('afterend',x); }
+    } else tbs.insertAdjacentHTML('afterbegin',`<button class="tbb tg" data-fnv="col" data-fnt="Expand navigation" aria-label="Expand navigation">${SV(P.colo)}</button>`); }
+}
+{ const _rs=renderShell; renderShell=function(){ const r=_rs.apply(this,arguments); try{ fix(); }catch(e){ console.error(e); } return r; }; }
+{ const _s=renderSide; renderSide=function(){ const r=_s.apply(this,arguments); try{ document.body.classList.toggle('fn-home',isHome()); }catch(e){} return r; }; window.renderSide=renderSide; }
+/* search from the toolbar opens the panel and puts the cursor in the search box */
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-fnv2="find"]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  if(window.fnSearchOpen){ window.fnSearchOpen(b); return; }
+  NV.fc=false; renderShell(); requestAnimationFrame(()=>{ window.dispatchEvent(new Event('resize')); try{ gC.fit(false); }catch(err){} const q=document.getElementById('cq'); if(q) q.focus(); }); },true);
+try{ render(); }catch(err){ console.error(err); }
+})();
+</script>
+<style>
+/* FB126 · 10 Dec: Syntroper logo on the rail (not a link); review guide numbers instead of dots; search opens beside the collapsed toolbar */
+body.fn-on #rail .fnr-logo{display:grid;place-items:center;width:40px;height:40px;flex:none;cursor:default;user-select:none}
+body.fn-on #rail .fnr-logo svg{width:26px;height:29px}
+body.light.fn-on #rail .fnr-logo svg{filter:invert(1)}
+#wnLayer .wn-dot{display:none!important}
+.wn-num{position:fixed;z-index:151;transform:translate(-50%,-50%);min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--wn,#ff4fd8);color:#2b0022;font:700 10.5px/20px var(--font);white-space:nowrap;box-shadow:0 0 0 2px rgba(10,6,14,.85),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+.wn-num.on{box-shadow:0 0 0 2px rgba(10,6,14,.85),0 0 0 5px rgba(255,79,216,.35),0 0 14px rgba(255,79,216,.7)}
+#fnSrch{position:fixed;z-index:8300;width:400px;display:flex;flex-direction:column;padding:8px;border-radius:16px;background:var(--panel);border:1px solid var(--border-strong);box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+#fnSrch .field{height:40px;flex:none}
+#fnSrch .field input{flex:1;min-width:0}
+#fnSrch .field .ib{width:28px;height:28px;margin-right:-4px}
+#fnSrch .fns-r{flex:1 1 auto;min-height:0;overflow-y:auto;margin:6px -8px -8px;border-top:1px solid var(--border);scrollbar-width:none}
+#fnSrch .fns-r:empty{display:none}
+#fnSrch .fns-r::-webkit-scrollbar{display:none}
+#fnSrch .fns-n{padding:12px 14px;font:400 13px/18px var(--font);color:var(--text-3)}
+#fnSrch .fns-h{padding:10px 14px 0;font:600 12px/18px var(--font);color:var(--text-2)}
+body.light #fnSrch{box-shadow:0 18px 60px rgba(16,24,40,.18)}
+</style>
+<script>
+/* FB126 */
+(function(){
+'use strict';
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---------- review guide: numbered badges where the dots were ---------- */
+const KSEL={pkg:'[data-nvp="pkgs"]',ci:'[data-nvp="cicd"]',ip:'[data-fnv="cons"]',api:'[data-nvp="apis"]',sch:'[data-nvp="apis"]'};
+function ranges(){ const R={}; (window.WN||[]).forEach(f=>{ const k=f.r; if(!KSEL[k]) return; const r=R[k]||(R[k]=[f.i,f.i]); r[0]=Math.min(r[0],f.i); r[1]=Math.max(r[1],f.i); }); return R; }
+const vis=s=>{ try{ return [...document.querySelectorAll(s)].find(e=>{ if(e.closest('#wnPanel')) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth; }); }catch(e){ return null; } };
+if(typeof wnBoxes==='function'){ const _b=wnBoxes; wnBoxes=function(){ _b.apply(this,arguments); const L=document.getElementById('wnLayer'); if(!L) return;
+    L.querySelectorAll('.wn-dot,.wn-num').forEach(x=>x.remove());
+    if(!(S.wn&&S.wn.on&&S.wn.guide)) return;
+    const R=ranges(); const act=(window.WN||[]).find(f=>f.i===S.wn.active); const by=new Map();
+    Object.keys(R).forEach(k=>{ const el=vis(KSEL[k]); if(!el) return; const o=by.get(el)||{t:[],on:false}; const [a,b]=R[k]; o.t.push(a===b?`${a}`:`${a}–${b}`); if(act&&act.r===k) o.on=true; by.set(el,o); });
+    let h=''; by.forEach((o,el)=>{ const r=el.getBoundingClientRect(); h+=`<span class="wn-num ${o.on?'on':''}" style="left:${Math.round(r.left+2)}px;top:${Math.round(r.top+r.height/2)}px">${X(o.t.join(', '))}</span>`; });
+    L.insertAdjacentHTML('beforeend',h); }; }
+document.addEventListener('scroll',()=>{ try{ if(S.wn&&S.wn.guide) wnBoxes(); }catch(e){} },true);
+
+/* ---------- search, opened from the collapsed toolbar ---------- */
+let box=null;
+function close(){ if(box){ box.remove(); box=null; } }
+function results(q){ const out=box&&box.querySelector('.fns-r'); if(!out) return;
+  if(q.length<2){ out.innerHTML=''; return; }
+  const t=document.createElement('div'); try{ t.innerHTML=searchHTML(q); }catch(e){ out.innerHTML='<div class="fns-n">Search is not available here.</div>'; return; }
+  const h=t.querySelector('h2'), sc=t.querySelector('.scroll');
+  out.innerHTML=`${h?`<div class="fns-h">${X(h.textContent)}</div>`:''}${sc?sc.innerHTML:''}`; }
+window.fnSearchOpen=function(btn){ if(box){ close(); return; }
+  const r=btn.getBoundingClientRect(); box=document.createElement('div'); box.id='fnSrch'; box.setAttribute('role','search');
+  box.innerHTML=`<label class="field">${I('search',16)}<input id="fnQ" type="text" autocomplete="off" placeholder="Search business system" aria-label="Search business system"><button type="button" class="ib" data-fns="x" aria-label="Close search">${I('x',14)}</button></label><div class="fns-r"></div>`;
+  const top=Math.max(12,Math.round(r.top-8)); box.style.left=Math.round(r.right+14)+'px'; box.style.top=top+'px'; box.style.maxHeight=(innerHeight-top-12)+'px';
+  document.body.appendChild(box); const i=box.querySelector('#fnQ'); setTimeout(()=>i.focus(),0); };
+document.addEventListener('input',e=>{ if(e.target.id==='fnQ') results(e.target.value.trim()); });
+document.addEventListener('keydown',e=>{ if(box&&e.key==='Escape'){ e.stopPropagation(); close(); } },true);
+document.addEventListener('click',e=>{ if(!box) return;
+  if(e.target.closest('[data-fns="x"]')){ e.preventDefault(); e.stopPropagation(); close(); return; }
+  if(e.target.closest('[data-fnv2="find"]')) return;
+  if(!e.target.closest('#fnSrch')){ close(); return; }
+  if(e.target.closest('#fnSrch [data-act]')) setTimeout(close,0); },true);
 })();
 </script>
 </body>
