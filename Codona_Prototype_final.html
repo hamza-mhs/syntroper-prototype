@@ -13394,6 +13394,72 @@ window.pnodes=t=>!t.m.length?'':'<li class="pli mli"><div class="mstack">'+t.m.m
 .oc li.mli .ocard.pn+.ocard.pn::before{content:"";position:absolute;left:50%;top:-15px;height:14px;width:0;border-left:1px solid var(--line,var(--border-strong))}
 </style>
 <SCRIPT_START>try{ render(); }catch(e){}<\/script>
+<style id="fb146t">
+/* FB146 · 14 Dec 2026 (Hamza): the teams map is a real canvas. Scroll zooms at the cursor, dragging empty space pans,
+   no scroll limits; the dots move and scale with the map (same feel as Empty state · Map). */
+.ocw .chartz{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;padding:0!important;border:0}
+.ocw .chartz.drag{cursor:grabbing;user-select:none}
+.ocw .chartz .oc{position:absolute!important;left:0;top:0;margin:0!important;min-width:0!important;transform-origin:0 0;will-change:transform}
+.ocw .chartz.glide .oc{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.ocw .zm span{cursor:pointer}
+</style>
+<SCRIPT_START>
+/* FB146 · teams map canvas: zoom with the scroll wheel at the cursor, pinch, ctrl + scroll, the zoom buttons; pan by dragging empty space.
+   Cards that open or grow keep their place on screen (the tree re-centres around its root, so we pin the card you touched). */
+(function(){
+const Z={k:1,x:0,y:0,init:false}, MIN=.25, MAX=2;
+const ch=()=>document.querySelector('.ocw .chartz');
+const padl=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--padl'))||40;
+function room(c){ const w=c.clientWidth, h=c.clientHeight; return {L:padl(),T:96,R:w-48,B:h-80}; }
+function apply(){ const c=ch(); if(!c) return; const oc=c.querySelector('.oc'); if(!oc) return; oc.style.zoom=''; S.zoom=Z.k;
+  oc.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`;
+  const w=c.closest('.ocw'); if(w){ const g=18*Math.max(.5,Math.min(2,Z.k)); w.style.setProperty('background-size',g+'px '+g+'px','important'); w.style.setProperty('background-position',(Z.x%g)+'px '+(Z.y%g)+'px','important'); }
+  const lb=w&&w.querySelector('.zm span'); if(lb) lb.textContent=Math.round(Z.k*100)+'%'; }
+function home(c){ const oc=c.querySelector('.oc'), R=room(c); Z.k=1; Z.x=Math.round(R.L+((R.R-R.L)-oc.offsetWidth)/2); Z.y=R.T; Z.init=true; }
+function fit(c){ const oc=c.querySelector('.oc'), R=room(c), w=oc.offsetWidth, h=oc.offsetHeight; const k=Math.max(MIN,Math.min(1,(R.R-R.L)/w,(R.B-R.T)/h));
+  Z.k=k; Z.x=R.L+((R.R-R.L)-w*k)/2; Z.y=R.T+Math.max(0,((R.B-R.T)-h*k)/2); }
+function zoomAt(f,cx,cy){ const k=Math.max(MIN,Math.min(MAX,Z.k*f)); if(Math.abs(k-Z.k)<1e-4) return; const wx=(cx-Z.x)/Z.k, wy=(cy-Z.y)/Z.k; Z.k=k; Z.x=cx-wx*k; Z.y=cy-wy*k; apply(); }
+function glide(c){ c.classList.add('glide'); clearTimeout(glide.t); glide.t=setTimeout(()=>c.classList.remove('glide'),300); }
+/* render: swap the scroll box for the canvas, pin the card you touched */
+let pin=null;
+const cardAt=id=>{ const c=ch(); return c&&c.querySelector(`.ocard[data-id="${CSS.escape(id)}"]`); };
+window.addEventListener('pointerdown',e=>{ const k=e.target.closest&&e.target.closest('.ocw .ocard[data-id]'); pin=k?k.dataset.id:'__root'; },true);
+{ const _r=render; render=function(){ let before=null; const c0=ch(); if(c0&&Z.init){ const id=pin&&cardAt(pin)?pin:'__root'; const el=cardAt(id); if(el){ const r=el.getBoundingClientRect(); before={id,x:r.left,y:r.top}; } }
+    _r.apply(this,arguments);
+    const c=document.querySelector('.ocw .chart'); if(c){ c.classList.remove('chart'); c.classList.add('chartz'); c.scrollLeft=0; c.scrollTop=0; }
+    const z=ch(); if(!z){ Z.init=false; return; }
+    if(!Z.init){ if(z.clientWidth) home(z); }
+    else if(before){ apply(); const el=cardAt(before.id); if(el){ const r=el.getBoundingClientRect(); Z.x+=before.x-r.left; Z.y+=before.y-r.top; } }
+    apply(); }; }
+/* scroll = zoom at the cursor (lists inside an open card still scroll) */
+window.addEventListener('wheel',e=>{ const c=e.target.closest&&e.target.closest('.ocw .chartz'); if(!c) return;
+  const sc=e.target.closest('.ls,.mlist'); if(sc&&sc.scrollHeight>sc.clientHeight+1&&!e.ctrlKey){ const dn=e.deltaY>0; if((dn&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-1)||(!dn&&sc.scrollTop>0)) return; }
+  e.preventDefault(); const u=e.deltaMode===1?16:e.deltaMode===2?400:1;
+  if(e.shiftKey&&!e.ctrlKey){ Z.x-=(e.deltaY||e.deltaX)*u; apply(); return; }
+  const r=c.getBoundingClientRect(), dy=Math.max(-160,Math.min(160,e.deltaY*u)); zoomAt(Math.exp(-dy*(e.ctrlKey?.01:.0016)),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+let g=null;
+window.addEventListener('gesturestart',e=>{ const c=e.target.closest&&e.target.closest('.ocw .chartz'); if(!c) return; e.preventDefault(); g={c,k:Z.k}; },{passive:false});
+window.addEventListener('gesturechange',e=>{ if(!g) return; e.preventDefault(); const r=g.c.getBoundingClientRect(); zoomAt(g.k*e.scale/Z.k,e.clientX-r.left,e.clientY-r.top); },{passive:false});
+window.addEventListener('gestureend',()=>{ g=null; });
+/* drag empty space to pan (cards keep their own drag: that moves a team) */
+let d=null;
+window.addEventListener('pointerdown',e=>{ if(e.button!==0) return; const c=e.target.closest&&e.target.closest('.ocw .chartz'); if(!c||e.target.closest('.ocard,button,input,select,textarea,.zm,.hint,.menu')) return; d={c,x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y,id:e.pointerId,m:false}; });
+window.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y; if(!d.m&&Math.hypot(dx,dy)<3) return; if(!d.m){ d.m=true; d.c.classList.add('drag'); try{ d.c.setPointerCapture(d.id); }catch(_){} } Z.x=d.zx+dx; Z.y=d.zy+dy; apply(); });
+const end=()=>{ if(d){ d.c.classList.remove('drag'); d=null; } };
+window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
+/* anything that scrolls the box (scrollIntoView on a new team's field) pans the canvas instead */
+document.addEventListener('scroll',e=>{ const c=e.target; if(!(c&&c.classList&&c.classList.contains('chartz'))) return; if(!c.scrollLeft&&!c.scrollTop) return; Z.x-=c.scrollLeft; Z.y-=c.scrollTop; c.scrollLeft=0; c.scrollTop=0; apply(); },true);
+/* the dock: − 100% + fit */
+A.zoom=v=>{ const c=ch(); if(!c) return; glide(c); const R=room(c), cx=(R.L+R.R)/2, cy=(R.T+R.B)/2;
+  if(v==='fit') fit(c); else if(v==='100') zoomAt(1/Z.k,cx,cy); else zoomAt(v==='in'?1.2:1/1.2,cx,cy); apply(); };
+document.addEventListener('click',e=>{ const s=e.target.closest&&e.target.closest('.ocw .zm span'); if(s) A.zoom('100'); });
+/* the frame is created while hidden: place the map the first time it has a size */
+window.addEventListener('resize',()=>{ const c=ch(); if(!c) return; if(!Z.init&&c.clientWidth) home(c); apply(); });
+{ const _r=render; render=function(){ _r.apply(this,arguments); const h=document.querySelector('.ocw .hint'); if(h) h.textContent='Scroll to zoom · drag the canvas to pan · hover a team and press + to add one under it'; }; }
+window.TZ={Z,fit:()=>{ const c=ch(); if(c){ fit(c); apply(); } },zoomAt};
+try{ render(); }catch(e){ console.error('FB146',e); }
+})();
+<\/script>
 <style>.ocard.pn{width:212px!important;padding:8px 10px!important;gap:8px!important}.ocard.pn .av{width:28px!important;height:28px!important;font-size:11px!important}/* FB101 · use case panel: sticky bar no longer shifts the content (no flicker); Explore implementation + Show evidence under the chat room and in the sticky bar; collapsed groups use even, tighter spacing */
 .ucstk{position:sticky!important;top:0;z-index:4;height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;display:block!important;overflow:visible}
 .ucstk-in{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:8px;padding:14px 22px 12px;background:var(--panel);border-bottom:1px solid var(--border);box-shadow:0 8px 12px -10px rgba(0,0,0,.6);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .12s,transform .12s}
@@ -23696,5 +23762,11 @@ addEventListener('resize',check);
 try{ hook(); }catch(e){}
 })();
 </script>
-</body>
+<style id="fb147">
+/* FB147 · 14 Dec 2026 (Hamza): breadcrumb arrows. A crumb with a dropdown flips its arrow when its menu opens (points at the menu) and flips back when it closes, with a smooth spring. */
+#pbA .pb-dd,#pbB .pb-dd{display:inline-grid;place-items:center}
+#pbA .pb-dd svg,#pbB .pb-dd svg{transition:transform .5s cubic-bezier(.34,1.45,.5,1);transform-origin:50% 50%}
+#pbA [aria-expanded="true"] .pb-dd svg,#pbB [aria-expanded="true"] .pb-dd svg{transform:rotate(-180deg)}
+@media (prefers-reduced-motion:reduce){#pbA .pb-dd svg,#pbB .pb-dd svg{transition:none}}
+</style></body>
 </html>

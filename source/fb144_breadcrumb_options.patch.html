@@ -1,4 +1,10 @@
-<style id="fb144">
+<style id="fb147">
+/* FB147 · 14 Dec 2026 (Hamza): breadcrumb arrows. A crumb with a dropdown flips its arrow when its menu opens (points at the menu) and flips back when it closes, with a smooth spring. */
+#pbA .pb-dd,#pbB .pb-dd{display:inline-grid;place-items:center}
+#pbA .pb-dd svg,#pbB .pb-dd svg{transition:transform .5s cubic-bezier(.34,1.45,.5,1);transform-origin:50% 50%}
+#pbA [aria-expanded="true"] .pb-dd svg,#pbB [aria-expanded="true"] .pb-dd svg{transform:rotate(-180deg)}
+@media (prefers-reduced-motion:reduce){#pbA .pb-dd svg,#pbB .pb-dd svg{transition:none}}
+</style><style id="fb144">
 /* FB144 · 13 Dec 2026 (Hamza): the path bar at the bottom (A) is part of Codona; B (path menu) stays as a tab. Built from the route you took. A = a full-width path bar at the very bottom (IntelliJ-style status bar),
    B = a path menu to the right of the business system card. Both: the left column no longer clips its cards' shadows,
    and the rail and the canvas share #060B15. The search field no longer holds the pinned path. */

@@ -227,12 +227,127 @@ button.step:hover{background:rgba(255,255,255,.03)}
 .rev button:hover{background:rgba(255,79,216,.14)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border-strong);box-shadow:var(--shadow);font:500 13px/18px var(--font)}
 .toast[hidden]{display:none}
+/* ---------- 14 Dec · map cards: members and invites in place (same picker as Codona › Organization › Teams) ---------- */
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.nd.wide{width:340px}
+.nd .xp{display:flex;flex-direction:column;gap:8px;margin:0 8px 10px;padding:10px 6px 0;border-top:1px solid var(--border)}
+.nd .xp h5{display:flex;align-items:center;gap:6px;min-height:28px;font:600 11px/16px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)}
+.nd .xp h5 .sp{flex:1}
+.nd .xp .none{font:400 12px/18px var(--font);color:var(--text-3);padding:2px 2px 4px}
+.mr{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 2px}
+.mr .nm{flex:1;min-width:0;font:500 12.5px/16px var(--font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr .nm small,.am .nm small{display:block;font:400 11px/15px var(--font);color:var(--text-3);overflow:hidden;text-overflow:ellipsis}
+.rsel{position:relative;display:inline-flex;align-items:center;height:26px;border-radius:7px;background:var(--surface);color:var(--text-2);flex:none}
+.rsel select{appearance:none;-webkit-appearance:none;height:26px;padding:0 22px 0 8px;background:none;border:0;outline:0;font:500 11.5px/16px var(--font);color:inherit;cursor:pointer}
+.rsel select option{background:var(--panel);color:var(--text)}
+.rsel::after{content:"";position:absolute;right:8px;top:50%;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.rsel:hover{color:var(--text)}
+.rsel.fixed{padding:0 8px;font:500 11.5px/16px var(--font)}
+.rsel.fixed::after{display:none}
+.ib{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--text-3);flex:none}
+.ib:hover{background:var(--surface);color:var(--text)}
+.uav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 10px/1 var(--font);flex:none}
+.am{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--canvas);border:1px solid var(--border-strong);animation:amIn .22s ease both;cursor:default}
+@keyframes amIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.am .q{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:8px;background:var(--panel);border:1px solid var(--border-strong);color:var(--text-3)}
+.am .q:focus-within{border-color:var(--accent-hover)}
+.am .q input{flex:1;min-width:0;background:none;border:0;outline:0;font:400 13px/18px var(--font);color:var(--text)}
+.am .ls{max-height:216px;overflow:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--surface-strong) transparent}
+.am .grp{padding:6px 6px 4px;font:600 10.5px/14px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.am .grp svg{width:12px;height:12px}
+.am .pr{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 6px 0 0;border-radius:8px}
+.am .pr:hover{background:var(--surface)}
+.am .pr .pk{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 0 0 6px;text-align:left}
+.am .nm{flex:1;min-width:0;font:400 13px/17px var(--font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am .cb{width:16px;height:16px;border-radius:4px;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--border-strong);color:#fff}
+.am .cb.on{background:var(--accent);box-shadow:none}
+.am .mailtile{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--selected);color:var(--accent-on);flex:none}
+.am .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.am .ft .sp{flex:1}
+.am .lnk{font:500 12px/18px var(--font);color:var(--accent-on)}
+.am .lnk:hover{text-decoration:underline}
+.am .none{font:400 12px/18px var(--font);color:var(--text-3);padding:6px}
+.am .tpick{display:flex;align-items:center;gap:8px;font:500 12px/16px var(--font);color:var(--text-2)}
+.am .tpick .rsel{flex:1}
+.am .tpick .rsel select{width:100%}
+.am .fine{font:400 11.5px/16px var(--font);color:var(--text-3)}
+.nd .tnew{display:flex;gap:6px;padding:0 8px 10px}
+.nd .tnew .field{flex:1;height:30px}
+.nd .tnew .btn{height:30px}
+/* hover the organization: a + grows out of its bottom edge (like + on a team in Organization › Teams) */
+.nd .addt{position:absolute;left:50%;bottom:-15px;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 0 0 4px var(--canvas),0 6px 16px rgba(98,78,213,.45);opacity:0;transform:translateY(-10px) scale(.4);transition:opacity .18s,transform .32s cubic-bezier(.34,1.56,.64,1);z-index:3;pointer-events:none}
+.nd .addt::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:0;margin-left:-1px;background:#8673f2;transition:height .25s ease}
+.nd:hover .addt,.nd .addt:focus-visible{opacity:1;transform:none;pointer-events:auto}
+.nd .addt:hover{background:var(--accent-hover);transform:scale(1.1)}
+.nd .addt svg{transition:transform .32s cubic-bezier(.34,1.56,.64,1)}
+.nd .addt:hover svg{transform:rotate(90deg)}
+.nd.nw{animation:ndIn .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ndIn{from{opacity:0;translate:0 -18px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
+.cand{margin:4px 0 2px;padding:8px;border-radius:10px;background:var(--selected);display:flex;align-items:center;gap:8px}
+.cand .nm{flex:1;min-width:0;font:500 13px/17px var(--font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cand .nm small{display:block;font:400 11px/15px var(--font);color:var(--text-3)}
+.mdl .am{border:0;padding:0;background:none}
+.mdl .am .ls{max-height:300px}
+
+/* ---------- 14 Dec · guide graphic: Square at the centre, code, cloud and people in orbit ---------- */
+.orb{position:fixed;z-index:1;pointer-events:none;display:block}
+.orb[hidden]{display:none}
+.orb-in{position:absolute;left:50%;top:50%;width:620px;height:460px;margin:-230px 0 0 -310px;transform-origin:50% 50%}
+.orb-stage{position:absolute;left:310px;top:196px;width:0;height:0;--px:0;--py:0}
+.orb-mask{position:absolute;left:-300px;top:-300px;width:600px;height:600px;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent 100%);mask-image:radial-gradient(closest-side,#000 58%,transparent 100%)}
+.orb-mask>.c{position:absolute;left:300px;top:300px;width:0;height:0}
+.orb-glow{position:absolute;left:-180px;top:-180px;width:360px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(98,78,213,.20),rgba(98,78,213,.06) 55%,transparent 100%)}
+.orb svg.rings{position:absolute;left:-300px;top:-300px;overflow:visible}
+.orb svg.rings circle{fill:none;stroke:#ffffff;stroke-opacity:.07}
+.orb svg.rings circle.d{stroke-dasharray:2 6;stroke-opacity:.09}
+.orb .lay{position:absolute;left:0;top:0;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.orb .lay.l1{transform:translate(calc(var(--px)*6px),calc(var(--py)*6px))}
+.orb .lay.l2{transform:translate(calc(var(--px)*11px),calc(var(--py)*11px))}
+.orb .lay.l3{transform:translate(calc(var(--px)*17px),calc(var(--py)*17px))}
+.orb .ring{position:absolute;left:0;top:0;animation:orbSpin var(--d) linear infinite;animation-delay:var(--dl,0s)}
+.orb .ring.ccw{animation-direction:reverse}
+.orb .it{position:absolute;left:0;top:0;transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)))}
+.orb .rot{position:absolute;left:0;top:0;animation:orbSpin var(--d) linear infinite reverse;animation-delay:var(--dl,0s)}
+.orb .ring.ccw .rot{animation-direction:normal}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+.orb .tl{position:absolute;left:0;top:0;width:var(--s,44px);height:var(--s,44px);margin:calc(var(--s,44px) / -2) 0 0 calc(var(--s,44px) / -2);border-radius:13px;display:grid;place-items:center;animation:orbBob 7s ease-in-out infinite alternate;animation-delay:var(--bd,0s);transition:opacity .5s,box-shadow .5s,background .5s,border-color .5s}
+@keyframes orbBob{from{translate:0 -3px}to{translate:0 3px}}
+.orb .tl.up{box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 12px 26px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
+.orb .tl.flat{box-shadow:none}
+.orb .tl.ph{background:#0f121b;border:1px solid #1f2330}
+.orb .tl.ph.up{background:#161a25;border-color:#262b39}
+.orb .tl.ph i{display:block;width:46%;height:3px;border-radius:2px;background:#262b39;box-shadow:0 6px 0 -0.5px #1f2330}
+.orb .tl.ph.u svg{width:52%;height:52%;color:#2f3341}
+.orb .tl.svc svg{width:56%;height:56%}
+.orb .tl.gh{background:#f6f8fa}
+.orb .tl.aws{background:#232f3e;border:1px solid #2f3d50}
+.orb .tl.av{border-radius:50%;padding:3px;background:#1d212d;border:1px solid #2f3341}
+.orb .tl.av svg,.orb .tl.av .ini{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font)}
+.orb .tl.av.sq{border-radius:14px}
+.orb .tl.av.sq svg{border-radius:10px}
+.orb .tl.dim{opacity:.55}
+.orb .tl.dim.av svg{filter:grayscale(1) brightness(.8)}
+.orb .tl.far{opacity:.38}
+.orb .tl .ok{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#06210f;display:grid;place-items:center;box-shadow:0 0 0 3px var(--canvas);opacity:0;transform:scale(.4);transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.orb .tl.on .ok{opacity:1;transform:none}
+.orb .tl.slot.joined{background:#1d212d;border:1px solid #2f3341;padding:3px;border-radius:50%;box-shadow:0 12px 26px rgba(0,0,0,.55)}
+.orb .tl.slot .ini{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font:600 11px/1 var(--font)}
+.orb .core{position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:22px;background:#151925;border:1px solid #2f3341;display:grid;place-items:center;box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 18px 40px rgba(0,0,0,.6),0 0 0 8px rgba(98,78,213,.08),0 0 48px rgba(98,78,213,.28)}
+.orb .core .lg{box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.orb .pulse{position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:22px;border:1px solid rgba(134,115,242,.55);animation:orbPulse 3.6s ease-out infinite}
+.orb .pulse.b{animation-delay:1.8s}
+@keyframes orbPulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.1);opacity:0}}
+.orb-cap{position:absolute;left:50%;top:366px;width:440px;margin-left:-220px;padding:18px 20px 22px;text-align:center;z-index:2;background:radial-gradient(closest-side,rgba(6,11,21,.94) 55%,rgba(6,11,21,0) 100%)}
+.orb-cap b{display:block;font:600 16px/22px var(--font);color:var(--text)}
+.orb-cap small{display:block;max-width:360px;margin:6px auto 0;font:400 13px/19px var(--font);color:var(--text-2)}
+@media (prefers-reduced-motion:reduce){.orb .ring,.orb .rot,.orb .tl,.orb .pulse{animation:none!important}.orb .lay{transition:none}.am{animation:none}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}.gc .bar i{transition:none}.gc .gh .chev{transition:none}}
 </style>
 </head>
 <body>
 <aside class="rail" id="rail" aria-label="Rail"></aside>
 <main class="cv" id="cv" aria-label="Square"></main>
+<div class="orb" id="gart" hidden aria-hidden="true"></div>
 <div class="ov" id="ov" hidden></div>
 <div class="onb" id="onb" hidden></div>
 <div class="rev" id="rev"></div>
@@ -248,6 +363,7 @@ const P={plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
  galaxy:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".55"/><circle cx="19" cy="7" r="1.5"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
  zin:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/>',zout:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',org:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>',repo:'<path d="M5 4a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4"/>'};
 const ic=(k,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const SQ=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="#000"/><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2.4" fill="#fff"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx=".8" fill="#000"/></svg>`;
@@ -260,8 +376,23 @@ const REPOS=[['square/commerce-api','TypeScript · pushed 2 h ago',1],['square/s
 const SCAN=['Retrieving source','Discovering interfaces','Mapping dependencies','Inferring use cases'];
 const BSTEPS=[['Connect GitHub','Install the Syntroper GitHub App, read-only'],['Select repositories','Pick the ones that run one part of the business'],['Connect your cloud','AWS or Azure, so Workloads can show what runs where','opt'],['Sync','Syntroper reads the code and draws the Galaxy']];
 const fresh=()=>({org:{name:'Square',slug:'square'},bs:{done:[0,0,0,0],repos:new Set(REPOS.filter(r=>r[2]).map(r=>r[0])),name:'Commerce platform',cloud:null,sync:-1,ready:false},
-  set:{teams:[],invited:[],shared:false},shut:{bs:false,org:false},wiz:null,mdl:null,toast:''});
+  set:{teams:[],invited:[],shared:false},shut:{bs:false,org:false},wiz:null,mdl:null,toast:'',
+  ui:{addm:null,inv:null,tnew:false}});
 let ST=fresh();
+/* 14 Dec · people. Same roles and avatar colours as Codona › Organization › Teams. */
+const COLORS=[['#ffe299','#4a3500'],['#d3bdff','#19004a'],['#a8daff','#002743'],['#99f6e4','#042f2e'],['#ffa3e3','#3e004a'],['#b3efbd','#00400b'],['#ffafa3','#4d0a00']];
+const TEAM_ROLES=['Team admin','Architect','Contributor','Viewer'];
+const ORG_ROLES=['Member','Admin'];
+ME.id='me'; ME.c=['#b3efbd','#00400b'];
+/* people Syntroper can suggest once GitHub is connected: they commit to the repositories Square picked (sample data) */
+const GHP=[['gh1','Sarah Reed','sarah@square.com','sreed','128 commits · commerce-api'],['gh2','Omar Haddad','omar@square.com','ohaddad','94 commits · shipping-rates'],
+  ['gh3','Priya Nair','priya@square.com','priyan','61 commits · storefront-web'],['gh4','Liam Carter','liam@square.com','lcarter','40 commits · commerce-api'],
+  ['gh5','Amy Nguyen','amy@square.com','amyng','22 commits · storefront-web'],['gh6','Noah Brooks','noah@square.com','nbrooks','9 commits · shipping-rates']].map(([id,n,e,h,d],i)=>({id,n,e,h,d,c:COLORS[(i+1)%COLORS.length]}));
+const people=()=>[{id:'me',n:ME.n,e:ME.e,role:'Super admin',c:ME.c}].concat(ST.set.invited.map(p=>Object.assign({inv:1},p)));
+const pById=id=>people().find(p=>p.id===id);
+const uav=(p,s=26)=>`<span class="uav" style="width:${s}px;height:${s}px;background:${p.c[0]};color:${p.c[1]}">${E(initials(p.n))}</span>`;
+const isEmail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+const nameFromEmail=e=>e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 
 /* ---------- derived ---------- */
 const bsDone=()=>ST.bs.done.filter(Boolean).length;
@@ -297,11 +428,64 @@ function orgCard(){ const S2=ORGSTEPS(), d=orgDone(), shut=ST.shut.org, curK=(S2
    <div class="bar"><i style="width:${d*20}%"></i></div>
    <div class="bd"><div class="steps">${S2.map((s,i)=>stepRow(i,s,s.done,s.k===curK,s.done||s.lock?null:'org')).join('')}</div></div></section>`; }
 function guide(){ const cv=$('#cv');
-  cv.innerHTML=`<div class="gcol"><section class="card ohd">${logo(40,11)}<span style="flex:1;min-width:0"><b>Square</b><small>Business plan · you’re Super admin</small></span><span class="pill paid">Business</span></section>${bsCard()}${orgCard()}</div>
-   <div class="gart" id="gart">Your graphic goes here<small>Hamza is designing it · this area stays free</small></div>`;
+  cv.innerHTML=`<div class="gcol"><section class="card ohd">${logo(40,11)}<span style="flex:1;min-width:0"><b>Square</b><small>Business plan · you’re Super admin</small></span><span class="pill paid">Business</span></section>${bsCard()}${orgCard()}</div>`;
+  art(); }
+
+/* ---------- 14 Dec · the guide graphic ----------
+   Square sits in the centre. Three slow orbits carry what it connects to: GitHub and AWS close in (raised),
+   AWS services and people further out, blank tiles at the edge (flat, faded). The graphic follows the setup:
+   GitHub and AWS get a green check when connected; invited people take the empty slots. Built once, so the
+   orbits never restart when the cards repaint. */
+const AWSG={lambda:['#ED7100','<path d="M6 20h3.2l3.1-6.6L15.4 20H19M8.2 4H11l7 16"/>'],apigw:['#8C4FFF','<path d="M8 5 3 12l5 7M16 5l5 7-5 7M13.5 4l-3 16"/>'],
+  sqs:['#E7157B','<rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M7 10h10M7 14h6"/>'],s3:['#7AA116','<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 6l1.8 12.5c.2 1.4 2.9 2.5 6.2 2.5s6-1.1 6.2-2.5L20 6"/>'],
+  rds:['#C925D1','<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/>'],
+  cw:['#E7157B','<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 12.5l2-2.5 2 2 2-3"/>']};
+const svc=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${AWSG[k][1]}</svg>`;
+/* illustrated people (no photos): skin, hair, top, background, hair style */
+function face(i){ const SK=['#f1c6a3','#d49b74','#a86b48','#7a4a2e','#f6d5bf','#c58d63'], HR=['#2a1d14','#5a3522','#111318','#b97c3f','#3a2a20','#8a8f99'],
+    TP=['#624ed5','#0d9488','#db2777','#2563eb','#ea580c','#475569'], BG=['#a8daff','#d3bdff','#99f6e4','#ffa3e3','#ffe299','#b3efbd'];
+  const v=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[3,3,3,3,3],[4,4,4,4,4],[5,5,5,5,0],[0,3,1,5,3],[2,4,4,0,1]][i%8];
+  const sk=SK[v[0]], hr=HR[v[1]], tp=TP[v[2]], bg=BG[v[3]], st=v[4];
+  const hairBack=st===1?`<path d="M11 17c0-6 4-9 9-9s9 3 9 9v11c-2 1.5-4 2-4 2H15s-2-.5-4-2z" fill="${hr}"/>`:'';
+  const hairTop=[`<path d="M12.6 16.4c0-5 3.3-7.6 7.4-7.6s7.4 2.6 7.4 7.6c-1.7-2.6-4.4-3.6-7.4-3.6s-5.7 1-7.4 3.6z" fill="${hr}"/>`,
+    `<path d="M12.3 18c0-5.6 3.5-8.6 7.7-8.6s7.7 3 7.7 8.6c-2.5-3.6-5-4.4-7.7-4.4-2.4 0-4.6.8-6.3 3.4z" fill="${hr}"/>`,
+    `<circle cx="20" cy="7.6" r="3.2" fill="${hr}"/><path d="M12.6 16.4c0-5 3.3-7.6 7.4-7.6s7.4 2.6 7.4 7.6c-1.9-2.2-4.4-3.2-7.4-3.2s-5.5 1-7.4 3.2z" fill="${hr}"/>`,
+    `<g fill="${hr}"><circle cx="14" cy="12.5" r="3"/><circle cx="17.5" cy="9.6" r="3.1"/><circle cx="22" cy="9.4" r="3.1"/><circle cx="25.8" cy="12" r="3"/><circle cx="12.8" cy="16" r="2.3"/><circle cx="27.2" cy="16" r="2.3"/></g>`,
+    `<path d="M13 15.6c.4-4.4 3.4-6.6 7-6.6s6.6 2.2 7 6.6c-2-1.6-4.3-2.2-7-2.2s-5 .6-7 2.2z" fill="${hr}"/><path d="M14 20.5c.8 4.6 3 6.6 6 6.6s5.2-2 6-6.6c-1.4 1.6-3.4 2.4-6 2.4s-4.6-.8-6-2.4z" fill="${hr}"/>`][st];
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${bg}"/>${hairBack}<path d="M5 40c0-7.6 6.4-11.6 15-11.6S35 32.4 35 40z" fill="${tp}"/><path d="M17 24h6v5.4c0 1.4-1.4 2.4-3 2.4s-3-1-3-2.4z" fill="${sk}" opacity=".92"/><ellipse cx="20" cy="18" rx="7.2" ry="8" fill="${sk}"/>${hairTop}</svg>`; }
+const ORB=[ /* ring, angle, kind, extra */
+  {r:1,a:-30,k:'gh'},{r:1,a:90,k:'av',f:0},{r:1,a:210,k:'aws'},
+  {r:2,a:-75,k:'svc',g:'lambda'},{r:2,a:-10,k:'av',f:1,sq:1},{r:2,a:50,k:'ph',up:1},{r:2,a:115,k:'svc',g:'s3'},{r:2,a:170,k:'slot',n:0},{r:2,a:240,k:'av',f:2},
+  {r:3,a:-100,k:'ph',u:1},{r:3,a:-48,k:'av',f:3,dim:1},{r:3,a:-5,k:'svc',g:'apigw',dim:1},{r:3,a:35,k:'slot',n:1},{r:3,a:78,k:'ph'},{r:3,a:128,k:'av',f:4,dim:1,sq:1},
+  {r:3,a:160,k:'svc',g:'sqs',dim:1},{r:3,a:198,k:'slot',n:2},{r:3,a:232,k:'ph',u:1,up:1},{r:3,a:282,k:'svc',g:'rds',dim:1},{r:3,a:318,k:'av',f:5,dim:1}];
+const RAD={1:92,2:156,3:222}, DUR={1:'110s',2:'150s',3:'200s'}, SIZE={1:48,2:42,3:36};
+function orbTile(o){ const s=o.k==='aws'?50:o.k==='gh'?48:SIZE[o.r]; const st=`--s:${s}px;--bd:${(-(o.a+360)%7).toFixed(1)}s`;
+  const ok=`<span class="ok">${ic('check',11)}</span>`;
+  if(o.k==='gh') return `<div class="tl gh up" data-o="gh" style="${st}"><svg width="26" height="26" viewBox="0 0 24 24" fill="#111" aria-hidden="true">${GH.match(/<path[^>]*\/>/)[0].replace('<path','<path fill="#111"')}</svg>${ok}</div>`;
+  if(o.k==='aws') return `<div class="tl aws up" data-o="aws" style="${st}">${AWS.replace('width="30" height="18"','width="34" height="20"')}${ok}</div>`;
+  if(o.k==='svc') return `<div class="tl svc ${o.dim?'flat dim':'up'}" style="${st};background:${AWSG[o.g][0]}">${svc(o.g)}</div>`;
+  if(o.k==='av') return `<div class="tl av ${o.sq?'sq':''} ${o.dim?'flat dim':'up'}" style="${st}">${face(o.f)}</div>`;
+  if(o.k==='slot') return `<div class="tl ph slot ${o.r===3?'far':''}" data-slot="${o.n}" style="${st}"><i></i></div>`;
+  return `<div class="tl ph ${o.u?'u':''} ${o.up?'up':''} ${o.r===3&&!o.up?'far':''}" style="${st}">${o.u?ic('user',20):'<i></i>'}</div>`; }
+function art(){ const a=$('#gart'); if(!a) return; a.hidden=MODE==='map'; if(MODE==='map') return;
+  if(!a.firstChild){ const t0=-(performance.now()/1000);
+    const rings=[1,2,3].map(r=>`<div class="lay l${r}"><div class="ring ${r===2?'ccw':''}" style="--d:${DUR[r]};--dl:${t0}s">${ORB.filter(o=>o.r===r).map(o=>`<div class="it" style="--a:${o.a}deg;--r:${RAD[r]}px"><div class="rot">${orbTile(o)}</div></div>`).join('')}</div></div>`).join('');
+    a.innerHTML=`<div class="orb-in"><div class="orb-stage" id="orbS"><div class="orb-glow"></div>
+      <svg class="rings" width="600" height="600" viewBox="-300 -300 600 600"><circle r="${RAD[1]}"/><circle r="${RAD[2]}"/><circle r="${RAD[3]}"/><circle class="d" r="288"/></svg>
+      <div class="orb-mask"><div class="c">${rings}</div></div>
+      <span class="pulse"></span><span class="pulse b"></span><div class="core">${logo(44,12)}</div></div>
+      <div class="orb-cap"><b>Everything Square runs, in one map</b><small>Connect GitHub and your cloud, then invite your team. Each one joins the orbit as you set it up.</small></div></div>`;
+    addEventListener('pointermove',e=>{ if(a.hidden) return; const r=a.getBoundingClientRect(); const s=$('#orbS'); if(!s||!r.width) return;
+      s.style.setProperty('--px',Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(r.width/2+200))).toFixed(3)); s.style.setProperty('--py',Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(r.height/2+200))).toFixed(3)); }); }
+  const b=ST.bs; a.querySelectorAll('[data-o="gh"]').forEach(x=>x.classList.toggle('on',!!b.done[0]));
+  a.querySelectorAll('[data-o="aws"]').forEach(x=>x.classList.toggle('on',b.cloud==='aws'&&!!b.done[2]));
+  a.querySelectorAll('[data-slot]').forEach(x=>{ const p=ST.set.invited[+x.dataset.slot]; const key=p?p.id:'';
+    if(x.dataset.k===key) return; x.dataset.k=key; x.classList.toggle('joined',!!p); x.classList.toggle('far',!p&&x.closest('.l3')!==null);
+    x.innerHTML=p?`<span class="ini" style="background:${p.c[0]};color:${p.c[1]}">${E(initials(p.n))}</span>`:'<i></i>'; });
   placeArt(); }
-function placeArt(){ const a=$('#gart'); if(!a) return; const W=innerWidth-64, H=innerHeight; const L=12+340+24, w=Math.min(620,W-L-40), h=Math.min(420,H-80);
-  a.style.left=(L+(W-L-w)/2)+'px'; a.style.top=((H-h)/2)+'px'; a.style.width=w+'px'; a.style.height=h+'px'; }
+function placeArt(){ const a=$('#gart'); if(!a||a.hidden) return; const W=innerWidth-64, H=innerHeight; const L=12+340+24, w=Math.max(280,Math.min(680,W-L-40)), h=Math.max(260,Math.min(520,H-40));
+  a.style.left=(64+L+(W-L-w)/2)+'px'; a.style.top=((H-h)/2)+'px'; a.style.width=w+'px'; a.style.height=h+'px';
+  const k=Math.min(1.08,w/620,h/460); const i=a.querySelector('.orb-in'); if(i) i.style.transform=`scale(${k.toFixed(3)})`; }
 
 /* ---------- map ---------- */
 const Z={k:1,x:0,y:0,user:false};
@@ -312,7 +496,7 @@ const more=`<button class="more" data-a="toast" data-v="More actions are not par
 function mapNodes(){ const b=ST.bs, T=ST.set.teams, n=bsDone(), d=orgDone()+(b.ready?1:0), N=[], E=[];
   const st=(done,cur)=>`<span class="st">${done?ic('check',10):''}</span>`;
   N.push({id:'org',x:0,row:0,cls:'root',tag:'Organization',html:`<div class="hdr">${logo(30,8)}<b>Square</b>${more}</div>
-    <div class="rows"><div class="rw"><span class="k">Plan</span><span class="chip p">Business</span></div><div class="rw"><span class="k">Members</span><span class="v">${1+ST.set.invited.length}</span></div><div class="rw"><span class="k">You</span><span class="chip">Super admin</span></div><div class="rw"><span class="k">Set up</span><span class="v">${d} of 6</span></div></div><div class="bar2"><i style="width:${Math.round(d/6*100)}%"></i></div>`});
+    <div class="rows"><div class="rw"><span class="k">Plan</span><span class="chip p">Business</span></div><div class="rw"><span class="k">Members</span><span class="v">${1+ST.set.invited.length}</span></div><div class="rw"><span class="k">Teams</span><span class="v">${T.length}</span></div><div class="rw"><span class="k">You</span><span class="chip">Super admin</span></div><div class="rw"><span class="k">Set up</span><span class="v">${d} of 6</span></div></div><div class="bar2"><i style="width:${Math.round(d/6*100)}%"></i></div><button class="addt" data-a="tadd" aria-label="Add a team under ${E_(ST.org.name)}" title="Add a team">${ic('plus',14)}</button>`});
   /* business system */
   let bh;
   if(b.ready) bh=`<div class="hdr"><span class="tile" style="background:var(--accent);color:#fff;font:700 11px/1 var(--font)">CP</span><b>${E_(b.name)}</b>${more}</div>
@@ -324,21 +508,63 @@ function mapNodes(){ const b=ST.bs, T=ST.set.teams, n=bsDone(), d=orgDone()+(b.r
     <div class="rows">${BSTEPS.map(([t,dd,o],k)=>`<div class="rw ${b.done[k]?'done':k===bsCur()?'cur':''}"><span class="k">${st(b.done[k])}${t}</span>${o?'<span class="chip">Optional</span>':''}</div>`).join('')}</div>
     <div class="ft"><button class="btn primary" data-a="wiz">${n?'':ic('plus',13)}${n?'Resume':'Create business system'}</button></div>`;
   N.push({id:'bs',x:-400,row:1,cls:b.ready||b.sync>=0?'':'todo',tag:b.ready?'Business system':'Next step',tagc:b.ready?'ok':'todo',html:bh}); E.push(['org','bs']);
-  /* teams */
-  N.push({id:'teams',x:0,row:1,cls:T.length?'':'todo',tag:'Teams',tagc:T.length?'ok':'',html:`<div class="hdr"><span class="tile">${ic('team',16)}</span><b>Teams</b><span class="chip">${T.length}</span></div>
-    <div class="rows">${T.length?T.map(t=>`<div class="rw"><span class="k"><span class="tav" style="background:${t.c}">${E_(t.n[0])}</span>${E_(t.n)}</span><span class="v">${t.m}</span></div>`).join(''):'<div class="rw"><span class="k">No teams yet. They can wait.</span></div>'}</div>
-    <div class="ft"><button class="btn" data-a="org" data-v="2">${ic('plus',13)}Create a team</button></div>`}); E.push(['org','teams']);
-  T.forEach((t,i)=>{ N.push({id:'t'+i,x:(i-(T.length-1)/2)*330,row:2,tag:'Team',html:`<div class="hdr"><span class="tile" style="background:${t.c};color:#fff;font:700 12px/1 var(--font)">${E_(t.n[0])}</span><b>${E_(t.n)}</b>${more}</div>
-    <div class="rows"><div class="rw"><span class="k">Members</span><span class="v">${t.m}</span></div><div class="rw"><span class="k">Opens</span>${ST.set.shared&&i===0?`<span class="chip a">${E_(b.name)}</span>`:'<span class="v" style="color:var(--text-3)">Nothing yet</span>'}</div></div>`}); E.push(['teams','t'+i]); });
+  /* teams hang off the organization (14 Dec, Hamza): hover Square, press +, a new team card drops in under it */
+  const U=ST.ui, nT=T.length+(U.tnew?1:0), tx=k=>(k-(nT-1)/2)*370;
+  if(!T.length&&!U.tnew) { N.push({id:'tghost',x:0,row:2,cls:'todo',tag:'Teams',html:`<div class="hdr"><span class="tile">${ic('team',16)}</span><b>No teams yet</b></div>
+    <div class="rows"><div class="rw"><span class="k" style="white-space:normal">Hover ${E_(ST.org.name)} and press + to add one. Teams can wait.</span></div></div>
+    <div class="ft"><button class="btn" data-a="tadd">${ic('plus',13)}Create a team</button></div>`}); E.push(['org','tghost']); }
+  T.forEach((t,i)=>{ const am=U.addm&&U.addm.ti===i;
+    N.push({id:'t'+i,x:tx(i),row:2,tag:'Team',cls:'wide'+(ST.ui.justT===i?' nw':''),html:`<div class="hdr"><span class="tile" style="background:${t.c};color:#fff;font:700 12px/1 var(--font)">${E_(t.n[0])}</span><b>${E_(t.n)}</b>${more}</div>
+    <div class="rows"><div class="rw"><span class="k">Opens</span>${ST.set.shared&&i===0?`<span class="chip a">${E_(b.name)}</span>`:'<span class="v" style="color:var(--text-3)">Nothing yet</span>'}</div></div>
+    <div class="xp"><h5>Members · ${t.mem.length}<span class="sp"></span>${am?'':`<button class="btn sm" data-a="addm" data-v="${i}">${ic('plus',12)}Add members</button>`}</h5>
+      ${am?amHTML(i):''}
+      <div class="mlist">${t.mem.map(([pid,r])=>{ const p=pById(pid); if(!p) return ''; return `<div class="mr">${uav(p)}<span class="nm">${E_(p.n)}<small>${p.inv?'Invited · '+E_(p.e):E_(p.e)}</small></span><label class="rsel"><select data-trole="${i}|${pid}" aria-label="Role of ${E_(p.n)} in ${E_(t.n)}">${TEAM_ROLES.map(x=>`<option ${x===r?'selected':''}>${x}</option>`).join('')}</select></label><button class="ib" data-a="rmm" data-v="${i}|${pid}" aria-label="Remove ${E_(p.n)} from ${E_(t.n)}">${ic('x',12)}</button></div>`; }).join('')}</div></div>`}); E.push(['org','t'+i]); });
+  if(U.tnew) { N.push({id:'tnew',x:tx(T.length),row:2,tag:'New team',tagc:'todo',cls:'wide nw',html:`<div class="hdr"><span class="tile" style="color:var(--accent-on);background:var(--selected)">${ic('team',16)}</span><b>New team</b></div>
+    <div class="tnew" style="padding-top:2px"><label class="field"><input id="tnN" placeholder="Team name, e.g. Payments" autocomplete="off" aria-label="Team name"></label></div>
+    <p class="hint" style="margin:-4px 14px 10px">It sits directly under ${E_(ST.org.name)}. You’ll be its Team admin.</p>
+    <div class="ft"><button class="btn ghost" data-a="tnx">Cancel</button><button class="btn primary" data-a="tngo">Create team</button></div>`}); E.push(['org','tnew']); }
   /* people */
-  const PP=[{n:ME.n,r:'Super admin',c:'#2f7a4f'}].concat(ST.set.invited.map(p=>({n:p.e,r:p.role,c:'#7a4f2f',inv:1})));
-  N.push({id:'people',x:400,row:1,tag:'People',tagc:ST.set.invited.length?'ok':'',html:`<div class="hdr"><span class="tile">${ic('mail',16)}</span><b>People</b><span class="chip">${PP.length}</span></div>
-    <div class="rows">${PP.map(p=>`<div class="rw"><span class="k"><span class="av" style="background:${p.c}">${E_(initials(p.n))}</span>${E_(p.n)}</span><span class="chip ${p.inv?'':'p'}">${p.inv?'Invited':E_(p.r)}</span></div>`).join('')}</div>
-    <div class="ft"><button class="btn" data-a="org" data-v="3">${ic('mail',13)}Invite people</button></div>`}); E.push(['org','people']);
+  const PP=people();
+  N.push({id:'people',x:400,row:1,cls:U.inv&&!ST.mdl?'wide':'',tag:'People',tagc:ST.set.invited.length?'ok':'',html:`<div class="hdr"><span class="tile">${ic('mail',16)}</span><b>People</b><span class="chip">${PP.length}</span></div>
+    <div class="rows">${PP.map(p=>`<div class="rw"><span class="k">${uav(p,22)}${E_(p.n)}</span><span class="chip ${p.inv?'':'p'}">${p.inv?(p.role==='Admin'?'Admin · invited':'Invited'):E_(p.role)}</span></div>`).join('')}</div>
+    ${U.inv&&!ST.mdl?`<div class="xp" style="border-top:0;padding-top:0">${invHTML()}</div>`:`<div class="ft"><button class="btn" data-a="ivo">${ic('mail',13)}Invite people</button></div>`}`}); E.push(['org','people']);
   if(b.ready&&T.length) E.push(['bs','t0',ST.set.shared?'shared':'share']);
   return {N,E}; }
 const E_=s=>E(s);
-function mapView(){ const cv=$('#cv'); const {N,E:ed}=mapNodes(); EDGES=ed; const d=orgDone()+(ST.bs.ready?1:0);
+/* add org members to a team: search, tick several, add in one go (Codona › Organization › Teams, FB-picker) */
+function amHTML(i){ const t=ST.set.teams[i], M=ST.ui.addm, q=(M.q||'').toLowerCase(), have=new Set(t.mem.map(m=>m[0]));
+  const all=people().filter(p=>!have.has(p.id)), L=all.filter(p=>!q||p.n.toLowerCase().includes(q)||p.e.toLowerCase().includes(q));
+  return `<div class="am" role="group" aria-label="Add members to ${E(t.n)}"><label class="q">${ic('search',14)}<input id="amQ" value="${E(M.q||'')}" placeholder="Search people in ${E(ST.org.name)}’s org" autocomplete="off" aria-label="Search people"></label>
+    <div class="ls">${L.map(p=>{ const on=M.sel.has(p.id); return `<div class="pr"><button class="pk" data-a="ampick" data-v="${p.id}" role="checkbox" aria-checked="${on}"><span class="cb ${on?'on':''}">${on?ic('check',11):''}</span>${uav(p)}<span class="nm">${E(p.n)}<small>${p.inv?'Invited · '+E(p.e):E(p.e)}</small></span></button></div>`; }).join('')
+      ||`<span class="none">${q?'Nobody in the org matches.':all.length?'':`Everyone in ${E(ST.org.name)} is already in this team. Invite more people to the org first.`}</span>`}</div>
+    <div class="ft"><button class="lnk" data-a="amorg">Invite to org</button><span class="sp"></span><button class="btn sm" data-a="amx">Cancel</button><button class="btn primary sm" data-a="amgo" data-v="${i}" ${M.sel.size?'':'disabled'}>Add${M.sel.size?' '+M.sel.size:''}</button></div></div>`; }
+/* invite people to the org: GitHub suggestions or any email, tick several, a role each, optionally a team */
+function invHTML(){ const V=ST.ui.inv, q=(V.q||'').trim(), ql=q.toLowerCase(), inOrg=new Set(people().map(p=>p.e.toLowerCase())), gh=!!ST.bs.done[0], T=ST.set.teams;
+  const row=(key,p,sub,tile)=>{ const on=V.sel.has(key); const r=on?V.sel.get(key).role:'Member';
+    return `<div class="pr"><button class="pk" data-a="ivpick" data-v="${E(key)}" role="checkbox" aria-checked="${on}"><span class="cb ${on?'on':''}">${on?ic('check',11):''}</span>${tile}<span class="nm">${E(p.n)}<small>${E(sub)}</small></span></button>${on?`<label class="rsel"><select data-ivrole="${E(key)}" aria-label="Role for ${E(p.n)}">${ORG_ROLES.map(x=>`<option ${x===r?'selected':''}>${x}</option>`).join('')}</select></label>`:''}</div>`; };
+  const typed=[...V.sel.entries()].map(([k,v])=>{ const g=GHP.find(x=>x.id===k); return g?row(k,g,`@${g.h} · ${g.d}`,uav(g)):row(k,v,v.e,`<span class="mailtile">${ic('mail',13)}</span>`); }).join('');
+  /* a typed email is ready to go: pick its role and press Invite (Enter keeps it and lets you type the next one) */
+  const ok=candOf(V), n=V.sel.size+(ok?1:0), already=isEmail(q)&&inOrg.has(ql);
+  const cand=ok?`<div class="cand"><span class="mailtile">${ic('mail',13)}</span><span class="nm">${E(nameFromEmail(ql))}<small>${E(ql)} · new to ${E(ST.org.name)}</small></span><label class="rsel"><select id="ivCR" aria-label="Role for ${E(ql)}">${ORG_ROLES.map(x=>`<option ${x===(V.crole||'Member')?'selected':''}>${x}</option>`).join('')}</select></label></div>`:already?`<span class="none">${E(ql)} is already in ${E(ST.org.name)}.</span>`:'';
+  const sug=gh?GHP.filter(p=>!inOrg.has(p.e)&&!V.sel.has(p.id)&&(!ql||p.n.toLowerCase().includes(ql)||p.e.includes(ql)||p.h.includes(ql))):[];
+  const ghBlock=sug.length?`<div class="grp">${GH.replace('width="22" height="22"','width="12" height="12"')}Commit to ${E(ST.org.slug)}’s repositories</div>${sug.map(p=>row(p.id,p,`@${p.h} · ${p.d}`,uav(p))).join('')}`:'';
+  const empty=!typed&&!cand&&!ghBlock?`<span class="none">${q&&!isEmail(q)?'Type a full email address to invite someone new.':gh?'Everyone suggested from GitHub is already in the org. Type an email to invite someone else.':'Type an email address. Once GitHub is connected, people who commit to your repositories show up here.'}</span>`:'';
+  return `<div class="am" role="group" aria-label="Invite people to ${E(ST.org.name)}"><label class="q">${ic('search',14)}<input id="ivQ" value="${E(V.q||'')}" placeholder="Email, or a name from GitHub" autocomplete="off" aria-label="Name or email"></label>
+    ${cand}<div class="ls">${typed?`<div class="grp">Selected · ${n}</div>${typed}`:''}${ghBlock}${cand?'':empty}</div>
+    ${T.length?`<label class="tpick">Add to team<span class="rsel"><select id="ivT" aria-label="Team">${['<option value="">No team yet</option>'].concat(T.map((t,i)=>`<option value="${i}" ${String(V.team)===String(i)?'selected':''}>${E(t.n)} · as Contributor</option>`)).join('')}</select></span></label>`:''}
+    <div class="ft" style="flex-wrap:nowrap"><span class="fine" style="flex:1;min-width:0">${n?`${E(ST.org.name)} pays for ${n} more seat${n===1?'':'s'}`:'Invites expire in 48 hours'}</span><button class="btn sm" data-a="ivx">Cancel</button><button class="btn primary sm" data-a="ivgo" ${n?'':'disabled'}>Invite${n?' '+n:''}</button></div></div>`; }
+function candOf(V){ const ql=(V.q||'').trim().toLowerCase(); return isEmail(ql)&&!people().some(p=>p.e.toLowerCase()===ql)&&!GHP.some(p=>p.e===ql)&&!V.sel.has('x:'+ql)?ql:''; }
+function rerender(){ if(ST.mdl==='invite') orgModal('invite'); else paint(); }
+/* keep the field you're typing in focused across repaints (the sync timer repaints too) */
+function keepFocus(fn){ const a=document.activeElement, id=a&&a.id, s=a&&typeof a.selectionStart==='number'?a.selectionStart:null; fn();
+  if(id){ const n=document.getElementById(id); if(n&&n!==document.activeElement){ n.focus({preventScroll:true}); if(s!=null) try{ n.setSelectionRange(s,s); }catch(_){} } } }
+/* after a card grows (picker opened), pan just enough to keep it on screen */
+function ensureVisible(id){ requestAnimationFrame(()=>{ const el=$('#mw')&&$('#mw').querySelector(`.nd[data-id="${id}"]`); if(!el) return; const r=el.getBoundingClientRect(), c=$('#mcv').getBoundingClientRect(), R=room();
+  let dy=0, dx=0; const B=c.top+R.B, T=c.top+R.T, Rt=c.left+R.R, Lf=c.left+R.L;
+  if(r.bottom>B) dy=B-r.bottom; if(r.top+dy<T) dy=T-r.top; if(r.right>Rt) dx=Rt-r.right; if(r.left+dx<Lf) dx=Lf-r.left;
+  if(dx||dy){ Z.x+=dx; Z.y+=dy; Z.user=true; const mw=$('#mw'); mw.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)'; apply(); setTimeout(()=>{ mw.style.transition=''; },300); } }); }
+function mapView(){ keepFocus(mapView0); }
+function mapView0(){ const cv=$('#cv'); const {N,E:ed}=mapNodes(); EDGES=ed; const d=orgDone()+(ST.bs.ready?1:0);
   cv.innerHTML=`<div class="mcv" id="mcv"><div class="mw" id="mw"><svg class="wires" id="wires"></svg>${N.map(n=>`<div class="nd ${n.cls||''}" data-id="${n.id}" data-row="${n.row}" tabindex="0" role="button" aria-label="${E(n.tag)}" style="left:${n.x}px;top:0"><span class="tag ${n.tagc||''}"><i></i>${E(n.tag)}</span>${n.html}</div>`).join('')}<div id="mslot"></div></div></div>
    <section class="card mtop"><div class="ohd" style="padding-bottom:8px">${logo(36,10)}<span style="flex:1;min-width:0"><b>Build Square’s map</b><small>${d} of 6 set up · you’re Super admin</small></span></div>
      <div class="bd"><p style="color:var(--text-2);font-size:13px;line-height:19px">Start with a business system. Teams get access to business systems and people join teams; both can wait. Click a card to see what it connects to.</p></div></section>
@@ -372,22 +598,29 @@ function room(){ return {L:12+320+32,T:24,R:innerWidth-64-24,B:innerHeight-72}; 
 function fit(){ const b=bounds(), R=room(); const k=Math.min(1,(R.R-R.L)/(b.x1-b.x0),(R.B-R.T)/(b.y1-b.y0)); Z.k=Math.max(.3,k); Z.x=R.L+((R.R-R.L)-(b.x1-b.x0)*Z.k)/2-b.x0*Z.k; Z.y=R.T+((R.B-R.T)-(b.y1-b.y0)*Z.k)/2-b.y0*Z.k; Z.user=false; apply(); }
 function zoomAt(f,cx,cy){ const k=Math.max(.3,Math.min(2.5,Z.k*f)), wx=(cx-Z.x)/Z.k, wy=(cy-Z.y)/Z.k; Z.k=k; Z.x=cx-wx*k; Z.y=cy-wy*k; Z.user=true; apply(); }
 function bindMap(){ const c=$('#mcv'); if(!c||c.__b) return; c.__b=1; let d=null;
-  c.addEventListener('wheel',e=>{ e.preventDefault(); const r=c.getBoundingClientRect(); const wheel=e.deltaMode!==0||(Math.abs(e.deltaX)<.5&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=50);
-    if(e.ctrlKey||e.metaKey||wheel) zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top); else { Z.x-=e.deltaX; Z.y-=e.deltaY; Z.user=true; apply(); } },{passive:false});
-  c.addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('button,.nd')) return; d={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y,id:e.pointerId,m:false}; });
+  /* 14 Dec (Hamza): scroll = zoom at the cursor, like Figma's zoom mode. Lists inside a card still scroll. Shift + scroll pans sideways. */
+  c.addEventListener('wheel',e=>{ const sc=e.target.closest&&e.target.closest('.ls');
+    if(sc&&sc.scrollHeight>sc.clientHeight+1&&!e.ctrlKey){ const dn=e.deltaY>0; if((dn&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-1)||(!dn&&sc.scrollTop>0)) return; }
+    e.preventDefault(); const r=c.getBoundingClientRect(); const u=e.deltaMode===1?16:e.deltaMode===2?400:1;
+    if(e.shiftKey&&!e.ctrlKey){ Z.x-=(e.deltaY||e.deltaX)*u; Z.user=true; apply(); return; }
+    const dy=Math.max(-160,Math.min(160,e.deltaY*u)); zoomAt(Math.exp(-dy*(e.ctrlKey?.01:.0016)),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+  /* drag anywhere to pan, cards included; buttons, fields and lists keep their own pointer */
+  c.addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('button,input,select,label,textarea,.am,.ls')) return; d={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y,id:e.pointerId,m:false}; });
+  c.addEventListener('click',e=>{ if(c.__moved){ c.__moved=false; e.stopPropagation(); e.preventDefault(); } },true);
   c.addEventListener('pointermove',e=>{ if(!d){ const n=e.target.closest&&e.target.closest('.nd'); const id=n?n.dataset.id:null; if(id!==MHOV){ MHOV=id; paintSel(); } return; }
     const dx=e.clientX-d.x, dy=e.clientY-d.y; if(!d.m&&Math.hypot(dx,dy)<4) return; if(!d.m){ d.m=true; c.classList.add('drag'); try{ c.setPointerCapture(d.id); }catch(_){} } Z.x=d.zx+dx; Z.y=d.zy+dy; Z.user=true; apply(); });
-  const up=e=>{ const was=d; d=null; c.classList.remove('drag'); if(was&&!was.m){ const g=e.target.closest&&e.target.closest('.wg'); MSEL=g?(MSEL==='e:'+g.dataset.e?null:'e:'+g.dataset.e):null; paintSel(); } };
+  const up=e=>{ const was=d; d=null; c.classList.remove('drag'); if(was&&was.m){ c.__moved=true; setTimeout(()=>{ c.__moved=false; },0); }
+    if(was&&!was.m&&!(e.target.closest&&e.target.closest('.nd'))){ const g=e.target.closest&&e.target.closest('.wg'); MSEL=g?(MSEL==='e:'+g.dataset.e?null:'e:'+g.dataset.e):null; paintSel(); } };
   c.addEventListener('pointerup',up); c.addEventListener('pointercancel',()=>{ d=null; c.classList.remove('drag'); });
   c.addEventListener('pointerleave',()=>{ if(MHOV){ MHOV=null; paintSel(); } });
-  c.addEventListener('click',e=>{ if(e.target.closest('button')) return; const n=e.target.closest('.nd'); if(!n) return; const k='n:'+n.dataset.id; MSEL=MSEL===k?null:k; paintSel(); });
+  c.addEventListener('click',e=>{ if(e.target.closest('button,input,select,label,.am')) return; const n=e.target.closest('.nd'); if(!n) return; const k='n:'+n.dataset.id; MSEL=MSEL===k?null:k; paintSel(); });
   c.addEventListener('keydown',e=>{ const n=e.target.closest&&e.target.closest('.nd'); if(n&&(e.key==='Enter'||e.key===' ')&&e.target===n){ e.preventDefault(); const k='n:'+n.dataset.id; MSEL=MSEL===k?null:k; paintSel(); } }); }
 /* the edge hit area takes the pointer (the wires layer itself doesn't) */
 document.addEventListener('pointerover',e=>{ const g=e.target.closest&&e.target.closest('.wg'); document.querySelectorAll('.wg.pv').forEach(x=>{ if(x!==g) x.classList.remove('pv'); }); if(g) g.classList.add('pv'); });
 
 /* ---------- modals ---------- */
 const OV=$('#ov');
-function close(){ ST.wiz=null; ST.mdl=null; OV.hidden=true; OV.innerHTML=''; paint(); }
+function close(){ if(ST.mdl==='invite') ST.ui.inv=null; ST.wiz=null; ST.mdl=null; OV.hidden=true; OV.innerHTML=''; OV.dataset.k=''; paint(); }
 function mh(t){ return `<div class="mh"><h2>${E(t)}</h2><button class="x" data-a="close" aria-label="Close">${ic('x',18)}</button></div>`; }
 function wizard(){ const b=ST.bs, i=ST.wiz; const stp=`<div class="wsteps">${BSTEPS.map(([t],k)=>`<span class="${b.done[k]?'done':k===i?'on':''}"><i></i>${k+1} · ${E(t)}</span>`).join('')}</div>`;
   let body='', foot='';
@@ -412,14 +645,12 @@ function wizard(){ const b=ST.bs, i=ST.wiz; const stp=`<div class="wsteps">${BST
 function orgModal(k){ ST.mdl=k; const T=ST.set.teams; let t='',body='',foot='';
   if(k==='team'){ t='Create a team'; body=`<label class="lbl" for="tn">Team name</label><label class="field"><input id="tn" placeholder="Payments team" autocomplete="off"></label><p class="hint">It sits directly under Square. You can move it or add sub-teams later in Organization › Teams.</p>`;
     foot=`<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn primary" data-a="mteam">Create team</button>`; }
-  if(k==='invite'){ t='Invite people'; body=`<label class="lbl" for="ie">Emails</label><label class="field" style="margin-bottom:14px"><input id="ie" placeholder="sarah@square.com, omar@square.com" autocomplete="off"></label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span><label class="lbl" for="it">Team</label><label class="field"><select id="it">${T.length?T.map(x=>`<option>${E(x.n)}</option>`).join(''):'<option value="">No team yet</option>'}</select></label></span>
-      <span><label class="lbl" for="ir">Role</label><label class="field"><select id="ir"><option>Contributor</option><option>Architect</option><option>Team admin</option><option>Viewer</option></select></label></span></div><p class="hint">Square pays for everyone you invite. The invite expires in 48 hours.</p>`;
-    foot=`<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn primary" data-a="minv">Send invites</button>`; }
+  if(k==='invite'){ t='Invite people'; if(!ST.ui.inv) ST.ui.inv={q:'',sel:new Map(),team:''}; body=invHTML(); }
   if(k==='share'){ t='Share a business system'; body=`<p style="margin-bottom:12px">${E(T[0].n)} will see ${E(ST.bs.name)} on their rail. Members open it with their team role.</p><div class="opt on" style="cursor:default"><span class="lg bs" style="width:36px;height:36px;border-radius:9px;font-size:12px">CP</span><span><b>${E(ST.bs.name)}</b><small>with ${E(T[0].n)}</small></span></div>`;
     foot=`<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn primary" data-a="mshare">Share</button>`; }
-  OV.innerHTML=`<div class="mdl sm" role="dialog" aria-modal="true" aria-label="${E(t)}">${mh(t)}<div class="mb">${body}</div><div class="mf">${foot}</div></div>`; OV.hidden=false;
-  const f=OV.querySelector('input'); if(f) f.focus(); }
+  const had=OV.querySelector('.mdl')&&OV.dataset.k===k; OV.dataset.k=k;
+  keepFocus(()=>{ OV.innerHTML=`<div class="mdl sm" role="dialog" aria-modal="true" aria-label="${E(t)}">${mh(t)}<div class="mb">${body}</div>${foot?`<div class="mf">${foot}</div>`:''}</div>`; OV.hidden=false; });
+  if(!had){ const f=OV.querySelector('input'); if(f) f.focus(); } }
 
 /* ---------- onboarding: set up the organization (teams come later) ---------- */
 let OB=0;
@@ -442,6 +673,20 @@ let tt=0; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=fals
 let syncT=0;
 function startSync(){ const b=ST.bs; b.sync=0; b.done[3]=0; clearInterval(syncT); paint(); syncT=setInterval(()=>{ b.sync++; if(b.sync>=4){ clearInterval(syncT); b.ready=true; b.done[3]=1; b.sync=-1; toast(`${b.name} is ready.`); } if(ST.wiz!=null) wizard(); rail(); if(MODE==='map') mapView(); else guide(); },900); }
 
+function addTeam(n){ const C=['#0d9488','#db2777','#ea580c','#2563eb']; ST.set.teams.push({n,c:C[ST.set.teams.length%C.length],mem:[['me','Team admin']]}); }
+/* typing in a picker's search, picking a role, picking a team */
+document.addEventListener('input',e=>{ const id=e.target.id;
+  if(id==='amQ'&&ST.ui.addm){ ST.ui.addm.q=e.target.value; paint(); }
+  else if(id==='ivQ'&&ST.ui.inv){ ST.ui.inv.q=e.target.value; rerender(); } });
+document.addEventListener('change',e=>{ const t=e.target;
+  if(t.dataset.trole){ const [i,pid]=t.dataset.trole.split('|'); const m=ST.set.teams[+i].mem.find(x=>x[0]===pid); if(m){ m[1]=t.value; toast(`${pById(pid).n} is now ${t.value} in ${ST.set.teams[+i].n}.`); } }
+  else if(t.dataset.ivrole&&ST.ui.inv){ const p=ST.ui.inv.sel.get(t.dataset.ivrole); if(p) p.role=t.value; }
+  else if(t.id==='ivT'&&ST.ui.inv){ ST.ui.inv.team=t.value; }
+  else if(t.id==='ivCR'&&ST.ui.inv){ ST.ui.inv.crole=t.value; } });
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const id=e.target.id;
+  if(id==='tnN'){ e.preventDefault(); A.tngo(); }
+  else if(id==='ivQ'&&ST.ui.inv){ const q=e.target.value.trim().toLowerCase(); if(isEmail(q)){ e.preventDefault(); if(!ST.ui.inv.sel.has('x:'+q)&&!people().some(p=>p.e.toLowerCase()===q)) A.ivpick('x:'+q); } }
+  else if(id==='amQ'&&ST.ui.addm){ const b=document.querySelector('.am [data-a="ampick"]'); if(b){ e.preventDefault(); A.ampick(b.dataset.v); } } });
 /* ---------- actions ---------- */
 const A={
  wiz(){ ST.wiz=ST.bs.ready?3:ST.bs.sync>=0?3:bsCur(); if(ST.wiz>3) ST.wiz=3; wizard(); },
@@ -454,9 +699,27 @@ const A={
  sync(){ startSync(); },
  galaxy(){ close(); toast('In the prototype, the Galaxy is in the Codona tab.'); },
  org(v){ const k=['name','plan','team','invite','share'][+v]; if(k==='share'&&!(ST.bs.ready&&ST.set.teams.length)){ toast(ST.bs.ready?'Create a team first.':'Create the business system first.'); return; } orgModal(k); },
- mteam(){ const v=(OV.querySelector('#tn').value||'').trim()||'Payments team'; const C=['#0d9488','#db2777','#ea580c','#2563eb']; ST.set.teams.push({n:v,m:1,c:C[ST.set.teams.length%C.length]}); close(); toast(`${v} created.`); },
- minv(){ const raw=(OV.querySelector('#ie').value||'').trim()||'sarah@square.com'; const team=OV.querySelector('#it').value, role=OV.querySelector('#ir').value;
-   raw.split(/[,\s]+/).filter(Boolean).forEach(e=>ST.set.invited.push({e,team,role})); const t=ST.set.teams.find(x=>x.n===team); if(t) t.m+=raw.split(/[,\s]+/).filter(Boolean).length; close(); toast('Invites sent.'); },
+ mteam(){ const v=(OV.querySelector('#tn').value||'').trim()||'Payments team'; addTeam(v); close(); toast(`${v} created. You’re its Team admin.`); },
+ /* map: hover the organization, press +, name the new team */
+ tadd(){ if(ST.ui.tnew){ const i=$('#tnN'); if(i) i.focus({preventScroll:true}); return; } ST.ui.tnew=true; ST.ui.addm=null; MSEL=null; Z.user=true; paint(); const i=$('#tnN'); if(i) i.focus({preventScroll:true}); ensureVisible('tnew'); },
+ tnew(){ A.tadd(); },
+ tnx(){ ST.ui.tnew=false; paint(); },
+ tngo(){ const i=$('#tnN'); const v=(i&&i.value.trim()); if(!v){ if(i){ i.focus(); i.closest('.field').style.borderColor='var(--accent-hover)'; } toast('Give the team a name.'); return; } addTeam(v); ST.ui.tnew=false; const k=ST.set.teams.length-1; ST.ui.justT=k; paint(); ST.ui.justT=null; toast(`${v} created under ${ST.org.name}. Add members on its card.`); ensureVisible('t'+k); },
+ /* map: add members to a team */
+ addm(v){ ST.ui.addm={ti:+v,sel:new Set(),q:''}; ST.ui.inv=null; MSEL='n:t'+v; Z.user=true; paint(); const i=$('#amQ'); if(i) i.focus({preventScroll:true}); ensureVisible('t'+v); },
+ amx(){ ST.ui.addm=null; paint(); },
+ ampick(v){ const s=ST.ui.addm.sel; s.has(v)?s.delete(v):s.add(v); const sc=document.querySelector('.am .ls'), top=sc?sc.scrollTop:0; paint(); const n=document.querySelector('.am .ls'); if(n) n.scrollTop=top; },
+ amgo(v){ const t=ST.set.teams[+v], ids=[...ST.ui.addm.sel]; ids.forEach(id=>t.mem.push([id,'Contributor'])); ST.ui.addm=null; paint(); toast(`Added ${ids.length===1?pById(ids[0]).n:ids.length+' people'} to ${t.n} as Contributor.`); },
+ amorg(){ ST.ui.addm=null; A.ivo(); },
+ rmm(v){ const [i,pid]=v.split('|'); const t=ST.set.teams[+i]; if(pid==='me'&&t.mem.length===1){ toast('A team needs at least one person. Add someone first.'); return; } t.mem=t.mem.filter(m=>m[0]!==pid); paint(); },
+ /* invite people to the org (map: in the People card · guide: in the modal) */
+ ivo(){ ST.ui.inv={q:'',sel:new Map(),team:''}; ST.ui.addm=null; if(MODE!=='map'){ orgModal('invite'); return; } MSEL='n:people'; Z.user=true; paint(); const i=$('#ivQ'); if(i) i.focus({preventScroll:true}); ensureVisible('people'); },
+ ivx(){ if(ST.mdl==='invite'){ close(); return; } ST.ui.inv=null; paint(); },
+ ivpick(v){ const V=ST.ui.inv, S2=V.sel; if(S2.has(v)) S2.delete(v); else { const g=GHP.find(p=>p.id===v); const e=g?g.e:v.slice(2); S2.set(v,{n:g?g.n:nameFromEmail(e),e,role:g?'Member':(V.crole||'Member'),c:g?g.c:COLORS[(ST.set.invited.length+S2.size+3)%COLORS.length]}); if(!g) V.q=''; }
+   const sc=document.querySelector('.am .ls'), top=sc?sc.scrollTop:0; rerender(); const n=document.querySelector('.am .ls'); if(n) n.scrollTop=top; const q=$('#ivQ'); if(q&&v.startsWith('x:')) q.focus({preventScroll:true}); },
+ ivgo(){ const V=ST.ui.inv, ti=V.team===''?-1:+V.team, t=ST.set.teams[ti]; let n=0; const cq=candOf(V); if(cq) V.sel.set('x:'+cq,{n:nameFromEmail(cq),e:cq,role:V.crole||'Member',c:COLORS[(ST.set.invited.length+V.sel.size+3)%COLORS.length]});
+   V.sel.forEach((p,k)=>{ const id='p'+Date.now().toString(36)+(n++); ST.set.invited.push({id,n:p.n,e:p.e,role:p.role,c:p.c}); if(t) t.mem.push([id,'Contributor']); });
+   const msg=`Invited ${n===1?[...V.sel.values()][0].n:n+' people'} to ${ST.org.name}${t?` and ${t.n}`:''}.`; if(ST.mdl==='invite') close(); else { ST.ui.inv=null; paint(); } toast(msg); },
  mshare(){ ST.set.shared=true; close(); toast(`${ST.set.teams[0].n} can open ${ST.bs.name}.`); },
  z(v){ const r=room(); if(v==='fit') fit(); else if(v==='100') zoomAt(1/Z.k,(r.L+r.R)/2,(r.T+r.B)/2); else zoomAt(v==='in'?1.2:1/1.2,(r.L+r.R)/2,(r.T+r.B)/2); },
  toast(v){ toast(v); },
@@ -468,7 +731,7 @@ const A={
  ob3(){ OB=0; onboarding(); paint(); toast(`${ST.org.name} is ready. You’re its Super admin.`); }
 };
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const f=A[b.dataset.a]; if(!f) return; e.preventDefault(); f(b.dataset.v); });
-document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!OV.hidden) close(); else if(MSEL){ MSEL=null; paintSel(); } });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!OV.hidden) close(); else if(ST.ui.addm||ST.ui.inv||ST.ui.tnew){ ST.ui.addm=null; ST.ui.inv=null; ST.ui.tnew=false; paint(); } else if(MSEL){ MSEL=null; paintSel(); } });
 OV.addEventListener('click',e=>{ if(e.target===OV) close(); });
 addEventListener('resize',()=>{ if(MODE==='map'){ if(!Z.user) fit(); } else placeArt(); });
 paint();

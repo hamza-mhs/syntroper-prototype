@@ -3,10 +3,10 @@ Builds source/flat_light.patch.html: a layer injected before </body> of the Codo
 It forces light mode and applies Hamza's flat palette:
   canvas + sidebar #EDEDED, sidebar right stroke #E3E3E3, dots black 12% 2px with 16px gap (18px pitch),
   business-system sidebar (.nvp-rail) #E9E9E9 with 1px #E3E3E3 right stroke, inputs #E9E9E9 fully rounded,
-  selected/hover rows #F9F9F9, no shadows, no outlines (sidebar only).
+  selected/hover rows #F9F9F9, no shadows except one subtle shadow on floating cards (0 1px 2px #000 8%, 14 Dec), no outlines (sidebar only).
 Kept on purpose: single-side indicator bars (inset 3px 0 accent), accent/focus selection rings,
 dashed borders, row dividers (border-bottom/top), and outlines on elements with no fill (so they don't vanish).
-Also writes ../Codona_Light_Flat.html (standalone copy) .
+Also writes ../Codona_Light_Flat.html (standalone copy, 16px dot gap) and ../Codona_Light_Flat_Dots32.html (32px gap).
 Usage: cd source && python3 build_flat_light.py && python3 build_index.py
 """
 import re, pathlib
@@ -71,6 +71,24 @@ def scope(sel):
             out.append('html body.light ' + s)
     return ','.join(out)
 
+# 14 Dec (Hamza): floating cards get one subtle shadow in flat light: X0 Y1 blur 2 spread 0, #000 8%.
+# "Floating" = whatever casts the dark-mode floating shadow (var(--shadow) / 8px 8px 16px): panels, cards, menus, popovers,
+# tooltips, toasts. Diagram nodes on the canvases stay flat.
+SUBTLE = '0 1px 2px 0 rgba(0,0,0,.08)'
+NODE = re.compile(r'\.fx-|\.f2-|\.fn\b|\.db-c|\.sc\b|^\d+%$|^(from|to)$')
+def norm(s):
+    s = re.sub(r'^html\s+', '', s.strip())
+    s = re.sub(r'^body(\.light)?(\.[\w-]+)*\s*', '', s)
+    return s.strip()
+FLOAT = set()
+for sel, body in rules:
+    sh = decl(body, 'box-shadow')
+    if sh and ('var(--shadow' in sh or re.search(r'8px\s+8px\s+16px', sh)):
+        for s in sel.split(','):
+            b = norm(s)
+            if b and not NODE.search(b):
+                FLOAT.add(b)
+
 keep_shadow, kill_border = [], []
 for sel, body in rules:
     if '#rail' in sel or re.search(r'\.nvp-rail\s*(,|$)', sel):  # the sidebar keeps its own fill + right stroke
@@ -84,6 +102,9 @@ for sel, body in rules:
                 or (is_outline(p) and not fill)]
         # selection bars follow the Figma frame 25484:263600: 2px #624ED5 on the left
         keep = ['inset 2px 0 0 #624ED5' if (is_bar(p) and re.match(r'inset\s+[23]px\s+0', p) and re.search(r'--(accent|sel)\b|--accent-hover|--sel\)|#624ed5|#392c89', p, re.I)) else p for p in keep]
+        dropped = [p for p in parts if p not in keep and not p.startswith('inset')]
+        if dropped and any(norm(s) in FLOAT for s in sel.split(',')):
+            keep.append(SUBTLE)
         sc = scope(sel)
         if sc:  # emit every box-shadow rule (kept parts or none) in source order, so the original cascade still holds inside the layer
             keep_shadow.append('%s{box-shadow:%s!important}' % (sc, ','.join(keep) if keep else 'none'))
@@ -121,9 +142,9 @@ html body.light svg *{filter:none}
 html body.light #rail, html body.light.wl-on #rail{background:#EDEDED!important;border-right:0!important}
 html body.light .nvp-rail{background:#E9E9E9!important;border-right:1px solid #E3E3E3!important}
 html body.light #appTop{background:#EDEDED!important;border-bottom-color:transparent!important}
-/* canvas + dots: 2px dots, 16px gap */
+/* canvas + dots: 2px dots, 16px gap (18px pitch). window.FLAT_DOT=34 gives the 32px-gap version (14 Dec) */
 %(canvas)s{background-color:#EDEDED!important}
-%(dots)s{background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
+%(dots)s{background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.12) 1px,transparent 1.01px)!important;background-size:var(--fdot,18px) var(--fdot,18px)!important}
 /* inputs */
 %(inputs)s{background:#E9E9E9!important;border-color:transparent!important;border-radius:999px!important}
 html body.light textarea, html body.light .pfs-new textarea{border-radius:12px!important}
@@ -154,6 +175,7 @@ SCRIPT = r"""
   var st=document.getElementById('flat-light');
   function last(){ if(st && st.parentNode && st!==document.body.lastElementChild){ document.body.appendChild(st); } }
   function light(){ if(!document.body.classList.contains('light')){ try{ if(typeof ACT!=='undefined'&&ACT.theme){ ACT.theme(); return; } }catch(e){} document.body.classList.add('light'); } }
+  if(window.FLAT_DOT) document.documentElement.style.setProperty('--fdot',(+window.FLAT_DOT)+'px');
   function go(){ light(); last(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
   window.addEventListener('load',function(){ go(); setTimeout(go,400); setTimeout(go,1500); });
@@ -176,4 +198,7 @@ patch = '<style id="flat-light">' + CSS + '</style>' + SCRIPT
 j = src.rfind('</body>')
 out = src[:j] + patch + src[j:]
 (here.parent / 'Codona_Light_Flat.html').write_text(out, encoding='utf-8')
-print('patch', len(patch) // 1024, 'KB ·', len(kill_border), 'outline rules removed ·', len(keep_shadow), 'indicator/ring rules kept')
+# 14 Dec: the 32px-gap dots version (34px pitch)
+out32 = out.replace('<head>', '<head><script>window.FLAT_DOT=34;</script>', 1)
+(here.parent / 'Codona_Light_Flat_Dots32.html').write_text(out32, encoding='utf-8')
+print('patch', len(patch) // 1024, 'KB ·', len(FLOAT), 'floating selectors ·', len(kill_border), 'outline rules removed ·', len(keep_shadow), 'indicator/ring rules kept')
