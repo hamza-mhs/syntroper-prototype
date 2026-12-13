@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integrations Registry · plan · 7 Dec 2026</title>
+<style>
+:root{--bg:#060B15;--panel:#0E1320;--surface:#161C2B;--surface2:#1F2638;--border:#232A3B;--text:#F4F2FE;--text2:#A9B0C0;--text3:#7E8696;--accent:#624ED5;--accent2:#8B7BEA;--warn:#F5B94A;--ok:#5FC88F;--bad:#F07178;
+--l3:#6FD6C8;--l5:#FFB27A;--rest:#6FD6C8;--gql:#E58BD8;--ev:#FFE299;--grpc:#8FB8FF;--mod:#A3A7B5;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--border);background:var(--panel)}
+nav b{display:block;font-size:13px;margin-bottom:2px}nav small{color:var(--text3);font-size:12px}
+nav a{display:block;color:var(--text2);text-decoration:none;font-size:13px;padding:5px 8px;border-radius:6px;margin-top:2px}
+nav a:hover{background:var(--surface);color:var(--text)}
+main{padding:36px 48px 80px;max-width:1080px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px}h2{font-size:19px;margin:48px 0 10px;padding-top:8px;border-top:1px solid var(--border)}
+h3{font-size:15px;margin:22px 0 6px}
+p{margin:8px 0;color:var(--text2)}p b,li b,td b{color:var(--text)}
+.lead{font-size:15px;color:var(--text2);max-width:760px}
+ul,ol{color:var(--text2);padding-left:20px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13px}
+th{text-align:left;color:var(--text3);font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+code,.mono{font-family:var(--mono);font-size:12.5px;color:var(--text)}
+.note{border-left:3px solid var(--accent2);background:var(--surface);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;color:var(--text2)}
+.note.w{border-color:var(--warn)}
+.q{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+.q b{display:block;margin-bottom:4px}.q .rec{color:var(--ok);font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:5px;font:600 11px/20px var(--mono);letter-spacing:.02em}
+.t-rest{color:var(--rest);background:rgba(111,214,200,.12)}.t-gql{color:var(--gql);background:rgba(229,139,216,.13)}.t-ev{color:var(--ev);background:rgba(255,226,153,.12)}.t-grpc{color:var(--grpc);background:rgba(143,184,255,.13)}.t-mod{color:var(--mod);background:rgba(163,167,181,.13)}
+.st{display:inline-block;height:20px;padding:0 8px;border-radius:999px;font:500 11.5px/20px Inter,sans-serif}
+.st.w{color:var(--warn);background:rgba(245,185,74,.13)}.st.ok{color:var(--ok);background:rgba(95,200,143,.12)}.st.b{color:var(--bad);background:rgba(240,113,120,.12)}
+/* mockups */
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin:14px 0}
+.mk{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mk .cap{font-size:11.5px;color:var(--text3);margin:-2px 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:10px;padding:9px 6px;border-bottom:1px solid var(--border);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row .b{flex:1;min-width:0}.row .n{font-weight:600;font-size:13.5px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .id{font:500 11.5px/17px var(--mono);color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m{font-size:11.5px;color:var(--text3);margin-top:3px;display:flex;gap:10px}
+.grp{font-size:12px;color:var(--text2);font-weight:600;padding:10px 6px 4px;display:flex;gap:6px;align-items:center}
+.grp span{color:var(--text3);font-weight:500}
+.hdr .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+.hdr .t .pen{color:var(--text3);font-size:12px;border:1px solid var(--border);border-radius:6px;padding:1px 6px}
+.hdr .id{font:500 12.5px/18px var(--mono);color:var(--text2);margin-top:4px;word-break:break-all}
+.hdr .ai{font-size:11.5px;color:var(--accent2);margin-top:6px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12.5px;margin-top:12px}.kv span:nth-child(odd){color:var(--text3)}
+.pop .o{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:7px;font-size:13px}
+.pop .o.on{background:var(--surface2)}.pop .o small{color:var(--text3)}
+.pop .h{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:10px 8px 4px}
+.seg{display:inline-flex;background:var(--surface);border-radius:7px;padding:2px;gap:2px}.seg i{font-style:normal;font-size:12px;padding:3px 9px;border-radius:5px;color:var(--text2)}.seg i.on{background:var(--surface2);color:var(--text)}
+svg text{font-family:Inter,sans-serif}
+.steps{counter-reset:s}.steps>div{position:relative;padding:12px 14px 12px 52px;background:var(--surface);border-radius:10px;margin:10px 0}
+.steps>div::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps b{display:block}
+</style></head>
+<body><div class="wrap">
+<nav>
+ <b>Integrations Registry</b><small>Plan · 7 Dec 2026 · for Hamza</small>
+ <div style="height:14px"></div>
+ <a href="#ask">1 · What the feedback asks</a>
+ <a href="#gpt">2 · What the research says</a>
+ <a href="#model">3 · The model question</a>
+ <a href="#name">4 · Names and types</a>
+ <a href="#group">5 · Grouping on the Galaxy</a>
+ <a href="#reg">6 · The registry</a>
+ <a href="#be">7 · Backend spec outline</a>
+ <a href="#build">8 · Build order</a>
+ <a href="#dec">9 · Decisions needed</a>
+</nav>
+<main>
+<h1>Integrations Registry: plan</h1>
+<p class="lead">This plan covers the new feedback on integration points: names, types, grouping on the Galaxy, and one registry in place of Swagger and EventCatalog. It also covers the ChatGPT research and its 31 screenshots, and fits both onto what the prototype already has after today's merge of the package registry and the API and event work. Nothing is built yet. Section 9 lists what I need you to decide first.</p>
+
+<h2 id="ask">1 · What the feedback asks</h2>
+<table>
+<tr><th style="width:34%">Ask</th><th>What it means in the product</th></tr>
+<tr><td><b>A descriptive name for every integration point</b></td><td>The name people read first is a plain-language one, such as <i>Remove inventory item from a variant</i>, not <code>DELETE /admin/products/:id/variants/:variant_id/inventory-items/:inventory_item_id</code>. The technical identifier stays visible, smaller, underneath. This also answers the earlier "Too big font" comment on the API title.</td></tr>
+<tr><td><b>A type for every integration point</b></td><td>REST API, GraphQL API, Event or gRPC, shown as a chip and usable as a filter.</td></tr>
+<tr><td><b>AI-generated names that users can change</b></td><td>Syntroper suggests the name when it scans. Anyone with edit rights can rename it, and the naming rules can be tuned later without losing names that people changed.</td></tr>
+<tr><td><b>Galaxy settings for grouping</b></td><td>A setting that decides how integration points collapse on the Galaxy. REST is grouped by endpoint, events by event name or topic.</td></tr>
+<tr><td><b>An Integrations Registry for all types</b></td><td>One place that replaces Swagger UI and Swagger Studio, EventCatalog and similar tools, covering every integration type.</td></tr>
+<tr><td><b>Backend specs that match the UX</b></td><td>A data model and API contract for engineering, written next to the screens so the two can be reviewed together. Outline in section 7.</td></tr>
+</table>
+
+<h2 id="gpt">2 · What the research says, and where I land</h2>
+<p>ChatGPT's recommendation, in short: one searchable registry for REST, GraphQL, events and gRPC. Each point leads with an editable, AI-suggested name, with its type, technical identifier and owner beside it. Opening a point shows its contract and connections. <b>Show in Galaxy</b> selects that point and opens its group. The research calls the product "Centruper", which I take to mean Syntroper.</p>
+<table>
+<tr><th style="width:26%">Research point</th><th style="width:16%">Take it?</th><th>Why, or what changes</th></tr>
+<tr><td>Name first, then type, technical id and owner (Backstage, Gravitee)</td><td><span class="st ok">Yes</span></td><td>This is exactly the feedback. The list row and the detail header both follow it.</td></tr>
+<tr><td>Same entry point, a contract view for each type (Swagger, Apollo, Postman gRPC)</td><td><span class="st ok">Yes</span></td><td>REST and event contracts already exist in the prototype. I'd add a GraphQL view (fields, arguments, example query, response) and a gRPC view (service and method, request and response messages).</td></tr>
+<tr><td>A visible Group by control showing the grouping in use (EventCatalog)</td><td><span class="st ok">Yes</span></td><td>It goes into a Galaxy settings popover, with a small chip on the canvas such as "Grouped: REST by endpoint · Events by name".</td></tr>
+<tr><td>Group REST by endpoint path, events by name or topic</td><td><span class="st ok">Yes, with a default</span></td><td>"Endpoint" has to mean the resource, e.g. <code>/admin/products</code>, or every parameterised path becomes its own group. Medusa has an event bus with event names and no topics, so the default for events is the name prefix (<code>order.*</code>). Topic only applies where a broker such as Kafka or Solace is connected.</td></tr>
+<tr><td>Group GraphQL by root operation type (Query, Mutation, Subscription)</td><td><span class="st w">Partly</span></td><td>That is too coarse for a large schema, because every query ends up in one group. I'd offer <b>by parent type</b> (Product, Cart…) as the default and root operation type as an option.</td></tr>
+<tr><td>Group gRPC by service</td><td><span class="st ok">Yes</span></td><td>This matches how <code>.proto</code> files are written, e.g. <code>ShippingRates</code> → <code>GetRates</code>.</td></tr>
+<tr><td>Schema diff beside the affected consumers, with each consumer's check and when it was last run, keeping Unknown visible (Confluent, Pact)</td><td><span class="st ok">Yes</span></td><td>The <code>order.placed</code> 1.0 → 2.0 impact already does most of this. I'd add "last checked" for each consumer and use it for all types, not only events.</td></tr>
+<tr><td>A separate service map (Datadog, Solace Designer)</td><td><span class="st b">No</span></td><td>Same decision as on 4 Dec: no new canvas. The Galaxy is the map. We borrow the idea of collapsed clusters you can drill into, not the screen.</td></tr>
+<tr><td>Design versus runtime evidence (Solace runtime audit)</td><td><span class="st ok">Already in</span></td><td>The four checks (found in code, in a spec, configured, seen in traffic) stay. They apply to every type.</td></tr>
+</table>
+
+<h2 id="model">3 · The model question to settle first</h2>
+<p>The prototype has three overlapping things today, and the feedback quietly redefines one of them:</p>
+<table>
+<tr><th style="width:22%">Today</th><th>What it holds</th><th style="width:30%">Problem</th></tr>
+<tr><td>Layer 3 · APIs, now the <b>APIs and events</b> list from the 4–7 Dec work</td><td>REST operations the channel apps call, plus 7 events and 9 schemas</td><td>Events and REST are already one list, but it's called APIs.</td></tr>
+<tr><td>Layer 5 · <b>Integration points</b></td><td>20 crossings between contexts, with types <i>Module call, Workflow step, Module link, Event, Outbound call, gRPC call</i> and labels such as <code>PAYMENT_SERVICE_ADDR</code></td><td>The feedback's types (REST, GraphQL, Event, gRPC) don't match these. Some labels are already names, others are env vars.</td></tr>
+<tr><td>Layer 6 · <b>Integrations</b></td><td>The lines between a consumer and a provider</td><td>This is fine as it is.</td></tr>
+</table>
+<div class="note"><b>Proposal.</b> An <b>integration point</b> is one interface that something can call or listen to: a REST operation, a GraphQL field, an event, a gRPC method, or an in-process module call. An <b>integration</b> is one consumer using one point, with its evidence. The <b>Integrations Registry</b> is the list of every point. Layers 3 and 5 become two views of it: layer 3 shows the points channel apps call, layer 5 shows the points between contexts and outside systems. "APIs and events" is renamed "Integrations Registry". The Galaxy rings themselves don't change.</div>
+<p>Medusa is a modular monolith, so most of its crossings are module calls, not HTTP. The feedback names four types, and I'd add a fifth, <span class="chip t-mod">MODULE</span> (in-process call), so those 13 crossings aren't forced into "REST". This needs your OK (decision 1).</p>
+
+<h2 id="name">4 · Names and types</h2>
+<h3>Types</h3>
+<p><span class="chip t-rest">REST</span> <span class="chip t-gql">GRAPHQL</span> <span class="chip t-ev">EVENT</span> <span class="chip t-grpc">gRPC</span> <span class="chip t-mod">MODULE</span>. They are detected from the evidence: route files and OpenAPI for REST, SDL or resolvers for GraphQL, publish and subscribe calls or AsyncAPI for events, <code>.proto</code> files or a gRPC client for gRPC, and module service calls for MODULE. If the type can't be told, the point shows <i>Type unknown</i> and lands in "To resolve".</p>
+<h3>AI name, version 1 rules</h3>
+<table>
+<tr><th>Type</th><th>Rule</th><th>Technical id → suggested name</th></tr>
+<tr><td><span class="chip t-rest">REST</span></td><td>Verb from the method, object from the last resource, parent as context</td><td><code>DELETE /admin/products/:id/variants/:variant_id/inventory-items/:inventory_item_id</code> → <b>Remove inventory item from a variant</b></td></tr>
+<tr><td><span class="chip t-ev">EVENT</span></td><td>Past tense sentence from the event name</td><td><code>order.placed</code> → <b>Order placed</b></td></tr>
+<tr><td><span class="chip t-gql">GRAPHQL</span></td><td>From the field name and parent type</td><td><code>Mutation.addToCart</code> → <b>Add item to cart</b></td></tr>
+<tr><td><span class="chip t-grpc">gRPC</span></td><td>From the method, plus the service when the method alone is vague</td><td><code>ShippingRates/GetRates</code> → <b>Get shipping rates</b></td></tr>
+<tr><td><span class="chip t-mod">MODULE</span></td><td>From the step or workflow symbol, or an env var plus its destination</td><td><code>reserveInventoryStep</code> → <b>Reserve inventory</b>; <code>PAYMENT_SERVICE_ADDR</code> → <b>Call payment provider</b></td></tr>
+</table>
+<h3>Renaming</h3>
+<ul>
+<li>A pencil beside the name lets you edit it in place. Enter saves and Esc cancels. Renaming only changes the label in Syntroper, never the code. The tooltip says so.</li>
+<li>A line under the name shows where it came from: <i>Suggested by Syntroper</i>, or <i>Renamed by Hamza M. · 2 h ago · Use suggestion</i>.</li>
+<li>A rescan never overwrites a name a person chose. If the rules improve, Syntroper offers "8 better names available" as a list you can review, never a silent change.</li>
+<li>Search finds a point by its name and by its technical id. Old names stay searchable for a while, so links in chats still resolve.</li>
+<li>Naming rules (tone, verbs, a glossary such as "variant, not SKU") live in Settings → Naming. They come later, as the feedback says.</li>
+<li>Who can rename is open (decision 3). My suggestion: Maintainers and Architects directly; Contributors propose a name that an owner accepts.</li>
+</ul>
+
+<div class="mocks">
+ <div class="mk"><div class="cap">Registry list · rows</div>
+  <div class="grp">/admin/products <span>· 14</span></div>
+  <div class="row"><span class="chip t-rest">DEL</span><div class="b"><div class="n">Remove inventory item from a variant</div><div class="id">/admin/products/:id/variants/:variant_id/inventory-items/…</div><div class="m"><span>Product</span><span>1 use case</span></div></div><span class="st w">To review</span></div>
+  <div class="row"><span class="chip t-rest">POST</span><div class="b"><div class="n">Create product variant</div><div class="id">/admin/products/:id/variants</div><div class="m"><span>Product</span><span>3 use cases</span></div></div><span class="st ok">In sync</span></div>
+  <div class="grp">order.* <span>· 2</span></div>
+  <div class="row"><span class="chip t-ev">EVENT</span><div class="b"><div class="n">Order placed</div><div class="id">order.placed · v1.0 → 2.0</div><div class="m"><span>Orders</span><span>3 subscribers</span></div></div><span class="st w">Change proposed</span></div>
+  <div class="grp">ShippingRates <span>· 1</span></div>
+  <div class="row"><span class="chip t-grpc">gRPC</span><div class="b"><div class="n">Get shipping rates</div><div class="id">ShippingRates/GetRates</div><div class="m"><span>Fulfillment → shipping-rates</span></div></div><span class="st ok">In sync</span></div>
+ </div>
+ <div class="mk hdr"><div class="cap">Detail · header</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="chip t-rest">REST · DELETE</span><span class="st w">To review</span></div>
+  <div class="t">Remove inventory item from a variant <span class="pen">✎ Rename</span></div>
+  <div class="id">/admin/products/:id/variants/:variant_id/inventory-items/:inventory_item_id</div>
+  <div class="ai">✦ Suggested by Syntroper · you can rename it</div>
+  <div class="kv"><span>Provided by</span><span>Product</span><span>Owner</span><span>Platform team</span><span>Group</span><span>/admin/products</span><span>Contract</span><span>openapi/admin.yaml · v1.0</span><span>Evidence</span><span>Found in code · In spec</span></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><span class="st" style="background:var(--surface2);color:var(--text)">Open contract</span><span class="st" style="background:var(--surface2);color:var(--text)">Show in Galaxy</span></div>
+ </div>
+</div>
+
+<h2 id="group">5 · Grouping on the Galaxy</h2>
+<p>This matters at real scale: your Figma file shows <b>1,458 integration points</b> for Medusa, and Solace caps its graph at 500 to 750 objects for the same reason. Grouped, the Galaxy shows a few dozen dots with counts, and you open a group to see its members.</p>
+<div class="mocks">
+ <div class="mk pop"><div class="cap">Galaxy settings · popover from the dock</div>
+  <div class="h">Group integration points</div>
+  <div class="o on"><span><span class="chip t-rest">REST</span>&nbsp; By endpoint</span><small>48 groups</small></div>
+  <div class="o"><span><span class="chip t-ev">EVENT</span>&nbsp; By event name</span><small>9 groups</small></div>
+  <div class="o"><span><span class="chip t-gql">GRAPHQL</span>&nbsp; By parent type</span><small>—</small></div>
+  <div class="o"><span><span class="chip t-grpc">gRPC</span>&nbsp; By service</span><small>2 groups</small></div>
+  <div class="o"><span><span class="chip t-mod">MODULE</span>&nbsp; By target context</span><small>12 groups</small></div>
+  <div class="h">Endpoint depth (REST)</div>
+  <div style="padding:0 8px"><span class="seg"><i class="on">Resource · /admin/products</i><i>Full path</i></span></div>
+  <div class="h">Events</div>
+  <div style="padding:0 8px"><span class="seg"><i class="on">Event name · order.*</i><i>Topic · orders.events</i></span></div>
+  <div class="h">Applies to</div>
+  <div style="padding:0 8px 6px"><span class="seg"><i class="on">Everyone in Commerce platform</i><i>Only me</i></span></div>
+ </div>
+ <div class="mk"><div class="cap">On the canvas</div>
+  <svg viewBox="0 0 340 260" width="100%" height="260">
+   <circle cx="170" cy="130" r="112" fill="none" stroke="#2a3246" stroke-width="22"/>
+   <path d="M170 18 A112 112 0 0 1 267 74" fill="none" stroke="#F59AC3" stroke-width="22" opacity=".55"/>
+   <path d="M267 74 A112 112 0 0 1 250 211" fill="none" stroke="#F59AC3" stroke-width="22" opacity=".35"/>
+   <circle cx="200" cy="38" r="9" fill="#FFB27A"/><text x="200" y="42" text-anchor="middle" font-size="9" font-weight="700" fill="#060B15">14</text>
+   <circle cx="246" cy="70" r="7" fill="#FFB27A"/><text x="246" y="73" text-anchor="middle" font-size="8" font-weight="700" fill="#060B15">6</text>
+   <circle cx="262" cy="160" r="7" fill="none" stroke="#FFE299" stroke-width="2"/><text x="262" y="163" text-anchor="middle" font-size="8" font-weight="700" fill="#FFE299">2</text>
+   <path d="M200 47 C 180 120, 220 150, 255 158" fill="none" stroke="#A3A7B5" stroke-width="3" opacity=".6"/>
+   <rect x="96" y="120" width="150" height="22" rx="11" fill="#161C2B" stroke="#232A3B"/><text x="171" y="135" text-anchor="middle" font-size="10" fill="#A9B0C0">/admin/products · 14 points</text>
+   <rect x="8" y="232" width="230" height="22" rx="6" fill="#161C2B"/><text x="16" y="247" font-size="10" fill="#A9B0C0">Grouped: REST by endpoint · Events by name  ✕</text>
+  </svg>
+  <p style="font-size:12.5px">A group is one dot with a count. Hovering it shows its name, and clicking it opens the group in place, with its members and their lines. Lines between two groups merge into one and get thicker with the count. <b>Show in Galaxy</b> from the registry selects the point and opens its group. The chip at the bottom left shows the grouping in use and links to settings.</p>
+ </div>
+</div>
+<p>The same grouping drives the registry list headers, so the list and the Galaxy always agree. The list can also switch to flat, or to group by context, type or owner. That choice only affects the list, not the Galaxy.</p>
+
+<h2 id="reg">6 · The registry: screens</h2>
+<p>"APIs and events" is renamed and extended. It keeps the same rules: list on the left, context on the right, one search for the Galaxy (from today's feedback), and the filter in the title row.</p>
+<table>
+<tr><th style="width:24%">Screen</th><th>What's on it</th><th style="width:20%">State</th></tr>
+<tr><td>Galaxy layers row</td><td>"Integrations Registry" with its total count and an issue count</td><td>Rename the existing row</td></tr>
+<tr><td>List</td><td>Rows as in the mockup: type chip, name, technical id, provider, usage, status. Group headers come from the grouping setting. The filter covers type, status, context, owner and evidence.</td><td>Extend the existing list</td></tr>
+<tr><td>Detail (left)</td><td>Header with rename, type and status; provider, owner, group, contract and version; connections (use cases, consumers, contexts, flow); spec vs code; actions</td><td>Extend the existing detail</td></tr>
+<tr><td>Contract · REST</td><td>Swagger-style: parameters, request, responses, Try it</td><td>Built</td></tr>
+<tr><td>Contract · Event</td><td>Payload, example, CloudEvents headers, channel</td><td>Built</td></tr>
+<tr><td>Contract · GraphQL</td><td>Apollo-style: field and arguments, return type tree, example query and response, Try it (sandbox)</td><td>New</td></tr>
+<tr><td>Contract · gRPC</td><td>Postman-style: service and method picker, request and response messages from <code>.proto</code>, streaming kind, Try it (sandbox)</td><td>New</td></tr>
+<tr><td>Contract · Module</td><td>Function signature and input and output types from the code, plus the file link</td><td>New (small)</td></tr>
+<tr><td>Consumers and evidence</td><td>The four checks, environment and time window, and now <b>last checked</b> for each consumer's contract test, with Unknown kept visible</td><td>Extend</td></tr>
+<tr><td>Change impact</td><td>Compatibility check, schema diff, consumers with their checks, teams to tell, one PR. Works for any type, not just events.</td><td>Extend</td></tr>
+<tr><td>Rename</td><td>Inline edit, where the name came from, Use suggestion, and a "better names available" review list</td><td>New</td></tr>
+<tr><td>Galaxy settings</td><td>The grouping popover and the canvas chip</td><td>New</td></tr>
+<tr><td>Import</td><td>Adds GraphQL SDL or introspection and <code>.proto</code> to OpenAPI and AsyncAPI. Connections to Swagger Studio, Solace and a schema registry.</td><td>Extend</td></tr>
+<tr><td>To resolve</td><td>Adds <i>Type unknown</i> and <i>Name needs a human</i> (low-confidence AI names)</td><td>Extend</td></tr>
+</table>
+<h3>What it replaces</h3>
+<table><tr><th>Tool</th><th>Replaced by</th></tr>
+<tr><td>Swagger UI / Studio</td><td>REST contract, Try it, versions, spec vs code</td></tr>
+<tr><td>EventCatalog</td><td>Events, schemas, flows, publisher and subscriber graph on the Galaxy</td></tr>
+<tr><td>Apollo Explorer (read-only part)</td><td>GraphQL contract and Try it</td></tr>
+<tr><td>Postman (gRPC and GraphQL browsing)</td><td>gRPC and GraphQL contract and Try it. Postman stays for scripted test collections.</td></tr>
+<tr><td>Pact Broker (view)</td><td>Consumer checks with last checked. Syntroper reads the results and doesn't run a broker.</td></tr>
+</table>
+
+<h2 id="be">7 · Backend spec outline (to write next to the UX)</h2>
+<p>This is the outline only. The full spec gets written once decisions 1 to 4 are made, so the fields match the screens one to one.</p>
+<table>
+<tr><th style="width:22%">Entity</th><th>Key fields</th></tr>
+<tr><td><b>IntegrationPoint</b></td><td><code>id, systemId, type (rest|graphql|event|grpc|module), technicalId, providerRef (context|external), contractRef, version, lifecycle, ownerTeamId, groupKeys {endpoint, endpointFull, eventName, topic, gqlParent, gqlRoot, grpcService, targetContext}, evidence[]</code></td></tr>
+<tr><td><b>PointName</b></td><td><code>pointId, displayName, source (ai|user), aiName, aiConfidence, ruleVersion, renamedBy, renamedAt, previousNames[]</code>. Kept separate so a rescan can update <code>aiName</code> without touching <code>displayName</code>.</td></tr>
+<tr><td><b>Integration</b></td><td><code>pointId, consumerRef, consumerVersion, evidence {code, spec, config, traffic} per environment, lastSeen, contractTest {status, lastCheckedAt, source}</code></td></tr>
+<tr><td><b>Contract</b></td><td><code>format (openapi|asyncapi|graphql-sdl|proto|code), source file or connection, versions[], schemaRefs[]</code></td></tr>
+<tr><td><b>GroupingSetting</b></td><td><code>systemId, scope (system|user), perType {rest:'endpoint'|'full'|'none', event:'name'|'topic'|'none', graphql:'parent'|'root'|'none', grpc:'service'|'none', module:'target'|'none'}</code></td></tr>
+<tr><td><b>NamingRules</b> (later)</td><td><code>systemId, version, style, glossary[], perType templates</code></td></tr>
+</table>
+<p><b>Endpoints:</b> <code>GET /systems/:id/points?type&amp;status&amp;ctx&amp;q&amp;groupBy</code> · <code>GET /points/:id</code> · <code>PATCH /points/:id/name</code> · <code>POST /points/:id/name/reset</code> · <code>GET /systems/:id/names/suggestions</code> (better names available) · <code>GET|PUT /systems/:id/galaxy-settings</code> · <code>GET /systems/:id/galaxy?grouping=…</code> returns grouped nodes with counts and bundled edges · <code>POST /systems/:id/imports</code>.</p>
+<div class="note w"><b>Edge cases the spec has to answer.</b> (1) A route is renamed in code: is it the same point? Proposed: match on provider, method and closest path, and ask a person when unsure, so a custom name isn't lost. (2) The same event is published by two contexts: one point, two providers, or two points? (3) Points with no type still need a place on the Galaxy (an "Other" group). (4) A group that is open on the Galaxy should go into the URL, like every other view.</div>
+
+<h2 id="build">8 · Build order in the prototype</h2>
+<div class="steps">
+ <div><b>Names and types everywhere</b>Type chips and AI names on every point in the registry list, the layer 5 list, the detail header (name above the smaller technical id) and Galaxy tooltips. Add a gRPC sample (shipping-rates already exists) and a small GraphQL sample (a storefront BFF), since Medusa has no GraphQL.</div>
+ <div><b>Rename</b>Inline edit, where the name came from, Use suggestion, the "better names available" list, and search on both name and id.</div>
+ <div><b>Galaxy grouping</b>The settings popover in the dock, grouped dots with counts, open in place, bundled lines, the canvas chip, Show in Galaxy, and the URL.</div>
+ <div><b>Registry</b>Rename "APIs and events" to Integrations Registry, add GraphQL, gRPC and module contract views, last checked for consumers, change impact for all types, and the new import formats and To resolve items.</div>
+ <div><b>Backend spec</b><code>Codona_Integrations_Registry_Backend_Spec.md</code> in the repo, cross-linked to the review guide entries so you can check UX and spec side by side.</div>
+</div>
+<p>Each step adds its entries to the pink review guide under a new "Integrations Registry" tab, next to Packages and APIs and events. You see each step before the next one starts.</p>
+
+<h2 id="dec">9 · Decisions needed before building</h2>
+<div class="q"><b>1 · What is an integration point?</b>An interface operation (REST operation, GraphQL field, event, gRPC method), plus a fifth type, MODULE, for Medusa's in-process calls. Layers 3 and 5 become two views of one registry.<div class="rec">Recommended. The alternative is to keep APIs and integration points as separate lists, which keeps the confusion the feedback points at.</div></div>
+<div class="q"><b>2 · Grouping defaults</b>REST by resource (<code>/admin/products</code>), events by name prefix (<code>order.*</code>), GraphQL by parent type, gRPC by service, module by target context.<div class="rec">Recommended. Topic and root operation type stay as options.</div></div>
+<div class="q"><b>3 · Who sets grouping, and who renames?</b>Grouping: one setting per business system, changed by Maintainers and Architects, plus an "Only me" override. Rename: Maintainers and Architects directly, Contributors propose.<div class="rec">Recommended, using the role model from the Teams prototype.</div></div>
+<div class="q"><b>4 · Demo data</b>OK to add a small GraphQL storefront BFF and expand the shipping-rates gRPC service, so every type can be shown with Medusa?</div>
+<div class="q"><b>5 · Backend spec format</b>A separate markdown file in the repo, or a new chapter in <code>Codona_Functional_Specification.md</code>?</div>
+<div class="q"><b>6 · Order</b>Build steps 1 to 3 first (names, rename, grouping), since they answer the feedback directly, then the registry extensions?</div>
+</main></div></body></html>

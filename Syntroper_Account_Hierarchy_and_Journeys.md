@@ -176,6 +176,7 @@ The tab opens John in Notion with the profile menu open and pink notes:
 - The active business system has a white indicator on the left and an accent ring, as in the Codona rail.
 - A scanning business system shows a spinner ring on its tile. Clicking the tile reopens the progress modal.
 - Tile spacing is **12px**, the same in the journeys and the Codona tab (FB141).
+- **Where you are, on your avatar (JR3, 13 Dec):** the profile avatar at the bottom of the rail carries a small badge on its bottom-right corner: the workspace icon in the free workspace, or the organization's logo in an organization. Its tooltip reads "In ‹place› · profile and organizations". The Codona tab does the same with its current organization (FB142).
 - Context switcher (from the icon) lists the free workspace and every org, each with its plan or team, plus **Create organization** (with a Paid badge for free users).
 - The profile button and popup are Codona's own (`meMenu`, opening above the profile at the bottom of the rail): who, Organizations list, Organization / Apps / My Account, Dark Mode, Sign out. Only the organization rows are swapped for the journey's workspace and orgs (plan or team). In the free workspace, "Organization" reads "Create organization · Paid".
 - Codona's pink review-guide button is hidden in the journey tabs.

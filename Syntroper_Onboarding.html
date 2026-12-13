@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onboarding · Syntroper</title>
+<style>
+/* Syntroper onboarding journeys · 10 Dec 2026
+   Free, paid (organization) and invited journeys, from "You're signed in as" to the empty product.
+   Questionnaires are hidden for now. Tokens are the Codona prototype's. */
+:root{
+  --canvas:#060b15; --panel:#131620; --panel-2:#0e111b; --surface:#1d212d; --surface-strong:#2f3341;
+  --border:#1c202c; --border-strong:#2f3341;
+  --text:#fff; --text-2:#a3a7b5; --text-3:#778196;
+  --accent:#624ed5; --accent-hover:#8673f2; --accent-on:#d3bdff; --accent-sub:rgba(98,78,213,.32); --selected:rgba(98,78,213,.16);
+  --warn:#ffcc4d; --warn-sub:rgba(255,204,77,.14); --warn-text:#ffe299;
+  --ok:#34c759; --ok-sub:rgba(52,199,89,.16); --ok-text:#b3efbd;
+  --free:#a8daff; --paid:#d3bdff; --inv:#99f6e4;
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--canvas);color:var(--text);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent-hover);outline-offset:2px}
+a{color:inherit}
+
+/* ---------- page shell ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:24px;height:56px;padding:0 24px;background:var(--canvas);border-bottom:1px solid var(--border)}
+.top h1{margin:0;font:600 16px/22px var(--font)}
+.top small{color:var(--text-3);font-size:12px}
+.vt{display:flex;gap:4px;height:100%}
+.vt button{position:relative;padding:0 12px;color:var(--text-2);font-weight:500}
+.vt button[aria-selected=true]{color:var(--text)}
+.vt button[aria-selected=true]::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+.sp{flex:1}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- Try it ---------- */
+.try{display:grid;grid-template-columns:300px minmax(0,1fr);height:calc(100vh - 56px)}
+.steps{border-right:1px solid var(--border);overflow:auto;padding:16px}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:10px;background:var(--panel);margin-bottom:16px}
+.paths button{height:32px;border-radius:7px;font:500 13px/18px var(--font);color:var(--text-2)}
+.paths button[aria-pressed=true]{background:var(--surface-strong);color:var(--text)}
+.pdesc{margin:0 0 14px;color:var(--text-2);font-size:13px;line-height:19px}
+.sl{list-style:none;margin:0;padding:0;counter-reset:s}
+.sl li{counter-increment:s}
+.sl button{display:flex;gap:10px;width:100%;padding:8px 10px;border-radius:8px;text-align:left;color:var(--text-2);font-size:13px;line-height:18px}
+.sl button::before{content:counter(s);flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--text-2);font:600 11px/1 var(--font)}
+.sl button:hover{background:var(--panel)}
+.sl button[aria-current=step]{background:var(--selected);color:var(--text)}
+.sl button[aria-current=step]::before{background:var(--accent);color:#fff}
+.sl .br{display:block;margin:4px 0 0 40px;color:var(--text-3);font-size:12px}
+.stagewrap{display:flex;flex-direction:column;min-width:0;min-height:0}
+.stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:20px;background-color:#04070e}
+.screen{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--canvas)}
+.note{display:flex;align-items:flex-start;gap:16px;padding:12px 20px;border-top:1px solid var(--border);background:var(--canvas)}
+.note .tx{flex:1;min-width:0}
+.note b{display:block;font:600 14px/20px var(--font)}
+.note p{margin:2px 0 0;color:var(--text-2);font-size:13px;line-height:19px}
+.note .dev{margin-top:6px;color:var(--text-3);font-size:12px;line-height:17px}
+.note .dev code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--accent-on)}
+.nb{display:flex;gap:8px;flex:none;padding-top:2px}
+
+/* ---------- shared controls (inside screens) ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;font:600 13px/18px var(--font);color:var(--text);box-shadow:inset 0 0 0 1px var(--border-strong);background:transparent;white-space:nowrap}
+.btn:hover{background:var(--surface)}
+.btn.p{background:var(--accent);box-shadow:none;color:#fff}
+.btn.p:hover{background:#5341c4}
+.btn.w{width:100%}
+.btn.sm{height:30px;padding:0 10px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.lnk{color:var(--text);font-weight:600;font-size:13px}
+.lnk:hover{text-decoration:underline}
+.chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font:600 11px/1 var(--font);white-space:nowrap}
+.chip.free{background:rgba(168,218,255,.14);color:var(--free)}
+.chip.paid{background:rgba(211,189,255,.16);color:var(--paid)}
+.chip.inv{background:rgba(153,246,228,.14);color:var(--inv)}
+.chip.mute{background:var(--surface);color:var(--text-2)}
+.chip.warn{background:var(--warn-sub);color:var(--warn-text)}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;margin-bottom:6px;font:500 13px/18px var(--font)}
+.field>span i{color:#ff6b6b;font-style:normal}
+.inp{display:flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--border-strong);color:var(--text);font-size:13px}
+.inp.ph{color:var(--text-3)}
+.inp .suf{margin-left:auto;margin-right:-12px;height:100%;display:flex;align-items:center;padding:0 12px;border-left:1px solid var(--border-strong);color:var(--text-2);background:var(--panel);border-radius:0 8px 8px 0}
+.mark{width:28px;height:32px}
+.ic{width:16px;height:16px;flex:none}
+
+/* ---------- auth screens ---------- */
+.auth{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.auth .foot{position:absolute;bottom:20px;color:var(--text-3);font-size:12px}
+.acard{width:400px;padding:32px;border-radius:16px;border:1px solid var(--border);background:var(--canvas);text-align:center}
+.acard h2{margin:14px 0 20px;font:500 22px/30px var(--font);letter-spacing:-.01em}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.soc span{display:flex;align-items:center;justify-content:center;gap:8px;height:34px;border-radius:8px;background:var(--surface);font:500 12px/1 var(--font)}
+.acard .field{text-align:left}
+.otp{display:flex;justify-content:center;gap:10px;margin:18px 0}
+.otp span{display:grid;place-items:center;width:46px;height:52px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--border-strong);font:500 22px/1 var(--font)}
+.muted{color:var(--text-2)}
+.small{font-size:12px;line-height:17px}
+.signed{width:440px;text-align:center}
+.signed h2{margin:0;font:500 24px/32px var(--font);letter-spacing:-.01em}
+.signed>p{margin:6px 0 24px;color:var(--text-2);font-size:14px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.or{display:flex;align-items:center;gap:14px;margin:22px 0 16px;color:var(--text-3);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+.orgl{border-radius:12px;background:var(--panel);overflow:hidden;text-align:left;margin-bottom:16px}
+.orgr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left}
+.orgr+.orgr{border-top:1px solid var(--border)}
+.orgr:hover{background:var(--surface)}
+.orgr .lg{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;flex:none;font:700 15px/1 var(--font)}
+.orgr .tx{flex:1;min-width:0}
+.orgr b{display:block;font:500 14px/20px var(--font)}
+.orgr small{display:block;color:var(--text-2);font-size:12px;line-height:17px}
+.orgr .go{color:var(--text-2)}
+.lbl{margin:0 0 8px;text-align:left;color:var(--text-3);font:600 11px/16px var(--font);letter-spacing:.04em;text-transform:uppercase}
+.plannote{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;color:var(--text-3);font-size:12px}
+
+/* invite email */
+.mail{height:100%;display:grid;place-items:center;background:#e9e9ee}
+.mailc{width:460px;border-radius:16px;overflow:hidden;background:#fff;color:#0b0d14;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.mailc .hd{padding:36px 36px 30px;background:var(--accent)}
+.mailc .in{padding:28px;border-radius:14px;background:var(--canvas);color:#fff}
+.mailc .in .lg{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:#fff;color:#000;font:800 22px/1 Georgia,serif}
+.mailc .in h3{margin:16px 0 6px;font:600 20px/27px var(--font)}
+.mailc .in p{margin:0 0 18px;color:var(--text-2);font-size:13px;line-height:19px}
+.mailc .path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 18px;font-size:12px;color:var(--text-2)}
+.mailc .path b{color:#fff;font-weight:500}
+.mailc .ft{padding:18px 36px 24px;font-size:12px;color:#555;display:flex;align-items:center;gap:8px}
+
+/* ---------- product chrome ---------- */
+.app{display:flex;height:100%;background-color:var(--canvas);background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 0);background-size:20px 20px}
+.rail{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--canvas);border-right:1px solid var(--border)}
+.tile{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;font:700 14px/1 var(--font);color:#fff}
+.tile.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#fff}
+.tile.add{border:1px dashed var(--border-strong);color:var(--text-2)}
+.tile .bd{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);font:700 10px/16px var(--font);text-align:center;border:2px solid var(--canvas)}
+.rail .dv{width:28px;height:1px;background:var(--border)}
+.rail .sp{flex:1}
+.av{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#5b47d6;font:600 12px/1 var(--font)}
+.main{position:relative;flex:1;min-width:0;padding:12px;display:flex;gap:12px}
+.fcard{width:300px;flex:none;display:flex;flex-direction:column;gap:10px}
+.card{border-radius:14px;border:1px solid var(--border);background:var(--panel)}
+.wsh{padding:14px 14px 12px}
+.wsh .r{display:flex;align-items:center;gap:10px}
+.wsh .lg{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;font:700 13px/1 var(--font);flex:none}
+.wsh b{display:block;font:600 15px/20px var(--font)}
+.wsh small{display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:12px;line-height:17px}
+.wsh .sw{margin-left:auto;color:var(--text-2)}
+.menu{padding:8px}
+.menu .sec{padding:8px 10px 4px;color:var(--text-3);font:500 12px/16px var(--font)}
+.menu button,.menu .it{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:6px 10px;border-radius:8px;color:var(--text);font:500 14px/20px var(--font);text-align:left}
+.menu .it.on{background:var(--surface)}
+.menu .it .ct{margin-left:auto;color:var(--text-3);font-size:12px}
+.menu .it.lock{color:var(--text-3)}
+.menu .it.lock svg:last-child{margin-left:auto}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.pageh{display:flex;align-items:center;gap:12px;padding:16px 20px}
+.pageh h2{margin:0;font:600 20px/28px var(--font);letter-spacing:-.01em}
+.pageh .sp{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:14px 16px}
+.stat span{display:block;color:var(--text-2);font-size:12px}
+.stat b{display:block;margin-top:2px;font:600 22px/30px var(--font)}
+.stat small{color:var(--text-3);font-size:12px}
+.empty{flex:1;display:grid;place-items:center;text-align:center;padding:24px}
+.empty .in{max-width:520px}
+.empty .gx{width:220px;height:130px;margin:0 auto 18px}
+.empty h3{margin:0;font:600 20px/28px var(--font)}
+.empty p{margin:8px auto 18px;max-width:440px;color:var(--text-2);font-size:14px;line-height:21px}
+.empty .acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.empty .lim{margin-top:16px;color:var(--text-3);font-size:12px}
+.side3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mini{padding:16px}
+.mini .h{display:flex;align-items:center;gap:8px;font:600 14px/20px var(--font)}
+.mini p{margin:6px 0 12px;color:var(--text-2);font-size:13px;line-height:19px}
+.mini.dim{opacity:.85}
+.bsl{padding:6px}
+.bsr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px}
+.bsr+.bsr{border-top:1px solid var(--border)}
+.bsr .lg{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--surface);flex:none}
+.bsr .tx{flex:1;min-width:0}
+.bsr b{display:block;font:500 14px/20px var(--font)}
+.bsr small{display:block;color:var(--text-2);font-size:12px}
+.prog{width:180px;height:6px;border-radius:3px;background:var(--surface);overflow:hidden}
+.prog i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#7c6cf0,#b3a6ff)}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--surface-strong);font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+/* modal */
+.scrim{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,5,10,.66);z-index:5}
+.modal{width:520px;padding:24px;border-radius:16px;border:1px solid var(--border-strong);background:var(--panel);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.modal h3{margin:0;font:600 18px/26px var(--font)}
+.modal>p{margin:4px 0 18px;color:var(--text-2);font-size:13px}
+.modal .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.repo{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:13px}
+.repo+.repo{border-top:1px solid var(--border)}
+.cb{display:grid;place-items:center;width:16px;height:16px;border-radius:4px;background:var(--accent);flex:none}
+.cb.off{background:none;box-shadow:inset 0 0 0 1.5px var(--border-strong)}
+.repo small{margin-left:auto;color:var(--text-3)}
+.boxl{border-radius:10px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--border);margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lockc{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:10px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--border);margin-bottom:10px}
+.lockc b{display:block;font:500 14px/20px var(--font)}
+.lockc small{color:var(--text-2);font-size:12.5px;line-height:18px}
+
+/* org setup + checkout */
+.setup{height:100%;display:grid;place-items:center}
+.sc{width:620px;padding:28px;border-radius:16px;border:1px solid var(--border);background:var(--canvas)}
+.sc h2{margin:0;font:600 22px/30px var(--font)}
+.sc>p{margin:4px 0 22px;color:var(--text-2);font-size:13px}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo .ph{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--panel);color:var(--text-3)}
+.crumbs{display:flex;gap:8px;margin-bottom:18px}
+.crumbs span{height:4px;flex:1;border-radius:2px;background:var(--surface)}
+.crumbs span.on{background:var(--accent)}
+.co{display:grid;grid-template-columns:1fr 1fr;height:100%}
+.co .l{padding:56px 64px;background:var(--panel-2)}
+.co .r{padding:56px 64px;display:flex;flex-direction:column;justify-content:center}
+.plans{display:flex;flex-direction:column;gap:8px;margin:18px 0}
+.pl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--border-strong)}
+.pl.on{box-shadow:inset 0 0 0 1.5px var(--accent-hover);background:var(--selected)}
+.pl .rd{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--border-strong);flex:none}
+.pl.on .rd{box-shadow:inset 0 0 0 5px var(--accent-hover)}
+.pl b{font:500 14px/20px var(--font)}
+.pl small{display:block;color:var(--text-2);font-size:12px}
+.pl .pr{margin-left:auto;font:600 14px/20px var(--font)}
+.sum{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border);font-size:13px}
+.sum.t{font-weight:600;font-size:14px}
+
+/* switcher popover */
+.pop{position:absolute;left:72px;bottom:14px;width:340px;padding:8px;border-radius:14px;border:1px solid var(--border-strong);background:var(--panel);box-shadow:0 24px 60px rgba(0,0,0,.6);z-index:6}
+.pop .lbl{padding:8px 10px 4px;margin:0}
+.pop .row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px}
+.pop .row.on{background:var(--surface)}
+.pop .row .lg{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;font:700 11px/1 var(--font);flex:none}
+.pop .row .tx{flex:1;min-width:0}
+.pop .row b{display:block;font:500 13px/18px var(--font)}
+.pop .row small{display:block;color:var(--text-3);font-size:11.5px;line-height:16px}
+.pop .sub{padding-left:48px}
+.pop .dv{height:1px;margin:6px 4px;background:var(--border)}
+
+/* ---------- Journey map ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+.lead{margin:0 0 24px;color:var(--text-2);max-width:820px}
+.lane{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--border)}
+.lane h3{margin:0;font:600 15px/22px var(--font)}
+.lane .who{margin-top:4px;color:var(--text-2);font-size:12.5px;line-height:18px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:132px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--border);text-align:left}
+.st:hover{border-color:var(--accent-hover)}
+.st b{font:500 13px/18px var(--font)}
+.st small{color:var(--text-3);font-size:11.5px;line-height:16px}
+.st.end{border-color:rgba(52,199,89,.4)}
+.st.hid{border-style:dashed;opacity:.55;cursor:default}
+.arr{color:var(--text-3)}
+.fork{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0;padding-left:12px;border-left:2px solid var(--border-strong)}
+.fork>small{color:var(--text-3);font-size:12px;margin-right:4px}
+
+/* ---------- Hierarchy ---------- */
+.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.tree{padding:20px}
+.tn{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px}
+.tn .lg{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;font:700 11px/1 var(--font);flex:none}
+.tn b{font-weight:500}
+.tn small{color:var(--text-3);font-size:12px}
+.tn.l1{padding-left:28px}.tn.l2{padding-left:56px}.tn.l3{padding-left:84px}
+.tg{margin:14px 0 4px;color:var(--text-3);font:600 11px/16px var(--font);letter-spacing:.04em;text-transform:uppercase}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.tbl th{color:var(--text-3);font-weight:500;font-size:12px}
+.tbl td:first-child{color:var(--text-2)}
+.y{color:var(--ok-text)}.n{color:var(--text-3)}
+.rules{padding:20px}
+.rules h3{margin:0 0 10px;font:600 15px/22px var(--font)}
+.rules p{margin:0 0 12px;color:var(--text-2);font-size:13px;line-height:20px}
+.rules p b{color:var(--text);font-weight:500}
+
+/* ---------- Open questions ---------- */
+.q{padding:18px 20px;margin-bottom:12px}
+.q .h{display:flex;align-items:center;gap:10px}
+.q h3{margin:0;font:600 15px/22px var(--font)}
+.q p{margin:8px 0 0;color:var(--text-2);font-size:13px;line-height:20px}
+.q p b{color:var(--text);font-weight:500}
+</style></head>
+<body>
+<header class="top">
+  <h1>Onboarding</h1>
+  <nav class="vt" role="tablist" aria-label="Onboarding views">
+    <button role="tab" data-v="try" aria-selected="true">Try it</button>
+    <button role="tab" data-v="map" aria-selected="false">Journey map</button>
+    <button role="tab" data-v="hier" aria-selected="false">Hierarchy and rules</button>
+    <button role="tab" data-v="qs" aria-selected="false">Decisions and open questions</button>
+  </nav>
+  <span class="sp"></span>
+  <small>Questionnaires hidden for now</small>
+</header>
+
+<!-- ============ Try it ============ -->
+<section class="view on" id="v-try">
+  <div class="try">
+    <aside class="steps">
+      <div class="paths" role="group" aria-label="Journey">
+        <button data-path="free" aria-pressed="true">Free</button>
+        <button data-path="paid" aria-pressed="false">Organization</button>
+        <button data-path="inv" aria-pressed="false">Invited</button>
+      </div>
+      <p class="pdesc" id="pdesc"></p>
+      <ol class="sl" id="sl"></ol>
+    </aside>
+    <div class="stagewrap">
+      <div class="stage" id="stage"><div class="screen" id="screen"></div></div>
+      <div class="note">
+        <div class="tx"><b id="nt"></b><p id="np"></p><div class="dev" id="nd"></div></div>
+        <div class="nb"><button class="btn sm" id="prev">Back</button><button class="btn sm p" id="next">Next</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Journey map ============ -->
+<section class="view" id="v-map"><div class="wrap">
+  <p class="lead">Every journey starts after sign-in, on <b>You're signed in as</b>. Click a step to open it in Try it.</p>
+  <div id="lanes"></div>
+</div></section>
+
+<!-- ============ Hierarchy ============ -->
+<section class="view" id="v-hier"><div class="wrap">
+  <p class="lead">One email can have a free workspace, own several organizations, and be invited into other organizations' business systems and teams, all at the same time.</p>
+  <div class="hgrid">
+    <div class="card tree" id="tree"></div>
+    <div class="card rules">
+      <h3>Rules</h3>
+      <p><b>Free workspace.</b> Every email gets one. It holds one business system, used by you only. You can't invite members or create teams.</p>
+      <p><b>Organization.</b> Anyone can create one. Each one has its own paid plan, so one email can own several, each billed separately. An organization holds many business systems, teams and members.</p>
+      <p><b>Business system.</b> Belongs to exactly one place: your free workspace or one organization. You switch between business systems from the rail.</p>
+      <p><b>Team.</b> Lives in an organization and gets access to business systems. Invites go to a team, so people see only the business systems their team can access.</p>
+      <p><b>Invited.</b> An organization can invite any email, for example an MSP. The inviting organization pays for the seat, and the invited person keeps their own free workspace and organizations.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:24px;padding:8px 8px 0">
+    <table class="tbl">
+      <thead><tr><th></th><th>Free workspace</th><th>Organization you own</th><th>Organization you're invited to</th></tr></thead>
+      <tbody>
+        <tr><td>Who pays</td><td class="n">Free</td><td>That organization's plan</td><td>The inviting organization</td></tr>
+        <tr><td>Business systems</td><td>1</td><td>Per plan</td><td>Only the ones your team can access</td></tr>
+        <tr><td>Members and teams</td><td class="n">Only you, no teams</td><td class="y">Invite members, create teams</td><td>Per your role</td></tr>
+        <tr><td>Your role</td><td>Owner</td><td>Super admin</td><td>Set by the invite: Team admin, Architect, Contributor or Viewer</td></tr>
+        <tr><td>How many</td><td>1 per email</td><td>As many as you create</td><td>As many as invite you</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<!-- ============ Decisions ============ -->
+<section class="view" id="v-qs"><div class="wrap" id="qs"></div></section>
+
+<script>
+(function(){
+'use strict';
+/* ---------- icons + marks ---------- */
+const MARK='<svg class="mark" viewBox="0 0 112 128" aria-hidden="true"><path d="M108.98 29.6C110.91 30.71 112.09 32.77 112.09 34.99V92.52C112.09 94.74 110.91 96.8 108.98 97.91L59.16 126.68C57.23 127.79 54.86 127.79 52.94 126.68L3.11 97.91C1.19 96.8 0 94.74 0 92.52V34.99C0 32.77 1.19 30.71 3.11 29.6L52.94 .83C54.86 -.28 57.23 -.28 59.16 .83Z" fill="#624ED5"/><path d="M59.16 24.07C57.23 22.95 54.86 22.95 52.94 24.07L23.23 41.22C21.31 42.33 20.12 44.38 20.12 46.6V48.52C20.12 50 20.91 51.37 22.19 52.11L67.12 78.05C68.5 78.85 68.5 80.84 67.12 81.64L58.82 86.43C58.18 86.8 57.39 86.8 56.75 86.43L26.34 68.88C23.58 67.28 20.12 69.28 20.12 72.47V80.9C20.12 83.13 21.31 85.18 23.23 86.29L52.94 103.44C54.86 104.56 57.23 104.56 59.16 103.44L88.86 86.29C90.79 85.18 91.98 83.13 91.98 80.9V77.07C91.98 75.59 91.18 74.22 89.9 73.48L47.73 49.13C46.35 48.33 46.35 46.34 47.73 45.54L56.03 40.75C56.67 40.38 57.46 40.38 58.1 40.75L85.75 56.71C88.52 58.31 91.98 56.31 91.98 53.12V46.6C91.98 44.38 90.79 42.33 88.86 41.22Z" fill="#fff"/></svg>';
+const P={
+  plus:'<path d="M12 5v14M5 12h14"/>', arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>', back:'<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  team:'<circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M7 20v-1a5 5 0 0 1 10 0v1M2 19v-.5A3 3 0 0 1 5 15.5M22 19v-.5a3 3 0 0 0-3-3"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', sel:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',
+  gh:'<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.5 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>', check:'<path d="M20 6 9 17l-5-5"/>', img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  sys:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".45"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'
+};
+const ic=(k,s=16,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
+const ck='<span class="cb">'+'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+const go=(id,label,cls='btn')=>`<button class="${cls}" data-go="${id}">${label}</button>`;
+const ME='john@syntroper.ai';
+/* the empty Galaxy, drawn as faint rings */
+const GX='<svg class="gx" viewBox="0 0 220 130" aria-hidden="true"><g fill="none" stroke="#2f3341"><ellipse cx="110" cy="65" rx="100" ry="56" stroke-dasharray="3 5"/><ellipse cx="110" cy="65" rx="66" ry="37"/><ellipse cx="110" cy="65" rx="32" ry="18" stroke="#3e4352"/></g><circle cx="110" cy="65" r="9" fill="#624ed5"/><circle cx="110" cy="65" r="16" fill="none" stroke="#624ed5" opacity=".35"/><g fill="#2f3341"><circle cx="44" cy="40" r="4"/><circle cx="176" cy="44" r="4"/><circle cx="160" cy="96" r="3"/><circle cx="62" cy="98" r="3"/></g></svg>';
+
+/* ---------- shared pieces ---------- */
+const authFoot='<span class="foot">Terms of Service and Privacy Policy</span>';
+function signin(){ return `<div class="auth"><div class="acard">${MARK}<h2>Log into your account</h2>
+  <div class="soc"><span>Google</span><span>LinkedIn</span><span>Microsoft</span><span>${ic('gh',14)}GitHub</span></div>
+  <label class="field"><span>Email</span><div class="inp">${ME}</div></label>
+  ${go('@next','Verify email','btn p w')}<p class="small muted" style="margin:14px 0 0">Don't have an account? <b style="color:#fff">Sign up</b></p></div>${authFoot}</div>`; }
+function otp(){ return `<div class="auth"><div class="acard">${ic('mail',28)}<h2 style="margin-bottom:6px">Check your email</h2>
+  <p class="muted small" style="margin:0">Enter the code sent to <b style="color:#fff">j***n@syntroper.ai</b></p>
+  <div class="otp"><span>5</span><span>5</span><span>5</span><span>5</span><span>5</span><span>5</span></div>
+  ${go('@next','Verify','btn p w')}<p class="small muted" style="margin:14px 0 0">Didn't get the code? <b style="color:#fff">Resend</b></p></div>${authFoot}</div>`; }
+
+/* "You're signed in as", one screen with 3 variants */
+function signed(v){
+  const plan = v==='paid' ? `<div class="plannote">${ic('check',14)}Plan in the link: <span class="chip paid">Business</span> is picked for your new organization</div>` : '';
+  if(v==='inv') return `<div class="auth"><div class="signed"><h2>You're signed in as ${ME}</h2><p>These are linked to this email. Pick one to continue.</p>
+    <p class="lbl">Invitations</p>
+    <div class="orgl"><button class="orgr" data-go="inv-land"><span class="lg" style="background:#fff;color:#000;font-family:Georgia,serif">N</span><span class="tx"><b>Notion</b><small>Commerce platform · Payments team · Contributor</small></span><span class="chip inv">Accept</span></button></div>
+    <p class="lbl">Yours</p>
+    <div class="orgl"><button class="orgr" data-go="free-home"><span class="lg" style="background:var(--surface-strong)">J</span><span class="tx"><b>John's workspace</b><small>Free · only you</small></span><span class="go">${ic('arrow')}</span></button></div>
+    <div class="stack">${go('org-setup',ic('plus')+'Create new organization')}</div>
+    <div class="or">OR</div><button class="lnk">Sign in with another email</button></div>${authFoot}</div>`;
+  return `<div class="auth"><div class="signed"><h2>You're signed in as ${ME}</h2><p>This email has no pending invitations from any organization.</p>
+    <div class="stack">${go('free-home','Continue to Free Workspace','btn'+(v==='free'?' p':''))}${go('org-setup',ic('plus')+'Create new organization','btn'+(v==='paid'?' p':''))}</div>
+    ${plan}${v==='free'?'<div class="plannote">An organization needs a paid plan. You pick it while creating it.</div>':''}
+    <div class="or">OR</div><button class="lnk">Sign in with another email</button></div>${authFoot}</div>`; }
+
+/* product chrome: rail + floating card + body */
+function rail(kind,{pop=false}={}){
+  const t=[];
+  t.push(`<span class="tile ${kind==='free'?'on':''}" style="background:var(--surface-strong)" title="John's workspace">J</span>`);
+  if(kind==='org'||kind==='orgsys') t.push(`<span class="tile on" style="background:#2f6bd8" title="Acme">A</span>`);
+  if(kind==='inv') t.push(`<span class="tile on" style="background:#fff;color:#000;font-family:Georgia,serif" title="Notion">N</span>`);
+  return `<nav class="rail">${MARK}<span class="dv"></span>${t.join('')}<span class="tile add" title="Create organization">${ic('plus')}</span><span class="sp"></span>${ic('help',20)}<button class="av" data-go="${pop?'':'@pop'}" title="Account and workspaces">JM</button></nav>`; }
+function wsCard(kind){
+  if(kind==='free') return `<section class="card wsh"><div class="r"><span class="lg" style="background:var(--surface-strong)">J</span><span><b>John's workspace</b><small><span class="chip free">Free</span>Only you</small></span><span class="sw">${ic('sel')}</span></div></section>`;
+  if(kind==='inv') return `<section class="card wsh"><div class="r"><span class="lg" style="background:#fff;color:#000;font-family:Georgia,serif">N</span><span><b>Notion</b><small><span class="chip inv">Invited</span>Payments team</small></span><span class="sw">${ic('sel')}</span></div></section>`;
+  return `<section class="card wsh"><div class="r"><span class="lg" style="background:#2f6bd8">A</span><span><b>Acme</b><small><span class="chip paid">Business</span>Super admin</small></span><span class="sw">${ic('sel')}</span></div></section>`; }
+function menu(kind,n){
+  const lock=kind==='free';
+  const it=(i,l,o={})=>`<span class="it ${o.on?'on':''} ${o.lock?'lock':''}">${ic(i,18)}${l}${o.ct!=null?`<span class="ct">${o.ct}</span>`:''}${o.lock?ic('lock',14):''}</span>`;
+  return `<section class="card menu">${it('home','Home',{on:true})}${it('grid','Business systems',{ct:n})}
+    <div class="sec">${kind==='inv'?'Notion':'Organization'}</div>${it('team','Teams',{lock, ct:lock?null:(kind==='org'?0:1)})}${it('users','Members',{lock, ct:lock?null:(kind==='inv'?12:1)})}${it('gear','Settings')}</section>`; }
+function app(kind,body,{n=0,overlay='',pop=false}={}){
+  return `<div class="app">${rail(kind,{pop})}<div class="main"><div class="fcard">${wsCard(kind)}${menu(kind,n)}</div><div class="body">${body}</div></div>${overlay}${pop?switcher(kind):''}</div>`; }
+function stats(a){ return `<div class="stats">${a.map(([l,v,s])=>`<div class="card stat"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`; }
+
+/* ---------- free workspace ---------- */
+function freeHome(){ return app('free', freeBody()); }
+function freeBody(){ return `<div class="card pageh"><h2>Home</h2><span class="sp"></span><span class="chip free">Free</span></div>
+  ${stats([['Business systems','0','of 1 on Free'],['Repositories','0'],['Members','1','only you'],['Teams','—','needs an organization']])}
+  <div class="card empty"><div class="in">${GX}<h3>Create your business system</h3><p>Connect the repositories that make up one product. Syntroper syncs them and maps your use cases, APIs and bounded contexts.</p>
+  <div class="acts">${go('free-create',ic('plus')+'Create business system','btn p')}</div><div class="lim">Free includes 1 business system, used by you only.</div></div></div>
+  <div class="side3"><div class="card mini dim"><div class="h">${ic('users')}Invite your team</div><p>Members and teams need an organization.</p>${go('free-limit','Create organization','btn sm')}</div>
+  <div class="card mini"><div class="h">${ic('gh')}Connect GitHub</div><p>Pick the repositories when you create the business system.</p></div>
+  <div class="card mini"><div class="h">${ic('help')}Invited by someone?</div><p>Invitations show up in the switcher on the rail.</p></div></div>`; }
+function createBS(back){ return `<div class="scrim"><div class="modal"><h3>Create business system</h3><p>One product, made of one or more repositories.</p>
+  <label class="field"><span>Name<i>*</i></span><div class="inp">Commerce platform</div></label>
+  <label class="field" style="margin-bottom:6px"><span>Repositories</span></label>
+  <div class="boxl"><div class="repo">${ck}${ic('gh',14)}medusajs/medusa<small>TypeScript</small></div><div class="repo">${ck}${ic('gh',14)}medusajs/nextjs-starter-medusa<small>TypeScript</small></div><div class="repo">${ck}${ic('gh',14)}acme/search-ranker<small>Go</small></div><div class="repo"><span class="cb off"></span>${ic('gh',14)}acme/marketing-site<small>Astro</small></div></div>
+  <div class="ft">${go(back,'Cancel')}${go('@next','Create and sync','btn p')}</div></div></div>`; }
+function bsRow(st){ const syncing=st==='sync';
+  return `<div class="bsr"><span class="lg">${ic('sys',18)}</span><span class="tx"><b>Commerce platform</b><small>3 repositories · ${syncing?'First sync running':'Synced just now'}</small></span>${syncing?'<div class="prog"><i></i></div><small class="muted small" style="width:70px;text-align:right">2 min left</small>':`${go('@codona','Open','btn sm p')}`}</div>`; }
+function freeSync(){ return app('free', `<div class="card pageh"><h2>Home</h2><span class="sp"></span><span class="chip free">Free</span></div>
+  ${stats([['Business systems','1','of 1 on Free'],['Repositories','3'],['Members','1','only you'],['Teams','—','needs an organization']])}
+  <div class="card bsl">${bsRow('sync')}</div>
+  <div class="card empty"><div class="in"><h3 style="font-size:16px">The Galaxy opens when the sync is done</h3><p>You'll find use cases, APIs, bounded contexts and integrations in it. You can leave this page; we'll email you.</p><div class="acts">${go('@codona','Open when ready','btn')}</div></div></div>`,{n:1}); }
+function freeLimit(){ return app('free', `<div class="card pageh"><h2>Home</h2><span class="sp"></span><span class="chip free">Free</span></div>
+  ${stats([['Business systems','1','of 1 on Free'],['Repositories','3'],['Members','1','only you'],['Teams','—','needs an organization']])}<div class="card bsl">${bsRow('done')}</div>`,{n:1, overlay:`<div class="scrim"><div class="modal"><h3>This needs an organization</h3><p>Your free workspace is for you alone, with one business system.</p>
+  <div class="lockc">${ic('grid',18)}<span><b>More business systems</b><small>An organization holds as many as its plan allows.</small></span></div>
+  <div class="lockc">${ic('team',18)}<span><b>Members and teams</b><small>Invite people, group them in teams and give each team its business systems.</small></span></div>
+  <div class="ft">${go('free-sync','Not now')}${go('org-setup','Create organization','btn p')}</div></div></div>`}); }
+
+/* ---------- organization ---------- */
+function orgSetup(){ return `<div class="setup"><div class="sc"><div class="crumbs"><span class="on"></span><span></span></div><h2>Set up your organization</h2><p>It owns your business systems, teams and members. You can create more organizations later.</p>
+  <div class="logo"><span class="ph">${ic('img',20)}</span>${go('','Upload logo','btn sm p')}<span class="small muted">Optional</span></div>
+  <label class="field"><span>Organization name<i>*</i></span><div class="inp">Acme</div></label>
+  <label class="field"><span>Organization URL</span><div class="inp">acme<span class="suf">.syntroper.ai</span></div></label>
+  <label class="field"><span>Billing email</span><div class="inp">${ME}</div></label>
+  <div class="ft" style="display:flex;justify-content:flex-end;gap:8px">${go('@back','Back')}${go('@next','Continue','btn p')}</div></div></div>`; }
+function orgPlan(fromFree){ const pl=(n,d,p,on)=>`<div class="pl ${on?'on':''}"><span class="rd"></span><span><b>${n}</b><small>${d}</small></span><span class="pr">${p}</span></div>`;
+  return `<div class="co"><div class="l"><div style="display:flex;align-items:center;gap:10px">${MARK}<b>Acme</b></div><h2 style="margin:28px 0 0;font:600 22px/30px var(--font)">Pick Acme's plan</h2><p class="muted small" style="margin:4px 0 0">The plan belongs to this organization. Your free workspace stays free.</p>
+    <div class="plans">${pl('Founding Live Context','Up to 3 accounts · small team','$249/mo',false)}${pl('Business','2–5 accounts · named team','$89/mo',true)}${pl('Enterprise','Custom volume and SLA','Talk to us',false)}</div>
+    <div class="sum"><span>Business · billed monthly</span><span>$89.00</span></div><div class="sum"><span>Tax</span><span>$0.00</span></div><div class="sum t"><span>Due today</span><span>$89.00</span></div>
+    <p class="small muted" style="margin-top:12px">When the pricing link had a plan, it is picked here already. Otherwise nothing is picked.</p></div>
+    <div class="r"><label class="field"><span>Card information</span><div class="inp ph">1234 1234 1234 1234</div></label><div class="two"><label class="field"><span>Expiry</span><div class="inp ph">MM / YY</div></label><label class="field"><span>CVC</span><div class="inp ph">CVC</div></label></div>
+    <label class="field"><span>Cardholder name</span><div class="inp">John Miller</div></label><label class="field"><span>Country or region</span><div class="inp">New Zealand</div></label>
+    ${go(fromFree?'org-home':'@next','Pay and create Acme','btn p w')}<p class="small muted" style="text-align:center;margin:12px 0 0">Powered by Stripe</p></div></div>`; }
+function orgHome(){ return app('org', orgBody()); }
+function orgBody(){ return `<div class="card pageh"><h2>Home</h2><span class="sp"></span><span class="chip paid">Business</span></div>
+  ${stats([['Business systems','0'],['Teams','0'],['Members','1','you, Super admin'],['Repositories','0']])}
+  <div class="card empty"><div class="in">${GX}<h3>Create Acme's first business system</h3><p>Connect the repositories that make up one product. Add more business systems any time and switch between them from the rail.</p>
+  <div class="acts">${go('org-create',ic('plus')+'Create business system','btn p')}${go('org-invite',ic('users')+'Invite members')}</div></div></div>
+  <div class="side3"><div class="card mini"><div class="h">${ic('team')}Create a team</div><p>Teams get access to business systems. Invites go to a team.</p>${go('org-invite','Create team','btn sm')}</div>
+  <div class="card mini"><div class="h">${ic('users')}Invite members</div><p>Pick a team and a role for each person.</p>${go('org-invite','Invite','btn sm')}</div>
+  <div class="card mini"><div class="h">${ic('grid')}Your other places</div><p>Your free workspace and other organizations are on the rail.</p></div></div>`; }
+function orgInvite(){ return app('orgsys', `<div class="card pageh"><h2>Home</h2><span class="sp"></span><span class="chip paid">Business</span></div>
+  ${stats([['Business systems','1'],['Teams','1'],['Members','1','you, Super admin'],['Repositories','3']])}<div class="card bsl">${bsRow('sync')}</div>`,{n:1, overlay:`<div class="scrim"><div class="modal"><h3>Invite to Acme</h3><p>People see the business systems their team can access.</p>
+  <label class="field"><span>Emails</span><div class="inp">sara@partner-msp.com, ali@acme.com</div></label>
+  <div class="two"><label class="field"><span>Team</span><div class="inp">Payments ${ic('sel',14)}</div></label><label class="field"><span>Role</span><div class="inp">Contributor ${ic('sel',14)}</div></label></div>
+  <div class="boxl" style="padding:10px 12px;font-size:12.5px;color:var(--text-2)">Payments team can access <b style="color:#fff;font-weight:500">Commerce platform</b></div>
+  <div class="ft">${go('org-home','Cancel')}${go('@next','Send invites','btn p')}</div></div></div>`}); }
+function orgDone(){ return app('orgsys', `<div class="card pageh"><h2>Home</h2><span class="sp"></span><span class="chip paid">Business</span></div>
+  ${stats([['Business systems','1'],['Teams','1'],['Members','1','2 invited'],['Repositories','3']])}<div class="card bsl">${bsRow('done')}</div>
+  <div class="card empty"><div class="in"><h3 style="font-size:16px">Commerce platform is ready</h3><p>Open it to see the Galaxy. Invited people get an email and join the Payments team.</p><div class="acts">${go('@codona','Open Commerce platform','btn p')}${go('org-pop','See the switcher')}</div></div></div>`,{n:1}); }
+
+/* ---------- invited ---------- */
+function invMail(){ return `<div class="mail"><div class="mailc"><div class="hd"><div class="in"><span class="lg">N</span><h3>Sarah invited you to Notion</h3><p>Join the team that works on this business system.</p>
+  <div class="path"><b>Notion</b>›<b>Commerce platform</b>›<b>Payments team</b>·<span>Contributor</span></div>
+  ${go('@next','Accept invite','btn p w')}<p style="margin:12px 0 0;text-align:center;font-size:12px">This invite expires in 7 days</p></div></div><div class="ft">${MARK}<b>Syntroper</b></div></div></div>`; }
+function invLand(){ return app('inv', `<div class="card pageh"><h2>Home</h2><span class="sp"></span><span class="chip inv">Invited · Contributor</span></div>
+  ${stats([['Business systems','1','your team can access'],['Your team','Payments'],['Members','12'],['Your role','Contributor']])}
+  <div class="card bsl"><div class="bsr"><span class="lg">${ic('sys',18)}</span><span class="tx"><b>Commerce platform</b><small>3 repositories · synced 18 Oct · via Payments team</small></span>${go('@codona','Open','btn sm p')}</div></div>
+  <div class="card empty"><div class="in"><h3 style="font-size:16px">You joined Notion</h3><p>You see only the business systems the Payments team can access. Your free workspace and your own organizations are still on the rail.</p><div class="acts">${go('inv-pop','See the switcher')}</div></div></div>`,{n:1, overlay:`<div class="toast">${ic('check')}You joined Notion's Payments team</div>`}); }
+
+/* the switcher: the whole hierarchy for one email */
+function switcher(kind){
+  const r=(lg,bg,name,sub,on,c='')=>`<div class="row ${on?'on':''} ${c}"><span class="lg" style="background:${bg}">${lg}</span><span class="tx"><b>${name}</b><small>${sub}</small></span>${on?ic('check',14):''}</div>`;
+  return `<div class="pop"><p class="lbl">${ME}</p>
+    ${r('J','var(--surface-strong)',"John's workspace",'Free · 1 business system',kind==='free')}
+    <div class="dv"></div><p class="lbl">Your organizations</p>
+    ${r('A','#2f6bd8','Acme','Business · Super admin · 1 business system',kind==='org'||kind==='orgsys')}
+    ${r('L','#c0398a','Lumen Labs','Founding · Super admin · 4 business systems',false)}
+    <div class="dv"></div><p class="lbl">Invited</p>
+    ${r('N','#fff;color:#000;font-family:Georgia,serif','Notion','Payments team · Contributor',kind==='inv')}
+    <div class="row sub"><span class="tx"><small>Commerce platform</small></span></div>
+    ${r('S','#e5484d','Square','Platform team · Architect',false)}
+    <div class="dv"></div><div class="row">${ic('plus')}<span class="tx"><b>Create organization</b></span></div></div>`; }
+
+/* ---------- screens + paths ---------- */
+const S={
+  'signin':{t:'Sign in',p:'Social sign-in or email with a code.',d:'Existing Figma screen (Journey A · Sign Up). <code>?plan=</code> in the link is kept through sign-in.',h:signin},
+  'otp':{t:'Check your email',p:'6-digit code.',d:'Figma · OTP.',h:otp},
+  'signed-free':{t:"You're signed in as",p:'No invitations. Free workspace is the main action. Creating an organization is offered too, and asks for a plan.',d:'Figma · Existing Orgs. Change: <b>Create new organization</b> shows for everyone now, because the plan is per organization (see Decisions).',h:()=>signed('free')},
+  'signed-paid':{t:"You're signed in as",p:'Came from the pricing page with a plan in the link, so Create new organization is the main action.',d:'Show when the link had <code>?plan=business</code>. Questionnaires are hidden and skipped.',h:()=>signed('paid')},
+  'signed-inv':{t:"You're signed in as",p:'Invitations come first, then your own places.',d:'Figma Journey B · Existing Orgs, with invites added. Each invite shows organization › business system › team · role.',h:()=>signed('inv')},
+  'free-home':{t:'Free workspace · empty',p:'No business system yet. One clear action: create it. Teams and members are locked.',d:'Empty state replaces Figma "Dashboard - Empty" (that one is Arcus workloads). Rail: your workspace tile only.',h:freeHome},
+  'free-create':{t:'Create business system',p:'Name and repositories in one dialog.',d:'GitHub app install happens here the first time.',h:freeHome},
+  'free-sync':{t:'First sync',p:'The business system shows in the list while it syncs.',d:'Then Open lands in the Galaxy (Codona tab).',h:freeSync},
+  'free-limit':{t:'Needs an organization',p:'Shown on a 2nd business system, Invite or Create team in the free workspace.',d:'Replaces Figma "Upgrade your plan" for these 3 actions. Continue goes to organization setup.',h:freeLimit},
+  'org-setup':{t:'Set up your organization',p:'Name, URL, logo, billing email.',d:'Figma · Setup your organization. URL must be unique.',h:orgSetup},
+  'org-plan':{t:"Pick the organization's plan",p:'The plan from the pricing link is picked already.',d:'Checkout is per organization. Figma Checkout moves here (after setup, not before sign-in).',h:()=>orgPlan(false)},
+  'org-plan-free':{t:"Pick the organization's plan",p:'A free user creating an organization picks its plan here.',d:'Same screen; nothing is picked yet in the real flow.',h:()=>orgPlan(true)},
+  'org-home':{t:'Organization · empty',p:'Super admin of a new organization with no business systems.',d:'Rail: free workspace tile + the new organization (selected).',h:orgHome},
+  'org-create':{t:'Create business system',p:'Same dialog, now inside Acme.',d:'Business system belongs to Acme.',h:()=>orgHome()},
+  'org-invite':{t:'Invite to a team',p:'Emails, team, role. The team decides which business systems they see.',d:'Roles: Team admin, Architect, Contributor, Viewer. Invites to any email, for example an MSP.',h:orgInvite},
+  'org-done':{t:'Ready',p:'First business system synced, invites sent.',d:'Open goes to the Galaxy.',h:orgDone},
+  'org-pop':{t:'Switcher',p:'Everything this email can reach.',d:'Opened from the profile on the rail.',h:()=>app('orgsys','<div class="card pageh"><h2>Home</h2></div>'+stats([['Business systems','1'],['Teams','1'],['Members','1','2 invited'],['Repositories','3']])+'<div class="card bsl">'+bsRow('done')+'</div>',{n:1,pop:true})},
+  'inv-mail':{t:'Invite email',p:'The invite names the organization, business system, team and role.',d:'Figma Journey B · Join Organization, with the path added.',h:invMail},
+  'inv-land':{t:'Landed in the invite',p:'Straight into the business system the team can access.',d:'No organization setup, no plan: the inviting organization pays.',h:invLand},
+  'inv-pop':{t:'Switcher',p:'Own places and invited ones, side by side.',d:'Same switcher for every path.',h:()=>app('inv','<div class="card pageh"><h2>Home</h2></div>'+stats([['Business systems','1','your team can access'],['Your team','Payments'],['Members','12'],['Your role','Contributor']]),{n:1,pop:true})}
+};
+/* dialogs drawn over their page */
+S['free-create'].h=()=>app('free',freeBody(),{overlay:createBS('free-home')});
+S['org-create'].h=()=>app('org',orgBody(),{overlay:createBS('org-home').replace('One product, made of one or more repositories.','Belongs to Acme. Give teams access to it after.')});
+
+const PATHS={
+  free:{d:'No plan in the link. Lands in the free workspace, creates one business system, and meets the organization wall when trying to grow.',
+    s:['signin','otp','signed-free','free-home','free-create','free-sync','free-limit'], br:{'signed-free':'Create new organization → plan → organization'}},
+  paid:{d:'Came from pricing with a plan in the link. Creates an organization first, pays for it, then lands in the empty organization.',
+    s:['signin','otp','signed-paid','org-setup','org-plan','org-home','org-create','org-invite','org-done','org-pop'], br:{'signed-paid':'Continue to Free Workspace → free path'}},
+  inv:{d:'Invited by another organization, for example as an MSP. Accepts and lands straight in that business system.',
+    s:['inv-mail','signin','otp','signed-inv','inv-land','inv-pop'], br:{'signed-inv':'Own workspace and Create organization still offered'}}
+};
+let path='free', i=0;
+
+const $=s=>document.querySelector(s);
+function fit(){ const st=$('#stage'), sc=$('#screen'); const k=Math.min((st.clientWidth-40)/1280,(st.clientHeight-40)/800,1); sc.style.transform=`translate(-50%,-50%) scale(${k})`; }
+function paint(){
+  const P=PATHS[path], id=P.s[i], s=S[id];
+  document.querySelectorAll('.paths button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.path===path));
+  $('#pdesc').textContent=P.d;
+  $('#sl').innerHTML=P.s.map((k,j)=>`<li><button data-step="${j}" ${j===i?'aria-current="step"':''}>${S[k].t}</button>${P.br[k]?`<span class="br">or: ${P.br[k]}</span>`:''}</li>`).join('');
+  $('#screen').innerHTML=s.h();
+  $('#nt').textContent=s.t; $('#np').textContent=s.p; $('#nd').innerHTML=s.d;
+  $('#prev').disabled=i===0; $('#next').textContent=i===P.s.length-1?'Open the Galaxy':'Next';
+  fit(); }
+function goto(id){
+  if(id==='@next') return step(1); if(id==='@back') return step(-1);
+  if(id==='@codona') return openCodona();
+  if(id==='@pop'){ const P=PATHS[path]; const k=P.s.find(x=>/-pop$/.test(x)); if(k){ i=P.s.indexOf(k); paint(); } return; }
+  if(!id) return;
+  for(const p of [path,...Object.keys(PATHS)]){ const j=PATHS[p].s.indexOf(id); if(j>=0){ path=p; i=j; paint(); return; } }
+  /* a screen outside the paths (e.g. plan picked by a free user) */
+  if(S[id]){ $('#screen').innerHTML=S[id].h(); $('#nt').textContent=S[id].t; $('#np').textContent=S[id].p; $('#nd').innerHTML=S[id].d; fit(); } }
+function step(d){ const n=PATHS[path].s.length; if(i+d>=n) return openCodona(); i=Math.max(0,Math.min(n-1,i+d)); paint(); }
+/* the Galaxy lives in the Codona tab of the shell */
+function openCodona(){ try{ if(window.parent!==window){ window.parent.location.hash='#codona'; return; } }catch(e){} location.href='Codona_Prototype_final.html'; }
+
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-v]'); if(v){ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-selected',b===v)); document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v.dataset.v)); if(v.dataset.v==='try') fit(); return; }
+  const p=e.target.closest('[data-path]'); if(p){ path=p.dataset.path; i=0; paint(); return; }
+  const s=e.target.closest('[data-step]'); if(s){ i=+s.dataset.step; paint(); return; }
+  const m=e.target.closest('[data-map]'); if(m){ const [pp,k]=m.dataset.map.split(':'); path=pp; i=PATHS[pp].s.indexOf(k); document.querySelector('[data-v="try"]').click(); paint(); return; }
+  const g=e.target.closest('[data-go]'); if(g&&g.closest('#screen')){ e.preventDefault(); goto(g.dataset.go); }
+});
+$('#prev').onclick=()=>step(-1); $('#next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{ if(!$('#v-try').classList.contains('on')||/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); });
+addEventListener('resize',fit);
+
+/* ---------- journey map ---------- */
+const lane=(p,title,who,extra='')=>{ const P=PATHS[p]; return `<div class="lane"><div><h3>${title}</h3><div class="who">${who}</div></div><div class="flow">${P.s.map((k,j)=>`${j?'<span class="arr">→</span>':''}<button class="st ${j===P.s.length-1?'end':''}" data-map="${p}:${k}"><b>${S[k].t}</b><small>${S[k].p.split('.')[0]}</small></button>`).join('')}${extra}</div></div>`; };
+$('#lanes').innerHTML=
+  lane('free','Free','Signed up without a plan. Free workspace, 1 business system, only you.',
+    `<div class="fork"><small>Grows:</small><button class="st" data-map="free:free-limit"><b>Needs an organization</b><small>2nd system, invite or team</small></button><span class="arr">→</span><button class="st" data-map="paid:org-setup"><b>Set up organization</b><small>then its plan</small></button></div>`)+
+  lane('paid','Organization','Came from pricing with a plan, or chose Create new organization.',
+    `<div class="fork"><small>Hidden for now:</small><span class="st hid"><b>Questionnaires ×4</b><small>after the plan, before Home</small></span></div>`)+
+  lane('inv','Invited','Another organization invited this email to a team, for example as an MSP.');
+
+/* ---------- hierarchy tree ---------- */
+const tn=(l,lg,bg,name,sub)=>`<div class="tn l${l}">${lg?`<span class="lg" style="background:${bg}">${lg}</span>`:ic('sys',16)}<b>${name}</b><small>${sub||''}</small></div>`;
+$('#tree').innerHTML=`<div class="tn"><span class="av" style="width:26px;height:26px;font-size:10px">JM</span><b>${ME}</b><small>one login</small></div>
+  <p class="tg">Free workspace</p>${tn(1,'J','var(--surface-strong)',"John's workspace",'Free · only you')}${tn(2,'','','Commerce platform','1 of 1')}
+  <p class="tg">Organizations you own · each has its own plan</p>${tn(1,'A','#2f6bd8','Acme','Business · Super admin')}${tn(2,'','','Commerce platform','')}${tn(3,'T','#3e4352','Payments team','6 members')}${tn(2,'','','Search','')}
+  ${tn(1,'L','#c0398a','Lumen Labs','Founding · Super admin')}${tn(2,'','','4 business systems','')}
+  <p class="tg">Invited by other organizations</p>${tn(1,'N','#fff;color:#000;font-family:Georgia,serif','Notion','invited by Sarah')}${tn(2,'','','Commerce platform','via Payments team')}${tn(3,'T','#3e4352','Payments team','Contributor')}
+  ${tn(1,'S','#e5484d','Square','')}${tn(2,'','','Checkout','via Platform team')}${tn(3,'T','#3e4352','Platform team','Architect')}`;
+
+/* ---------- decisions and questions ---------- */
+const Q=[
+  ['Decided','paid','The plan belongs to each organization, not to the email','One email can own several organizations, so a plan on the user would let one payment cover all of them. Each organization picks its plan when it is created. <b>Change to Figma:</b> the note "Create new organization only for Pro users" becomes "Create new organization for everyone; it asks for the plan". Checkout moves from before sign-in to after organization setup. A plan in the pricing link is picked already.'],
+  ['Decided','free','The free workspace holds one business system','Matches the Free plan (1 snapshot, 1 user). No members, no teams. A 2nd business system, Invite or Create team opens "This needs an organization".'],
+  ['Decided','inv','Invited people never pay','The inviting organization pays for the seat. An invited MSP still has their own free workspace and can create their own organizations.'],
+  ['Suggestion','mute','Move a business system from the free workspace into an organization','When a free user creates their first organization, offer "Move Commerce platform into Acme" so they don’t have to sync again. Otherwise their only business system stays stuck in the free workspace.'],
+  ['Suggestion','mute','Invites go to a team, not to a business system','A person sees a business system because their team can access it. This keeps one way to give access. Org admins see everything.'],
+  ['Open','warn','What do organization plans limit?','Number of business systems, members, or repositories? The empty state shows "Business systems: 0" without a limit for now.'],
+  ['Open','warn','Pricing copy in Figma is from another product','Journey A · Pricing still says "For founders running their first outbound campaigns" and "AISDR". It needs Syntroper copy before it ships.'],
+  ['Open','warn','Questionnaires','Hidden for now. In Figma they come after the plan and before Home. When they come back, they should be skippable and only for organizations.']
+];
+$('#qs').innerHTML='<p class="lead">What this flow assumes, what changes from Figma, and what is still open.</p>'+Q.map(([k,c,t,b])=>`<div class="card q"><div class="h"><span class="chip ${c}">${k}</span><h3>${t}</h3></div><p>${b}</p></div>`).join('');
+
+paint();
+})();
+</script>
+</body></html>

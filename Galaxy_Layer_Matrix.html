@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galaxy Layer Matrix · latest design</title>
+<style>
+:root{
+  color-scheme:dark;
+  --canvas:#060b15; --panel:#131620; --surface:#1d212d; --surface-strong:#2f3341; --surface-strong-h:#3e4352;
+  --border:#1c202c; --border-strong:#2f3341;
+  --text:#ffffff; --text-2:#a3a7b5; --text-3:#778196;
+  --accent:#624ed5; --accent-hover:#8673f2; --accent-on:#d3bdff; --selected:rgba(98,78,213,.16);
+  --warn:#ffcc4d; --warn-sub:rgba(255,204,77,.16); --warn-text:#ffe299;
+  --ok:#34c759; --ok-sub:rgba(52,199,89,.16); --ok-text:#b3efbd;
+  --sug:#ff8a3d; --sug-sub:rgba(255,138,61,.14); --sug-text:#ffb27a;
+  --danger:#ea4d44; --danger-sub:rgba(234,77,68,.16); --danger-text:#ffafa3;
+  --k-ch:#7C9CFF; --k-uc:#A78BFA; --k-api:#34D399; --k-bc:#F472B6; --k-ip:#FB923C; --k-in:#9CA3AF;
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --S:.4;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0b0e16;color:var(--text);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased}
+
+/* ---------- matrix page ---------- */
+.page{padding:40px 40px 80px;width:max-content}
+.page>h1{font:600 28px/36px var(--font);margin:0 0 4px}
+.page>p{margin:0 0 28px;color:var(--text-2);font-size:15px;max-width:900px}
+.mx{display:grid;grid-template-columns:240px repeat(5,max-content);gap:16px;align-items:start}
+.ch{padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.ch b{display:inline-grid;place-items:center;min-width:26px;height:20px;padding:0 6px;border-radius:6px;background:var(--surface-strong);font:600 12px/1 var(--font);margin-right:8px}
+.ch span{font:600 16px/22px var(--font)}
+.ch p{margin:6px 0 0;color:var(--text-2);font-size:13px;line-height:19px}
+.rh{padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.rh .t{display:flex;align-items:center;gap:8px;font:600 16px/22px var(--font)}
+.rh .t i{width:10px;height:10px;border-radius:3px;background:var(--kc)}
+.rh p{margin:0;color:var(--text-2);font-size:13px;line-height:19px}
+.rh .si{margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--surface);font-size:13px}
+.rh .si small{display:block;font:600 10px/14px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.rh .si code{font:500 12px/18px var(--mono);word-break:break-all}
+.cell{width:calc(var(--W,1920px) * var(--S));height:calc(var(--H,1080px) * var(--S));border-radius:12px;overflow:hidden;border:1px solid var(--border);position:relative;background:var(--canvas)}
+.cell>.scr{transform:scale(var(--S));transform-origin:0 0}
+
+/* ---------- one app screen (1440 × 928) ---------- */
+.scr{position:absolute;left:0;top:0;width:var(--W,1920px);height:var(--H,1080px);overflow:hidden;background:var(--canvas);
+  background-image:radial-gradient(circle at 1px 1px,#2a2f3d 1px,transparent 1.2px);background-size:18px 18px}
+.rail{position:absolute;left:0;top:0;bottom:0;width:60px;background:var(--canvas);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:6px;z-index:30}
+.rail .ri{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--text-2)}
+.rail .ri.on{background:var(--surface);color:#fff}
+.rail .sp{flex:1}
+.rail .ai{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);box-shadow:0 0 0 2px #2a2160}
+.top{position:absolute;left:60px;right:0;top:0;height:44px;display:flex;align-items:center;gap:12px;padding:0 16px 0 8px;border-bottom:1px solid var(--border);background:var(--canvas);z-index:30}
+.top .ws{display:flex;align-items:center;gap:8px;font:600 13px var(--font)}
+.top .ws i{width:30px;height:30px;border-radius:8px;background:var(--surface);display:grid;place-items:center;color:var(--text-2)}
+.top .q{position:absolute;left:50%;transform:translateX(-50%);width:268px;height:32px;border-radius:16px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--text-3);font-size:14px}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top .hc{height:30px;padding:0 12px;border:1px solid var(--border-strong);border-radius:15px;display:flex;align-items:center;gap:6px;font:500 12px var(--font)}
+.top .av{width:30px;height:30px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
+.f{position:absolute;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:8px 8px 16px rgba(0,0,0,.5)}
+/* left navigator */
+.lp{position:absolute;left:72px;top:56px;bottom:12px;width:380px;display:flex;flex-direction:column;gap:10px;z-index:20}
+.lp>.f{position:relative}
+.sys{padding:14px 16px 12px}
+.sys .h{display:flex;align-items:center;gap:10px}
+.sys .h b{font:600 17px/24px var(--font);flex:1}
+.sys .h i{color:var(--text-2)}
+.sys .s{color:var(--text-2);font:500 12px/18px var(--font);margin-top:2px}
+.srch{margin-top:12px;height:34px;border-radius:9px;border:1px solid var(--border-strong);background:var(--canvas);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--text-3);font-size:14px}
+.srch kbd{margin-left:auto;width:18px;height:18px;border-radius:4px;background:var(--surface-strong);display:grid;place-items:center;font:500 11px var(--font);color:var(--text-2)}
+.tgt{padding:14px 16px;display:flex;align-items:center;gap:10px;font:600 14px var(--font)}
+.btn{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--canvas);display:inline-flex;align-items:center;font:600 12px var(--font);color:#fff;white-space:nowrap}
+.btn.p{background:var(--accent);border-color:var(--accent)}
+.lay{padding:14px 0 8px}
+.lay>small{display:block;padding:0 16px 6px;color:var(--text-2);font:500 12px/18px var(--font)}
+.lr{height:34px;display:flex;align-items:center;gap:10px;padding:0 16px;font:500 14px var(--font)}
+.lr.on{background:var(--selected);box-shadow:inset 3px 0 0 var(--accent-hover)}
+.lr .ic{width:16px;height:16px;color:var(--kc)}
+.cnt{min-width:22px;height:18px;padding:0 6px;border-radius:9px;background:var(--surface-strong);display:inline-grid;place-items:center;font:500 11px var(--font);color:var(--text)}
+.lr .cv{margin-left:auto;color:var(--text-2)}
+.mini{padding:14px 16px;display:flex;align-items:center;gap:12px}
+.mini .ic{width:18px;height:18px;color:var(--warn)}
+.mini b{display:block;font:600 14px/18px var(--font)}
+.mini span{color:var(--text-2);font-size:12px}
+.mini .btn{margin-left:auto}
+.nav{flex:1;min-height:0;overflow:hidden;padding-top:12px}
+.nav .bk{display:flex;align-items:center;gap:6px;padding:0 16px;color:var(--text-2);font:500 12px var(--font)}
+.nav .ti{display:flex;align-items:center;padding:8px 16px 10px;font:600 17px/24px var(--font)}
+.nav .ti i{margin-left:auto;color:var(--text-2)}
+.nav .srch{margin:0 16px 0;display:flex}
+.nav .row1{display:flex;gap:8px;align-items:center;padding:0 16px}
+.nav .row1 .srch{flex:1;margin:0}
+.nav .fl{width:34px;height:34px;border-radius:9px;border:1px solid var(--border-strong);display:grid;place-items:center;color:var(--text-2)}
+.tabs{display:flex;gap:18px;padding:10px 16px 0;border-bottom:1px solid var(--border);font:500 13px var(--font);color:var(--text-2)}
+.tabs span{padding-bottom:8px}
+.tabs span.on{color:#fff;box-shadow:inset 0 -2px 0 #fff}
+.grp{padding:10px 22px;font:600 13px var(--font);display:flex;align-items:center;gap:6px}
+.gh{height:36px;display:flex;align-items:center;gap:8px;padding:0 16px;font:600 13px var(--font);border-top:1px solid var(--border)}
+.gh .cnt{margin-left:auto;background:var(--surface)}
+.gh .cv{color:var(--text-2)}
+.it{height:34px;display:flex;align-items:center;gap:10px;padding:0 16px 0 22px;font:500 14px var(--font);white-space:nowrap;overflow:hidden}
+.it i.d{width:6px;height:6px;border-radius:50%;background:var(--kc,#a78bfa);flex:none}
+.it.on{background:var(--selected);box-shadow:inset 3px 0 0 var(--accent-hover);font-weight:600}
+.it code{font:500 12.5px var(--mono)}
+.it .m{font:600 10px var(--mono);padding:1px 5px;border-radius:4px;background:var(--ok-sub);color:var(--ok-text)}
+.it .m.g{background:rgba(124,156,255,.16);color:#c7d3ff}
+.it .r2{margin-left:auto;color:var(--text-3);font-size:12px}
+/* right sidebar */
+.rp{position:absolute;right:16px;top:56px;bottom:12px;width:400px;z-index:20;overflow:hidden;display:flex;flex-direction:column}
+.rp .bd{flex:1;min-height:0;overflow:hidden;padding:18px 20px}
+.rp .hd{display:flex;align-items:flex-start;gap:10px}
+.rp .hd h3{margin:0;font:600 19px/26px var(--font);flex:1;overflow-wrap:anywhere}
+.rp .hd h3 code{font:600 15px/24px var(--mono)}
+.rp .ds{color:var(--text-2);font-size:14px;line-height:21px;margin:8px 0 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:10px;font:500 11px/1 var(--font);white-space:nowrap}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.ok{background:var(--ok-sub);color:var(--ok-text)}
+.tag.sug{background:var(--sug-sub);color:var(--sug-text)}
+.tag.q{background:var(--warn-sub);color:var(--warn-text)}
+.tag.bad{background:var(--danger-sub);color:var(--danger-text)}
+.tag.live{background:rgba(124,156,255,.16);color:#c7d3ff}
+.tag.nd::before{display:none}
+.kv{display:grid;grid-template-columns:108px 1fr;row-gap:10px;column-gap:8px;font-size:14px;line-height:20px;margin:6px 0 14px}
+.kv dt{color:var(--text-2)} .kv dd{margin:0;overflow-wrap:anywhere}
+.kv dd code{font:500 12px/20px var(--mono)}
+.chat{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface);margin-bottom:14px}
+.chat .hs{width:36px;height:36px;border-radius:9px;background:var(--canvas);display:grid;place-items:center;font:600 16px var(--font)}
+.chat b{display:block;font:600 14px/18px var(--font)}
+.chat span{color:var(--text-2);font-size:12px}
+.chat .nm{margin-left:auto;padding:2px 8px;border-radius:10px;background:var(--accent-sub,rgba(98,78,213,.32));color:var(--accent-on);font:500 11px var(--font)}
+.sum{border:1px solid var(--accent);border-radius:12px;padding:14px 16px;background:linear-gradient(140deg,rgba(236,72,153,.12),rgba(98,78,213,.08) 60%,transparent);margin-bottom:16px;font-size:14px;line-height:22px}
+.sum small{display:block;color:#f472b6;font:600 14px/20px var(--font);margin-bottom:10px}
+.sum .btn{width:100%;justify-content:center;height:36px;font-size:14px;margin-bottom:10px}
+.cw{font:600 16px/22px var(--font);margin:4px 0 10px}
+.ctabs{display:flex;gap:16px;border-bottom:1px solid var(--border);font:500 14px var(--font);color:var(--text-2);white-space:nowrap;overflow:hidden}
+.ctabs span{padding-bottom:8px;display:flex;align-items:center;gap:6px}
+.ctabs span.on{color:#fff;box-shadow:inset 0 -2px 0 #fff}
+.ctabs .cnt{background:var(--surface-strong)}
+.cl{margin-top:10px}
+.cl .ci{display:flex;align-items:center;gap:10px;height:34px;padding:0 4px;font-size:14px;border-bottom:1px solid var(--border)}
+.cl .ci small{margin-left:auto;color:var(--text-3);font-size:12px;white-space:nowrap}
+.cl .ci code{font:500 12px var(--mono)}
+.acts{display:flex;gap:8px;padding:12px 20px 14px;border-top:1px solid var(--border)}
+.acts .btn{flex:1;justify-content:center;height:34px;font-size:13px}
+.rp .bk{display:flex;align-items:center;gap:6px;color:var(--text-2);font:500 12px var(--font)}
+.rp .lt{display:flex;align-items:center;gap:8px;margin:8px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--border);font:600 17px/24px var(--font)}
+.rp .lt em{font-style:normal;color:var(--text-3);font-weight:500}
+.rp .lt .cnt{margin-left:auto}
+.sec{color:var(--text-2);font:500 12px/18px var(--font);margin:4px 0 8px;display:flex;align-items:center;gap:8px}
+.sec .cnt{background:var(--surface)}
+.ol{display:flex;flex-direction:column;margin-bottom:14px}
+.ol div{display:flex;align-items:center;gap:10px;height:32px;font:500 14px var(--font);white-space:nowrap;overflow:hidden}
+.ol div code{font:500 12.5px var(--mono)}
+.ol div small{margin-left:auto;color:var(--text-3);font-size:12px;font-weight:400}
+.ol .ck{color:var(--ok)} .ol .op{color:var(--text-2)} .ol .qq{color:var(--warn)}
+.ol .bar{width:56px;height:4px;border-radius:2px;background:var(--surface-strong);overflow:hidden;flex:none}
+.ol .bar i{display:block;height:100%;background:var(--ok)} .ol .bar i.w{background:var(--warn)} .ol .bar i.b{background:var(--danger)}
+.lib{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.lib code{font:500 12px/18px var(--mono)} .lib small{color:var(--text-3);font-size:11px}
+.lib .v{font:500 11px/18px var(--mono);color:var(--text-2);text-align:right}
+.note{padding:10px 12px;border-radius:10px;background:var(--surface);color:var(--text-2);font-size:12px;line-height:18px;margin:8px 0}
+.note.q{background:var(--warn-sub);color:var(--warn-text)}
+.ep{padding:8px 0;border-bottom:1px solid var(--border)}
+.ep div{display:flex;align-items:center;gap:8px;font-size:13px}
+.ep code{font:500 12px var(--mono)} .ep small{color:var(--text-3);font-size:11px;display:block}
+.ep .lk{margin-left:auto;color:var(--accent-on);font:500 11px var(--font)}
+.mth{font:600 10px var(--mono);padding:1px 5px;border-radius:4px;background:var(--ok-sub);color:var(--ok-text)}
+.mth.g{background:rgba(124,156,255,.16);color:#c7d3ff}
+/* center */
+.crumb{position:absolute;left:464px;top:68px;height:34px;display:flex;align-items:center;gap:6px;padding:4px 8px;z-index:15;border-radius:10px;font:500 14px var(--font);color:var(--text-2);white-space:nowrap}
+.crumb b{color:#fff;background:var(--surface);padding:2px 6px;border-radius:6px;font-weight:600}
+.crumb svg{color:var(--text-3)}
+.cov{position:absolute;right:452px;top:112px;display:flex;gap:14px;align-items:center;height:34px;padding:0 12px;border-radius:10px;font:500 12.5px var(--font);color:var(--text-2);z-index:15}
+.cov span{display:flex;align-items:center;gap:6px} .cov svg{color:var(--warn)}
+.vt{position:absolute;left:476px;top:112px;display:flex;gap:2px;padding:4px;border-radius:10px;z-index:15;font:500 13px var(--font);color:var(--text-2)}
+.vt span{padding:4px 10px;border-radius:7px} .vt span.on{background:var(--surface-strong);color:#fff}
+.dock{position:absolute;left:calc(464px + (100% - 896px - 356px) / 2);bottom:12px;width:356px;height:52px;display:flex;align-items:center;gap:14px;padding:0 14px;z-index:25;border-radius:14px;font:500 13px var(--font);color:var(--text-2)}
+.dock .ls{display:flex;align-items:center;gap:10px;margin-left:6px;padding-left:12px;border-left:1px solid var(--border)}
+.dock .ls i{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--accent-hover);display:grid;place-items:center;color:#fff}
+.dock .ls b{display:block;color:#fff;font:600 13px/16px var(--font);white-space:nowrap} .dock .ls small{font-size:11px;color:var(--text-2);white-space:nowrap}
+.dock .ls .up{margin-left:14px}
+.hint{position:absolute;left:464px;width:calc(100% - 896px);bottom:74px;text-align:center;z-index:16;font:500 12px/18px var(--font);color:var(--text-3)}
+.hint kbd{display:inline-block;padding:0 6px;border-radius:4px;background:var(--surface-strong);color:var(--text-2);font:500 11px/16px var(--font)}
+/* diagram */
+.cvs{position:absolute;inset:0;z-index:5}
+.dw{position:absolute;left:0;top:0}
+.dw svg.e{position:absolute;left:0;top:0;overflow:visible}
+.e path{fill:none;stroke:#3e4352;stroke-width:1.5}
+.e path.d{stroke-dasharray:5 4} .e path.w{stroke:var(--warn);stroke-dasharray:5 4} .e path.h{stroke:var(--accent-hover);stroke-width:2}
+.el{position:absolute;padding:1px 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--canvas);font:500 10.5px/16px var(--mono);color:var(--text-2);white-space:nowrap}
+.el.h{border-color:var(--accent-hover);color:#e6e0ff} .el.w{border-color:rgba(255,204,77,.5);color:var(--warn-text)}
+.el.p{font-family:var(--font);font-size:11px}
+.bx{position:absolute;border:1.5px dashed var(--border-strong);border-radius:18px}
+.bx.s{border-style:solid;background:rgba(29,33,45,.35)}
+.bx.ex{border-color:#4a4f60}
+.bx>span{position:absolute;left:14px;top:10px;font:500 11px var(--mono);color:var(--text-3);white-space:nowrap}
+.dc{position:absolute;width:220px;background:var(--panel);border:1px solid var(--border-strong);border-radius:14px;padding:11px 13px}
+.dc.sel{border-color:var(--accent-hover);box-shadow:0 0 0 2px var(--accent-hover),0 10px 28px rgba(0,0,0,.4)}
+.dc.gt{background:transparent;border:1.5px dashed var(--warn)}
+.dc.ex{background:transparent;border:1.5px dashed #4a4f60}
+.dc.sm{width:180px}
+.dc .tp{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.dc .kd{font:500 11px/14px var(--font);color:var(--text-3);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.dc .kd svg{flex:none;color:var(--kc,#8fd6ff)}
+.dc .tl{font:600 13.5px/1.3 var(--font)}
+.dc .tl code{font:600 12.5px/1.35 var(--mono)}
+.dc.gt .tl{font:600 12px/1.4 var(--mono);color:var(--warn-text)}
+.dc .dd{color:var(--text-2);font-size:12px;line-height:1.45;margin-top:3px}
+.dc .mt{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--text-2);font-size:12px;line-height:16px}
+.dc .rp2{margin-top:3px;font:500 10.5px var(--mono);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .ft{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);color:var(--text-2);font-size:11px}
+.dc .ft .br{flex:1;height:4px;border-radius:2px;background:var(--surface-strong);overflow:hidden} .dc .ft .br i{display:block;height:100%;background:var(--ok)} .dc .ft .br i.w{background:var(--warn)}
+.dc .dr{margin-top:8px;color:var(--accent-on);font:600 12px var(--font)}
+.dc .ls2{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.dc .ls2 span{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 7px;border-radius:6px;background:var(--surface);font:500 11.5px var(--font);color:var(--text-2)}
+.dc .ls2 span.on{background:var(--accent);color:#fff}
+.dc .ls2 code{font:500 11px var(--mono)}
+.dc .stp{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--surface-strong);border:2px solid var(--canvas);display:grid;place-items:center;font:600 11px var(--font)}
+.dc .mk{position:absolute;right:-9px;top:-9px;width:20px;height:20px;border-radius:50%;background:var(--panel);border:1.5px solid var(--warn);display:grid;place-items:center;font:700 11px var(--font);color:var(--warn)}
+.chp{font:500 10.5px/1 var(--font);padding:3px 6px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.chp::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.chp.ok{background:var(--ok-sub);color:var(--ok-text)} .chp.sug{background:var(--sug-sub);color:var(--sug-text)} .chp.q{background:var(--warn-sub);color:var(--warn-text)} .chp.bad{background:var(--danger-sub);color:var(--danger-text)} .chp.live{background:rgba(124,156,255,.16);color:#c7d3ff}
+.av{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;font:600 7.5px var(--font);color:#fff;flex:none}
+.lg{position:absolute;display:flex;gap:16px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--border);font:500 11px var(--font);color:var(--text-2);white-space:nowrap}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* galaxy */
+.gx{position:absolute;left:calc(464px + (100% - 896px - 560px) / 2);top:150px;width:560px;height:754px}
+/* code */
+.ide{position:absolute;left:464px;top:112px;width:calc(100% - 908px);bottom:76px;display:flex;overflow:hidden;z-index:10}
+.ide .tr{width:280px;border-right:1px solid var(--border);padding:10px 0;font:400 13px/30px var(--font);color:var(--text-2);white-space:nowrap;overflow:hidden}
+.ide .tr .rh2{display:flex;align-items:center;gap:8px;padding:0 12px 8px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.ide .tr .rh2 i{width:26px;height:26px;border-radius:50%;background:var(--surface-strong);display:grid;place-items:center;font:600 9px var(--font);color:#fff;font-style:normal}
+.ide .tr .rh2 b{display:block;color:#fff;font:600 13px/16px var(--font);white-space:nowrap} .ide .tr .rh2 small{display:block;font:400 11px/14px var(--font);white-space:nowrap}
+.ide .tr .rh2 div{padding-left:0}
+.ide .tr div{padding-left:calc(12px + var(--d,0) * 14px);overflow:hidden;text-overflow:ellipsis}
+.ide .tr div.on{background:var(--surface-strong);color:#fff}
+.ide .tr div.ev::after{content:"•";color:var(--accent-hover);margin-left:6px}
+.ide .cd{flex:1;min-width:0;display:flex;flex-direction:column}
+.ide .tb{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--border);font:600 13px var(--font)}
+.ide .tb span{height:38px;display:flex;align-items:center;gap:6px;box-shadow:inset 0 -2px 0 var(--accent-hover)}
+.ide .bc{padding:8px 12px;font:400 12px var(--font);color:var(--text-3);white-space:nowrap;overflow:hidden;border-bottom:1px solid var(--border)}
+.ide .ln{display:flex;font:400 12px/21px var(--mono);white-space:pre;position:relative}
+.ide .ln .no{width:40px;text-align:right;padding-right:12px;color:var(--text-3);flex:none}
+.ide .ln.ev{background:rgba(98,78,213,.22)} .ide .ln.ev .no{color:#fff}
+.ide .ln .cs{position:absolute;left:0;top:0;width:3px;height:21px} .ide .ln.lc .cs{background:var(--ok)} .ide .ln.lu .cs{background:var(--danger)}
+.ide .evc{margin:6px 12px 8px 52px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--panel);font-size:12px;line-height:18px;color:var(--text-2);white-space:normal}
+.ide .evc b{display:flex;align-items:center;gap:8px;color:#fff;font:600 13px/18px var(--font);margin-bottom:4px}
+.ide .evc .tag{border-radius:6px}
+.ide .stat{margin-top:auto;height:34px;border-top:1px solid var(--border);display:flex;align-items:center;gap:4px;padding:0 8px;font:500 12px var(--font);color:var(--text-2)}
+.ide .stat span{padding:4px 10px;border-radius:7px} .ide .stat span.on{background:var(--surface-strong);color:#fff}
+.k{color:#c792ea} .s{color:#c3e88d} .fn{color:#82aaff} .c{color:#697098;font-style:italic} .n{color:#f78c6c}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Galaxy Layer Matrix</h1>
+  <p>Each row is one Galaxy layer of Medusa Commerce and each column is one level, from the whole system (L0) to the code that proves it (L4). Every cell is the screen you see with that row’s item selected at that level, in the current design. The Channel apps row is the version with the 27 Oct comments resolved.</p>
+  <div class="mx" id="mx"></div>
+</div>
+<script>
+/* ======================= icons ======================= */
+const IC={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>', chevd:'<path d="m6 9 6 6 6-6"/>', chevu:'<path d="m6 15 6-6 6 6"/>',
+ back:'<path d="M19 12H5m6-6-6 6 6 6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7"/>', circ:'<circle cx="12" cy="12" r="8"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
+ warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>', updown:'<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>',
+ zin:'<circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6m6 9-3.5-3.5"/>', zout:'<circle cx="11" cy="11" r="7"/><path d="M8 11h6m6 9-3.5-3.5"/>',
+ fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ box:'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+ db:'<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
+ screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ ctx:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="20" cy="12" r="1.6"/>',
+ api:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10v4M12 10v4M16 10v4"/>',
+ ip:'<path d="M3 12h6m6 0h6M9 8l-4 4 4 4M15 8l4 4-4 4"/>', link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ uc:'<ellipse cx="12" cy="12" rx="9" ry="6"/>', file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>', folder:'<path d="M3 6h6l2 2h10v11H3z"/>',
+ galaxy:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+ cont:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/><path d="M7 11v5h6"/>',
+ comp:'<rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/>',
+ code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>', target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>', team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 20a4 4 0 0 1 7 0"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', plus:'<path d="M12 5v14M5 12h14"/>', bld:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M15 13h2M15 17h2"/>'
+};
+const I=(n,s=16,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PEOPLE={'Hamza M.':'#2f7d4f','Ayesha N.':'#9a5b2f','Omar F.':'#8a5a10','Sana R.':'#7a3f8a','Ryan S.':'#3a4256','Oliver F.':'#8a4a10','Zara K.':'#1f6d8a','Rehan S.':'#5b3fa3','Amy N.':'#2f4f8a'};
+const av=n=>`<span class="av" style="background:${PEOPLE[n]||'#3a4256'}">${n.split(/[ .]/).filter(Boolean).map(s=>s[0]).join('').slice(0,2)}</span>`;
+const LAYERS=[['ch','Channel apps',2,'screen'],['uc','Use cases',44,'uc'],['api','APIs',40,'api'],['bc','Bounded contexts',8,'ctx'],['ip','Integration points',26,'ip'],['in','Integrations',14,'link']];
+const LEVELS=[['Galaxy','galaxy'],['Context','ctx'],['Containers','cont'],['Components','comp'],['Code','code']];
+const KC={ch:'var(--k-ch)',uc:'var(--k-uc)',api:'var(--k-api)',bc:'var(--k-bc)',ip:'var(--k-ip)',in:'var(--k-in)'};
+
+/* ======================= shell ======================= */
+function rail(){ return `<div class="rail">${['home','box','screen','globe','gear'].map((n,i)=>`<div class="ri ${i===0?'on':''}">${I(n,20)}</div>`).join('')}<div class="sp"></div><div class="ri">${I('user',20)}</div><div class="ri">${I('bld',20)}</div><div class="ai">${I('bolt',18)}</div><div class="ri">${I('help',20)}</div></div>`; }
+function topbar(){ return `<div class="top"><div class="ws"><i>${I('user',16)}</i>Hamza’s Workspace</div><div class="q">${I('search',16)}Search entire org</div><div class="r"><span class="hc">${I('help',14)}Help Center</span><span class="av" style="width:30px;height:30px;background:var(--surface)">${I('user',14)}</span></div></div>`; }
+function sysCard(){ return `<div class="f sys"><div class="h"><b>Commerce platform</b><i>${I('refresh',17)}</i><i>${I('updown',17)}</i></div><div class="s">3 repositories · Last scan 18 Oct</div><div class="srch">${I('search',16)}Search the Galaxy<kbd>/</kbd></div></div>`; }
+function leftL0(row){ return sysCard()+`<div class="f tgt">${I('target',18)}No target architecture set<span class="btn" style="margin-left:auto">Set target</span></div>
+  <div class="f lay"><small>Galaxy layers</small>${LAYERS.map(([k,n,c,ic])=>`<div class="lr ${k===row.k?'on':''}" style="--kc:${KC[k]}"><span class="ic">${I(ic,16)}</span>${n}<span class="cnt">${c}</span><span class="cv">${I('chev',16)}</span></div>`).join('')}</div>
+  <div class="f mini"><span class="ic">${I('chat',18)}</span><div><b>Use cases to review</b><span>40 to review · 5 for you</span></div><span class="btn">Review</span></div>
+  <div class="f mini"><span class="ic">${I('help',18)}</span><div><b>Open questions</b><span>14 to answer</span></div><span class="btn">View all</span></div>`; }
+function leftNav(row){ const L=LAYERS.find(l=>l[0]===row.k);
+  return sysCard()+`<div class="f nav" style="--kc:${KC[row.k]}"><div class="bk">${I('back',14)}Go back</div><div class="ti">${L[1]} (${L[2]})<i>${I('chevu',16)}</i></div>
+  <div class="row1"><div class="srch">${I('search',16)}Search ${L[1].toLowerCase()}</div><span class="fl">${I('filter',16)}</span></div>
+  <div class="tabs"><span class="on">All</span><span>Unassigned (3)</span></div>
+  ${row.nav.group?`<div class="grp">Group: ${row.nav.group} ${I('chevd',14)}</div>`:'<div style="height:8px"></div>'}
+  ${row.nav.items.map(x=>typeof x==='string'&&x.startsWith('#')?(()=>{const [n,c,open]=x.slice(1).split('|');return `<div class="gh">${n}<span class="cnt">${c}</span><span class="cv">${I(open?'chevd':'chev',14)}</span></div>`;})():`<div class="it ${x.on?'on':''}"><i class="d"></i>${x.m?`<span class="m ${x.m==='GET'?'g':''}">${x.m}</span>`:''}${x.code?`<code>${esc(x.t)}</code>`:esc(x.t)}${x.r?`<span class="r2">${esc(x.r)}</span>`:''}</div>`).join('')}</div>`; }
+function dock(lv){ const [n,ic]=LEVELS[lv]; return `<div class="f dock">${I('zout',18)}<span>100%</span>${I('zin',18)}${I('fit',18)}<div class="ls"><i>${I(ic,18)}</i><div><b>${n}</b><small>Level ${lv} · change</small></div><span class="up">${I('chevu',16)}</span></div></div>`; }
+function hint(lv){ const up=lv>0?` · <kbd>Shift</kbd> + <kbd>Double-click</kbd> to go up to L${lv-1}`:''; const dn=lv<4?`<kbd>Double-click</kbd> a box to open L${lv+1}`:'Deepest level'; return `<div class="hint">${dn}${up}</div>`; }
+function crumb(parts){ return `<div class="f crumb">${parts.map((p,i)=>i===parts.length-1?`<b>${p}</b>`:p+I('chev',14)).join('')}</div>`; }
+
+/* right sidebar, L0: item details */
+function rightL0(d){ return `<div class="f rp"><div class="bd"><div class="hd"><h3>${d.title}</h3>${I('x',20)}</div>
+  <div class="ds">${d.desc}</div>${d.chips?`<div class="chips">${d.chips.map(([c,t])=>`<span class="tag ${c}">${t}</span>`).join('')}</div>`:''}
+  <dl class="kv">${d.kv.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+  ${d.chat?`<div class="chat"><span class="hs">#</span><div><b>${d.chat}</b><span>4 people</span></div><span class="nm">2 new messages</span></div>`:''}
+  ${d.sum?`<div class="sum"><small>✦ Steps summary</small><span class="btn p">Open sequence steps</span>${d.sum}</div>`:''}
+  ${d.across?`<div class="cw">Connected across layers</div>${d.across.map(([n,c,l])=>`<div class="gh" style="padding:0 4px;border-top:1px solid var(--border)">${n}<span class="cnt">${c}</span><span class="cv">${I(l?'chevd':'chev',14)}</span></div>${l?`<div class="cl" style="margin:0 0 6px">${l.map(([t,s2])=>`<div class="ci" style="height:30px;padding-left:12px">${esc(t)}<small>${esc(s2)}</small></div>`).join('')}</div>`:''}`).join('')}`:`<div class="cw">Connected with ${d.conn.reduce((a,c)=>a+c[1],0)} layers</div>
+  <div class="ctabs">${d.conn.map(([n,c],i)=>`<span class="${i===0?'on':''}">${n}<span class="cnt">${c}</span></span>`).join('')}</div>
+  <div class="srch" style="margin-top:12px">${I('search',16)}Search ${d.conn[0][0].toLowerCase()}</div>
+  <div class="cl">${d.list.map(([t,s,code])=>`<div class="ci">${code?`<code>${esc(t)}</code>`:esc(t)}${s?`<small>${esc(s)}</small>`:''}</div>`).join('')}</div>`}
+  </div><div class="acts"><span class="btn p">Accept</span><span class="btn">Propose changes</span><span class="btn">Reject</span></div></div>`; }
+/* right sidebar, L1–L4: level panel */
+const ST={ok:`<span class="ck">${I('check',16,2.2)}</span>`,op:`<span class="op">${I('circ',16)}</span>`,q:`<span class="qq">${I('help',16)}</span>`,p:`<span class="op">${I('user',16)}</span>`};
+function rightLv(row,lv,secs){ return `<div class="f rp"><div class="bd"><div class="bk">${I('back',14)}${row.short}<span style="margin-left:auto">${I('x',18)}</span></div>
+  <div class="lt"><em>L${lv}</em>${row.title}${secs.count?`<span class="cnt">${secs.count}</span>`:''}</div>${secs.html}</div></div>`; }
+function onLevel(items,label='On this level'){ return `<div class="sec">${label}</div><div class="ol">${items.map(([s,t,small,code])=>`<div>${ST[s]||''}${code?`<code>${esc(t)}</code>`:esc(t)}${s==='q'?'<span class="tag q nd">Clarify</span>':''}${small?`<small>${small}</small>`:''}</div>`).join('')}</div>`; }
+
+/* ======================= diagrams ======================= */
+function card(n){ const k=n.kc?`style="--kc:${n.kc}"`:'';
+  return `<div class="dc ${n.c||''}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;${n.w?'width:'+n.w+'px;':''}${n.kc?'--kc:'+n.kc:''}">
+   ${n.step?`<span class="stp">${n.step}</span>`:''}${n.mk?`<span class="mk">?</span>`:''}
+   ${n.kind?`<div class="tp"><span class="kd">${I(n.ic||'box',13)}${esc(n.kind)}</span>${n.chip?`<span class="chp ${n.chip[0]}">${n.chip[1]}</span>`:''}${n.chip2?`<span class="chp ${n.chip2[0]}">${n.chip2[1]}</span>`:''}</div>`:''}
+   <div class="tl">${n.code?`<code>${esc(n.t)}</code>`:esc(n.t)}</div>${n.d?`<div class="dd">${n.d}</div>`:''}
+   ${n.o?`<div class="mt">${av(n.o)}${n.o}</div>`:''}${n.r?`<div class="rp2">${esc(n.r)}</div>`:''}
+   ${n.ls?`<div class="ls2">${n.ls.map(s=>typeof s==='string'?`<span>${s}</span>`:`<span class="on">${s[0]}</span>`).join('')}</div>`:''}
+   ${n.ft?`<div class="ft">${n.ft[0]}<span class="br"><i class="${n.ft[2]||''}" style="width:${n.ft[1]}%"></i></span>${n.ft[1]}%</div>`:''}
+   ${n.dr?`<div class="dr">${n.dr} ›</div>`:''}</div>`; }
+function diagram(D){
+  const boxes=(D.boxes||[]).map(b=>`<div class="bx ${b.c||''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"><span>${esc(b.l)}</span></div>`).join('');
+  const lg=D.legend?`<div class="lg" style="left:${D.legend.x}px;top:${D.legend.y}px">${D.legend.items}</div>`:'';
+  return `<div class="cvs"><div class="dw" data-edges='${JSON.stringify(D.e||[]).replace(/'/g,"&#39;")}'>${boxes}<svg class="e"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5a6072"/></marker><marker id="arH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#8673f2"/></marker><marker id="arW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#ffcc4d"/></marker></defs></svg>${D.n.map(card).join('')}${lg}</div></div>`; }
+function layoutDiagram(scr){ const dw=scr.querySelector('.dw'); if(!dw) return;
+  const E=JSON.parse(dw.dataset.edges); const R={}; dw.querySelectorAll('.dc').forEach(el=>R[el.dataset.id]={x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight});
+  let svg='', lab='';
+  E.forEach(([a,b,l,t,side])=>{ const A=R[a],B=R[b]; if(!A||!B) return; let x1,y1,x2,y2,d;
+    const horiz = side ? side==='h' : (B.x>=A.x+A.w-10 || A.x>=B.x+B.w-10);
+    if(horiz){ const r=B.x>=A.x+A.w-10; x1=r?A.x+A.w:A.x; y1=A.y+Math.min(A.h/2,60); x2=r?B.x:B.x+B.w; y2=B.y+Math.min(B.h/2,60); const c=Math.max(40,Math.abs(x2-x1)/2)*(r?1:-1); d=`M${x1} ${y1}C${x1+c} ${y1},${x2-c} ${y2},${x2} ${y2}`; }
+    else { const dn=B.y>=A.y; x1=A.x+A.w/2; y1=dn?A.y+A.h:A.y; x2=B.x+B.w/2; y2=dn?B.y:B.y+B.h; const c=Math.max(30,Math.abs(y2-y1)/2)*(dn?1:-1); d=`M${x1} ${y1}C${x1} ${y1+c},${x2} ${y2-c},${x2} ${y2}`; }
+    const cls=t||''; svg+=`<path class="${cls}" d="${d}" marker-end="url(#${cls==='h'?'arH':cls==='w'?'arW':'ar'})"/>`;
+    if(l) lab+=`<div class="el ${cls} ${/^[a-z]/.test(l)&&l.includes(' ')?'p':''}" style="left:${(x1+x2)/2}px;top:${(y1+y2)/2}px">${esc(l)}</div>`; });
+  dw.querySelector('svg.e').insertAdjacentHTML('beforeend',svg); dw.insertAdjacentHTML('beforeend',lab);
+  dw.querySelectorAll('.el').forEach(el=>{ el.style.left=(parseFloat(el.style.left)-el.offsetWidth/2)+'px'; el.style.top=(parseFloat(el.style.top)-el.offsetHeight/2)+'px'; });
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; dw.querySelectorAll('.dc,.bx,.lg,.el').forEach(el=>{ x0=Math.min(x0,el.offsetLeft); y0=Math.min(y0,el.offsetTop); x1=Math.max(x1,el.offsetLeft+el.offsetWidth); y1=Math.max(y1,el.offsetTop+el.offsetHeight); });
+  const top=118+(scr.querySelector('.vt,.cov')?48:0)+20, bw=x1-x0, bh=y1-y0;
+  const sv=dw.querySelector('svg.e'); sv.setAttribute('width',bw); sv.setAttribute('height',bh); sv.setAttribute('viewBox',`${x0} ${y0} ${bw} ${bh}`); sv.style.left=x0+'px'; sv.style.top=y0+'px';
+  dw.style.width=(x1)+'px'; dw.style.height=(y1)+'px';
+  const W=Math.max(scr.offsetWidth, Math.ceil(464+40+bw+40+432)), H=Math.max(scr.offsetHeight, Math.ceil(top+bh+40+76+30));
+  setSize(scr,W,H);
+  const fw=W-464-432, fh=H-top-76-30;
+  dw.style.left=Math.round(464+(fw-bw)/2-x0)+'px'; dw.style.top=Math.round(top+(fh-bh)/2-y0)+'px'; }
+function setSize(scr,W,H){ scr.style.setProperty('--W',W+'px'); scr.style.setProperty('--H',H+'px'); const c=scr.parentElement; if(c&&c.classList.contains('cell')){ c.style.setProperty('--W',W+'px'); c.style.setProperty('--H',H+'px'); } }
+
+/* galaxy (L0): rings, ticks and the selected item's connections lit up */
+function galaxy(g){ let rnd=g.seed||7; const R=()=>((rnd=(rnd*9301+49297)%233280)/233280);
+  const cx=260,cy=330,ro=250,rs=212,ri=190; let s='';
+  for(let i=0;i<64;i++){ const a=i/64*Math.PI*2, l=14+R()*26, r1=ro-l/2; s+=`<line x1="${cx+Math.cos(a)*(ro-6)}" y1="${cy+Math.sin(a)*(ro-6)}" x2="${cx+Math.cos(a)*(ro-6-l)}" y2="${cy+Math.sin(a)*(ro-6-l)}" stroke="#2f3341" stroke-width="7" stroke-linecap="round"/>`; }
+  const segs=['Cart · 6','Customers · 5','Fulfillment · 5','Inventory · 5','Products · 6','Payments · 6','Orders · 7','Pricing & Promotions · 4'];
+  segs.forEach((n,i)=>{ const a0=i/segs.length*Math.PI*2-Math.PI/2+.04, a1=(i+1)/segs.length*Math.PI*2-Math.PI/2-.04;
+    const p=(a,r)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r]; const [x0,y0]=p(a0,rs),[x1,y1]=p(a1,rs); const on=g.ctx&&g.ctx.includes(n.split(' ·')[0]);
+    s+=`<path id="sg${g.seed}${i}" d="M${x0} ${y0}A${rs} ${rs} 0 0 1 ${x1} ${y1}" stroke="${on?'#5b4bb8':'#2f3341'}" stroke-width="10" fill="none"/><text font-size="8" fill="${on?'#d3bdff':'#778196'}" font-family="Inter"><textPath href="#sg${g.seed}${i}" startOffset="50%" text-anchor="middle" dy="-8">${esc(n)}</textPath></text>`; });
+  s+=`<circle cx="${cx}" cy="${cy}" r="${ri}" fill="none" stroke="#2f3341" stroke-dasharray="3 5"/>`;
+  const pts=[]; for(let i=0;i<34;i++){ const a=R()*Math.PI*2, r=ri*(.35+R()*.62); pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); }
+  for(let i=0;i<22;i++){ const a=pts[Math.floor(R()*pts.length)], b=pts[Math.floor(R()*pts.length)]; s+=`<path d="M${a[0]} ${a[1]}Q${cx} ${cy} ${b[0]} ${b[1]}" stroke="#262a36" fill="none"/>`; }
+  const H=[g.x,g.y]; const lit=pts.slice(0,g.links);
+  lit.forEach(p=>{ s+=`<path d="M${H[0]} ${H[1]}Q${(H[0]+p[0])/2+(cy-p[1])*.15} ${(H[1]+p[1])/2} ${p[0]} ${p[1]}" stroke="#8673f2" stroke-width="1.3" fill="none" opacity=".9"/>`; });
+  pts.forEach((p,i)=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i<g.links?3.4:2.6}" fill="${i<g.links?'#d3bdff':'#06090f'}" stroke="${i<g.links?'#8673f2':'#a3a7b5'}" stroke-width="1"/>`; });
+  (g.pills||[]).forEach(([t,x,y,w])=>{ s+=`<rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="5" fill="#131620" stroke="#3e4352"/><text x="${x}" y="${y+3.5}" font-size="8.5" fill="#a3a7b5" text-anchor="middle" font-family="Inter">${esc(t)}</text>`; });
+  const W=g.w||(g.t.length*6.6+24); s+=`<rect x="${H[0]-W/2}" y="${H[1]-12}" width="${W}" height="24" rx="7" fill="#624ed5" stroke="#8673f2" stroke-width="1.5"/><text x="${H[0]}" y="${H[1]+4}" font-size="11" font-weight="600" fill="#fff" text-anchor="middle" font-family="${g.mono?'JetBrains Mono,monospace':'Inter'}">${esc(g.t)}</text>`;
+  ['1 Channel apps','2 Use cases','3 APIs','4 Bounded contexts','5 Integration points','6 Integrations'].forEach((t,i)=>{ s+=`<text x="${cx}" y="${cy-ri+18+i*20}" font-size="7.5" fill="#5f6678" text-anchor="middle" font-family="Inter">${t}</text>`; });
+  return `<svg class="gx" viewBox="0 0 520 700">${s}</svg>`; }
+
+/* code editor (L4) */
+function ide(c){ return `<div class="f ide"><div class="tr"><div class="rh2"><i>${c.repoI}</i><div><b>${c.repo}</b><small>${c.branch}</small></div></div>${c.tree.map(([d,t,f])=>`<div class="${f||''}" style="--d:${d}">${I(t.includes('.')?'file':'folder',14)} ${esc(t)}</div>`).join('')}</div>
+  <div class="cd"><div class="tb"><span>${I('file',14)}${esc(c.file)}</span></div><div class="bc">${esc(c.path)}</div>
+  <div style="flex:1;overflow:hidden;padding-top:6px">${c.lines.map(([no,src,cl])=>`<div class="ln ${(cl||'').replace('cov','lc').replace('unc','lu')}">${/cov|unc/.test(cl||'')?'<i class="cs"></i>':''}<span class="no">${no}</span><span>${src||' '}</span></div>${c.card&&no===c.card.after?`<div class="evc"><b><span class="tag ${c.card.tc||'ok'} nd">${c.card.chip}</span>${c.card.t}</b>${c.card.p}</div>`:''}`).join('')}</div>
+  <div class="stat"><span>Steps</span><span>Sequence</span><span>Schema</span><span class="on">Code</span></div></div></div>`; }
+
+/* ======================= render ======================= */
+function screen(row,lv){ const C=row.cells[lv]; let center='';
+  if(lv===0) center=galaxy(C.g);
+  else if(lv===4) center=ide(C.ide);
+  else center=diagram(C.d);
+  const crumbs = lv===0 ? [I('home',15),row.layerName,row.crumbItem] : ['Commerce platform',row.crumbItem,'Level '+lv];
+  const extra = (C.vt?`<div class="f vt">${C.vt.map((t,i)=>`<span class="${i===0?'on':''}">${t}</span>`).join('')}</div>`:'')+(C.cov?`<div class="f cov">${C.cov}</div>`:'');
+  return `<div class="scr" style="${row.h?'--H:'+row.h+'px':''}">${center}${rail()}${topbar()}<div class="lp">${lv===0?leftL0(row):leftNav(row)}</div>${crumb(crumbs)}${extra}${lv<4?hint(lv):''}${lv===0?rightL0(C.side):rightLv(row,lv,C.side)}${lv<4?dock(lv):''}</div>`; }
+function render(){ const mx=document.getElementById('mx'); let h='<div></div>';
+  LEVELS.forEach(([n],i)=>{ h+=`<div class="ch"><b>L${i}</b><span>${n}</span><p>${['The selected item in all six layers, with everything it connects to lit up.','Bounded contexts, channel apps and outside systems around the item, and why they talk to each other.','Apps, services, databases and queues the item runs on or touches.','Routes, workflows, modules and classes inside one container.','The files and lines that prove it.'][i]}</p></div>`; });
+  ROWS.forEach((r,ri)=>{ h+=`<div class="rh" style="--kc:${KC[r.k]}"><div class="t"><i></i>${ri+1} · ${r.layerName}</div><p>${r.about}</p><div class="si"><small>Selected item</small>${r.code?`<code>${esc(r.crumbItem)}</code>`:esc(r.crumbItem)}</div></div>`;
+    for(let lv=0;lv<5;lv++) h+=`<div class="cell" id="c${ri}${lv}">${screen(r,lv)}</div>`; });
+  mx.innerHTML=h; document.querySelectorAll('.scr').forEach(layoutDiagram);
+  ROWS.forEach((r,ri)=>{ const sc=[0,1,2,3,4].map(l=>document.querySelector('#c'+ri+l+' .scr')); const H=Math.max(...sc.map(x=>x.offsetHeight)); sc.forEach(x=>setSize(x,x.offsetWidth,H)); });
+  const cap=new URLSearchParams(location.search).get('cap');
+  if(cap&&cap.startsWith('row')){ const ri=+cap.slice(3); const sc=[0,1,2,3,4].map(l=>document.querySelector('#c'+ri+l+' .scr')); document.body.innerHTML=''; document.body.style.cssText='margin:0;background:#0b0e16;display:flex;flex-direction:column;gap:160px;width:max-content;align-items:flex-start'; sc.forEach((x,l)=>{ x.style.position='relative'; x.style.flex='none'; x.dataset.name=`${ri+1}.${l} · ${ROWS[ri].layerName} · L${l} ${LEVELS[l][0]}`; document.body.appendChild(x); }); document.title=ROWS[ri].layerName; return; }
+  if(cap){ const [ri,lv]=cap.split('-'); const sc=document.querySelector('#c'+ri+lv+' .scr'); document.body.innerHTML=''; document.body.appendChild(sc); document.body.style.background='var(--canvas)'; sc.style.position='relative'; document.title=ROWS[ri].layerName+' · L'+lv; } }
+
+/* ======================= data ======================= */
+const ROWS=[];
+const K={ch:'#7C9CFF',uc:'#A78BFA',api:'#34D399',bc:'#F472B6',ip:'#FB923C',in:'#9CA3AF',db:'#38bdf8',ct:'#8fd6ff'};
+const OK=['ok','Reviewed'], SUG=['sug','Suggested'], CLR=['q','Clarify'];
+const COV=`<span>${I('warn',15)}Partial coverage</span><span>${I('help',15)}2 open questions</span>`;
+const L2T=['Solution','Security','Network'];
+
+/* ---------- 1 · Channel apps · Storefront (27 Oct comments resolved) ---------- */
+ROWS.push({k:'ch',h:1480,layerName:'Channel apps',title:'Storefront',short:'Storefront',crumbItem:'Storefront',
+ about:'Apps people use to start work, like a storefront, an admin tool or a mobile app. Lifecycle: Planned, In development, Live, Deprecated, Retired.',
+ nav:{items:[{t:'Storefront',on:1,r:'Live'},{t:'Admin dashboard',r:'Live'}]},
+ cells:[
+  {g:{t:'Storefront',x:150,y:205,links:12,seed:11,ctx:['Cart','Products','Customers','Orders','Fulfillment','Payments','Pricing & Promotions'],pills:[['Complete Checkout',300,250,92],['POST /store/carts/:id/complete',330,420,150],['Set Shipping Method',190,470,98]]},
+   side:{title:'Storefront',desc:'Next.js app shoppers use to browse, check out and track orders.',chips:[['live','Live'],['ok','Reviewed']],
+    kv:[['Lifecycle','Live'],['Repository','<code>nextjs-starter-medusa</code>'],['Technology','Next.js 14, App Router'],['Owner',`${av('Ayesha N.')} Ayesha N.`],['Last changed','3 days ago']],
+    chat:'Storefront · channel',conn:[['Use cases',15],['APIs',12],['Bounded contexts',6],['Integration points',8],['Integrations',4]],
+    conn:[['Use cases',15],['APIs',12],['Bounded contexts',6],['Integration points',8],['Integrations',4]],list:[['Browse products'],['Search products'],['View product details'],['Create cart'],['Add item to cart'],['Update line item'],['Apply promotion code'],['Set shipping address'],['Choose shipping method'],['Complete checkout'],['Register account'],['Sign in'],['Manage addresses'],['View order'],['Request return']]}},
+  {d:{boxes:[{x:640,y:-40,w:300,h:930,l:'Commerce engine · medusajs/medusa'}],
+    n:[{id:'sh',x:0,y:280,w:170,kind:'Person',ic:'user',kc:K.ch,t:'Shopper',d:'Guest or signed in'},
+       {id:'sf',x:290,y:250,c:'sel',kind:'Channel app · Next.js',ic:'screen',kc:K.ch,t:'Storefront',chip:OK,d:'Shoppers use it to browse, buy and track orders.',o:'Ayesha N.',r:'nextjs-starter-medusa',ls:['15 use cases','12 API calls']},
+       {id:'pr',x:680,y:0,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Products',o:'Rehan S.'},
+       {id:'ca',x:680,y:140,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Cart',o:'Hamza M.'},
+       {id:'pa',x:680,y:280,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Payments',o:'Omar F.'},
+       {id:'fu',x:680,y:420,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Fulfillment',o:'Hamza M.'},
+       {id:'or',x:680,y:560,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Orders',o:'Omar F.'},
+       {id:'cu',x:680,y:700,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Customers',o:'Sana R.'}],
+    e:[['sh','sf','performs 15 use cases','h'],['sf','pr','browses the catalogue'],['sf','ca','builds the cart'],['sf','pa','pays for the order'],['sf','fu','gets shipping options'],['sf','or','tracks orders, returns'],['sf','cu','signs in, saves addresses']]},
+   side:{count:8,html:`<div class="sec">Use cases a Shopper can perform <span class="cnt">15</span></div><div class="ol">${[['Browse products','Products'],['Search products','Products'],['View product details','Products'],['Create cart','Cart'],['Add item to cart','Cart'],['Update line item','Cart'],['Apply promotion code','Pricing'],['Set shipping address','Cart'],['Choose shipping method','Fulfillment'],['Complete checkout','Cart'],['Register account','Customers'],['Sign in','Customers'],['Manage addresses','Customers'],['View order','Orders'],['Request return','Orders']].map(([a,b])=>`<div style="height:28px">${ST.ok}${a}<small>${b}</small></div>`).join('')}</div><div class="sec">API calls <span class="cnt">12</span></div>${[['GET','/store/products','lib/data/products.ts:24'],['GET','/store/products/:id','lib/data/products.ts:61'],['POST','/store/carts','lib/data/cart.ts:58'],['POST','/store/carts/:id/line-items','lib/data/cart.ts:148'],['POST','/store/carts/:id/line-items/:line_id','lib/data/cart.ts:205'],['POST','/store/carts/:id/promotions','lib/data/cart.ts:318'],['POST','/store/carts/:id/shipping-methods','lib/data/cart.ts:290'],['GET','/store/shipping-options','lib/data/fulfillment.ts:15'],['POST','/store/carts/:id/complete','lib/data/cart.ts:371'],['POST','/auth/customer/emailpass','lib/data/customer.ts:44'],['GET','/store/orders/:id','lib/data/orders.ts:18'],['POST','/store/returns','lib/data/returns.ts:30']].map(([m,p,f])=>`<div class="ep"><div><span class="mth ${m==='GET'?'g':''}">${m}</span><code>${p}</code></div><div><small>${f}</small><span class="lk">Code ↗ &nbsp;Schema ↗</span></div></div>`).join('')}`}},
+  {vt:L2T,d:{boxes:[{x:300,y:-40,w:600,h:520,l:'medusajs/medusa'}],
+    n:[{id:'br',x:-300,y:150,w:180,kind:'Person',ic:'user',kc:K.ch,t:'Shopper’s browser',d:'Loads pages and images'},
+       {id:'sf',x:0,y:130,c:'sel',kind:'Container · Next.js',ic:'box',kc:K.ct,t:'Storefront',chip:OK,d:'Server-rendered shop. Its own Next.js server.',o:'Ayesha N.',r:'nextjs-starter-medusa',ft:['7 routes used',100]},
+       {id:'ms',x:340,y:130,kind:'Container · Node.js',ic:'box',kc:K.ct,t:'Medusa server',chip:OK,d:'HTTP API. Runs the Store API.',o:'Hamza M.',r:'packages/medusa'},
+       {id:'pg',x:650,y:0,kind:'Database · Postgres',ic:'db',kc:K.db,t:'Postgres',chip:OK,d:'Carts, orders and stock.',o:'Ryan S.'},
+       {id:'rd',x:650,y:280,kind:'Event bus · Redis',ic:'db',kc:K.db,t:'Redis',chip:OK,d:'Locks and events.',o:'Ryan S.'}],
+    e:[['br','sf','HTTPS'],['sf','ms','Store API','h'],['ms','pg','SQL'],['ms','rd','events','d']]},
+   side:{count:5,html:onLevel([['ok','Storefront'],['ok','Medusa server'],['ok','Postgres'],['ok','Redis'],['p','Shopper’s browser']])+`<div class="sec">Connection</div><dl class="kv" style="grid-template-columns:96px 1fr"><dt>Protocol</dt><dd>Store API over HTTPS</dd><dt>Header</dt><dd><code>x-publishable-api-key</code></dd><dt>Routes</dt><dd>7 used · <code>/store/carts</code>, <code>/store/orders</code>, <code>/store/customers</code></dd></dl>`}},
+  {d:{boxes:[{x:0,y:0,w:640,h:470,l:'Storefront · our code',c:'s'},{x:20,y:40,w:290,h:190,l:'Checkout · app/(checkout)',c:'s'},{x:330,y:40,w:290,h:190,l:'Data access · lib/data',c:'s'}],
+    n:[{id:'pg',x:40,y:84,w:250,kind:'Page',ic:'file',kc:K.ct,t:'checkout/page.tsx',code:1,d:'Checkout steps'},
+       {id:'sa',x:350,y:84,w:250,c:'sel',kind:'Server actions',ic:'code',kc:K.ct,t:'cart.ts',code:1,d:'placeOrder() and 7 more'},
+       {id:'mw',x:40,y:290,w:250,kind:'Middleware',ic:'file',kc:K.ct,t:'middleware.ts',code:1,d:'Region from URL'},
+       {id:'sdk',x:350,y:290,w:250,kind:'SDK client',ic:'file',kc:K.ct,t:'lib/config.ts',code:1,d:'new Medusa({ baseUrl })'},
+       {id:'nx',x:740,y:20,w:220,c:'ex',kind:'External · npm',ic:'box',t:'next',code:1,chip:['bad','1 high'],d:'v14.2.3 · MIT'},
+       {id:'js',x:740,y:170,w:220,c:'ex',kind:'External · npm',ic:'box',t:'@medusajs/js-sdk',code:1,d:'v2.0.4 · MIT'},
+       {id:'ms',x:740,y:320,w:220,c:'ex',kind:'External · container',ic:'box',t:'Medusa server',d:'Outside this app'}],
+    e:[['pg','sa','uses'],['sa','sdk','uses','','v'],['sdk','js','imports'],['js','ms','cart.complete()','d'],['pg','nx','runs on','d']],
+    legend:{x:0,y:500,items:'<span><i style="background:var(--panel);border:1px solid #3e4352"></i>Our code</span><span><i style="border:1.5px dashed #4a4f60"></i>External</span><span>Box inside box = contains</span><span>Arrow = uses</span>'}},
+   side:{count:5,html:`<div class="note" style="margin-top:0">214 files summarised into 5 key components.</div><div class="sec">Key components <span class="cnt">5</span></div><div class="ol">${[['Checkout','app/[countryCode]/(checkout) · 9 files'],['Data access','lib/data · 14 files'],['UI modules','modules/* · 120 files'],['Routing','middleware.ts · 1 file'],['SDK client','lib/config.ts · 1 file']].map(([a,b])=>`<div>${ST.ok}${a}<small>${b}</small></div>`).join('')}</div>
+    <div class="sec">External libraries <span class="cnt">6</span></div>${[['@medusajs/js-sdk','2.0.4 → 2.1.0','No known vulnerabilities','MIT'],['next','14.2.3 → 14.2.15','<span style="color:var(--danger-text)">1 high vulnerability</span>','MIT'],['react','18.3.1','Up to date','MIT'],['@stripe/react-stripe-js','2.7.1 → 2.8.0','No known vulnerabilities','MIT'],['lodash','4.17.20 → 4.17.21','<span style="color:var(--danger-text)">1 high vulnerability</span>','MIT'],['@headlessui/react','1.7.19','Up to date','MIT']].map(([n,v,s,l])=>`<div class="lib"><code>${n}</code><span class="v">${v}</span><small>${s}</small><small style="text-align:right">${l}</small></div>`).join('')}<div class="note">Placeholder data. Versions, vulnerabilities and licences would come from a scanner such as Dependabot, Snyk or OSV.</div>`}},
+  {ide:{repoI:'NS',repo:'nextjs-starter-medusa',branch:'main · 9f8e7d6 · coverage from CI',file:'cart.ts',path:'src › lib › data › cart.ts',
+    tree:[[0,'src'],[1,'app'],[2,'(checkout)'],[3,'checkout/page.tsx','ev'],[1,'lib'],[2,'data'],[3,'cart.ts','on ev'],[3,'customer.ts','ev'],[3,'fulfillment.ts'],[3,'orders.ts'],[2,'config.ts','ev'],[1,'middleware.ts','ev'],[0,'package.json']],
+    lines:[[362,'<span class="k">export async function</span> <span class="fn">placeOrder</span>(cartId?: string) {','cov'],[363,'  <span class="k">const</span> id = cartId || (<span class="k">await</span> <span class="fn">getCartId</span>())','cov'],[364,'  <span class="k">if</span> (!id) {','cov'],[365,'    <span class="k">throw new</span> <span class="fn">Error</span>(<span class="s">"No existing cart found"</span>)','unc'],[366,'  }','cov'],[367,'  <span class="k">const</span> headers = { ...(<span class="k">await</span> <span class="fn">getAuthHeaders</span>()) }','cov'],[368,'  <span class="k">const</span> cartRes = <span class="k">await</span> sdk.store.cart','cov ev'],[369,'    .<span class="fn">complete</span>(id, {}, headers)','cov ev'],[370,'    .<span class="fn">then</span>(<span class="k">async</span> (cartRes) => {','cov'],[371,'      <span class="fn">revalidateTag</span>(<span class="k">await</span> <span class="fn">getCacheTag</span>(<span class="s">"cart"</span>))','cov'],[372,'      <span class="k">return</span> cartRes','cov'],[373,'    })','unc'],[374,'    .<span class="fn">catch</span>(medusaError)','unc'],[375,'  <span class="k">if</span> (cartRes?.type === <span class="s">"order"</span>) {','cov'],[376,'    <span class="k">const</span> countryCode = cartRes.order','cov'],[377,'      .shipping_address?.country_code','cov'],[378,'    <span class="fn">removeCartId</span>()','cov'],[379,'    <span class="fn">redirect</span>(<span class="s">`/${countryCode}/order/…/confirmed`</span>)','unc']],
+    card:{after:369,chip:'Exposed',t:'placeOrder() · server action',p:'Calls POST /store/carts/:id/complete. 58% covered. No test for a failed payment (lines 373 to 377).',tc:'q'}},
+   side:{count:9,html:`<div class="note" style="margin-top:0">Everything Storefront exposes: pages, server actions and route handlers, with test coverage.</div><div class="sec">Exposed interfaces <span class="cnt">9</span></div><div class="ol">${[['placeOrder()','58%','w'],['addToCart()','81%',''],['updateLineItem()','77%',''],['setShippingMethod()','64%','w'],['applyPromotions()','0%','b'],['login()','72%',''],['/[countryCode]/checkout','40%','w'],['/order/[id]/confirmed','0%','b'],['GET /api/healthcheck','100%','']].map(([a,b,c])=>`<div><code>${esc(a)}</code><small style="margin-right:8px">${b}</small><span class="bar"><i class="${c}" style="width:${parseInt(b)}%"></i></span></div>`).join('')}</div>
+    <dl class="kv"><dt>Line coverage</dt><dd>64%</dd><dt>Branch coverage</dt><dd>51%</dd><dt>No tests</dt><dd>2 of 9 interfaces</dd></dl>
+    <div class="sec">Syntroper findings <span class="cnt">3</span></div><div class="ol">${[['No test for a failed payment in placeOrder','cart.ts:373'],['Country code in the redirect isn’t validated','cart.ts:380'],['applyPromotions has no tests','cart.ts:318']].map(([a,b])=>`<div>${ST.q.replace('qq','qq')}${a}<small>${b}</small></div>`).join('')}</div>`}}
+ ]});
+
+/* ---------- 2 · Use cases · Complete Checkout ---------- */
+const UCNAV={group:'Bounded context',items:['#Cart|6|1',{t:'Complete Checkout',on:1},{t:'Create Cart'},{t:'Add Item to Cart'},{t:'Update Line Item'},{t:'Remove Line Item'},{t:'Apply Gift Card'},'#Orders|7','#Payments|6','#Pricing & Promotions|4','#Customers|5','#Fulfillment|5','#Inventory|5','#Products|6']};
+ROWS.push({k:'uc',layerName:'Use cases',title:'Complete Checkout',short:'Complete Checkout',crumbItem:'Complete Checkout',
+ about:'Things the business does, traced from the entry API through every context it touches.',nav:UCNAV,
+ cells:[
+  {g:{t:'Complete Checkout',x:255,y:300,links:14,seed:5,ctx:['Cart','Customers','Pricing & Promotions','Payments','Inventory','Orders'],pills:[['shipping-rates',150,420,74],['? PAYMENT_SERVICE_ADDR',360,450,118],['Storefront',140,230,62]]},
+   side:{title:'Complete Checkout',desc:'Turn a shopper’s cart into a paid order with reserved stock.',kv:[['Review','To review'],['Persona','Shopper'],['Source','Found by Syntroper · 91% sure'],['Assigned to','Hamza M. · to revise'],['History','6 updates · last 09:12 ›']],
+    chat:'Complete Checkout · thread',sum:'Turn a cart into a paid order. 6 steps, from “Open the cart” to “See the order confirmation”. Calls <code style="font:500 12px var(--mono);background:var(--canvas);padding:1px 6px;border-radius:5px">POST /store/carts/:id/complete</code> and reaches Reserve inventory and Authorize payment session.',
+    conn:[['Channel apps',1],['APIs',1],['Bounded contexts',6],['Integration points',6],['Integrations',4]],list:[['Storefront','Next.js · Live']]}},
+  {cov:COV,d:{boxes:[{x:330,y:-30,w:740,h:910,l:'Commerce engine · medusajs/medusa'}],
+    n:[{id:'sh',x:0,y:-20,w:180,kind:'Person',ic:'user',kc:K.ch,t:'Shopper',d:'Starts checkout in the store'},
+       {id:'sf',x:0,y:300,kind:'Channel app',ic:'screen',kc:K.ch,t:'Storefront',chip:OK,d:'Next.js storefront shoppers use.',o:'Ayesha N.',r:'nextjs-starter-medusa'},
+       {id:'sr',x:0,y:560,kind:'Other repository',ic:'box',kc:K.ct,t:'shipping-rates',chip:SUG,d:'Quotes shipping at checkout.',o:'Hamza M.',r:'acme/shipping-rates'},
+       {id:'ca',x:380,y:330,c:'sel',kind:'Bounded context · owner',ic:'ctx',kc:K.bc,t:'Cart',chip:OK,ls:['Create Cart','Add Item to Cart','Update Line Item',['Complete Checkout']],o:'Hamza M.',ft:['9 use cases',100],dr:'See how it’s built (Level 2)'},
+       {id:'c1',x:800,y:0,step:1,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Customers',chip:OK,o:'Sana R.'},
+       {id:'c2',x:800,y:170,step:2,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Pricing & Promotions',chip:SUG,o:'Amy N.'},
+       {id:'c3',x:800,y:340,step:3,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Payments',chip:OK,o:'Omar F.'},
+       {id:'c4',x:800,y:510,step:4,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Inventory',chip:OK,o:'Zara K.'},
+       {id:'c5',x:800,y:680,step:5,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Orders',chip:OK,o:'Omar F.'},
+       {id:'gh',x:1140,y:340,w:200,c:'gt',mk:1,kind:'Unknown destination',ic:'help',kc:'#ffcc4d',chip:CLR,t:'PAYMENT_SERVICE_ADDR',d:'Payment provider, not resolved.'}],
+    e:[['sh','sf','starts checkout','d','v'],['sf','ca','places the order','h'],['sr','ca','quotes shipping'],['ca','c1','resolves the customer'],['ca','c2','recalculates prices'],['ca','c3','authorizes payment'],['ca','c4','reserves stock'],['ca','c5','creates the order'],['c3','gh','charges the card','w']]},
+   side:{count:10,html:onLevel([['ok','Cart'],['ok','Customers'],['op','Pricing & Promotions'],['ok','Payments'],['ok','Inventory'],['ok','Orders'],['p','Shopper'],['ok','Storefront'],['op','shipping-rates'],['q','PAYMENT_SERVICE_ADDR','',1]])}},
+  {vt:L2T,cov:COV,d:{boxes:[{x:330,y:-40,w:800,h:880,l:'medusajs/medusa'}],
+    n:[{id:'sf',x:0,y:230,kind:'Next.js',ic:'box',kc:K.ct,t:'Storefront',chip:OK,d:'Server-rendered shop.',o:'Amy N.',r:'nextjs-starter-medusa'},
+       {id:'sr',x:0,y:470,c:'ex',kind:'Go',ic:'box',kc:K.ct,t:'shipping-rates',chip:SUG,d:'Rates service from the k8s manifest.',o:'Hamza M.',r:'acme/shipping-rates'},
+       {id:'ms',x:380,y:230,c:'sel',kind:'Node.js',ic:'box',kc:K.ct,t:'Medusa server',chip:OK,d:'HTTP API. Runs the checkout workflow.',o:'Hamza M.',r:'packages/medusa',ft:['44 use cases · 83% traced',83,'w'],dr:'See the components (Level 3)'},
+       {id:'pg',x:820,y:0,w:270,kind:'Postgres',ic:'db',kc:K.db,t:'Postgres',chip:OK,d:'Carts, orders, stock and payments.',o:'Ryan S.',r:'infra/docker-compose.yml',ls:['Cart, LineItem +2','Order, OrderChange +3','PaymentCollection, Payment…','InventoryItem, InventoryLevel…']},
+       {id:'rd',x:820,y:380,w:270,kind:'Redis',ic:'db',kc:K.db,t:'Redis',chip:OK,d:'Workflow events and locks.',o:'Ryan S.',r:'infra/docker-compose.yml',ls:['order.placed (event)','payment.captured (event)','cart:{id} lock']},
+       {id:'wk',x:840,y:660,kind:'Node.js',ic:'box',kc:K.ct,t:'Medusa worker',chip:SUG,d:'Runs subscribers for order.placed.',o:'Oliver F.',r:'packages/medusa'},
+       {id:'gh',x:380,y:900,c:'gt',mk:1,kind:'Unknown destination',ic:'help',kc:'#ffcc4d',chip:CLR,t:'PAYMENT_SERVICE_ADDR',d:'Payment provider address. Not resolved.'}],
+    e:[['sf','ms','Store API'],['sr','ms','/rates/quote'],['ms','pg','SQL'],['ms','rd','events'],['rd','wk','order.placed','d','v'],['ms','gh','payments','w','v']]},
+   side:{count:7,html:onLevel([['ok','Medusa server'],['ok','Postgres'],['ok','Redis'],['op','Medusa worker'],['ok','Storefront'],['op','shipping-rates'],['q','PAYMENT_SERVICE_ADDR','',1]])}},
+  {vt:['Components','If a step fails'],cov:COV,d:{boxes:[{x:-20,y:-40,w:1080,h:620,l:'Medusa server · packages/medusa'}],
+    n:[{id:'sf',x:-300,y:200,w:200,c:'ex',kind:'Container',ic:'box',kc:K.ct,t:'Storefront'},
+       {id:'rt',x:20,y:200,w:200,kind:'Route',ic:'api',kc:K.api,t:'POST /complete',code:1,d:'route.ts'},
+       {id:'wf',x:300,y:200,w:220,c:'sel',kind:'Workflow · core-flows',ic:'comp',kc:K.uc,t:'completeCartWorkflow',code:1,chip:OK,d:'Runs 5 steps in order.'},
+       {id:'m1',x:620,y:0,w:250,step:1,kind:'Customer module',ic:'comp',kc:K.ct,t:'findOrCreateCustomer',code:1,chip:OK},
+       {id:'m2',x:620,y:110,w:250,step:2,kind:'Pricing module',ic:'comp',kc:K.ct,t:'getVariantPriceSets',code:1,chip:SUG},
+       {id:'m3',x:620,y:220,w:250,step:3,kind:'Payment module',ic:'comp',kc:K.ct,t:'authorizePaymentSession',code:1,chip:OK},
+       {id:'m4',x:620,y:330,w:250,step:4,kind:'Inventory module',ic:'comp',kc:K.ct,t:'reserveInventoryStep',code:1,chip:OK},
+       {id:'m5',x:620,y:440,w:250,step:5,kind:'Order module',ic:'comp',kc:K.ct,t:'createOrdersStep',code:1,chip:OK}],
+    e:[['sf','rt','POST'],['rt','wf','run({ id })','h'],['wf','m1',''],['wf','m2',''],['wf','m3',''],['wf','m4',''],['wf','m5','']]},
+   side:{count:9,html:onLevel([['op','completeCartWorkflow','',1],['ok','POST /complete','',1],['ok','Customer module'],['op','Pricing module'],['ok','Payment module'],['ok','Inventory module'],['ok','Order module'],['ok','Storefront'],['q','PAYMENT_SERVICE_ADDR','',1]])}},
+  {ide:{repoI:'MD',repo:'medusajs/medusa',branch:'develop · a1b2c3d',file:'complete-cart.ts',path:'packages › core › core-flows › src › cart › workflows',
+    tree:[[0,'deploy/k8s'],[1,'medusa.yaml','ev'],[0,'packages'],[1,'core/core-flows/src'],[2,'cart'],[3,'steps'],[4,'find-or-create-cu….ts','ev'],[4,'reserve-inventory.ts','ev'],[3,'workflows'],[4,'complete-cart.ts','on ev'],[2,'order'],[3,'create-orders.ts','ev']],
+    lines:[[1,'<span class="k">export const</span> <span class="fn">completeCartWorkflow</span> = …'],[2,'  <span class="k">const</span> cart = <span class="fn">useRemoteQueryStep</span>(…)'],[3,'  <span class="k">const</span> customer = <span class="fn">findOrCreateCustomerStep</span>(…)'],[4,'  <span class="k">const</span> prices = <span class="fn">getVariantPriceSetsStep</span>(…)'],[5,'  <span class="k">const</span> payment = <span class="fn">authorizePaymentSessionStep</span>(…)','ev'],[6,'  <span class="fn">reserveInventoryStep</span>({ cart, … })','ev'],[7,'  <span class="k">const</span> order = <span class="fn">createOrdersStep</span>(…)'],[8,'  <span class="fn">emitEventStep</span>({ eventName: <span class="s">"order.placed"</span> })'],[9,'  <span class="k">return new</span> <span class="fn">WorkflowResponse</span>(order)'],[10,'})']],
+    card:{after:6,chip:'Workflow',t:'Step order · authorize, then reserve',p:'Payment is authorized on line 5 and stock reserved on line 6. If the reservation fails, the authorization has to be voided.'}},
+   side:{html:`<div class="sec">Steps by context</div><div class="ol">${[['Storefront','1 step, 1 file'],['Cart','5 steps, 3 files'],['Customers','3 steps, 1 file'],['Pricing & Promotions','4 steps, 4 files'],['Payments','7 steps, 3 files'],['Inventory','5 steps, 2 files'],['Orders','4 steps, 3 files']].map(([a,b],i)=>`<div style="${i===1?'background:var(--selected);box-shadow:inset 3px 0 0 var(--accent-hover);padding-left:8px':''}">${a}<small>${b} ›</small></div>`).join('')}</div>`}}
+ ]});
+/* ---------- 3 · APIs · POST /store/carts/:id/complete ---------- */
+ROWS.push({k:'api',layerName:'APIs',title:'<code>POST /store/carts/:id/complete</code>',short:'POST …/complete',crumbItem:'POST /store/carts/:id/complete',code:1,
+ about:'HTTP routes and their handlers, found in code.',
+ nav:{group:'Bounded context',items:['#Cart|9|1',{t:'/store/carts',m:'POST',code:1},{t:'/store/carts/:id',m:'GET',code:1},{t:'/store/carts/:id/line-items',m:'POST',code:1},{t:'/store/carts/:id/promotions',m:'POST',code:1},{t:'/store/carts/:id/shipping-methods',m:'POST',code:1},{t:'/store/carts/:id/complete',m:'POST',code:1,on:1},'#Orders|6','#Payments|5','#Customers|5','#Fulfillment|4','#Products|7','#Pricing & Promotions|4']},
+ cells:[
+  {g:{t:'POST …/complete',mono:1,x:230,y:260,links:9,seed:23,ctx:['Cart','Customers','Pricing & Promotions','Payments','Inventory','Orders'],pills:[['Storefront',120,200,62],['Complete Checkout',340,380,92]]},
+   side:{title:'<code>POST /store/carts/:id/complete</code>',desc:'Completes a cart. Returns the order, or the cart with an error when payment needs another step.',chips:[['ok','Reviewed'],['live nd','POST']],
+    kv:[['Handler','<code>store/carts/[id]/complete/route.ts</code>'],['Context','Cart'],['Auth','Publishable API key'],['Owner',`${av('Hamza M.')} Hamza M.`],['Last changed','5 days ago']],
+    conn:[['Channel apps',1],['Use cases',1],['Bounded contexts',6],['Integration points',5]],list:[['Storefront','placeOrder() · cart.ts:371']]}},
+  {d:{boxes:[{x:330,y:-30,w:700,h:900,l:'Commerce engine · medusajs/medusa'}],
+    n:[{id:'sf',x:0,y:310,kind:'Channel app',ic:'screen',kc:K.ch,t:'Storefront',chip:OK,d:'Calls it from placeOrder().',o:'Ayesha N.'},
+       {id:'ca',x:380,y:310,c:'sel',kind:'Bounded context · owns the route',ic:'ctx',kc:K.bc,t:'Cart',chip:OK,ls:[['POST …/complete']],o:'Hamza M.'},
+       {id:'c1',x:770,y:0,step:1,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Customers',o:'Sana R.'},
+       {id:'c2',x:770,y:165,step:2,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Pricing & Promotions',chip:SUG,o:'Amy N.'},
+       {id:'c3',x:770,y:330,step:3,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Payments',o:'Omar F.'},
+       {id:'c4',x:770,y:495,step:4,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Inventory',o:'Zara K.'},
+       {id:'c5',x:770,y:660,step:5,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Orders',o:'Omar F.'}],
+    e:[['sf','ca','places the order','h'],['ca','c1','resolves the customer'],['ca','c2','recalculates prices'],['ca','c3','authorizes payment'],['ca','c4','reserves stock'],['ca','c5','creates the order']]},
+   side:{count:6,html:`<div class="sec">Request and response</div><dl class="kv" style="grid-template-columns:96px 1fr"><dt>Path</dt><dd><code>id</code> · <code>cart_01JB9X4Q2M7T3V</code></dd><dt>Returns</dt><dd><code>{ type: "order", order }</code> or <code>{ type: "cart", cart, error }</code></dd></dl>`+onLevel([['ok','Cart','handles the request'],['ok','Customers','step 1'],['op','Pricing & Promotions','step 2'],['ok','Payments','step 3'],['ok','Inventory','step 4'],['ok','Orders','step 5'],['ok','Storefront','caller']],'Contexts it reaches')}},
+  {vt:L2T,d:{boxes:[{x:330,y:-40,w:720,h:820,l:'medusajs/medusa'}],
+    n:[{id:'sf',x:0,y:200,kind:'Container · Next.js',ic:'box',kc:K.ct,t:'Storefront',chip:OK,d:'Sends the call with the publishable key.',o:'Ayesha N.'},
+       {id:'ms',x:380,y:200,c:'sel',kind:'Container · Node.js',ic:'box',kc:K.ct,t:'Medusa server',chip:OK,d:'route.ts runs the workflow.',o:'Hamza M.',r:'packages/medusa'},
+       {id:'pg',x:780,y:0,w:250,kind:'Database · Postgres',ic:'db',kc:K.db,t:'Postgres',chip:OK,ls:['cart · R U','order · C','payment_session · U','reservation_item · C'],o:'Ryan S.'},
+       {id:'rd',x:780,y:330,w:250,kind:'Event bus · Redis',ic:'db',kc:K.db,t:'Redis',chip:OK,ls:['cart:{id}:lock · C D','order.placed · C'],o:'Ryan S.'},
+       {id:'wk',x:780,y:560,w:250,kind:'Container · Node.js',ic:'box',kc:K.ct,t:'Medusa worker',chip:SUG,d:'order.placed subscriber.',o:'Oliver F.'}],
+    e:[['sf','ms','POST …/complete','h'],['ms','pg','SQL'],['ms','rd','lock, emit'],['rd','wk','order.placed','d','v']]},
+   side:{count:6,html:onLevel([['ok','cart','Postgres · R U',1],['ok','order','Postgres · C',1],['ok','payment_session','Postgres · U',1],['ok','reservation_item','Postgres · C',1],['ok','cart:{id}:lock','Redis key · C D',1],['ok','order.placed','Event · C',1]],'Data it touches')}},
+  {vt:['Components','If a step fails'],d:{boxes:[{x:-20,y:-40,w:1100,h:460,l:'Medusa server · packages/medusa'}],
+    n:[{id:'sf',x:-290,y:120,w:190,c:'ex',kind:'Container',ic:'box',kc:K.ct,t:'Storefront',d:'x-publishable-api-key'},
+       {id:'mw',x:20,y:120,w:200,step:1,kind:'Middleware',ic:'file',kc:K.ct,t:'middlewares.ts',code:1,d:'Checks the publishable key'},
+       {id:'va',x:280,y:120,w:200,step:2,kind:'Validator',ic:'file',kc:K.ct,t:'validators.ts',code:1,d:'Validates the fields query'},
+       {id:'rt',x:540,y:120,w:200,step:3,c:'sel',kind:'Route',ic:'api',kc:K.api,t:'route.ts POST',code:1,chip:OK,d:'Runs completeCartWorkflow'},
+       {id:'wf',x:820,y:0,w:230,kind:'Workflow',ic:'comp',kc:K.uc,t:'completeCartWorkflow',code:1,d:'5 steps'},
+       {id:'rf',x:820,y:240,w:230,step:4,kind:'Helper',ic:'comp',kc:K.ct,t:'refetchOrder',code:1,d:'Loads the order to return'}],
+    e:[['sf','mw','POST'],['mw','va',''],['va','rt',''],['rt','wf','run()','h'],['rt','rf','result.id']]},
+   side:{count:4,html:onLevel([['ok','middlewares.ts','checks the key',1],['ok','validators.ts','fields query',1],['ok','route.ts POST','runs the workflow',1],['ok','refetchOrder','order to return',1]],'Request pipeline')}},
+  {ide:{repoI:'MD',repo:'medusajs/medusa',branch:'develop · a1b2c3d',file:'route.ts',path:'packages › medusa › src › api › store › carts › [id] › complete',
+    tree:[[0,'packages/medusa/src/api'],[1,'store'],[2,'carts'],[3,'[id]'],[4,'complete'],[5,'route.ts','on ev'],[3,'middlewares.ts','ev'],[3,'validators.ts','ev'],[1,'utils'],[2,'refetch-order.ts','ev']],
+    lines:[[7,'<span class="k">export const</span> <span class="fn">POST</span> = <span class="k">async</span> (req, res) => {'],[8,'  <span class="k">const</span> cart_id = req.params.id','ev'],[9,'  <span class="k">const</span> { errors, result } = <span class="k">await</span>'],[10,'    <span class="fn">completeCartWorkflow</span>(req.scope)'],[11,'      .<span class="fn">run</span>({ input: { id: cart_id } })','ev'],[12,''],[13,'  <span class="k">if</span> (errors?.[<span class="n">0</span>]) {'],[14,'    <span class="k">const</span> cart = <span class="k">await</span> <span class="fn">refetchCart</span>(cart_id, …)'],[15,'    <span class="k">return</span> res.<span class="fn">json</span>({ type: <span class="s">"cart"</span>, cart, error })'],[16,'  }'],[17,''],[18,'  <span class="k">const</span> order = <span class="k">await</span> <span class="fn">refetchOrder</span>(result.id, …)'],[19,'  res.<span class="fn">status</span>(<span class="n">200</span>).<span class="fn">json</span>({ type: <span class="s">"order"</span>, order })','ev'],[20,'}']],
+    card:{after:11,chip:'API',t:'Handler · POST /store/carts/:id/complete',p:'Lines 7 to 26. Runs the workflow and returns the order, or the cart with an error when payment needs another step.'}},
+   side:{count:3,html:onLevel([['ok','req.params.id','cart ID from the path',1],['ok','{ type: "order", order }','order was created',1],['ok','{ type: "cart", cart, error }','payment needs another step',1]],'Request and response')+`<dl class="kv"><dt>Export</dt><dd><code>POST</code></dd><dt>Lines</dt><dd>7 to 26</dd><dt>Repository</dt><dd><code>medusajs/medusa</code></dd></dl>`}}
+ ]});
+
+/* ---------- 4 · Bounded contexts · Payments ---------- */
+ROWS.push({k:'bc',layerName:'Bounded contexts',title:'Payments',short:'Payments',crumbItem:'Payments',
+ about:'Areas of the business with their own data, code and owner.',
+ nav:{items:[{t:'Cart',r:'6 use cases'},{t:'Customers',r:'5 use cases'},{t:'Pricing & Promotions',r:'4 use cases'},{t:'Payments',on:1,r:'6 use cases'},{t:'Inventory',r:'5 use cases'},{t:'Orders',r:'7 use cases'},{t:'Fulfillment',r:'5 use cases'},{t:'Products',r:'6 use cases'}]},
+ cells:[
+  {g:{t:'Payments',x:360,y:400,links:8,seed:41,ctx:['Payments','Cart','Orders'],pills:[['Admin dashboard',200,250,84],['? PAYMENT_SERVICE_ADDR',300,520,118]]},
+   side:{title:'Payments',desc:'Creates, authorizes, captures and refunds payment sessions.',chips:[['ok','Reviewed'],['q','1 unresolved']],
+    kv:[['Owner',`${av('Omar F.')} Omar F.`],['Code','<code>modules/payment</code>'],['Coverage','4 of 6 use cases reviewed'],['Last changed','2 days ago']],chat:'Payments · context',
+    conn:[['Use cases',6],['APIs',5],['Integrations',2],['Channel apps',2]],list:[['Authorize Payment','To review'],['Capture Payment','Reviewed'],['Refund Payment','Changes requested'],['Complete Checkout','To review'],['Create Payment Session','Reviewed'],['Cancel Payment','Reviewed']]}},
+  {d:{boxes:[{x:330,y:-30,w:420,h:700,l:'Commerce engine · medusajs/medusa'}],
+    n:[{id:'ad',x:0,y:40,kind:'Channel app · React',ic:'screen',kc:K.ch,t:'Admin dashboard',chip:OK,d:'Staff back office.'},
+       {id:'ca',x:380,y:20,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Cart',o:'Hamza M.'},
+       {id:'pa',x:380,y:250,c:'sel',kind:'Bounded context · owner',ic:'ctx',kc:K.bc,t:'Payments',chip:OK,ls:['Authorize Payment','Capture Payment','Refund Payment'],o:'Omar F.',ft:['4 of 6 reviewed',67,'w']},
+       {id:'or',x:380,y:520,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Orders',d:'Reads payment status',o:'Omar F.'},
+       {id:'gh',x:830,y:270,w:210,c:'gt',mk:1,kind:'Unknown destination',ic:'help',kc:'#ffcc4d',chip:CLR,t:'PAYMENT_SERVICE_ADDR',d:'Payment provider, not resolved.'}],
+    e:[['ad','pa','captures and refunds'],['ca','pa','authorizes at checkout','h','v'],['or','pa','checks payment status','','v'],['pa','gh','charges the card','w']]},
+   side:{count:4,html:onLevel([['ok','Cart','authorizes the session'],['ok','Admin dashboard','captures and refunds'],['ok','Orders','reads status'],['q','PAYMENT_SERVICE_ADDR','',1]])}},
+  {vt:L2T,d:{boxes:[{x:330,y:-40,w:700,h:560,l:'medusajs/medusa'}],
+    n:[{id:'ad',x:0,y:20,kind:'Container · React',ic:'box',kc:K.ct,t:'Admin dashboard',d:'Admin API'},
+       {id:'sf',x:0,y:260,kind:'Container · Next.js',ic:'box',kc:K.ct,t:'Storefront',d:'Store API'},
+       {id:'ms',x:380,y:130,c:'sel',kind:'Container · Node.js',ic:'box',kc:K.ct,t:'Medusa server',chip:OK,d:'Payment module runs in process.',o:'Hamza M.',r:'packages/medusa'},
+       {id:'pg',x:760,y:60,w:250,kind:'Database · Postgres',ic:'db',kc:K.db,t:'Postgres',chip:OK,ls:['payment_collection','payment_session','payment','refund'],o:'Ryan S.'},
+       {id:'gh',x:380,y:620,c:'gt',mk:1,kind:'Unknown destination',ic:'help',kc:'#ffcc4d',chip:CLR,t:'PAYMENT_SERVICE_ADDR',d:'HTTPS to the payment provider.'}],
+    e:[['ad','ms','Admin API'],['sf','ms','Store API'],['ms','pg','SQL'],['ms','gh','HTTPS','w','v']]},
+   side:{count:5,html:onLevel([['ok','payment_collection','Postgres table',1],['ok','payment_session','Postgres table',1],['ok','payment','Postgres table',1],['ok','refund','Postgres table',1]],'Data it owns')+onLevel([['ok','Medusa server','Payment module, in process']],'Runs in')}},
+  {vt:['Components','If a step fails'],d:{boxes:[{x:-20,y:-40,w:900,h:560,l:'Payment module · modules/payment'}],
+    n:[{id:'ps',x:20,y:0,w:220,kind:'Route',ic:'api',kc:K.api,t:'payment-sessions',code:1,chip:['live','POST'],d:'Creates a session'},
+       {id:'rf',x:20,y:180,w:220,kind:'Route · deprecated',ic:'api',kc:K.api,t:'refund',code:1,chip:['bad','v2.4'],d:'Deprecated in v2.4'},
+       {id:'au',x:20,y:360,w:220,kind:'Workflow step',ic:'comp',kc:K.uc,t:'authorizePaymentSession',code:1},
+       {id:'sv',x:310,y:180,w:220,c:'sel',kind:'Module service',ic:'comp',kc:K.ct,t:'PaymentModuleService',code:1,chip:OK},
+       {id:'pv',x:650,y:180,w:210,kind:'Provider class',ic:'comp',kc:K.ct,t:'AcmePaymentProvider',code:1,d:'Reads PAYMENT_SERVICE_ADDR'},
+       {id:'gh',x:960,y:180,w:200,c:'gt',mk:1,kind:'Unknown destination',ic:'help',kc:'#ffcc4d',t:'PAYMENT_SERVICE_ADDR',d:'baseUrl'}],
+    e:[['ps','sv',''],['rf','sv','','d'],['au','sv',''],['sv','pv','authorizePayment()','h'],['pv','gh','baseUrl','w']]},
+   side:{count:5,html:onLevel([['ok','PaymentModuleService','module service',1],['q','AcmePaymentProvider','',1],['ok','authorizePaymentSession','workflow step',1],['ok','payment-sessions route','creates a session'],['op','refund route','deprecated in v2.4']],'Components')}},
+  {ide:{repoI:'MD',repo:'medusajs/medusa',branch:'develop · a1b2c3d',file:'payment-provider.ts',path:'modules › payment › src › providers',
+    tree:[[0,'modules/payment/src'],[1,'services'],[2,'payment-module.ts','ev'],[1,'providers'],[2,'payment-provider.ts','on ev'],[1,'models'],[2,'payment-session.ts'],[2,'refund.ts']],
+    lines:[[1,'<span class="k">import</span> { AbstractPaymentProvider } <span class="k">from</span> <span class="s">"@medusajs/framework"</span>'],[2,''],[3,'<span class="k">type</span> Options = { apiKey: string }'],[4,''],[5,'<span class="k">export class</span> <span class="fn">AcmePaymentProvider</span>'],[6,'  <span class="k">extends</span> AbstractPaymentProvider&lt;Options&gt; {'],[7,'  <span class="k">static</span> identifier = <span class="s">"acme"</span>'],[8,''],[9,'  <span class="k">private</span> baseUrl = process.env.PAYMENT_SERVICE_ADDR','ev'],[10,''],[11,'  <span class="k">async</span> <span class="fn">authorizePayment</span>(input) {'],[12,'    <span class="k">const</span> r = <span class="k">await</span> <span class="fn">fetch</span>(<span class="s">`${this.baseUrl}/authorizations`</span>, …)'],[13,'    <span class="k">return</span> { status: r.status, data: <span class="k">await</span> r.<span class="fn">json</span>() }'],[14,'  }']],
+    card:{after:9,chip:'Unresolved',tc:'q',t:'PAYMENT_SERVICE_ADDR has no value anywhere',p:'None of the 3 repositories or their deploy files set it, so Syntroper can’t tell which provider this calls.'}},
+   side:{html:`<dl class="kv" style="margin-top:0"><dt>Class</dt><dd><code>AcmePaymentProvider</code></dd><dt>Line</dt><dd>9</dd><dt>Owner</dt><dd>${av('Omar F.')} Omar F.</dd></dl><div class="note q">PAYMENT_SERVICE_ADDR has no value anywhere. None of the 3 repositories or their deploy files set it.</div><div style="display:flex;gap:8px;margin-top:10px"><span class="btn p">Map destination</span><span class="btn">Ask Omar F.</span></div>`}}
+ ]});
+
+/* ---------- 5 · Integration points · Reserve inventory ---------- */
+ROWS.push({k:'ip',layerName:'Integration points',title:'Reserve inventory',short:'Reserve inventory',crumbItem:'Reserve inventory',
+ about:'One place in code where one context calls another.',
+ nav:{group:'Consumer',items:['#Cart|8|1',{t:'Resolve customer'},{t:'Calculate prices'},{t:'Authorize payment session'},{t:'Reserve inventory',on:1},{t:'Create order'},{t:'Shipping rate quote'},'#Orders|5','#Payments|4','#Fulfillment|4','#Customers|3','#Products|2']},
+ cells:[
+  {g:{t:'Reserve inventory',x:300,y:470,links:6,seed:57,ctx:['Cart','Inventory'],pills:[['Complete Checkout',200,300,92],['Cart',150,420,40]]},
+   side:{title:'Reserve inventory',desc:'Cart asks Inventory to hold stock for each line item during checkout.',chips:[['q','Open question'],['live nd','Workflow step']],
+    kv:[['Consumer','Cart'],['Provider','Inventory'],['Source','<code>core-flows/cart/steps/reserve-inventory.ts</code>'],['Owner',`${av('Zara K.')} Zara K.`],['Last changed','1 day ago']],
+    conn:[['Use cases',1],['Bounded contexts',2],['Integrations',1]],list:[['Complete Checkout','step 4']]}},
+  {d:{boxes:[{x:-40,y:-40,w:1020,h:520,l:'Commerce engine · medusajs/medusa'}],
+    n:[{id:'ca',x:0,y:120,kind:'Bounded context · consumer',ic:'ctx',kc:K.bc,t:'Cart',chip:OK,o:'Hamza M.'},
+       {id:'ip',x:360,y:140,w:180,c:'sel',kind:'Integration point',ic:'ip',kc:K.ip,t:'Reserve inventory',chip:['q','?']},
+       {id:'in',x:720,y:120,kind:'Bounded context · provider',ic:'ctx',kc:K.bc,t:'Inventory',chip:OK,o:'Zara K.'},
+       {id:'pa',x:0,y:330,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Payments',o:'Omar F.'},
+       {id:'or',x:720,y:330,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Orders',o:'Omar F.'}],
+    e:[['ca','ip','holds stock','h'],['ip','in','for each line item','h'],['ca','pa','authorizes payment','','v'],['in','or','then creates the order','d','v']]},
+   side:{count:2,html:onLevel([['ok','Cart','consumer · Hamza M.'],['ok','Inventory','provider · Zara K.']],'Between')+`<div class="sec">How it is called</div><dl class="kv" style="grid-template-columns:96px 1fr"><dt>Kind</dt><dd>In-process module call</dd><dt>Network</dt><dd>No network hop</dd><dt>Order</dt><dd>Step 4 of 5 in <code>completeCartWorkflow</code></dd></dl>`}},
+  {vt:L2T,d:{boxes:[{x:-40,y:-40,w:600,h:520,l:'Medusa server · Node.js'}],
+    n:[{id:'cm',x:0,y:40,kind:'Module',ic:'comp',kc:K.ct,t:'Cart module',code:0,r:'@medusajs/cart'},
+       {id:'im',x:300,y:40,c:'sel',kind:'Module',ic:'comp',kc:K.ct,t:'Inventory module',chip:OK,r:'@medusajs/inventory'},
+       {id:'pg',x:640,y:0,w:250,kind:'Database · Postgres',ic:'db',kc:K.db,t:'Postgres',chip:OK,ls:['reservation_item · C','inventory_level · R'],o:'Ryan S.'},
+       {id:'rd',x:640,y:300,w:250,kind:'Event bus · Redis',ic:'db',kc:K.db,t:'Redis',chip:OK,ls:['cart lock'],o:'Ryan S.'}],
+    e:[['cm','im','reserve inventory','h'],['im','pg','SQL'],['cm','rd','lock']]},
+   side:{count:2,html:onLevel([['ok','Medusa server','Cart and Inventory modules']],'Runs in')+onLevel([['ok','reservation_item','Postgres · C',1],['ok','inventory_level','Postgres · R',1]],'Data it touches')}},
+  {vt:['Components','If a step fails'],d:{boxes:[{x:-20,y:-40,w:980,h:520,l:'Medusa server · packages/medusa'}],
+    n:[{id:'wf',x:20,y:150,w:210,kind:'Workflow',ic:'comp',kc:K.uc,t:'completeCartWorkflow',code:1},
+       {id:'s3',x:290,y:0,w:230,kind:'Step · runs before',ic:'comp',kc:K.ct,t:'authorizePaymentSession',code:1},
+       {id:'s4',x:290,y:150,w:230,c:'sel',mk:1,kind:'Step · this step',ic:'comp',kc:K.ip,t:'reserveInventoryStep',code:1,chip:['q','Open question']},
+       {id:'s5',x:290,y:300,w:230,kind:'Step · runs after',ic:'comp',kc:K.ct,t:'createOrdersStep',code:1},
+       {id:'sv',x:700,y:150,w:220,kind:'Module service',ic:'comp',kc:K.ct,t:'InventoryModuleService',code:1},
+       {id:'cp',x:700,y:330,w:220,c:'ex',kind:'Compensation · on failure',ic:'comp',kc:K.ct,t:'deleteReservationItems',code:1,d:'Undoes the reservations'}],
+    e:[['wf','s4','step 4'],['s3','s4','','','v'],['s4','s5','','','v'],['s4','sv','createReservationItems','h'],['s4','cp','on failure','d']]},
+   side:{count:4,html:onLevel([['ok','authorizePaymentSession','runs before',1],['q','reserveInventoryStep','',1],['ok','createOrdersStep','runs after',1],['ok','deleteReservationItems','on failure',1]],'Step in the workflow')}},
+  {ide:{repoI:'MD',repo:'medusajs/medusa',branch:'develop · a1b2c3d',file:'reserve-inventory.ts',path:'packages › core › core-flows › src › cart › steps',
+    tree:[[0,'core-flows/src'],[1,'cart'],[2,'steps'],[3,'authorize-payment….ts'],[3,'reserve-inventory.ts','on ev'],[3,'create-orders.ts'],[2,'workflows'],[3,'complete-cart.ts','ev']],
+    lines:[[12,'<span class="k">export const</span> <span class="fn">reserveInventoryStep</span> = <span class="fn">createStep</span>('],[13,'  <span class="s">"reserve-inventory-step"</span>,','ev'],[14,'  <span class="k">async</span> (data, { container }) => {'],[15,'    <span class="k">const</span> inventory = container.<span class="fn">resolve</span>(Modules.INVENTORY)'],[16,'    <span class="k">const</span> items = data.items.<span class="fn">map</span>(toReservation)'],[17,'    <span class="k">const</span> res = <span class="k">await</span> inventory','ev'],[18,'      .<span class="fn">createReservationItems</span>(items)','ev'],[19,'    <span class="k">return new</span> <span class="fn">StepResponse</span>(res, res.<span class="fn">map</span>(r => r.id))'],[20,'  },'],[21,'  <span class="k">async</span> (ids, { container }) => {'],[22,'    <span class="c">// compensation: runs if a later step fails</span>'],[23,'    <span class="k">await</span> container.<span class="fn">resolve</span>(Modules.INVENTORY)'],[24,'      .<span class="fn">deleteReservationItems</span>(ids)'],[25,'  })']],
+    card:{after:18,chip:'Answer found',t:'Stock is reserved after payment is authorized',p:'completeCartWorkflow runs this step on line 88, after authorizePaymentSession on line 81.'}},
+   side:{html:`<dl class="kv" style="margin-top:0"><dt>Step id</dt><dd><code>reserve-inventory-step</code></dd><dt>Lines</dt><dd>12 to 38</dd><dt>Owner</dt><dd>${av('Zara K.')} Zara K.</dd></dl><div class="note q">Answer found in code. Stock is reserved after payment is authorized (line 88 after line 81).</div><div style="display:flex;gap:8px;margin-top:10px"><span class="btn p">Confirm answer</span><span class="btn">Ask Zara K.</span></div>`}}
+ ]});
+
+/* ---------- 6 · Integrations · Fulfillment → shipping-rates ---------- */
+ROWS.push({k:'in',layerName:'Integrations',title:'Fulfillment → shipping-rates',short:'Fulfillment → shipping-rates',crumbItem:'Fulfillment → shipping-rates',
+ about:'Every call between two contexts or systems, rolled up into one connection.',
+ nav:{items:[{t:'Cart → Customers'},{t:'Cart → Pricing & Promotions'},{t:'Cart → Payments'},{t:'Cart → Inventory'},{t:'Cart → Orders'},{t:'Fulfillment → shipping-rates',on:1},{t:'Payments → payment provider'},{t:'Orders → Notification provider'},{t:'Products → File storage'}]},
+ cells:[
+  {g:{t:'Fulfillment → shipping-rates',x:200,y:420,links:5,seed:73,ctx:['Fulfillment','Cart'],w:170,pills:[['shipping-rates',120,520,74],['Set Shipping Method',300,300,98]]},
+   side:{title:'Fulfillment → shipping-rates',desc:'Medusa calls the Go rates service for live shipping quotes.',chips:[['ok','Reviewed'],['live nd','Cross-repository']],
+    kv:[['From','Fulfillment · <code>medusajs/medusa</code>'],['To','shipping-rates · <code>acme/shipping-rates</code>'],['Transport','HTTP <code>POST /rates/quote</code>'],['Owner',`${av('Hamza M.')} Hamza M.`],['Last changed','6 days ago']],
+    conn:[['Use cases',2],['APIs',1],['Integration points',1]],list:[['Set Shipping Method','Fulfillment'],['Complete Checkout','Cart']]}},
+  {d:{boxes:[{x:330,y:-30,w:330,h:520,l:'medusajs/medusa'}],
+    n:[{id:'sf',x:0,y:40,kind:'Channel app',ic:'screen',kc:K.ch,t:'Storefront',d:'Asks for options at checkout'},
+       {id:'ca',x:380,y:20,kind:'Bounded context',ic:'ctx',kc:K.bc,t:'Cart',o:'Hamza M.'},
+       {id:'fu',x:380,y:250,c:'sel',kind:'Bounded context · consumer',ic:'ctx',kc:K.bc,t:'Fulfillment',chip:OK,o:'Hamza M.'},
+       {id:'sr',x:760,y:250,kind:'Other repository · Go',ic:'box',kc:K.ct,t:'shipping-rates',chip:OK,r:'acme/shipping-rates'}],
+    e:[['sf','ca','sets the shipping method'],['ca','fu','gets shipping options','','v'],['fu','sr','quotes the rate','h']]},
+   side:{count:2,html:onLevel([['ok','Fulfillment','consumer · Hamza M.'],['ok','shipping-rates','provider · Go']],'Ends')+onLevel([['ok','Set Shipping Method','Storefront asks at checkout']],'Started by')}},
+  {vt:L2T,d:{boxes:[{x:-40,y:-40,w:620,h:540,l:'medusajs/medusa'},{x:640,y:-40,w:320,h:300,l:'acme/shipping-rates'}],
+    n:[{id:'ms',x:0,y:20,kind:'Container · Node.js',ic:'box',kc:K.ct,t:'Medusa server',chip:OK,d:'Fulfillment module'},
+       {id:'pg',x:300,y:280,w:240,kind:'Database · Postgres',ic:'db',kc:K.db,t:'Postgres',ls:['shipping options']},
+       {id:'sr',x:690,y:20,c:'sel',kind:'Container · Go',ic:'box',kc:K.ct,t:'shipping-rates',chip:OK,d:'Deployment, 2 replicas, port 8080',r:'k8s/deployment.yaml'},
+       {id:'cr',x:690,y:360,c:'ex',kind:'External · suggested',ic:'globe',kc:K.ct,t:'Carrier API',chip:SUG,d:'Not in any repository'}],
+    e:[['ms','sr','POST /rates/quote','h'],['ms','pg','SQL','','v'],['sr','cr','quotes','d','v']]},
+   side:{count:2,html:onLevel([['ok','Medusa server','Node.js · Fulfillment module'],['ok','shipping-rates','Go 1.22 · 2 replicas'],['op','Carrier API','suggested']])+`<div class="sec">Wiring</div><dl class="kv" style="grid-template-columns:96px 1fr"><dt>RATES_URL</dt><dd><code>http://shipping-rates:8080</code></dd><dt>Found in</dt><dd><code>k8s/deployment.yaml</code></dd></dl>`}},
+  {vt:['Components','If a step fails'],d:{boxes:[{x:-20,y:-40,w:560,h:420,l:'Medusa server'},{x:600,y:-40,w:320,h:420,l:'shipping-rates'}],
+    n:[{id:'fm',x:20,y:0,w:220,kind:'Module service',ic:'comp',kc:K.ct,t:'FulfillmentModuleService',code:1},
+       {id:'ap',x:290,y:160,w:220,c:'sel',kind:'Provider class',ic:'comp',kc:K.ct,t:'AcmeRatesProvider',code:1,chip:OK,r:'modules/acme-rates/service.ts'},
+       {id:'hq',x:640,y:20,w:240,kind:'HTTP handler',ic:'api',kc:K.api,t:'Handler.Quote',code:1,r:'internal/http/quote.go'},
+       {id:'rs',x:640,y:210,w:240,kind:'Service',ic:'comp',kc:K.ct,t:'rates.Service',code:1,r:'internal/rates/service.go'}],
+    e:[['fm','ap','calculatePrice()'],['ap','hq','POST','h'],['hq','rs','Quote()','','v']]},
+   side:{count:4,html:onLevel([['ok','AcmeRatesProvider','modules/acme-rates',1],['ok','FulfillmentModuleService','calls calculatePrice()',1]],'Medusa side')+onLevel([['ok','Handler.Quote','internal/http/quote.go',1],['ok','rates.Service','internal/rates/service.go',1]],'shipping-rates side')}},
+  {ide:{repoI:'AC',repo:'acme/shipping-rates',branch:'main · 4c5d6e7 · 2 commits behind',file:'quote.go',path:'internal › http › quote.go',
+    tree:[[0,'cmd/server'],[1,'main.go'],[0,'internal'],[1,'http'],[2,'quote.go','on ev'],[1,'rates'],[2,'service.go','ev'],[0,'k8s'],[1,'deployment.yaml','ev']],
+    lines:[[1,'<span class="k">package</span> http'],[2,''],[3,'<span class="k">type</span> QuoteRequest <span class="k">struct</span> {'],[4,'  Origin      string <span class="s">`json:"origin"`</span>','ev'],[5,'  Destination string <span class="s">`json:"destination"`</span>','ev'],[6,'  WeightGrams int    <span class="s">`json:"weight_grams"`</span>','ev'],[7,'}'],[8,''],[9,'<span class="k">func</span> (h *Handler) <span class="fn">Quote</span>(w http.ResponseWriter, r *http.Request) {'],[10,'  <span class="k">var</span> req QuoteRequest'],[11,'  json.<span class="fn">NewDecoder</span>(r.Body).<span class="fn">Decode</span>(&amp;req)'],[12,'  q := h.rates.<span class="fn">Quote</span>(req.Origin, req.Destination, req.WeightGrams)'],[13,'  json.<span class="fn">NewEncoder</span>(w).<span class="fn">Encode</span>(q) <span class="c">// { amount, currency }</span>','ev'],[14,'}']],
+    card:{after:6,chip:'Contract',t:'POST /rates/quote',p:'Request: origin, destination, weight_grams. Response: amount, currency.'}},
+   side:{count:5,html:onLevel([['ok','origin','string · request',1],['ok','destination','string · request',1],['ok','weight_grams','integer · request',1],['ok','amount','integer · response',1],['ok','currency','string · response',1]],'Contract')+`<div class="note q">shipping-rates is 2 commits behind. Check the contract again after the next scan.</div>`}}
+ ]});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<style id="fb144">
+/* FB144 · 13 Dec 2026 (Hamza): the path bar at the bottom (A) is part of Codona; B (path menu) stays as a tab. Built from the route you took. A = a full-width path bar at the very bottom (IntelliJ-style status bar),
+   B = a path menu to the right of the business system card. Both: the left column no longer clips its cards' shadows,
+   and the rail and the canvas share #060B15. The search field no longer holds the pinned path. */
+:root{--pb-bg:#060B15;--pb-line:#1c202c}
+body:not(.light) #rail,body:not(.light) .nvp-rail{background:var(--pb-bg)!important}
+body:not(.light) #vCodona,body:not(.light) #cStage,body:not(.light) .view{background-color:var(--pb-bg)!important}
+body:not(.light) .nvp-t .bdg,body:not(.light) .nvp-t .st,body:not(.light) .fnr.me .me-ctx,body:not(.light) .fnr.pk-bell .n{box-shadow:0 0 0 2px var(--pb-bg)!important}
+/* no clipping: the shadows of the business system card and the menu card spread out of their column */
+#cPanel{overflow:visible!important}
+/* the path lives in the new bar, not in the search field or on the canvas */
+#cCrumb{display:none!important}
+#cqPins,#cqX{display:none!important}
+
+/* ---------- shared: the full-path dropdown ---------- */
+.pb-menu{position:fixed;z-index:9300;width:320px;max-height:min(70vh,520px);overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55);font:400 13px/18px var(--font);color:var(--text-2);scrollbar-width:thin}
+.pb-menu[hidden]{display:none}
+.pb-menu .pb-mh{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 10px;font:600 12px/16px var(--font);color:var(--text-3)}
+.pb-menu .pb-mh b{color:var(--text);font-weight:600}
+.pb-steps{position:relative;display:grid;gap:2px}
+.pb-row{position:relative;display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:10px;text-align:left;color:var(--text)}
+button.pb-row:hover,button.pb-row:focus-visible{background:var(--surface);outline:none}
+.pb-row .pb-n{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-strong);color:var(--text-2);font:600 11px/1 var(--font)}
+.pb-row:not(:last-child) .pb-n::after{content:"";position:absolute;left:50%;top:24px;width:1px;height:22px;background:var(--border-strong);transform:translateX(-.5px)}
+.pb-row .pb-t{min-width:0;display:flex;flex-direction:column}
+.pb-row .pb-t b{font:500 13px/18px var(--font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-row .pb-t small{font:400 11.5px/16px var(--font);color:var(--text-3)}
+.pb-row .pb-tag{font:600 10.5px/18px var(--font);padding:0 7px;border-radius:999px;background:var(--surface);color:var(--text-2);white-space:nowrap}
+.pb-row.here{background:rgba(98,78,213,.16);cursor:default}
+.pb-row.here .pb-n{background:var(--accent);color:#fff}
+.pb-row.here .pb-tag{background:rgba(98,78,213,.32);color:#e4ddff}
+.pb-row.first .pb-tag{background:rgba(168,218,255,.14);color:#a8daff}
+.pb-next{margin:6px 4px 2px;padding:8px 10px;border-top:1px solid var(--border);font:400 12px/17px var(--font);color:var(--text-3)}
+.pb-next b{color:var(--text-2);font-weight:500}
+.pb-sib{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:9px;text-align:left;font:500 13px/18px var(--font);color:var(--text)}
+.pb-sib:hover,.pb-sib:focus-visible{background:var(--surface);outline:none}
+.pb-sib.on{background:rgba(98,78,213,.16)}
+.pb-sib .ck{margin-left:auto;color:var(--accent-on)}
+.pb-sib small{color:var(--text-3);font-weight:400}
+
+/* ---------- option A: the bottom path bar ---------- */
+body.pb-a .view{bottom:30px!important}
+body.pb-a #fnav{bottom:42px!important}
+#pbA{position:fixed;left:var(--rail,64px);right:0;bottom:0;height:30px;z-index:60;display:flex;align-items:center;gap:12px;padding:0 12px 0 8px;background:var(--pb-bg);border-top:1px solid var(--pb-line);font:400 13px/30px var(--font);color:var(--text-2);user-select:none}
+body.light #pbA{background:#EDEDED;border-color:#E3E3E3}
+#pbA[hidden]{display:none}
+#pbA .pb-trail{flex:1;min-width:0;display:flex;align-items:center;gap:1px;overflow:hidden;white-space:nowrap}
+#pbA .pb-i{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 7px;border-radius:5px;color:var(--text-2);font:inherit;white-space:nowrap;flex:none}
+#pbA button.pb-i:hover,#pbA button.pb-i:focus-visible{background:var(--surface);color:var(--text);outline:none}
+#pbA .pb-i.cur{color:var(--text);font-weight:500}
+#pbA .pb-i .pb-dd{color:var(--text-3);margin-left:-2px}
+#pbA .pb-sep{flex:none;color:var(--text-3);display:grid;place-items:center;width:14px;font:400 13px/1 var(--font)}
+#pbA .pb-i i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;color:#fff;font:700 8.5px/1 var(--font);font-style:normal}
+#pbA .pb-more{min-width:24px;justify-content:center;letter-spacing:1px}
+#pbA .pb-meta{flex:none;display:flex;align-items:center;gap:14px;color:var(--text-3)}
+#pbA .pb-meta span{white-space:nowrap}
+
+/* ---------- option B: the path menu beside the business system card ---------- */
+#pbB{position:fixed;z-index:47;display:flex;align-items:center;gap:2px;padding:4px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);max-width:calc(100vw - 520px)}
+#pbB[hidden]{display:none}
+body.light #pbB{background:var(--panel)}
+#pbB .pb-c{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:9px;background:var(--pb-bg);border:1px solid var(--pb-line);font:600 12.5px/1 var(--font);color:var(--text-2);white-space:nowrap;flex:none;max-width:240px}
+#pbB .pb-c>span{overflow:hidden;text-overflow:ellipsis}
+#pbB button.pb-c:hover,#pbB button.pb-c:focus-visible,#pbB .pb-c.open{color:var(--text);border-color:var(--border-strong);background:#0d1220;outline:none}
+#pbB .pb-c.cur{color:#fff;background:rgba(98,78,213,.26);border-color:rgba(134,115,242,.6)}
+#pbB .pb-c.cur:hover{background:rgba(98,78,213,.34)}
+#pbB .pb-c.more{padding:0 9px;letter-spacing:1.5px;color:var(--text)}
+#pbB .pb-c .pb-dd{color:inherit;opacity:.75;flex:none}
+#pbB .pb-c i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;color:#fff;font:700 8.5px/1 var(--font);font-style:normal;flex:none}
+#pbB .pb-sep{flex:none;color:var(--text-3);display:grid;place-items:center;width:16px;font:400 14px/1 var(--font)}
+body.light #pbB .pb-c{background:#fff;border-color:#e4e7f0;color:#3a3f4d}
+body.light #pbB .pb-c.cur{background:rgba(98,78,213,.14);color:#2b1f7a}
+@media (prefers-reduced-motion:no-preference){ .pb-menu{animation:pbIn .14s cubic-bezier(.2,.8,.2,1)} @keyframes pbIn{from{opacity:0;transform:translateY(var(--pb-from,4px))}} }
+</style>
+<script id="fb144js">
+/* FB144 v2 · 13 Dec 2026 (Hamza): the path is the route you took, read from Codona's own state:
+   the business system › each list or item you opened (S.stack, in order) › the current one › Level N · name › the view.
+   Picking another item from the same list replaces it; it doesn't pile up. Drawn as option A (bottom bar) or B (path menu). */
+(function(){
+'use strict';
+if(window.__fb144) return; window.__fb144=1;   /* one copy only (the Breadcrumbs · B tab injects a second) */
+const OPT=window.PB_OPT==='B'?'B':'A';   /* A, the bottom bar, is the default everywhere */
+document.body.classList.add(OPT==='A'?'pb-a':'pb-b');
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const SV=(p,z=14,w=1.8)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const CHEV=SV('<path d="m9 6 6 6-6 6"/>',12), DOWN=SV('<path d="m6 9 6 6 6-6"/>',12), CHECK=SV('<path d="M20 6 9 17l-5-5"/>',14);
+const st=()=>{ try{ return S; }catch(e){ return null; } };
+const safe=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
+const LV=['Galaxy','Context','Containers','Components','Code'];
+const L4T=[['steps','Steps'],['sequence','Sequence'],['schema','Schema'],['code','Code']];
+const SELKIND={uc:'Use case',api:'Exposed API',ctx:'Bounded context',chan:'Channel app',channel:'Channel app',int:'Integration',pt:'Integration point',ext:'Outside system'};
+const FV={seq:'Sequence diagram',flow:'Flowchart',swim:'Swim lane',lane:'Swim lane'};
+
+/* ---------- 1 · the path ---------- */
+function sysName(){ const b=document.querySelector('#cPanel .sys-h .tx > b, #fnav .sys-h .tx > b'); return (b&&b.textContent.trim())||'Commerce platform'; }
+function attrsOf(el){ const o={}; ['act','arg','pk','ap','nvp'].forEach(k=>{ if(el.dataset[k]!=null) o[k]=el.dataset[k]; }); return Object.keys(o).length?o:null; }
+function label(sd){ const s=st();
+  if(!sd) return null;
+  switch(sd.v){
+    case 'layer': return {t:safe(()=>LAYERS[sd.n].name,'Layer'),kind:'Galaxy layer'};
+    case 'item': return sd.sel?{t:safe(()=>selName(sd.sel),'Item'),kind:SELKIND[sd.sel.t]||'Item'}:null;
+    case 'questions': return {t:'Questions',kind:'Section'};
+    case 'question': return {t:safe(()=>Q_BY[sd.id].title,'Question'),kind:'Open question'};
+    case 'search': return {t:`Search “${sd.q||''}”`,kind:'Search'};
+    case 'scans': return sd.id&&sd.id!=='since'?{t:'Sync #'+sd.id,kind:'Sync'}:{t:'Sync history',kind:'Section'};
+    case 'repos': return sd.id==='ci'?{t:'CI/CD and tests',kind:'Section'}:sd.id?{t:safe(()=>REPO_BY[sd.id].name,'Repository'),kind:'Repository'}:{t:'Repositories',kind:'Section'};
+    case 'bs': return {t:'System settings',kind:'Section'};
+    default: return null; } }
+const sameSlot=(a,b)=>a&&b&&a.v===b.v&&(a.v!=='item'||(a.sel&&b.sel&&a.sel.t===b.sel.t));
+function path(){ const s=st(); const P=[{t:sysName(),kind:'Business system',go:{home:1},root:1}];
+  if(!s) return P;
+  /* pages outside the Galaxy */
+  if(s.tab==='teams'){ const org=safe(()=>SPACES.find(x=>x.cur).name,'Organization'); const pg=safe(()=>window.FB145&&FB145.page(),'teams');
+    return [{t:org,kind:'Organization',go:{org:'teams'},root:1},{t:{teams:'Teams',users:'Users',billing:'Billing',activity:'Activity'}[pg]||'Teams',kind:'Organization settings',cur:1}]; }
+  if(s.tab==='nvp'&&s.nv&&s.nv.page){ const pg=s.nv.page, lab={work:'Workloads',snap:'Snapshots'}[pg]||pg;
+    P[0].go={nvp:'galaxy'}; const h=document.querySelector('#vWl:not([hidden]) .wl-dh h1, #vWl:not([hidden]) .wl-top h1');
+    P.push({t:lab,kind:'Cloud'}); if(h) P.push({t:h.textContent.trim(),kind:'Workload'}); return fin(P); }
+  if(s.tab==='library'){ P.push({t:'Architecture library',kind:'Section'}); return fin(P); }
+  if(s.tab==='stories'){ P.push({t:'Stories',kind:'Section'}); return fin(P); }
+  if(s.tab==='specs'||s.cs2){ P.push({t:'Change specifications',kind:'Section'}); return fin(P); }
+  /* packages and contracts keep their own trail (from the search pins) */
+  if(s.pk||s.ap){ const pins=document.getElementById('cqPins');
+    if(pins) pins.querySelectorAll('.cq-pin').forEach(p=>{ const t=p.textContent.trim(); if(t) P.push(p.tagName==='B'?{t,kind:'Current view'}:{t,kind:'Section',a:attrsOf(p)}); });
+    if(P.length===1) P.push({t:s.pk?'Packages':'Contracts',kind:'Section'}); return fin(P); }
+  /* the route: every side you opened, in order, then the current one */
+  const H=(s.stack||[]).map((sd,i)=>({sd,i})).concat([{sd:s.side,i:-1}]).filter(x=>x.sd&&x.sd.v!=='home'&&x.sd.v!=='level');
+  const keep=H.filter((x,j)=>!sameSlot(x.sd,H[j+1]&&H[j+1].sd)&&!(H[j+1]&&JSON.stringify(H[j+1].sd)===JSON.stringify(x.sd)));
+  keep.forEach(x=>{ const L=label(x.sd); if(L) P.push(Object.assign(L,{go:{jump:x.i}})); });
+  /* a use case's diagram on the Galaxy */
+  const top=P[P.length-1], sd=s.side;
+  if(s.level===0&&s.ucx&&s.ucx.flow&&!/^__/.test(s.ucx.flow)&&sd&&sd.v==='item'&&sd.sel&&sd.sel.t==='uc'&&sd.sel.id===s.ucx.flow)
+    P.push({t:FV[s.ucx.fv]||'Diagram',kind:'Diagram'});
+  /* implementation levels: Level N · name, then the level's view */
+  if(s.level>0){ if(!keep.length) P.push({t:'Complete Checkout',kind:'Use case',go:{lvl0:1}});
+    else P[P.length-1].go={lvl0:1};
+    P.push({t:`Level ${s.level} · ${LV[s.level]||''}`,kind:'Implementation level',sib:'lv'});
+    if(s.level===2&&s.l2&&s.l2.tab){ const T=safe(()=>L2_TABS,[]); const tb=T.find(x=>x[0]===s.l2.tab); if(tb) P.push({t:tb[1],kind:'Level 2 view',sib:'l2'}); }
+    if(s.level===4&&s.l4&&s.l4.tab){ const tb=L4T.find(x=>x[0]===s.l4.tab); if(tb) P.push({t:tb[1],kind:'Level 4 view',sib:'l4'}); }
+    if(s.level===4&&s.fb&&s.fb.ret) P.splice(1,0,{t:s.fb.ret.label||'Back',kind:'Where you came from',a:{act:'back'}}); }
+  if(P.length===1) P.push({t:'Galaxy',kind:'Galaxy'});
+  return fin(P); }
+function fin(P){ P.forEach(x=>{ delete x.cur; }); P[P.length-1].cur=1; return P; }
+function siblings(x){ const s=st(); if(!s||!x.sib) return null;
+  if(x.sib==='lv') return {title:'Implementation levels of Complete Checkout',items:[1,2,3,4].map(n=>({t:`Level ${n} · ${LV[n]}`,a:{act:'lvl',arg:String(n)},on:s.level===n}))};
+  if(x.sib==='l2'){ const T=safe(()=>L2_TABS,[]); return {title:'Level 2 views',items:T.map(([k,l])=>({t:l,a:{act:'l2tab',arg:k},on:s.l2&&s.l2.tab===k}))}; }
+  if(x.sib==='l4') return {title:'Level 4 views',items:L4T.map(([k,l])=>({t:l,a:{act:'l4tab',arg:k},on:s.l4&&s.l4.tab===k}))};
+  return null; }
+const attr=a=>a?Object.entries(a).map(([k,v])=>`data-${k}="${X(v)}"`).join(' '):'';
+const goAttr=(x,i)=>x.a?attr(x.a):x.go?`data-pbj="${i}"`:'';
+const clickable=x=>!x.cur&&(x.a||x.go);
+
+/* ---------- 2 · menus ---------- */
+const MENU=document.createElement('div'); MENU.className='pb-menu'; MENU.hidden=true; MENU.setAttribute('role','menu'); document.body.appendChild(MENU);
+let openFor=null, P=[], HID=[];
+/* the … menu lists only the steps that are folded away, in order, so you can see what comes first and what follows */
+function hiddenMenu(){ const n=P.length, k=HID.length, next=P[HID.length?HID[HID.length-1]+1:0];
+  return `<div class="pb-mh"><span>Earlier steps · <b>${k} of ${n}</b></span><span>first ↓ latest</span></div><div class="pb-steps">`
+   +HID.map(i=>{ const x=P[i], first=i===0;
+      const inner=`<span class="pb-n">${i+1}</span><span class="pb-t"><b title="${X(x.t)}">${X(x.t)}</b><small>${X(x.kind)}</small></span>${first?'<span class="pb-tag">Start</span>':'<span></span>'}`;
+      return clickable(x)?`<button type="button" class="pb-row ${first?'first':''}" role="menuitem" ${goAttr(x,i)} data-pbgo>${inner}</button>`:`<div class="pb-row ${first?'first':''}" role="menuitem" aria-disabled="true">${inner}</div>`; }).join('')
+   +`</div>`+(next?`<div class="pb-next">Then <b>${X(next.t)}</b> · step ${HID.length?HID[HID.length-1]+2:1}, shown in the path</div>`:''); }
+function sibMenu(sb){ return `<div class="pb-mh"><span>${X(sb.title)}</span></div>`+sb.items.map(it=>`<button type="button" class="pb-sib ${it.on?'on':''}" role="menuitemradio" aria-checked="${!!it.on}" ${attr(it.a)} data-pbgo>${X(it.t)}${it.on?`<span class="ck">${CHECK}</span>`:''}</button>`).join(''); }
+function openMenu(btn,kind,idx){ if(openFor===btn){ closeMenu(); return; }
+  if(openFor) closeMenu();
+  MENU.innerHTML=kind==='path'?hiddenMenu():sibMenu(siblings(P[idx])); MENU.hidden=false; openFor=btn; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect(), w=MENU.offsetWidth, h=MENU.offsetHeight, up=OPT==='A';
+  let L=Math.min(Math.max(8,r.left),innerWidth-w-8), T=up?r.top-h-8:r.bottom+8; if(T<8) T=8; if(T+h>innerHeight-8) T=Math.max(8,innerHeight-h-8);
+  MENU.style.left=L+'px'; MENU.style.top=T+'px'; MENU.style.setProperty('--pb-from',up?'4px':'-4px');
+  const f=MENU.querySelector('button.pb-sib.on,button.pb-row,button.pb-sib'); if(f) f.focus({preventScroll:true}); }
+function closeMenu(){ if(!openFor) return; openFor.classList.remove('open'); openFor.setAttribute('aria-expanded','false'); openFor=null; MENU.hidden=true; }
+
+/* ---------- 3 · drawing ---------- */
+let A=null, B=null;
+if(OPT==='A'){ A=document.createElement('nav'); A.id='pbA'; A.setAttribute('aria-label','Location'); document.body.appendChild(A); }
+else { B=document.createElement('nav'); B.id='pbB'; B.setAttribute('aria-label','Location'); document.body.appendChild(B); }
+function rootIcon(x){ return `<i style="background:var(--accent)">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
+function item(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
+  if(sb) return `<button type="button" class="${cls} ${x.cur?'cur':''}" data-pbsib="${i}" aria-haspopup="menu" aria-expanded="false" title="${X(x.kind)}: switch">${lab}<span class="pb-dd">${DOWN}</span></button>`;
+  if(!clickable(x)) return `<span class="${cls} ${x.cur?'cur':''}" ${x.cur?'aria-current="location"':''} title="${X(x.kind)}">${lab}</span>`;
+  return `<button type="button" class="${cls}" ${goAttr(x,i)} data-pbgo title="${X(x.kind)}: ${X(x.t)}">${lab}</button>`; }
+const MORE=n=>`<button type="button" class="${OPT==='A'?'pb-i pb-more':'pb-c more'}" data-pbpath aria-haspopup="menu" aria-expanded="false" title="${n} earlier step${n===1?'':'s'}">…</button>`;
+function draw(el,cls,keep){ const sep=`<span class="pb-sep" aria-hidden="true">/</span>`; /* slashes: chevrons are for dropdowns */ const n=P.length; keep=Math.min(keep,n);
+  /* option A keeps the business system in view; option B folds it too */
+  const lead=OPT==='A'&&keep<n?1:0; const start=n-keep;
+  HID=[]; for(let i=lead;i<start;i++) HID.push(i);
+  const parts=[]; if(lead) parts.push(item(P[0],0,cls)); if(HID.length) parts.push(MORE(HID.length));
+  for(let i=Math.max(start,lead);i<n;i++) parts.push(item(P[i],i,cls));
+  return parts.join(sep); }
+function paintA(){ const meta=document.querySelector('#cPanel .sys-h [data-act="scans"], #fnav .sys-h [data-act="scans"]');
+  const sync=meta?meta.textContent.trim().replace(/^Sync:\s*/,'Synced '):'Synced 18 Oct';
+  A.innerHTML=`<div class="pb-trail"></div><div class="pb-meta"><span>${X(sync)}</span><span>Sync #47</span></div>`;
+  const tr=A.querySelector('.pb-trail'); let keep=P.length; tr.innerHTML=draw(A,'pb-i',keep);
+  while(tr.scrollWidth>tr.clientWidth+1&&keep>2){ keep--; tr.innerHTML=draw(A,'pb-i',keep); } }
+function anchor(){ for(const q of ['#cPanel section.card.sys','#fnav .card.wl-sys','#fnav .card.fnv-hd','#cPanel section.card']){ const el=document.querySelector(q); if(el&&el.getClientRects().length){ const r=el.getBoundingClientRect(); if(r.width>40) return r; } } return null; }
+function paintB(){ const r=anchor(); if(!r){ B.hidden=true; return; } B.hidden=false;
+  B.style.left=Math.round(r.right+12)+'px'; B.style.top=Math.round(r.top)+'px';
+  let keep=Math.min(P.length,3); B.innerHTML=draw(B,'pb-c',keep);
+  const maxW=innerWidth-(r.right+12)-24; while(B.offsetWidth>maxW&&keep>1){ keep--; B.innerHTML=draw(B,'pb-c',keep); } }
+
+/* ---------- 4 · going to a step ---------- */
+function go(x){ const s=st(); if(!s||!x.go) return; const g=x.go;
+  try{ s.pk=null; s.ap=null; }catch(e){}
+  if(g.home){ ACT.home(); return; }
+  if(g.org){ if(window.FB145) FB145.open(g.org); return; }
+  if(g.nvp){ const b=document.createElement('button'); b.dataset.nvp=g.nvp; b.style.display='none'; document.body.appendChild(b); try{ b.click(); }finally{ b.remove(); } return; }
+  if(g.lvl0){ ACT.lvl('0'); return; }
+  if(g.jump!=null){ if(g.jump===-1){ if(s.level>0) ACT.lvl('0'); return; }
+    const sd=s.stack[g.jump]; if(!sd) return; s.level=0; s.node=null; if(s.q) s.q.file=null; s.stack=s.stack.slice(0,g.jump); s.side=sd; render(); } }
+
+/* ---------- 5 · paint after every change ---------- */
+let raf=0, sig='', geo='';
+function paint(){ raf=0; let np; try{ np=path(); }catch(e){ console.error('FB144',e); return; }
+  const ns=JSON.stringify(np.map(x=>[x.t,x.cur,x.sib])); const r=B?anchor():null;
+  const ng=B?(r?[Math.round(r.right),Math.round(r.top),innerWidth].join():'none'):String(innerWidth);
+  if(A){ const rl=document.querySelector('#rail .nvp-rail')||document.getElementById('rail'), rr=rl&&rl.getBoundingClientRect(); A.style.left=(rr&&rr.width?Math.round(rr.right):64)+'px';
+    /* journeys: no path on the sign-in, setup and empty-workspace screens */
+    const js=document.getElementById('jrScr'), jc=document.getElementById('jrCv'); const off=!!((js&&!js.hidden&&js.innerHTML.trim())||(jc&&!jc.hidden));
+    A.hidden=off; document.body.classList.toggle('pb-a',!off); }
+  if(ns!==sig||ng!==geo){ sig=ns; geo=ng; P=np; if(openFor) closeMenu(); if(A) paintA(); else paintB(); }
+  const f=document.querySelector('#cPanel .sys label.field'), q=document.getElementById('cq');
+  if(f) f.classList.remove('fb7-pinned'); if(q&&!q.placeholder) q.placeholder='Search business system'; }
+const soon=()=>{ if(!raf) raf=requestAnimationFrame(paint); };
+const cc=document.getElementById('cCrumb'); if(cc) new MutationObserver(soon).observe(cc,{childList:true,subtree:true,characterData:true});
+['vWl','vTeams'].forEach(id=>{ const v=document.getElementById(id); if(v) new MutationObserver(soon).observe(v,{childList:true,attributes:true,attributeFilter:['hidden']}); });
+new MutationObserver(soon).observe(document.body,{attributes:true,attributeFilter:['class']});
+addEventListener('hashchange',soon); addEventListener('resize',soon); addEventListener('fb145',soon);
+document.addEventListener('click',()=>soon()); document.addEventListener('keyup',()=>soon());
+
+/* ---------- 6 · clicks and keys, on window capture (FB137) ---------- */
+window.addEventListener('click',e=>{ const t=e.target;
+  const pm=t.closest&&t.closest('[data-pbpath]'); if(pm){ e.preventDefault(); e.stopPropagation(); openMenu(pm,'path'); return; }
+  const sb=t.closest&&t.closest('[data-pbsib]'); if(sb){ e.preventDefault(); e.stopPropagation(); openMenu(sb,'sib',+sb.dataset.pbsib); return; }
+  const j=t.closest&&t.closest('[data-pbj]'); if(j){ e.preventDefault(); e.stopPropagation(); closeMenu(); go(P[+j.dataset.pbj]); return; }
+  const g=t.closest&&t.closest('[data-pbgo]');
+  if(g){ closeMenu(); const s=st(); if(s&&g.dataset.act){ s.pk=null; s.ap=null; } return; /* Codona runs data-act itself */ }
+  if(openFor&&!(t.closest&&t.closest('.pb-menu'))) closeMenu(); },true);
+window.addEventListener('keydown',e=>{ if(!openFor) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); const b=openFor; closeMenu(); b.focus(); return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ const L=[...MENU.querySelectorAll('button')]; if(!L.length) return; e.preventDefault(); e.stopImmediatePropagation();
+    const i=L.indexOf(document.activeElement); L[e.key==='ArrowDown'?(i+1)%L.length:(i-1+L.length)%L.length].focus(); } },true);
+paint();
+})();
+</script>

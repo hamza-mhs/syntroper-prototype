@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Empty state · new organization</title>
+<style>
+/* 13 Dec 2026 (Hamza): the empty state for a paid owner who has just set up an organization.
+   Two variations: guide (floating cards on the canvas) and map (the organization drawn as a node map, like Teams).
+   Tokens: Codona Desktop Dark (the journeys layer). */
+:root{
+  --canvas:#060B15; --panel:#131620; --surface:#1d212d; --surface-strong:#2f3341; --line:#3e4352;
+  --border:#1c202c; --border-strong:#2f3341; --text:#fff; --text-2:#a3a7b5; --text-3:#778196;
+  --accent:#624ed5; --accent-hover:#8673f2; --accent-on:#d3bdff; --accent-sub:rgba(98,78,213,.32); --selected:rgba(98,78,213,.16);
+  --ok:#34c759; --ok-sub:rgba(52,199,89,.16); --ok-text:#b3efbd; --warn:#ffcc4d; --warn-sub:rgba(255,204,77,.14); --warn-text:#ffe299;
+  --l1:#a8daff; --l2:#d3bdff; --l3:#99f6e4; --l4:#ffa3e3; --pink:#ff4fd8;
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:8px 8px 16px rgba(0,0,0,.64); --rail:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--canvas);color:var(--text);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent-hover);outline-offset:2px}
+svg.ic{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input,select,textarea{font:inherit;color:var(--text)}
+
+/* rail */
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0 14px;background:var(--canvas);border-right:1px solid var(--border);z-index:50}
+.rail .sep{width:28px;height:1px;background:var(--border-strong)}
+.rail .sp{flex:1}
+.t{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--text-2);flex:none}
+.t:hover{background:var(--surface);color:var(--text)}
+.t.add{border:1px dashed var(--border-strong)}
+.t.add.glow{border-color:var(--accent-hover);color:var(--accent-on)}
+.t.on::before{content:"";position:absolute;left:-12px;top:50%;width:4px;height:28px;border-radius:0 4px 4px 0;background:var(--text);transform:translateY(-50%)}
+.t .tip{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;font:500 12px/17px var(--font);color:var(--text);opacity:0;pointer-events:none;z-index:60;text-align:left}
+.t .tip small{display:block;color:var(--text-3);font-weight:400}
+.t:hover .tip,.t:focus-visible .tip{opacity:1}
+.lg{display:grid;place-items:center;flex:none;border-radius:10px;overflow:hidden;font-weight:700;color:#fff}
+.lg.sq{background:#fff}
+.lg.bs{background:var(--accent)}
+.me{width:32px;height:32px;border-radius:50%;background:#2f7a4f;color:#fff;font:600 12px/32px var(--font);text-align:center}
+.me-ctx{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px var(--canvas);display:grid;place-items:center;background:#fff}
+.spin{position:absolute;inset:-4px;border-radius:14px;border:2px solid transparent;border-top-color:var(--accent-hover);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* canvas */
+.cv{position:fixed;left:var(--rail);top:0;right:0;bottom:0;overflow:hidden;background-color:var(--canvas);background-image:radial-gradient(circle at 1px 1px,#1a1f2b 1px,transparent 1.2px);background-size:18px 18px}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;font:600 12.5px/18px var(--font);color:var(--text);box-shadow:inset 0 0 0 1px var(--border-strong);white-space:nowrap;flex:none}
+.btn:hover:not([disabled]){background:var(--surface)}
+.btn.primary{background:var(--accent);box-shadow:none}
+.btn.primary:hover:not([disabled]){background:var(--accent-hover)}
+.btn.ghost{box-shadow:none;color:var(--text-2)}
+.btn.ghost:hover{color:var(--text)}
+.btn.full{width:100%}
+.btn[disabled]{background:var(--surface);color:var(--text-3);box-shadow:none;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font:600 11px/1 var(--font);white-space:nowrap}
+.pill.ok{background:var(--ok-sub);color:var(--ok-text)}
+.pill.paid{background:rgba(211,189,255,.16);color:var(--l2)}
+.pill.opt{background:var(--surface);color:var(--text-2)}
+.pill.run{background:var(--selected);color:var(--accent-on)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}
+.field{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--canvas);border:1px solid var(--border-strong);border-radius:8px;color:var(--text-2)}
+.field:focus-within{border-color:var(--accent-hover)}
+.field input,.field select{flex:1;min-width:0;background:none;border:0;outline:0}
+.field select option{background:var(--panel)}
+.field .suf{margin-right:-10px;align-self:stretch;display:flex;align-items:center;padding:0 10px;border-left:1px solid var(--border-strong);color:var(--text-2);font-size:13px}
+.lbl{display:block;margin:0 0 6px;font:500 13px/18px var(--font)}
+.hint{margin-top:6px;color:var(--text-3);font-size:12px;line-height:17px}
+
+/* ---------- guide: floating cards on the left ---------- */
+.gcol{position:absolute;left:12px;top:12px;bottom:12px;width:340px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;scrollbar-width:none;padding-bottom:12px}
+.gcol::-webkit-scrollbar{display:none}
+.gcol>.card{flex:none}
+.ohd{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.ohd b{display:block;font:600 16px/20px var(--font)}
+.ohd small{display:block;color:var(--text-2);font-size:12.5px;line-height:17px}
+.gc .gh{display:flex;align-items:center;gap:10px;width:100%;padding:14px 16px 12px;text-align:left}
+.gc .gh .tx{flex:1;min-width:0}
+.gc .gh b{display:block;font:600 14px/20px var(--font)}
+.gc .gh small{display:block;color:var(--text-3);font-size:12px;line-height:16px}
+.gc .gh .chev{color:var(--text-3);transition:transform .18s}
+.gc.shut .gh .chev{transform:rotate(-90deg)}
+.gc .bar{height:4px;border-radius:2px;background:var(--surface);margin:0 16px;overflow:hidden}
+.gc .bar i{display:block;height:100%;border-radius:2px;background:var(--accent);transition:width .3s}
+.gc .bd{padding:12px 16px 16px}
+.gc.shut .bd{display:none}
+.steps{display:grid}
+.step{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:8px 6px 8px 0;border-radius:10px;text-align:left;width:100%}
+button.step:hover{background:rgba(255,255,255,.03)}
+.step:not(:last-child)::before{content:"";position:absolute;left:13.5px;top:38px;bottom:-6px;width:1px;background:var(--border-strong)}
+.step .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--border-strong);font:600 12px/1 var(--font);color:var(--text-2);background:var(--panel);position:relative;z-index:1}
+.step.done .n{background:var(--ok-sub);box-shadow:none;color:var(--ok-text)}
+.step.cur .n{background:var(--accent);box-shadow:none;color:#fff}
+.step.lock{opacity:.55}
+.step b{display:block;font:500 13.5px/20px var(--font);margin-top:4px}
+.step small{display:block;color:var(--text-2);font-size:12px;line-height:17px}
+.step.done b{color:var(--text-2)}
+.step .r{margin-top:4px}
+.ready{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:var(--ok-sub)}
+.ready b{display:block;font:600 13.5px/18px var(--font);color:var(--ok-text)}
+.ready small{display:block;font-size:12px;color:var(--text-2)}
+.gart{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed rgba(255,79,216,.45);border-radius:20px;color:#ffb8ee;font:500 13px/18px var(--font);text-align:center;pointer-events:none}
+.gart small{color:rgba(255,184,238,.7);font-size:12px}
+
+/* ---------- map: the organization as nodes (interaction = the level diagrams: selected purple ring, hover dashed outline, the rest fades) ---------- */
+.mcv{position:absolute;inset:0;cursor:grab;touch-action:none}
+.mcv.drag{cursor:grabbing}
+.mw{position:absolute;left:0;top:0;transform-origin:0 0}
+.mw svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.wire{fill:none;stroke:#3e4352;stroke-width:2.2;stroke-linecap:round;transition:stroke .15s,opacity .15s}
+.wire.share{stroke:#8673f2;stroke-dasharray:2 7;stroke-width:2.4}
+.wire.shared{stroke:#8673f2}
+.wdot{fill:var(--canvas);stroke:#3e4352;stroke-width:2.2;transition:stroke .15s,opacity .15s}
+.wdot.share,.wdot.shared{stroke:#8673f2}
+.whit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.wg.hot .wire,.wg.hot .wdot{stroke:#b8bcc8}
+.wg.on .wire,.wg.on .wdot{stroke:#8673f2}
+.wg.pv .wire,.wg.pv .wdot{stroke:#b8bcc8}
+.mcv.dim .wg:not(.hot):not(.on):not(.pv){opacity:.16}
+.nd{position:absolute;width:300px;transform:translate(-50%,0);background:var(--panel);border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 28px rgba(0,0,0,.38);text-align:left;cursor:pointer;transition:opacity .15s,background .15s,border-color .15s}
+.nd:not(.sel):hover{outline:3px dashed #624ed5;outline-offset:-2px;border-color:transparent}
+.nd.sel{border-color:#624ed5;box-shadow:0 0 0 2px #624ed5,0 14px 34px rgba(98,78,213,.22)}
+.mcv.dim .nd:not(.sel):not(.rel){background:#0d1018;border-color:#181b25;box-shadow:none}
+.mcv.dim .nd:not(.sel):not(.rel)>*{opacity:.14}
+.mcv.dim .nd:not(.sel):not(.rel):hover>*{opacity:1}
+.nd .tag{position:absolute;left:2px;top:-22px;display:inline-flex;align-items:center;gap:6px;font:600 11.5px/16px var(--font);color:var(--text-3);white-space:nowrap}
+.nd .tag i{width:6px;height:6px;border-radius:50%;background:var(--text-3)}
+.nd .tag.todo i{background:#8673f2} .nd .tag.ok i{background:var(--ok)}
+.nd .hdr{display:flex;align-items:center;gap:10px;padding:12px 10px 12px 14px}
+.nd .hdr b{flex:1;min-width:0;font:600 14px/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd .hdr .tile{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--surface);color:var(--text-2)}
+.nd .hdr .more{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--text-3);flex:none}
+.nd .hdr .more:hover{background:var(--surface);color:var(--text)}
+.nd .rows{display:grid;gap:2px;margin:0 8px 8px;padding:6px;border-radius:10px;background:var(--canvas)}
+.nd .rw{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 8px;border-radius:7px;font:400 12.5px/18px var(--font);color:var(--text-2)}
+.nd .rw .k{flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd .rw .v{color:var(--text);font-weight:500;white-space:nowrap}
+.nd .rw .st{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.5px var(--border-strong)}
+.nd .rw.done .st{background:var(--ok);box-shadow:none;color:#06210f}
+.nd .rw.cur .st{box-shadow:inset 0 0 0 2px #8673f2}
+.nd .rw.cur{color:var(--text);background:rgba(98,78,213,.1)}
+.nd .rw.done .k{color:var(--text-3)}
+.nd .chip{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;background:var(--surface);color:var(--text);font:500 11.5px/1 var(--font)}
+.nd .chip.p{background:rgba(211,189,255,.14);color:var(--l2)} .nd .chip.g{background:var(--ok-sub);color:var(--ok-text)} .nd .chip.a{background:var(--selected);color:var(--accent-on)}
+.nd .ft{display:flex;gap:6px;padding:0 8px 10px}
+.nd .ft .btn{flex:1;height:30px;font-size:12px}
+.nd .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 9px/1 var(--font);color:#fff;flex:none}
+.nd .tav{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:700 10px/1 var(--font);color:#fff;flex:none}
+.nd .bar2{height:4px;border-radius:2px;background:var(--surface);overflow:hidden;margin:0 14px 10px}
+.nd .bar2 i{display:block;height:100%;background:#8673f2}
+.nd.todo{border-style:dashed;border-color:#4a3f8f}
+.nd.root{width:320px}
+.addn{position:absolute;transform:translate(-50%,0);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--border-strong);color:var(--text-2)}
+.addn:hover{color:#fff;border-color:#8673f2}
+.sharebtn{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:var(--panel);border:1px solid #8673f2;color:var(--accent-on);font:600 12px/1 var(--font);white-space:nowrap;box-shadow:var(--shadow)}
+.sharebtn:hover{background:#1b1832}
+.sharebtn.done{border-color:#3e4352;color:var(--text-2);cursor:default}
+.mtop{position:absolute;left:12px;top:12px;width:320px;z-index:5}
+.mtop .bd{padding:4px 16px 16px}
+.mtop .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--text-3);font-size:12px}
+.mtop .lgd span{display:inline-flex;align-items:center;gap:6px}
+.mtop .lgd i{display:inline-block;width:18px;height:12px;border-radius:4px;border:1px solid var(--border-strong);background:var(--panel)}
+.mtop .lgd i.g{border:1px dashed var(--accent-hover);background:rgba(98,78,213,.08)}
+.dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);z-index:5}
+.dock button{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--text-2)}
+.dock button:hover{background:var(--surface);color:var(--text)}
+.dock .pct{width:auto;min-width:48px;font:500 12px/32px var(--font)}
+
+/* ---------- modals ---------- */
+.ov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(3,6,12,.66);backdrop-filter:blur(2px)}
+.ov[hidden]{display:none}
+.mdl{width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border-strong);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.mdl.sm{width:min(460px,calc(100vw - 32px))}
+.mdl .mh{display:flex;align-items:center;gap:12px;padding:18px 20px 14px}
+.mdl .mh h2{flex:1;font:600 17px/24px var(--font)}
+.mdl .mh .x{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--text-2)}
+.mdl .mh .x:hover{background:var(--surface);color:var(--text)}
+.mdl .mb{padding:4px 20px 20px;overflow:auto;color:var(--text-2)}
+.mdl .mf{display:flex;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid var(--border)}
+.mdl .mf .sp{flex:1}
+.wsteps{display:flex;gap:6px;padding:0 20px 14px}
+.wsteps span{flex:1;display:flex;flex-direction:column;gap:6px;font:500 12px/16px var(--font);color:var(--text-3)}
+.wsteps span i{height:3px;border-radius:2px;background:var(--surface)}
+.wsteps span.done{color:var(--text-2)} .wsteps span.done i{background:var(--ok)}
+.wsteps span.on{color:var(--text)} .wsteps span.on i{background:var(--accent)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--border-strong);text-align:left;color:var(--text)}
+.opt:hover{border-color:var(--text-3)}
+.opt.on{border-color:var(--accent-hover);background:var(--selected)}
+.opt b{display:block;font:500 14px/20px var(--font)}
+.opt small{display:block;color:var(--text-2);font-size:12.5px;line-height:17px}
+.opt .cb{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--border-strong);display:grid;place-items:center;color:#fff;flex:none}
+.opt.on .cb{background:var(--accent);box-shadow:none}
+.opts{display:grid;gap:8px}
+.cloud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cloud .opt{flex-direction:column;align-items:flex-start;gap:10px;min-height:120px}
+.logo-tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#1c202c}
+.scan{display:grid;gap:10px}
+.scan .sr{display:flex;align-items:center;gap:10px;color:var(--text-3)}
+.scan .sr.done{color:var(--text-2)} .scan .sr.on{color:var(--text)}
+.scan .dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--border-strong);display:grid;place-items:center;flex:none}
+.scan .sr.done .dot{background:var(--ok);box-shadow:none;color:#06210f}
+.scan .sr.on .dot{box-shadow:inset 0 0 0 2px var(--accent-hover)}
+.okline{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--ok-sub);color:var(--ok-text);font-weight:500}
+
+/* onboarding */
+.onb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--canvas)}
+.onb[hidden]{display:none}
+.onb .box{width:min(460px,calc(100vw - 32px))}
+.onb h1{font:600 22px/30px var(--font);margin-bottom:6px}
+.onb .sub{color:var(--text-2);margin-bottom:22px}
+.onb .lgup{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.onb .lgup .lg{width:56px;height:56px;border-radius:14px}
+.onb .row2{display:grid;gap:16px;margin-bottom:22px}
+.onb .stp{display:flex;gap:6px;margin-bottom:20px}
+.onb .stp i{flex:1;height:3px;border-radius:2px;background:var(--surface)} .onb .stp i.on{background:var(--accent)}
+.plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--accent-hover);background:var(--selected);margin-bottom:12px}
+.plan b{display:block;font:600 15px/20px var(--font)} .plan small{display:block;color:var(--text-2);font-size:12.5px}
+.plan .pr{margin-left:auto;font:600 15px/20px var(--font)}
+
+/* prototype bar (pink = review tools) */
+.rev{position:fixed;right:12px;bottom:12px;z-index:90;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:rgba(40,10,34,.92);border:1px solid rgba(255,79,216,.5)}
+.rev span{padding:0 8px;font:600 11px/16px var(--font);color:#ff8fdc}
+.rev button{height:28px;padding:0 10px;border-radius:9px;font:500 12px/16px var(--font);color:#ffb8ee}
+.rev button:hover{background:rgba(255,79,216,.14)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border-strong);box-shadow:var(--shadow);font:500 13px/18px var(--font)}
+.toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.gc .bar i{transition:none}.gc .gh .chev{transition:none}}
+</style>
+</head>
+<body>
+<aside class="rail" id="rail" aria-label="Rail"></aside>
+<main class="cv" id="cv" aria-label="Square"></main>
+<div class="ov" id="ov" hidden></div>
+<div class="onb" id="onb" hidden></div>
+<div class="rev" id="rev"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+const MODE=(window.ES_MODE==='map'||/[?&#]map\b/.test(location.search+location.hash))?'map':'guide';
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P={plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',chev:'<path d="m6 9 6 6 6-6"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 11 0v1M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20v-1a5.5 5.5 0 0 0-4-5.3"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+ galaxy:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".55"/><circle cx="19" cy="7" r="1.5"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ zin:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/>',zout:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',org:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>',repo:'<path d="M5 4a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4"/>'};
+const ic=(k,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const SQ=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="#000"/><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2.4" fill="#fff"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx=".8" fill="#000"/></svg>`;
+const GH='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3"/></svg>';
+const AWS='<svg width="30" height="18" viewBox="0 0 52 31" aria-hidden="true"><text x="2" y="20" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="22" fill="#fff">aws</text><path d="M4 25c9 5 30 6 42-1" fill="none" stroke="#FF9900" stroke-width="2.6" stroke-linecap="round"/><path d="m42 21 5 2-3 4" fill="none" stroke="#FF9900" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const AZ='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 2.5h5.3L8.1 21.5H3z" fill="#3ea0f3"/><path d="M15.4 6.4 21 21.5H10.6l3.7-1.9-4.7-6.6z" fill="#1b6fd1"/></svg>';
+const logo=(s,r)=>`<span class="lg sq" style="width:${s}px;height:${s}px;border-radius:${r||Math.round(s*.25)}px">${SQ(Math.round(s*.78))}</span>`;
+const ME={n:'John Carter',e:'john@square.com',ini:'JC'};
+const REPOS=[['square/commerce-api','TypeScript · pushed 2 h ago',1],['square/storefront-web','Next.js · pushed 5 h ago',1],['square/shipping-rates','Go · pushed 1 d ago',1],['square/fulfillment-worker','Go · pushed 3 d ago',0],['square/marketing-site','Astro · pushed 2 w ago',0]];
+const SCAN=['Retrieving source','Discovering interfaces','Mapping dependencies','Inferring use cases'];
+const BSTEPS=[['Connect GitHub','Install the Syntroper GitHub App, read-only'],['Select repositories','Pick the ones that run one part of the business'],['Connect your cloud','AWS or Azure, so Workloads can show what runs where','opt'],['Sync','Syntroper reads the code and draws the Galaxy']];
+const fresh=()=>({org:{name:'Square',slug:'square'},bs:{done:[0,0,0,0],repos:new Set(REPOS.filter(r=>r[2]).map(r=>r[0])),name:'Commerce platform',cloud:null,sync:-1,ready:false},
+  set:{teams:[],invited:[],shared:false},shut:{bs:false,org:false},wiz:null,mdl:null,toast:''});
+let ST=fresh();
+
+/* ---------- derived ---------- */
+const bsDone=()=>ST.bs.done.filter(Boolean).length;
+const bsCur=()=>{ const i=ST.bs.done.findIndex(d=>!d); return i<0?4:i; };
+const ORGSTEPS=()=>[
+  {k:'name',t:'Name, logo and URL',d:'Square · syntroper.ai/'+ST.org.slug,done:1},
+  {k:'plan',t:'Plan and payment',d:'Business plan · paid',done:1},
+  {k:'team',t:'Create a team',d:ST.set.teams.length?ST.set.teams.map(t=>t.n).join(', '):'Group people by the code they own',done:ST.set.teams.length>0},
+  {k:'invite',t:'Invite people',d:ST.set.invited.length?`${ST.set.invited.length} invited`:'Each person joins a team with a role',done:ST.set.invited.length>0},
+  {k:'share',t:'Share a business system with a team',d:ST.set.shared?`${ST.bs.name} · ${ST.set.teams[0].n}`:'The team sees it on their rail',done:ST.set.shared,lock:!(ST.bs.ready&&ST.set.teams.length)}];
+const orgDone=()=>ORGSTEPS().filter(s=>s.done).length;
+function ctaLabel(){ if(ST.bs.ready) return 'Open Galaxy'; if(ST.bs.sync>=0) return 'Show sync progress'; const n=bsDone(); return n?`Resume creating your business system`:'Create business system'; }
+
+/* ---------- rail ---------- */
+function rail(){ const b=ST.bs;
+  $('#rail').innerHTML=`<button class="t" aria-label="Square">${logo(40,12)}<span class="tip">Square<small>Business plan · click to switch</small></span></button><i class="sep"></i>
+   ${b.ready||b.sync>=0?`<button class="t ${b.ready?'on':''}" data-a="${b.ready?'galaxy':'wiz'}" aria-label="${E(b.name)}"><span class="lg bs" style="width:40px;height:40px;border-radius:12px;font-size:14px">${E(b.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>${b.sync>=0&&!b.ready?'<span class="spin"></span>':''}<span class="tip">${E(b.name)}<small>${b.ready?'Synced just now':'Syncing…'}</small></span></button>`:''}
+   <button class="t add ${b.ready||b.sync>=0?'':'glow'}" data-a="wiz" aria-label="Add business system">${ic('plus',18)}<span class="tip">Add business system<small>In Square</small></span></button>
+   <span class="sp"></span><button class="t" data-a="toast" data-v="Notifications are not part of this prototype." aria-label="Notifications">${ic('bell',20)}</button>
+   <button class="t" aria-label="John Carter, in Square"><span class="me">${ME.ini}</span><span class="me-ctx">${SQ(14)}</span><span class="tip">John Carter<small>In Square · profile and organizations</small></span></button>`; }
+
+/* ---------- guide ---------- */
+function stepRow(i,s,done,cur,act){ return `<${act?'button':'div'} class="step ${done?'done':''} ${cur?'cur':''} ${s.lock?'lock':''}" ${act?`data-a="${act}" data-v="${i}"`:''}><span class="n">${done?ic('check',14):s.lock?ic('lock',13):i+1}</span><span><b>${E(s.t)}</b><small>${E(s.d)}</small></span><span class="r">${s.opt?'<span class="pill opt">Optional</span>':''}</span></${act?'button':'div'}>`; }
+function bsCard(){ const n=bsDone(), b=ST.bs, shut=ST.shut.bs;
+  const sub=b.ready?`${b.name} is ready`:b.sync>=0?`Syncing · ${SCAN[Math.min(b.sync,3)]}`:n?`${n} of 4 steps done`:'4 steps · about 5 minutes';
+  return `<section class="card gc ${shut?'shut':''}"><button class="gh" data-a="shut" data-v="bs" aria-expanded="${!shut}"><span class="tx"><b>${b.ready?'Your first business system':'Create your first business system'}</b><small>${E(sub)}</small></span>${b.ready?'<span class="pill ok">Ready</span>':b.sync>=0?'<span class="pill run">Syncing</span>':''}<span class="chev">${ic('chev',16)}</span></button>
+   <div class="bar"><i style="width:${b.ready?100:Math.max(4,n*25)}%"></i></div>
+   <div class="bd">${b.ready?`<div class="ready">${logo(32,9).replace('lg sq','lg bs').replace(SQ(25),'<b style="font-size:12px">CP</b>')}<span><b>${E(b.name)}</b><small>${b.repos.size} repositories${b.cloud&&b.cloud!=='skip'?' · '+(b.cloud==='aws'?'AWS':'Azure'):''} · 46 use cases found</small></span></div>`:''}
+    <div class="steps">${BSTEPS.map(([t,d,o],i)=>stepRow(i,{t,d,opt:o==='opt'},b.done[i]||b.ready||(i===3&&b.sync>=0&&false),!b.ready&&i===bsCur()&&b.sync<0,b.ready?null:'wiz')).join('')}</div>
+    <button class="btn primary full" style="margin-top:12px" data-a="${b.ready?'galaxy':'wiz'}">${b.ready?ic('galaxy',14):n||b.sync>=0?'':ic('plus',14)} ${ctaLabel()}</button></div></section>`; }
+function orgCard(){ const S2=ORGSTEPS(), d=orgDone(), shut=ST.shut.org, curK=(S2.find(s=>!s.done&&!s.lock)||{}).k;
+  return `<section class="card gc ${shut?'shut':''}"><button class="gh" data-a="shut" data-v="org" aria-expanded="${!shut}"><span class="tx"><b>${d===5?'Square is set up':'Finish setting up Square'}</b><small>${d} of 5 done${d<5?' · teams can wait':''}</small></span><span class="chev">${ic('chev',16)}</span></button>
+   <div class="bar"><i style="width:${d*20}%"></i></div>
+   <div class="bd"><div class="steps">${S2.map((s,i)=>stepRow(i,s,s.done,s.k===curK,s.done||s.lock?null:'org')).join('')}</div></div></section>`; }
+function guide(){ const cv=$('#cv');
+  cv.innerHTML=`<div class="gcol"><section class="card ohd">${logo(40,11)}<span style="flex:1;min-width:0"><b>Square</b><small>Business plan · you’re Super admin</small></span><span class="pill paid">Business</span></section>${bsCard()}${orgCard()}</div>
+   <div class="gart" id="gart">Your graphic goes here<small>Hamza is designing it · this area stays free</small></div>`;
+  placeArt(); }
+function placeArt(){ const a=$('#gart'); if(!a) return; const W=innerWidth-64, H=innerHeight; const L=12+340+24, w=Math.min(620,W-L-40), h=Math.min(420,H-80);
+  a.style.left=(L+(W-L-w)/2)+'px'; a.style.top=((H-h)/2)+'px'; a.style.width=w+'px'; a.style.height=h+'px'; }
+
+/* ---------- map ---------- */
+const Z={k:1,x:0,y:0,user:false};
+let MSEL=null, MHOV=null, EDGES=[];
+const initials=n=>n.split(/[\s@.]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+P.dots='<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>';
+const more=`<button class="more" data-a="toast" data-v="More actions are not part of this prototype." aria-label="More">${ic('dots',16)}</button>`;
+function mapNodes(){ const b=ST.bs, T=ST.set.teams, n=bsDone(), d=orgDone()+(b.ready?1:0), N=[], E=[];
+  const st=(done,cur)=>`<span class="st">${done?ic('check',10):''}</span>`;
+  N.push({id:'org',x:0,row:0,cls:'root',tag:'Organization',html:`<div class="hdr">${logo(30,8)}<b>Square</b>${more}</div>
+    <div class="rows"><div class="rw"><span class="k">Plan</span><span class="chip p">Business</span></div><div class="rw"><span class="k">Members</span><span class="v">${1+ST.set.invited.length}</span></div><div class="rw"><span class="k">You</span><span class="chip">Super admin</span></div><div class="rw"><span class="k">Set up</span><span class="v">${d} of 6</span></div></div><div class="bar2"><i style="width:${Math.round(d/6*100)}%"></i></div>`});
+  /* business system */
+  let bh;
+  if(b.ready) bh=`<div class="hdr"><span class="tile" style="background:var(--accent);color:#fff;font:700 11px/1 var(--font)">CP</span><b>${E_(b.name)}</b>${more}</div>
+    <div class="rows"><div class="rw"><span class="k">Repositories</span><span class="v">${b.repos.size}</span></div><div class="rw"><span class="k">Use cases</span><span class="v">46</span></div><div class="rw"><span class="k">Cloud</span><span class="v">${b.cloud==='aws'?'AWS':b.cloud==='azure'?'Azure':'Not connected'}</span></div><div class="rw"><span class="k">Shared with</span><span class="v">${ST.set.shared?E_(T[0].n):'Only admins'}</span></div></div>
+    <div class="ft"><button class="btn primary" data-a="galaxy">${ic('galaxy',13)}Open Galaxy</button></div>`;
+  else if(b.sync>=0) bh=`<div class="hdr"><span class="tile" style="background:var(--accent);color:#fff;font:700 11px/1 var(--font)">CP</span><b>${E_(b.name)}</b><span class="chip a">Syncing</span></div>
+    <div class="rows">${SCAN.map((t,k)=>`<div class="rw ${k<b.sync?'done':k===b.sync?'cur':''}"><span class="k">${st(k<b.sync)}${t}</span></div>`).join('')}</div><div class="ft"><button class="btn" data-a="wiz">Show progress</button></div>`;
+  else bh=`<div class="hdr"><span class="tile" style="color:var(--accent-on);background:var(--selected)">${ic('plus',16)}</span><b>${n?'Finish your business system':'Create a business system'}</b>${n?`<span class="chip a">${n} of 4</span>`:''}</div>
+    <div class="rows">${BSTEPS.map(([t,dd,o],k)=>`<div class="rw ${b.done[k]?'done':k===bsCur()?'cur':''}"><span class="k">${st(b.done[k])}${t}</span>${o?'<span class="chip">Optional</span>':''}</div>`).join('')}</div>
+    <div class="ft"><button class="btn primary" data-a="wiz">${n?'':ic('plus',13)}${n?'Resume':'Create business system'}</button></div>`;
+  N.push({id:'bs',x:-400,row:1,cls:b.ready||b.sync>=0?'':'todo',tag:b.ready?'Business system':'Next step',tagc:b.ready?'ok':'todo',html:bh}); E.push(['org','bs']);
+  /* teams */
+  N.push({id:'teams',x:0,row:1,cls:T.length?'':'todo',tag:'Teams',tagc:T.length?'ok':'',html:`<div class="hdr"><span class="tile">${ic('team',16)}</span><b>Teams</b><span class="chip">${T.length}</span></div>
+    <div class="rows">${T.length?T.map(t=>`<div class="rw"><span class="k"><span class="tav" style="background:${t.c}">${E_(t.n[0])}</span>${E_(t.n)}</span><span class="v">${t.m}</span></div>`).join(''):'<div class="rw"><span class="k">No teams yet. They can wait.</span></div>'}</div>
+    <div class="ft"><button class="btn" data-a="org" data-v="2">${ic('plus',13)}Create a team</button></div>`}); E.push(['org','teams']);
+  T.forEach((t,i)=>{ N.push({id:'t'+i,x:(i-(T.length-1)/2)*330,row:2,tag:'Team',html:`<div class="hdr"><span class="tile" style="background:${t.c};color:#fff;font:700 12px/1 var(--font)">${E_(t.n[0])}</span><b>${E_(t.n)}</b>${more}</div>
+    <div class="rows"><div class="rw"><span class="k">Members</span><span class="v">${t.m}</span></div><div class="rw"><span class="k">Opens</span>${ST.set.shared&&i===0?`<span class="chip a">${E_(b.name)}</span>`:'<span class="v" style="color:var(--text-3)">Nothing yet</span>'}</div></div>`}); E.push(['teams','t'+i]); });
+  /* people */
+  const PP=[{n:ME.n,r:'Super admin',c:'#2f7a4f'}].concat(ST.set.invited.map(p=>({n:p.e,r:p.role,c:'#7a4f2f',inv:1})));
+  N.push({id:'people',x:400,row:1,tag:'People',tagc:ST.set.invited.length?'ok':'',html:`<div class="hdr"><span class="tile">${ic('mail',16)}</span><b>People</b><span class="chip">${PP.length}</span></div>
+    <div class="rows">${PP.map(p=>`<div class="rw"><span class="k"><span class="av" style="background:${p.c}">${E_(initials(p.n))}</span>${E_(p.n)}</span><span class="chip ${p.inv?'':'p'}">${p.inv?'Invited':E_(p.r)}</span></div>`).join('')}</div>
+    <div class="ft"><button class="btn" data-a="org" data-v="3">${ic('mail',13)}Invite people</button></div>`}); E.push(['org','people']);
+  if(b.ready&&T.length) E.push(['bs','t0',ST.set.shared?'shared':'share']);
+  return {N,E}; }
+const E_=s=>E(s);
+function mapView(){ const cv=$('#cv'); const {N,E:ed}=mapNodes(); EDGES=ed; const d=orgDone()+(ST.bs.ready?1:0);
+  cv.innerHTML=`<div class="mcv" id="mcv"><div class="mw" id="mw"><svg class="wires" id="wires"></svg>${N.map(n=>`<div class="nd ${n.cls||''}" data-id="${n.id}" data-row="${n.row}" tabindex="0" role="button" aria-label="${E(n.tag)}" style="left:${n.x}px;top:0"><span class="tag ${n.tagc||''}"><i></i>${E(n.tag)}</span>${n.html}</div>`).join('')}<div id="mslot"></div></div></div>
+   <section class="card mtop"><div class="ohd" style="padding-bottom:8px">${logo(36,10)}<span style="flex:1;min-width:0"><b>Build Square’s map</b><small>${d} of 6 set up · you’re Super admin</small></span></div>
+     <div class="bd"><p style="color:var(--text-2);font-size:13px;line-height:19px">Start with a business system. Teams get access to business systems and people join teams; both can wait. Click a card to see what it connects to.</p></div></section>
+   <div class="dock" aria-label="Canvas tools"><button data-a="z" data-v="out" aria-label="Zoom out">${ic('zout',18)}</button><button class="pct" data-a="z" data-v="100" id="zpct">100%</button><button data-a="z" data-v="in" aria-label="Zoom in">${ic('zin',18)}</button><button data-a="z" data-v="fit" aria-label="Fit to screen">${ic('fit',18)}</button></div>`;
+  layout(); wires(); paintSel(); bindMap(); if(!Z.user) fit(); else apply(); }
+/* rows: 0 organization, 1 business system · teams · people, 2 teams; each row starts 90px below the tallest card above it */
+function layout(){ const mw=$('#mw'); let y=0; [0,1,2].forEach(r=>{ const L=[...mw.querySelectorAll(`.nd[data-row="${r}"]`)]; if(!L.length) return; L.forEach(el=>el.style.top=y+'px'); y+=Math.max(...L.map(el=>el.offsetHeight))+96; }); }
+function box(id){ const el=$('#mw').querySelector(`.nd[data-id="${id}"]`); if(!el) return null; return {x:el.offsetLeft-el.offsetWidth/2,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}; }
+function curve(x1,y1,x2,y2){ const k=Math.max(36,(y2-y1)*.5); return `M${x1} ${y1}C${x1} ${y1+k} ${x2} ${y2-k} ${x2} ${y2}`; }
+function wires(){ let s='', slot='';
+  EDGES.forEach(([a,b,k],i)=>{ const A=box(a), B=box(b); if(!A||!B) return; let d, x1,y1,x2,y2;
+    if(k){ x1=A.x+A.w/2; y1=A.y+A.h; x2=B.x; y2=B.y+40; const kx=Math.max(60,(x2-x1)*.5); d=`M${x1} ${y1}C${x1} ${y1+80} ${x2-kx} ${y2} ${x2} ${y2}`;
+      const mx=(x1+x2)/2+20, my=(y1+y2)/2+30;
+      slot+=k==='shared'?`<span class="sharebtn done" style="left:${mx}px;top:${my}px">${ic('check',13)}Shared with ${E(ST.set.teams[0].n)}</span>`:`<button class="sharebtn" data-a="org" data-v="4" style="left:${mx}px;top:${my}px">${ic('share',13)}Share with ${E(ST.set.teams[0].n)}</button>`; }
+    else { x1=A.x+A.w/2; y1=A.y+A.h; x2=B.x+B.w/2; y2=B.y; d=curve(x1,y1,x2,y2); }
+    const c=k||'';
+    s+=`<g class="wg" data-e="${i}"><path class="whit" d="${d}"/><path class="wire ${c}" d="${d}"/><circle class="wdot ${c}" cx="${x1}" cy="${y1}" r="4.5"/><circle class="wdot ${c}" cx="${x2}" cy="${y2}" r="4.5"/></g>`; });
+  const w=$('#wires'); w.setAttribute('width',1); w.setAttribute('height',1); w.innerHTML=s; $('#mslot').innerHTML=slot; }
+/* the level-diagram rules: a selected card gets the purple ring, its neighbours and wires stay lit, everything else fades */
+function rel(id){ const s=new Set([id]), es=new Set(); EDGES.forEach(([a,b],i)=>{ if(a===id||b===id){ s.add(a); s.add(b); es.add(i); } }); return {s,es}; }
+function paintSel(){ const c=$('#mcv'); if(!c) return; let R=null, onE=null;
+  if(MSEL&&MSEL.startsWith('n:')) R=rel(MSEL.slice(2));
+  else if(MSEL&&MSEL.startsWith('e:')){ const i=+MSEL.slice(2), e=EDGES[i]; if(e){ R={s:new Set([e[0],e[1]]),es:new Set([i])}; onE=i; } }
+  const H=MHOV?rel(MHOV):null;
+  c.classList.toggle('dim',!!R);
+  c.querySelectorAll('.nd').forEach(n=>{ const id=n.dataset.id; n.classList.toggle('sel',MSEL==='n:'+id); n.classList.toggle('rel',!!R&&R.s.has(id)&&MSEL!=='n:'+id); });
+  c.querySelectorAll('.wg').forEach(g=>{ const i=+g.dataset.e; g.classList.toggle('on',onE===i||(!!R&&MSEL.startsWith('n:')&&R.es.has(i))); g.classList.toggle('hot',!!H&&H.es.has(i)); }); }
+function bounds(){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; $('#mw').querySelectorAll('.nd').forEach(el=>{ const x=el.offsetLeft-el.offsetWidth/2, y=el.offsetTop-24; x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x+el.offsetWidth); y1=Math.max(y1,el.offsetTop+el.offsetHeight); }); return {x0,y0,x1,y1:y1+40}; }
+function apply(){ const mw=$('#mw'); if(!mw) return; mw.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`; const g=18*Math.max(.5,Math.min(2,Z.k)); const cv=$('#cv'); cv.style.backgroundSize=`${g}px ${g}px`; cv.style.backgroundPosition=`${Z.x%g}px ${Z.y%g}px`; const p=$('#zpct'); if(p) p.textContent=Math.round(Z.k*100)+'%'; }
+function room(){ return {L:12+320+32,T:24,R:innerWidth-64-24,B:innerHeight-72}; }
+function fit(){ const b=bounds(), R=room(); const k=Math.min(1,(R.R-R.L)/(b.x1-b.x0),(R.B-R.T)/(b.y1-b.y0)); Z.k=Math.max(.3,k); Z.x=R.L+((R.R-R.L)-(b.x1-b.x0)*Z.k)/2-b.x0*Z.k; Z.y=R.T+((R.B-R.T)-(b.y1-b.y0)*Z.k)/2-b.y0*Z.k; Z.user=false; apply(); }
+function zoomAt(f,cx,cy){ const k=Math.max(.3,Math.min(2.5,Z.k*f)), wx=(cx-Z.x)/Z.k, wy=(cy-Z.y)/Z.k; Z.k=k; Z.x=cx-wx*k; Z.y=cy-wy*k; Z.user=true; apply(); }
+function bindMap(){ const c=$('#mcv'); if(!c||c.__b) return; c.__b=1; let d=null;
+  c.addEventListener('wheel',e=>{ e.preventDefault(); const r=c.getBoundingClientRect(); const wheel=e.deltaMode!==0||(Math.abs(e.deltaX)<.5&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=50);
+    if(e.ctrlKey||e.metaKey||wheel) zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top); else { Z.x-=e.deltaX; Z.y-=e.deltaY; Z.user=true; apply(); } },{passive:false});
+  c.addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('button,.nd')) return; d={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y,id:e.pointerId,m:false}; });
+  c.addEventListener('pointermove',e=>{ if(!d){ const n=e.target.closest&&e.target.closest('.nd'); const id=n?n.dataset.id:null; if(id!==MHOV){ MHOV=id; paintSel(); } return; }
+    const dx=e.clientX-d.x, dy=e.clientY-d.y; if(!d.m&&Math.hypot(dx,dy)<4) return; if(!d.m){ d.m=true; c.classList.add('drag'); try{ c.setPointerCapture(d.id); }catch(_){} } Z.x=d.zx+dx; Z.y=d.zy+dy; Z.user=true; apply(); });
+  const up=e=>{ const was=d; d=null; c.classList.remove('drag'); if(was&&!was.m){ const g=e.target.closest&&e.target.closest('.wg'); MSEL=g?(MSEL==='e:'+g.dataset.e?null:'e:'+g.dataset.e):null; paintSel(); } };
+  c.addEventListener('pointerup',up); c.addEventListener('pointercancel',()=>{ d=null; c.classList.remove('drag'); });
+  c.addEventListener('pointerleave',()=>{ if(MHOV){ MHOV=null; paintSel(); } });
+  c.addEventListener('click',e=>{ if(e.target.closest('button')) return; const n=e.target.closest('.nd'); if(!n) return; const k='n:'+n.dataset.id; MSEL=MSEL===k?null:k; paintSel(); });
+  c.addEventListener('keydown',e=>{ const n=e.target.closest&&e.target.closest('.nd'); if(n&&(e.key==='Enter'||e.key===' ')&&e.target===n){ e.preventDefault(); const k='n:'+n.dataset.id; MSEL=MSEL===k?null:k; paintSel(); } }); }
+/* the edge hit area takes the pointer (the wires layer itself doesn't) */
+document.addEventListener('pointerover',e=>{ const g=e.target.closest&&e.target.closest('.wg'); document.querySelectorAll('.wg.pv').forEach(x=>{ if(x!==g) x.classList.remove('pv'); }); if(g) g.classList.add('pv'); });
+
+/* ---------- modals ---------- */
+const OV=$('#ov');
+function close(){ ST.wiz=null; ST.mdl=null; OV.hidden=true; OV.innerHTML=''; paint(); }
+function mh(t){ return `<div class="mh"><h2>${E(t)}</h2><button class="x" data-a="close" aria-label="Close">${ic('x',18)}</button></div>`; }
+function wizard(){ const b=ST.bs, i=ST.wiz; const stp=`<div class="wsteps">${BSTEPS.map(([t],k)=>`<span class="${b.done[k]?'done':k===i?'on':''}"><i></i>${k+1} · ${E(t)}</span>`).join('')}</div>`;
+  let body='', foot='';
+  if(b.sync>=0||i===3){ const s=b.sync;
+    body=s<0?`<p style="margin-bottom:14px">Syntroper reads ${b.repos.size} repositories read-only and draws ${E(b.name)}’s Galaxy. You can keep working while it runs.</p><div class="opt on" style="cursor:default"><span class="logo-tile">${ic('repo',20)}</span><span><b>${E(b.name)}</b><small>${[...b.repos].map(r=>r.split('/')[1]).join(', ')}${b.cloud&&b.cloud!=='skip'?' · '+(b.cloud==='aws'?'AWS':'Azure'):''}</small></span></div>`
+      :b.ready?`<div class="okline">${ic('check',16)}${E(b.name)} is ready · 46 use cases in 6 bounded contexts</div>`
+      :`<div class="scan">${SCAN.map((t,k)=>`<div class="sr ${k<s?'done':k===s?'on':''}"><span class="dot">${k<s?ic('check',11):''}</span>${t}${k===s?'…':''}</div>`).join('')}</div>`;
+    foot=b.ready?`<span class="sp"></span><button class="btn primary" data-a="galaxy">${ic('galaxy',14)}Open Galaxy</button>`
+      :s<0?`<button class="btn ghost" data-a="wback">Back</button><span class="sp"></span><button class="btn primary" data-a="sync">Start sync</button>`
+      :`<span class="sp"></span><button class="btn" data-a="close">Run in background</button>`; }
+  else if(i===0){ body=`<p style="margin-bottom:14px">Syntroper reads your code through a GitHub App. It can read the repositories you choose and never pushes to them.</p>
+      ${b.done[0]?`<div class="okline">${GH}Connected to github.com/square</div>`:`<button class="opt" data-a="gh"><span class="logo-tile">${GH}</span><span><b>Install the Syntroper GitHub App</b><small>Opens GitHub · pick the square organization</small></span></button>`}`;
+    foot=`<span class="sp"></span><button class="btn primary" data-a="wnext" ${b.done[0]?'':'disabled'}>Continue</button>`; }
+  else if(i===1){ body=`<label class="lbl" for="bsn">Name</label><label class="field" style="margin-bottom:6px"><input id="bsn" value="${E(b.name)}" autocomplete="off"></label><p class="hint" style="margin-bottom:14px">Name it after the part of the business these repositories run.</p>
+      <label class="lbl">Repositories · ${b.repos.size} selected</label><div class="opts">${REPOS.map(([r,d,s])=>`<button class="opt ${b.repos.has(r)?'on':''}" data-a="repo" data-v="${r}"><span class="cb">${b.repos.has(r)?ic('check',12):''}</span><span style="flex:1"><b>${E(r)}</b><small>${E(d)}</small></span>${s?'<span class="pill run">Suggested</span>':''}</button>`).join('')}</div>`;
+    foot=`<button class="btn ghost" data-a="wback">Back</button><span class="sp"></span><button class="btn primary" data-a="wnext" ${b.repos.size&&b.name.trim()?'':'disabled'}>Continue</button>`; }
+  else if(i===2){ body=`<p style="margin-bottom:14px">Connect the cloud account these repositories deploy to, so Workloads can show what runs where. You can do this later.</p>
+      <div class="cloud">${[['aws',AWS,'Amazon Web Services','Read-only IAM role'],['azure',AZ,'Microsoft Azure','Reader role on a subscription'],['skip',ic('x',18),'Not now','Add it later in System settings']].map(([k,l,t,d])=>`<button class="opt ${b.cloud===k?'on':''}" data-a="cloud" data-v="${k}"><span class="logo-tile">${l}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`;
+    foot=`<button class="btn ghost" data-a="wback">Back</button><span class="sp"></span><button class="btn primary" data-a="wnext" ${b.cloud?'':'disabled'}>${b.cloud&&b.cloud!=='skip'?'Connect and continue':'Continue'}</button>`; }
+  OV.innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-label="Create business system">${mh(b.ready?'Business system ready':'Create business system')}${stp}<div class="mb">${body}</div><div class="mf">${foot}</div></div>`; OV.hidden=false;
+  const f=OV.querySelector('#bsn'); if(f) f.addEventListener('input',()=>{ b.name=f.value; const n=OV.querySelector('[data-a="wnext"]'); if(n) n.disabled=!(b.repos.size&&b.name.trim()); }); }
+function orgModal(k){ ST.mdl=k; const T=ST.set.teams; let t='',body='',foot='';
+  if(k==='team'){ t='Create a team'; body=`<label class="lbl" for="tn">Team name</label><label class="field"><input id="tn" placeholder="Payments team" autocomplete="off"></label><p class="hint">It sits directly under Square. You can move it or add sub-teams later in Organization › Teams.</p>`;
+    foot=`<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn primary" data-a="mteam">Create team</button>`; }
+  if(k==='invite'){ t='Invite people'; body=`<label class="lbl" for="ie">Emails</label><label class="field" style="margin-bottom:14px"><input id="ie" placeholder="sarah@square.com, omar@square.com" autocomplete="off"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span><label class="lbl" for="it">Team</label><label class="field"><select id="it">${T.length?T.map(x=>`<option>${E(x.n)}</option>`).join(''):'<option value="">No team yet</option>'}</select></label></span>
+      <span><label class="lbl" for="ir">Role</label><label class="field"><select id="ir"><option>Contributor</option><option>Architect</option><option>Team admin</option><option>Viewer</option></select></label></span></div><p class="hint">Square pays for everyone you invite. The invite expires in 48 hours.</p>`;
+    foot=`<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn primary" data-a="minv">Send invites</button>`; }
+  if(k==='share'){ t='Share a business system'; body=`<p style="margin-bottom:12px">${E(T[0].n)} will see ${E(ST.bs.name)} on their rail. Members open it with their team role.</p><div class="opt on" style="cursor:default"><span class="lg bs" style="width:36px;height:36px;border-radius:9px;font-size:12px">CP</span><span><b>${E(ST.bs.name)}</b><small>with ${E(T[0].n)}</small></span></div>`;
+    foot=`<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn primary" data-a="mshare">Share</button>`; }
+  OV.innerHTML=`<div class="mdl sm" role="dialog" aria-modal="true" aria-label="${E(t)}">${mh(t)}<div class="mb">${body}</div><div class="mf">${foot}</div></div>`; OV.hidden=false;
+  const f=OV.querySelector('input'); if(f) f.focus(); }
+
+/* ---------- onboarding: set up the organization (teams come later) ---------- */
+let OB=0;
+function onboarding(){ const o=$('#onb'); if(OB===0){ o.hidden=true; o.innerHTML=''; return; } o.hidden=false;
+  o.innerHTML=OB===1?`<div class="box"><div class="stp"><i class="on"></i><i></i></div><h1>Set up your organization</h1><p class="sub">You picked the Business plan on syntroper.ai. Name your organization; teams and people can wait until your first business system is ready.</p>
+     <div class="lgup">${logo(56,14)}<span><button class="btn" data-a="toast" data-v="Upload is not part of this prototype.">Upload logo</button><p class="hint">PNG or SVG, at least 128 px</p></span></div>
+     <div class="row2"><span><label class="lbl" for="on">Organization name</label><label class="field"><input id="on" value="${E(ST.org.name)}"></label></span>
+       <span><label class="lbl" for="ou">URL</label><label class="field"><span style="color:var(--text-3)">syntroper.ai/</span><input id="ou" value="${E(ST.org.slug)}"></label></span></div>
+     <button class="btn primary full" data-a="ob2" style="height:38px">Continue</button><p class="hint" style="text-align:center;margin-top:12px">Nothing is charged until the next step.</p></div>`
+   :`<div class="box"><div class="stp"><i class="on"></i><i class="on"></i></div><h1>Pay for ${E(ST.org.name)}</h1><p class="sub">The plan belongs to the organization. You’ll be its Super admin.</p>
+     <div class="plan">${ic('card',20)}<span><b>Business plan</b><small>Picked on syntroper.ai · named teams and members</small></span><span class="pr">$89/mo</span></div>
+     <label class="field" style="margin-bottom:22px">${ic('card',16)}<input value="•••• •••• •••• 4242" aria-label="Card"><span class="suf">12/28</span></label>
+     <button class="btn primary full" data-a="ob3" style="height:38px">Pay and create ${E(ST.org.name)}</button><button class="btn ghost full" data-a="ob1" style="margin-top:8px">Back</button></div>`; }
+
+/* ---------- paint ---------- */
+function paint(){ rail(); if(MODE==='map') mapView(); else guide();
+  $('#rev').innerHTML=`<span>PROTOTYPE · ${MODE==='map'?'MAP':'GUIDE'}</span><button data-a="obstart">Start from sign-up</button><button data-a="demo">Fill in</button><button data-a="reset">Reset</button>`;
+  if(ST.wiz!=null) wizard(); }
+let tt=0; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600); }
+let syncT=0;
+function startSync(){ const b=ST.bs; b.sync=0; b.done[3]=0; clearInterval(syncT); paint(); syncT=setInterval(()=>{ b.sync++; if(b.sync>=4){ clearInterval(syncT); b.ready=true; b.done[3]=1; b.sync=-1; toast(`${b.name} is ready.`); } if(ST.wiz!=null) wizard(); rail(); if(MODE==='map') mapView(); else guide(); },900); }
+
+/* ---------- actions ---------- */
+const A={
+ wiz(){ ST.wiz=ST.bs.ready?3:ST.bs.sync>=0?3:bsCur(); if(ST.wiz>3) ST.wiz=3; wizard(); },
+ close, shut(v){ ST.shut[v]=!ST.shut[v]; paint(); },
+ gh(){ const b=OV.querySelector('[data-a="gh"]'); if(b){ b.innerHTML=`<span class="logo-tile">${GH}</span><span><b>Installing…</b><small>Waiting for GitHub</small></span>`; } setTimeout(()=>{ ST.bs.done[0]=1; paint(); },700); },
+ repo(v){ const R=ST.bs.repos; R.has(v)?R.delete(v):R.add(v); wizard(); },
+ cloud(v){ ST.bs.cloud=v; wizard(); },
+ wnext(){ const i=ST.wiz; ST.bs.done[i]=1; ST.wiz=i+1; paint(); },
+ wback(){ ST.wiz=Math.max(0,ST.wiz-1); wizard(); },
+ sync(){ startSync(); },
+ galaxy(){ close(); toast('In the prototype, the Galaxy is in the Codona tab.'); },
+ org(v){ const k=['name','plan','team','invite','share'][+v]; if(k==='share'&&!(ST.bs.ready&&ST.set.teams.length)){ toast(ST.bs.ready?'Create a team first.':'Create the business system first.'); return; } orgModal(k); },
+ mteam(){ const v=(OV.querySelector('#tn').value||'').trim()||'Payments team'; const C=['#0d9488','#db2777','#ea580c','#2563eb']; ST.set.teams.push({n:v,m:1,c:C[ST.set.teams.length%C.length]}); close(); toast(`${v} created.`); },
+ minv(){ const raw=(OV.querySelector('#ie').value||'').trim()||'sarah@square.com'; const team=OV.querySelector('#it').value, role=OV.querySelector('#ir').value;
+   raw.split(/[,\s]+/).filter(Boolean).forEach(e=>ST.set.invited.push({e,team,role})); const t=ST.set.teams.find(x=>x.n===team); if(t) t.m+=raw.split(/[,\s]+/).filter(Boolean).length; close(); toast('Invites sent.'); },
+ mshare(){ ST.set.shared=true; close(); toast(`${ST.set.teams[0].n} can open ${ST.bs.name}.`); },
+ z(v){ const r=room(); if(v==='fit') fit(); else if(v==='100') zoomAt(1/Z.k,(r.L+r.R)/2,(r.T+r.B)/2); else zoomAt(v==='in'?1.2:1/1.2,(r.L+r.R)/2,(r.T+r.B)/2); },
+ toast(v){ toast(v); },
+ reset(){ clearInterval(syncT); MSEL=null; ST=fresh(); OB=0; Z.user=false; onboarding(); close(); },
+ demo(){ ST.bs.done=[1,1,0,0]; ST.bs.cloud=null; toast('Two of four steps done: the card now says Resume.'); paint(); },
+ obstart(){ clearInterval(syncT); MSEL=null; ST=fresh(); OB=1; onboarding(); close(); },
+ ob1(){ OB=1; onboarding(); },
+ ob2(){ const n=$('#on'), u=$('#ou'); ST.org.name=(n&&n.value.trim())||'Square'; ST.org.slug=(u&&u.value.trim())||'square'; OB=2; onboarding(); },
+ ob3(){ OB=0; onboarding(); paint(); toast(`${ST.org.name} is ready. You’re its Super admin.`); }
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const f=A[b.dataset.a]; if(!f) return; e.preventDefault(); f(b.dataset.v); });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!OV.hidden) close(); else if(MSEL){ MSEL=null; paintSel(); } });
+OV.addEventListener('click',e=>{ if(e.target===OV) close(); });
+addEventListener('resize',()=>{ if(MODE==='map'){ if(!Z.user) fit(); } else placeArt(); });
+paint();
+})();
+</script>
+</body>
+</html>

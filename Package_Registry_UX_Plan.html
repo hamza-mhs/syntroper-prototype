@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design UX for External Package Registry · plan</title>
+<style>
+:root{--canvas:#060b15;--panel:#131620;--surface:#1d212d;--surface-2:#2f3341;--border:#1c202c;--border-2:#2f3341;--text:#fff;--text-2:#a3a7b5;--text-3:#778196;--accent:#624ed5;--accent-h:#8673f2;--accent-on:#d3bdff;--ok:#34c759;--ok-t:#b3efbd;--warn:#ffcc4d;--warn-t:#ffe299;--sug:#ff8a3d;--sug-t:#ffb27a;--bad:#ea4d44;--bad-t:#ffafa3;--font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:400 15px/24px var(--font);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:10;background:rgba(6,11,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.hw{max-width:1180px;margin:0 auto;padding:20px 32px 0}
+.hw h1{margin:0;font:600 24px/32px var(--font)}
+.hw p{margin:4px 0 14px;color:var(--text-2);font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{all:unset;cursor:pointer;padding:9px 14px;border-radius:9px 9px 0 0;color:var(--text-2);font:500 14px var(--font)}
+nav button:hover{color:#fff}
+nav button.on{color:#fff;background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent-h)}
+main{max-width:1180px;margin:0 auto;padding:28px 32px 80px}
+section{display:none} section.on{display:block}
+h2{font:600 22px/30px var(--font);margin:8px 0 6px}
+h3{font:600 17px/24px var(--font);margin:26px 0 8px}
+p.lead{color:var(--text-2);margin:0 0 18px;max-width:860px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.grid .card{margin:0}
+.card h4{margin:0 0 6px;font:600 15px/22px var(--font);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card p{margin:4px 0;color:var(--text-2);font-size:14px;line-height:21px}
+.card ul{margin:6px 0 0;padding-left:18px;color:var(--text-2);font-size:14px;line-height:21px}
+.card li{margin:3px 0}
+code{font:500 12.5px var(--mono);background:var(--surface);padding:1px 6px;border-radius:5px;color:#e6e0ff}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font:600 11px/1 var(--font);white-space:nowrap}
+.t-must{background:rgba(234,77,68,.16);color:var(--bad-t)} .t-should{background:rgba(255,204,77,.16);color:var(--warn-t)} .t-could{background:rgba(124,156,255,.16);color:#c7d3ff}
+.t-team{background:rgba(52,199,89,.16);color:var(--ok-t)} .t-new{background:rgba(98,78,213,.28);color:var(--accent-on)} .t-fix{background:rgba(255,138,61,.16);color:var(--sug-t)}
+.t-p1{background:rgba(52,199,89,.16);color:var(--ok-t)} .t-p2{background:rgba(255,204,77,.16);color:var(--warn-t)} .t-p3{background:rgba(124,156,255,.16);color:#c7d3ff}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:21px}
+th{text-align:left;color:var(--text-3);font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--border-2)}
+td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text-2)}
+td b{color:#fff;font-weight:600}
+tr.ep td{background:var(--surface);color:#fff;font:600 14px var(--font);padding:12px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:14px 0}
+.flow .st{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.flow .st b{display:block;font:600 13px/18px var(--font)} .flow .st small{color:var(--text-2);font-size:12.5px;line-height:18px;display:block;margin-top:4px}
+.flow .st .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);font:600 11px var(--font);margin-bottom:6px}
+.flow .ar{align-self:center;color:var(--text-3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border-left:3px solid var(--accent-h);background:rgba(98,78,213,.10);padding:12px 16px;border-radius:0 10px 10px 0;color:#e6e0ff;font-size:14px;margin:14px 0}
+.muted{color:var(--text-3);font-size:13px}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.kpi div{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 16px;min-width:180px}
+.kpi b{display:block;font:600 22px/28px var(--font)} .kpi span{color:var(--text-2);font-size:13px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <h1>Design UX for External Package Registry</h1>
+  <p>Plan built on the team's five approved screens (the client liked them). The research, gaps, user objectives and screen list are mine. 4 Dec 2026.</p>
+  <nav id="tabs">
+    <button data-t="sum" class="on">Summary</button>
+    <button data-t="res">Research</button>
+    <button data-t="who">Who uses it</button>
+    <button data-t="obj">User objectives</button>
+    <button data-t="flow">Flows</button>
+    <button data-t="gap">Gaps and improvements</button>
+    <button data-t="scr">Screens</button>
+    <button data-t="ph">Phases</button>
+    <button data-t="q">Open questions</button>
+  </nav>
+</div></header>
+<main>
+
+<!-- ================= SUMMARY ================= -->
+<section id="sum" class="on">
+  <h2>What the feature is</h2>
+  <p class="lead">One place that knows every external package your business system depends on, across all repos. For each package it knows the version you're on, what's newer, what's risky, and exactly which use cases, APIs and integration points rely on it. When something changes, Syntroper shows the impact on the Galaxy, tests only that part, and hands you the fix as a PR.</p>
+  <div class="flow">
+    <div class="st"><span class="n">1</span><b>Know</b><small>Every package, version, owner and risk, in one list.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">2</span><b>Notice</b><small>A release, advisory or licence change arrives quietly, where you already are.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">3</span><b>See impact</b><small>The Galaxy lights up the use cases it touches, not a changelog.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">4</span><b>Test what's affected</b><small>Only those use cases. Minutes and tokens, not hours.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">5</span><b>Fix and ship</b><small>One-line explanation, a diff, Open PR, and track it to merged.</small></div>
+  </div>
+  <div class="note">The difference from Dependabot, Renovate or Snyk: they stop at "this package in this file". Syntroper goes up to the business side: "18 use cases in Payment and Cart, owned by Omar and Hamza". That is the part the client liked, so every screen should keep that link visible.</div>
+
+  <h3>What the team's five screens already get right</h3>
+  <div class="grid">
+    <div class="card"><h4>Same Galaxy throughout</h4><p>Quiet state, impact, plan and result are all the normal Galaxy, recoloured. Nothing new to learn.</p></div>
+    <div class="card"><h4>The Galaxy explains the impact</h4><p>18 of 391 use cases, with Payment 9 · Cart 4 · Order 4 · Customer 1 on the ring. You don't read release notes.</p></div>
+    <div class="card"><h4>One next action per screen</h4><p>See impact → Test what's affected → Run now → Open PR.</p></div>
+    <div class="card"><h4>The saving is shown</h4><p>≈38 min instead of ≈14 h, ≈0.7 M tokens instead of ≈15 M, right on the plan card.</p></div>
+    <div class="card"><h4>Short result</h4><p>17 passed, 1 needs a change, one sentence why, a 1-line diff, Open PR.</p></div>
+    <div class="card"><h4>Starts anywhere</h4><p>Slack and the in-app notification carry the same message and the same button.</p></div>
+  </div>
+
+  <h3>What this plan adds</h3>
+  <div class="kpi">
+    <div><b>52</b><span>user objectives in 10 groups</span></div>
+    <div><b>18</b><span>gaps and improvements</span></div>
+    <div><b>17</b><span>screens and states (5 from the team)</span></div>
+    <div><b>3</b><span>phases, starting with the approved flow</span></div>
+  </div>
+  <p class="muted">The biggest additions: the registry list and package detail (the "registry" itself, not only the stripe moment), "breaking for you" versus "breaking in general", security and licence as risks, running in the background, snooze / ignore / pin, version drift across repos, and closing the loop after the PR.</p>
+</section>
+
+<!-- ================= RESEARCH ================= -->
+<section id="res">
+  <h2>How other tools handle this</h2>
+  <p class="lead">From what I know of these products. I couldn't open their sites from here, so treat feature details as a guide and check them before quoting them to the client.</p>
+  <table>
+    <tr><th style="width:18%">Tool</th><th>What it does well</th><th>Where it stops</th><th style="width:26%">What we take</th></tr>
+    <tr><td><b>GitHub Dependabot</b></td><td>Security alerts and automatic version-bump PRs. Can group updates into one PR. Shows a compatibility score from other repos.</td><td>One PR per package or group, by file. No idea which business flows are affected. Teams drown in PRs.</td><td>Grouped updates, a confidence signal, PR as the end state.</td></tr>
+    <tr><td><b>Renovate</b></td><td>A "dependency dashboard" issue listing every pending update. Schedules, grouping rules, auto-merge for low risk. Merge confidence from release age, adoption and passing rate.</td><td>Configured in JSON. The dashboard is a long text list.</td><td>The registry as a dashboard, rules for what auto-runs, confidence from age and adoption.</td></tr>
+    <tr><td><b>Snyk</b></td><td>Vulnerability database, priority score, fix PRs, licence policies, reachability for some languages.</td><td>Security first. Version upgrades for breaking changes are secondary.</td><td>Severity plus "is it reachable", licence policy, fix PR.</td></tr>
+    <tr><td><b>Socket</b></td><td>Supply-chain risk: install scripts, typosquats, new maintainers, suspicious network calls in a release.</td><td>Package-level signals only.</td><td>A "supply chain" risk next to breaking and security.</td></tr>
+    <tr><td><b>Endor Labs and similar</b></td><td>Function-level reachability: only flag a vulnerability if your code actually calls the affected function. Cuts noise a lot.</td><td>Still shows results as findings, not as business impact.</td><td>"Breaking for you": you call the changed method versus you don't.</td></tr>
+    <tr><td><b>deps.dev / OpenSSF Scorecard</b></td><td>Package health: maintenance, releases, security practices, dependents.</td><td>Information only, no action.</td><td>A health line on package detail.</td></tr>
+    <tr><td><b>npm / pnpm audit, outdated</b></td><td>Fast CLI view of what's old or vulnerable.</td><td>Terminal output, no context, no history.</td><td>Ecosystem-correct version ranges and lockfile awareness.</td></tr>
+    <tr><td><b>Backstage (tech insights)</b></td><td>Per-service scorecards that include dependency checks.</td><td>Needs a lot of setup. Service level, not use-case level.</td><td>Owners and routing: notify the owner of the affected context.</td></tr>
+  </table>
+  <h3>What the research says about the problem</h3>
+  <div class="grid">
+    <div class="card"><h4>Alert fatigue is the number one complaint</h4><p>Teams ignore dependency bots because every bump looks the same. Syntroper's answer is to rank by business impact: "18 use cases, 6 on checkout" beats "major version available".</p></div>
+    <div class="card"><h4>"Breaking" is usually not breaking for you</h4><p>Most breaking changes touch methods you never call. Showing "9 changes in this release, 2 affect you" builds trust quickly.</p></div>
+    <div class="card"><h4>People don't trust a passing PR without tests</h4><p>A green check means nothing if the affected path has no tests. Show coverage of the affected area before and after.</p></div>
+    <div class="card"><h4>Upgrades stall after the PR</h4><p>Bots open PRs that sit for weeks. Track the PR to merged and deployed, and remind the owner.</p></div>
+    <div class="card"><h4>Several updates at once is normal</h4><p>On a Monday there may be 6 updates. Grouping them with one combined impact and one test run saves the most time.</p></div>
+    <div class="card"><h4>Security and compliance want a record</h4><p>Who accepted a risk, who snoozed, which licence was approved. That needs history and reasons, not just buttons.</p></div>
+  </div>
+</section>
+
+<!-- ================= WHO ================= -->
+<section id="who">
+  <h2>Who uses it</h2>
+  <p class="lead">Mapped to the Teams role model (Maintainer / Architect / Contributor / Viewer) so permissions are clear.</p>
+  <div class="grid">
+    <div class="card"><h4>Developer <span class="tag t-team">Contributor</span></h4><p>Owns code in a context. Wants to know if an update breaks their part, get a fix, and merge it without reading changelogs.</p></div>
+    <div class="card"><h4>Tech lead / context owner <span class="tag t-new">Maintainer</span></h4><p>Owns Payments or Cart. Decides when to upgrade, snooze or pin. Gets the alerts that hit their context.</p></div>
+    <div class="card"><h4>Architect <span class="tag t-new">Architect</span></h4><p>Looks across the system: version drift between repos, risky packages many contexts rely on, what to standardise.</p></div>
+    <div class="card"><h4>QA engineer <span class="tag t-team">Contributor</span></h4><p>Gets "Assign to QA". Wants a focused plan, the missing tests, and a clear result to sign off.</p></div>
+    <div class="card"><h4>Security / compliance <span class="tag t-new">Viewer+</span></h4><p>Wants vulnerabilities and licences across everything, reachability, accepted risks with reasons, and an audit trail.</p></div>
+    <div class="card"><h4>Engineering manager / CTO <span class="tag t-new">Viewer</span></h4><p>Wants the health of the estate: how many are behind, how fast teams upgrade, time and tokens saved.</p></div>
+    <div class="card"><h4>Due diligence / M&amp;A reviewer <span class="tag t-new">Viewer</span></h4><p>Wants a one-page picture of third-party risk in an acquired codebase: outdated, vulnerable, licence issues.</p></div>
+  </div>
+</section>
+
+<!-- ================= OBJECTIVES ================= -->
+<section id="obj">
+  <h2>User objectives</h2>
+  <p class="lead">Each one is written "As a … I want to … so that …". <span class="tag t-must">Must</span> is core to the feature, <span class="tag t-should">Should</span> makes it complete, <span class="tag t-could">Could</span> is a later extra. The Phases tab says which ones ship first. The last column says where it happens (screens are listed on the Screens tab).</p>
+  <table>
+    <tr><th style="width:5%">#</th><th>Objective</th><th style="width:9%">Priority</th><th style="width:15%">Where</th></tr>
+    <tr class="ep"><td colspan="4">A · Know what we depend on</td></tr>
+    <tr><td>A1</td><td>As a <b>developer</b>, I want to see every external package our system uses, with current and latest version, <b>so that</b> I know what we rely on without opening every <code>package.json</code>.</td><td><span class="tag t-must">Must</span></td><td>S2 Registry list</td></tr>
+    <tr><td>A2</td><td>As a <b>tech lead</b>, I want packages sorted by risk (breaking, security, major, minor, up to date), <b>so that</b> I look at the dangerous ones first.</td><td><span class="tag t-must">Must</span></td><td>S1 card, S2</td></tr>
+    <tr><td>A3</td><td>As a <b>developer</b>, I want to search and filter by repo, ecosystem (npm, Go, pip), risk and owner, <b>so that</b> I can find my packages fast.</td><td><span class="tag t-must">Must</span></td><td>S2</td></tr>
+    <tr><td>A4</td><td>As an <b>architect</b>, I want to see how many use cases depend on each package, <b>so that</b> I know which packages are critical to the business.</td><td><span class="tag t-must">Must</span></td><td>S2</td></tr>
+    <tr><td>A5</td><td>As an <b>architect</b>, I want to tell direct packages from transitive ones (pulled in by another package), <b>so that</b> I know what we chose versus what came along.</td><td><span class="tag t-should">Should</span></td><td>S2, S3</td></tr>
+    <tr><td>A6</td><td>As an <b>architect</b>, I want to see internal packages our own repos publish, and which repos consume them, <b>so that</b> I can see how our repos depend on each other.</td><td><span class="tag t-could">Could</span></td><td>S2, S15</td></tr>
+    <tr class="ep"><td colspan="4">B · Understand one package</td></tr>
+    <tr><td>B1</td><td>As a <b>developer</b>, I want to open any package and see where it's used by layer (use cases, APIs, integration points, contexts, channel apps), <b>so that</b> I understand its reach.</td><td><span class="tag t-must">Must</span></td><td>S3 Package detail</td></tr>
+    <tr><td>B2</td><td>As a <b>developer</b>, I want the files and lines where we call it, <b>so that</b> I can jump straight to the code.</td><td><span class="tag t-must">Must</span></td><td>S3 → L4</td></tr>
+    <tr><td>B3</td><td>As a <b>developer</b>, I want "what changes for you" between my version and the latest, in plain words, <b>so that</b> I don't read a long changelog.</td><td><span class="tag t-must">Must</span></td><td>S3, S4</td></tr>
+    <tr><td>B4</td><td>As a <b>developer</b>, I want to see which changes affect methods we actually call, and which don't, <b>so that</b> I know if "breaking" is breaking for us.</td><td><span class="tag t-must">Must</span></td><td>S4</td></tr>
+    <tr><td>B5</td><td>As a <b>tech lead</b>, I want every major version we skip covered (15 → 16 → 17), <b>so that</b> nothing from 16 surprises us.</td><td><span class="tag t-must">Must</span></td><td>S4, S5</td></tr>
+    <tr><td>B6</td><td>As a <b>tech lead</b>, I want a confidence signal (release age, adoption, other teams that upgraded, known issues), <b>so that</b> I know if it's safe to move now or wait a week.</td><td><span class="tag t-should">Should</span></td><td>S3</td></tr>
+    <tr><td>B7</td><td>As an <b>architect</b>, I want a health line for the package (maintained, last release, open advisories, licence), <b>so that</b> I can spot packages we should replace.</td><td><span class="tag t-should">Should</span></td><td>S3</td></tr>
+    <tr><td>B8</td><td>As a <b>developer</b>, I want to ask "what if we remove or replace this package?", <b>so that</b> I can plan a migration with the same impact view.</td><td><span class="tag t-could">Could</span></td><td>S4</td></tr>
+    <tr class="ep"><td colspan="4">C · Get told at the right time</td></tr>
+    <tr><td>C1</td><td>As a <b>tech lead</b>, I want a quiet notice on the Galaxy when a watched package releases, <b>so that</b> I see it without a pop-up interrupting me.</td><td><span class="tag t-must">Must</span></td><td>S1 pill</td></tr>
+    <tr><td>C2</td><td>As a <b>context owner</b>, I want alerts only when an update affects my contexts, <b>so that</b> I'm not spammed by updates that don't touch me.</td><td><span class="tag t-must">Must</span></td><td>S12</td></tr>
+    <tr><td>C3</td><td>As a <b>team</b>, I want a Slack card in our channel with the impact and "Test what's affected", <b>so that</b> we can start from where we talk.</td><td><span class="tag t-must">Must</span></td><td>S12 Slack</td></tr>
+    <tr><td>C4</td><td>As a <b>developer</b>, I want the Slack message to update in place (testing… → 17 of 18 passed → PR opened), <b>so that</b> the channel isn't flooded with follow-ups.</td><td><span class="tag t-should">Should</span></td><td>S12</td></tr>
+    <tr><td>C5</td><td>As a <b>tech lead</b>, I want to choose which risk levels notify and where (Slack, in-app, email digest), <b>so that</b> minor bumps don't page anyone.</td><td><span class="tag t-should">Should</span></td><td>S11 Settings</td></tr>
+    <tr><td>C6</td><td>As a <b>manager</b>, I want a weekly digest of updates, open risks and what was upgraded, <b>so that</b> I see the trend without logging in.</td><td><span class="tag t-could">Could</span></td><td>S12</td></tr>
+    <tr class="ep"><td colspan="4">D · See the impact</td></tr>
+    <tr><td>D1</td><td>As a <b>developer</b>, I want the Galaxy to dim everything except what the update touches, <b>so that</b> I see the impact at a glance.</td><td><span class="tag t-must">Must</span></td><td>S4 Impact</td></tr>
+    <tr><td>D2</td><td>As a <b>tech lead</b>, I want affected items counted by layer, out of the total, <b>so that</b> I understand the size of the change.</td><td><span class="tag t-must">Must</span></td><td>S4 left panel</td></tr>
+    <tr><td>D3</td><td>As a <b>developer</b>, I want the call path from use case to API to integration point to package method, <b>so that</b> I see exactly how the change reaches us.</td><td><span class="tag t-must">Must</span></td><td>S4 right panel</td></tr>
+    <tr><td>D4</td><td>As a <b>developer</b>, I want the impact to stay on when I go down to L1–L4, <b>so that</b> I can see affected contexts, containers and call sites.</td><td><span class="tag t-should">Should</span></td><td>S4 at L1–L4</td></tr>
+    <tr><td>D5</td><td>As a <b>tech lead</b>, I want to see owners of the affected contexts, <b>so that</b> I know who to involve.</td><td><span class="tag t-should">Should</span></td><td>S4</td></tr>
+    <tr><td>D6</td><td>As a <b>tech lead</b>, I want to combine several pending updates into one impact, <b>so that</b> we upgrade and test them together.</td><td><span class="tag t-should">Should</span></td><td>S6 Batch</td></tr>
+    <tr class="ep"><td colspan="4">E · Test what's affected</td></tr>
+    <tr><td>E1</td><td>As a <b>developer</b>, I want one button that tests only the affected use cases, <b>so that</b> I save hours compared with the full suite.</td><td><span class="tag t-must">Must</span></td><td>S4 → S7</td></tr>
+    <tr><td>E2</td><td>As a <b>tech lead</b>, I want time and token estimates against the full run before I start, <b>so that</b> I know what it costs.</td><td><span class="tag t-must">Must</span></td><td>S7 Plan</td></tr>
+    <tr><td>E3</td><td>As a <b>QA engineer</b>, I want to see which affected use cases have no tests, and have them written first, <b>so that</b> a pass actually means something.</td><td><span class="tag t-must">Must</span></td><td>S7</td></tr>
+    <tr><td>E4</td><td>As a <b>tech lead</b>, I want to assign the plan to QA instead of running it, <b>so that</b> the right person signs off.</td><td><span class="tag t-must">Must</span></td><td>S7</td></tr>
+    <tr><td>E5</td><td>As a <b>developer</b>, I want to change the scope (critical paths only, or add use cases), <b>so that</b> I can trade speed for coverage.</td><td><span class="tag t-should">Should</span></td><td>S7</td></tr>
+    <tr><td>E6</td><td>As a <b>developer</b>, I want the run to continue in the background with progress in the system card, <b>so that</b> I can keep working.</td><td><span class="tag t-must">Must</span></td><td>S8 Running</td></tr>
+    <tr><td>E7</td><td>As a <b>developer</b>, I want to stop or re-run a test run, <b>so that</b> I stay in control of time and tokens.</td><td><span class="tag t-should">Should</span></td><td>S8</td></tr>
+    <tr class="ep"><td colspan="4">F · Fix and ship</td></tr>
+    <tr><td>F1</td><td>As a <b>developer</b>, I want each failure explained in one sentence with the code fix, <b>so that</b> I understand it without debugging.</td><td><span class="tag t-must">Must</span></td><td>S9 Result</td></tr>
+    <tr><td>F2</td><td>As a <b>developer</b>, I want Open PR to bump the version and include the fixes on one branch, <b>so that</b> the upgrade is one review.</td><td><span class="tag t-must">Must</span></td><td>S9</td></tr>
+    <tr><td>F3</td><td>As a <b>developer</b>, I want to see results for tests that couldn't run or were flaky, separately from failures, <b>so that</b> I don't fix the wrong thing.</td><td><span class="tag t-must">Must</span></td><td>S9</td></tr>
+    <tr><td>F4</td><td>As a <b>tech lead</b>, I want the PR tracked to merged and deployed, with a reminder if it stalls, <b>so that</b> upgrades actually finish.</td><td><span class="tag t-should">Should</span></td><td>S10 PR status</td></tr>
+    <tr><td>F5</td><td>As a <b>developer</b>, I want the registry to show the new version once merged, with the test run in its history, <b>so that</b> the loop closes.</td><td><span class="tag t-should">Should</span></td><td>S3 history</td></tr>
+    <tr class="ep"><td colspan="4">G · Decide and set rules</td></tr>
+    <tr><td>G1</td><td>As a <b>tech lead</b>, I want to snooze an update for a set time, with a reason, <b>so that</b> it comes back when we're ready.</td><td><span class="tag t-must">Must</span></td><td>S13 Decide</td></tr>
+    <tr><td>G2</td><td>As a <b>tech lead</b>, I want to ignore a version or pin our current one, with a reason, <b>so that</b> the team knows it was a decision, not an oversight.</td><td><span class="tag t-must">Must</span></td><td>S13</td></tr>
+    <tr><td>G3</td><td>As a <b>tech lead</b>, I want rules like "minor updates on non-critical contexts: test and open PR automatically", <b>so that</b> low-risk work happens without me.</td><td><span class="tag t-could">Could</span></td><td>S11</td></tr>
+    <tr><td>G4</td><td>As a <b>maintainer</b>, I want only certain roles to run tests, open PRs or snooze, <b>so that</b> spending and decisions stay controlled.</td><td><span class="tag t-should">Should</span></td><td>S11</td></tr>
+    <tr class="ep"><td colspan="4">H · Security and licences</td></tr>
+    <tr><td>H1</td><td>As a <b>security engineer</b>, I want vulnerabilities shown with severity and whether our code reaches the vulnerable function, <b>so that</b> I fix the real ones first.</td><td><span class="tag t-must">Must</span></td><td>S14 Advisory</td></tr>
+    <tr><td>H2</td><td>As a <b>security engineer</b>, I want the same impact and test flow for a security fix as for an upgrade, <b>so that</b> patching is just as fast.</td><td><span class="tag t-must">Must</span></td><td>S14 → S4</td></tr>
+    <tr><td>H3</td><td>As a <b>compliance owner</b>, I want licences checked against a policy (allowed, needs review, not allowed), <b>so that</b> we don't ship a licence we can't use.</td><td><span class="tag t-should">Should</span></td><td>S2 filter, S11</td></tr>
+    <tr><td>H4</td><td>As a <b>security engineer</b>, I want supply-chain warnings (new maintainer, install scripts, typosquat), <b>so that</b> we catch a bad release before installing it.</td><td><span class="tag t-could">Could</span></td><td>S3, S14</td></tr>
+    <tr class="ep"><td colspan="4">I · Across repos and over time</td></tr>
+    <tr><td>I1</td><td>As an <b>architect</b>, I want to see when repos use different versions of the same package, <b>so that</b> I can align them.</td><td><span class="tag t-should">Should</span></td><td>S15 Drift</td></tr>
+    <tr><td>I2</td><td>As a <b>manager</b>, I want to see how far behind we are and how fast we upgrade, <b>so that</b> I can track the health of the estate.</td><td><span class="tag t-could">Could</span></td><td>S16 Health</td></tr>
+    <tr><td>I3</td><td>As a <b>compliance owner</b>, I want a history of who snoozed, ignored, tested and merged what, <b>so that</b> we have an audit trail.</td><td><span class="tag t-should">Should</span></td><td>S3 history</td></tr>
+    <tr><td>I4</td><td>As a <b>due-diligence reviewer</b>, I want a one-page export of third-party risk, <b>so that</b> I can report it to investors.</td><td><span class="tag t-could">Could</span></td><td>S16 export</td></tr>
+    <tr class="ep"><td colspan="4">J · Set up</td></tr>
+    <tr><td>J1</td><td>As a <b>maintainer</b>, I want packages found automatically from the connected repos' manifests and lockfiles, <b>so that</b> there's nothing to configure.</td><td><span class="tag t-must">Must</span></td><td>S17 Setup</td></tr>
+    <tr><td>J2</td><td>As a <b>maintainer</b>, I want to connect private registries (GitHub Packages, Artifactory, private npm), <b>so that</b> our internal packages are included too.</td><td><span class="tag t-should">Should</span></td><td>S17</td></tr>
+  </table>
+</section>
+
+<!-- ================= FLOWS ================= -->
+<section id="flow">
+  <h2>Main flows</h2>
+  <p class="lead">Flow 1 is the team's approved flow, unchanged apart from the added states. The others reuse the same panels and canvas.</p>
+
+  <h3>Flow 1 · A new version lands (team's flow) <span class="tag t-team">Approved</span></h3>
+  <div class="flow">
+    <div class="st"><span class="n">1</span><b>Quiet Galaxy</b><small>Dependencies card + pill "stripe 17.0.0 released 12 min ago · See impact".</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">2</span><b>Impact</b><small>Dimmed Galaxy, affected by layer, "What changes for you", call path, Test what's affected.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">3</span><b>Plan</b><small>Agent steps, 18 of 391, time and tokens saved, Run now / Assign to QA.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">4</span><b>Result</b><small>17 passed, 1 needs a change, diff, Open PR.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">5</span><b>Alert</b><small>Slack card and in-app notification start the same flow.</small></div>
+  </div>
+  <p class="muted">Added states: running in the background (between 3 and 4), "couldn't run" and flaky results (4), PR status after Open PR (after 4), and Snooze / Ignore / Pin from the pill and the impact panel (2).</p>
+
+  <h3>Flow 2 · Browse the registry</h3>
+  <div class="flow">
+    <div class="st"><span class="n">1</span><b>Galaxy layers</b><small>New row "External packages 217", or "View all" on the Dependencies card.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">2</span><b>Registry list</b><small>Left panel: search, risk tabs, grouped by risk or repo.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">3</span><b>Package detail</b><small>Right sidebar: versions, where used, health, licence, history, actions.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">4</span><b>Galaxy highlights usage</b><small>Same look as impact mode, for "where is this used?".</small></div>
+  </div>
+
+  <h3>Flow 3 · Security advisory</h3>
+  <div class="flow">
+    <div class="st"><span class="n">1</span><b>Advisory lands</b><small>Red pill: "lodash: 1 high vulnerability · reachable".</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">2</span><b>Impact</b><small>Only the use cases that reach the vulnerable function light up.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">3</span><b>Patch plan</b><small>Usually a patch version: small plan, quick run.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">4</span><b>Result and PR</b><small>Or "Accept risk" with reason and expiry if not reachable.</small></div>
+  </div>
+
+  <h3>Flow 4 · Weekly batch</h3>
+  <div class="flow">
+    <div class="st"><span class="n">1</span><b>6 updates waiting</b><small>Card groups them: 1 breaking, 2 major, 3 minor.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">2</span><b>Pick some</b><small>Checkboxes in the registry list.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">3</span><b>Combined impact</b><small>One Galaxy view, colours per package.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">4</span><b>One run, one PR</b><small>Or one PR per package, user's choice.</small></div>
+  </div>
+
+  <h3>Flow 5 · Not now</h3>
+  <div class="flow">
+    <div class="st"><span class="n">1</span><b>From pill or impact</b><small>"Not now ▾" next to See impact.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">2</span><b>Choose</b><small>Snooze 1 week / until next release · Ignore 17.0.0 · Pin 15.12.0.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">3</span><b>Reason</b><small>Short required note, shown to the team and in history.</small></div><span class="ar">→</span>
+    <div class="st"><span class="n">4</span><b>Card updates</b><small>"Snoozed by Omar F. until 11 Dec". Comes back on its own.</small></div>
+  </div>
+</section>
+
+<!-- ================= GAPS ================= -->
+<section id="gap">
+  <h2>Gaps and improvements</h2>
+  <p class="lead">Kept inside the team's direction: same Galaxy, same panels, one main action per screen. <span class="tag t-new">Add</span> fills something missing, <span class="tag t-fix">Improve</span> changes something already in the five screens.</p>
+  <div class="grid">
+    <div class="card"><h4><span class="tag t-new">Add</span> The registry itself</h4><p>The screens only show the stripe moment. Add the full list (all 217 packages) and a detail view for any package, opened from Galaxy layers like Use cases or APIs.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> "External packages" as a layer row</h4><p>Put "External packages 217" under Galaxy layers, with a dashed icon to show it's outside our code (like the dashed externals at L3). The Dependencies card stays as the short summary.</p></div>
+    <div class="card"><h4><span class="tag t-fix">Improve</span> Breaking for you vs in general</h4><p>In "What changes for you", add one line: "9 changes in 17.0.0 · 2 affect methods you call". Rank packages by this, not only by semver. It's the strongest answer to alert fatigue.</p></div>
+    <div class="card"><h4><span class="tag t-fix">Improve</span> Cover skipped versions</h4><p>15.12.0 → 17.0.0 skips 16. Show "Includes changes from 16.0.0 and 17.0.0" and list both, so the impact isn't missing half the story.</p></div>
+    <div class="card"><h4><span class="tag t-fix">Improve</span> Test coverage before the plan</h4><p>The plan says "writing 2 missing tests" but the impact screen doesn't show coverage. Add "16 of 18 have tests" next to the button, so a pass is trusted.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Running in the background</h4><p>A 38-minute run needs its own state: progress on the plan card, "Run in background" sending it to the system card (like rescan), and a done notification.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> More result states</h4><p>Show four outcomes, not two: passed, needs a change, couldn't run, flaky (passed on retry). Each with its own colour and an icon, not colour alone.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> After Open PR</h4><p>Show the PR status (open, checks running, approved, merged, deployed) on the result screen and in the registry, and remind the owner if it stalls for 3 days.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Not now: snooze, ignore, pin</h4><p>Today the only way out is ×. Add "Not now ▾" with a short reason, shown on the card ("Snoozed by Omar F. until 11 Dec") and in history.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Security and licence risks</h4><p>Breaking/major/minor only covers versions. Add vulnerability (with "reachable" or "not reachable"), licence and supply-chain risks, using the same impact and test flow.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Alert routing by owner</h4><p>Send the alert to the owners of the affected contexts (Omar for Payment) and their channel, not to everyone. Say why in the message: "You own 9 affected use cases".</p></div>
+    <div class="card"><h4><span class="tag t-fix">Improve</span> Slack updates in place</h4><p>One Slack message that updates through testing → result → PR, with a thread for details, instead of a new message each time.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Impact at L1–L4</h4><p>Keep impact mode on when changing level: affected contexts at L1, containers at L2, the integration points at L3, call sites with the changed lines at L4.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Version drift across repos</h4><p>With Medusa and Odoo as multi-repo cases, the same package will be on different versions. Show "3 versions in use" and which repo uses which.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Batch updates</h4><p>Select several updates, see one combined impact, run once. Matches how teams actually upgrade on a weekly cycle.</p></div>
+    <div class="card"><h4><span class="tag t-fix">Improve</span> Match prototype colours and names</h4><p>Use the context diagram's selected / related / dimmed rules for impact, and only add green and orange for test results. Say "Channel apps" (not "Channels") and "Commerce platform" (not "Galaxy Test System").</p></div>
+    <div class="card"><h4><span class="tag t-fix">Improve</span> Show the cost after the run too</h4><p>The plan shows an estimate. The result should show the actual ("36 min · 0.66 M tokens") next to it, as the team already does, plus the saving in one line.</p></div>
+    <div class="card"><h4><span class="tag t-new">Add</span> Empty, loading and error states</h4><p>No packages found, scan in progress, registry not reachable, private registry not connected, run failed to start. Each needs a message and a next step.</p></div>
+  </div>
+</section>
+
+<!-- ================= SCREENS ================= -->
+<section id="scr">
+  <h2>Screens and states</h2>
+  <p class="lead">All in the existing layout: left panel, Galaxy canvas, right sidebar. <span class="tag t-team">Team</span> means the screen exists in the approved mocks.</p>
+  <table>
+    <tr><th style="width:6%">ID</th><th style="width:22%">Screen</th><th>What's on it</th><th style="width:12%">Source</th></tr>
+    <tr><td>S1</td><td><b>Galaxy, quiet</b></td><td>Dependencies card under Galaxy layers (top 5 by risk, "+212 up to date", "checked 2 min ago"), pill on the canvas, plus "Not now ▾".</td><td><span class="tag t-team">Team</span> + add</td></tr>
+    <tr><td>S2</td><td><b>Registry list</b></td><td>Left panel. Search, risk tabs (All, Breaking, Security, Major, Minor, Up to date), group by risk / repo / ecosystem, rows with current → latest, risk chip, use-case count, drift marker. Checkboxes for batch.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S3</td><td><b>Package detail</b></td><td>Right sidebar. Version line, health, licence, confidence, where used by layer, call sites, history (tests, decisions, upgrades), actions.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S4</td><td><b>Impact</b></td><td>Dimmed Galaxy, package on the ring, affected by layer, "What changes for you" with "2 affect you", call path, coverage, owners, Test what's affected. Works at L0–L4.</td><td><span class="tag t-team">Team</span> + improve</td></tr>
+    <tr><td>S5</td><td><b>Changes for you</b></td><td>Expandable list of every change across skipped majors: affects you / doesn't, the method, the call sites.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S6</td><td><b>Batch impact</b></td><td>Several packages on the ring, one colour each, combined counts, one Test button.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S7</td><td><b>Test plan</b></td><td>Agent steps, 18 of 391, time and tokens versus full, missing tests, scope control, Run now / Assign to QA.</td><td><span class="tag t-team">Team</span> + add</td></tr>
+    <tr><td>S8</td><td><b>Running</b></td><td>Progress, live results filling in on the Galaxy, Run in background, Stop.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S9</td><td><b>Result</b></td><td>Passed / needs a change / couldn't run / flaky, explanation and diff per failure, actual time and tokens, Open PR.</td><td><span class="tag t-team">Team</span> + add</td></tr>
+    <tr><td>S10</td><td><b>PR status</b></td><td>Branch, checks, reviewers, merged, deployed; reminder; closes back into S3 history.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S11</td><td><b>Watch and alert settings</b></td><td>Watched packages, which risks notify, channels, owner routing, rules (auto-test minor), who can run and approve, licence policy.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S12</td><td><b>Alerts</b></td><td>In-app notification, Slack card (updates in place), email digest.</td><td><span class="tag t-team">Team</span> + add</td></tr>
+    <tr><td>S13</td><td><b>Not now</b></td><td>Snooze (1 week / until next release), Ignore this version, Pin current, required reason.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S14</td><td><b>Security advisory</b></td><td>Severity, CVE, reachable or not, fixed version, Patch / Accept risk with expiry.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S15</td><td><b>Version drift</b></td><td>One package, versions per repo, "align to 17.0.0" action.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S16</td><td><b>Health overview</b></td><td>Behind / vulnerable / licence counts over time, upgrade speed, time saved, export.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>S17</td><td><b>Setup</b></td><td>Packages found from manifests, ecosystems, connect private registries, first scan state.</td><td><span class="tag t-new">New</span></td></tr>
+  </table>
+</section>
+
+<!-- ================= PHASES ================= -->
+<section id="ph">
+  <h2>Phases</h2>
+  <p class="lead">Phase 1 is the team's approved flow made complete. Each later phase adds to the same screens.</p>
+  <div class="two">
+    <div class="card"><h4><span class="tag t-p1">Phase 1</span> The approved flow, complete</h4><ul>
+      <li>S1, S4, S7, S9, S12 as the team designed them</li>
+      <li>Add: breaking for you, skipped versions, coverage before the plan</li>
+      <li>Add: running in background, four result states, PR status</li>
+      <li>Add: Not now (snooze, ignore, pin)</li>
+      <li>Objectives: A2, B1–B5, C1–C3, D1–D3, E1–E4, E6, F1–F3, G1–G2</li></ul></div>
+    <div class="card"><h4><span class="tag t-p2">Phase 2</span> The registry</h4><ul>
+      <li>S2 list, S3 package detail, S5 changes for you, S13</li>
+      <li>"External packages" row in Galaxy layers</li>
+      <li>Impact at L1–L4, owners, alert routing, Slack in place</li>
+      <li>Security advisories (S14), settings (S11)</li>
+      <li>Objectives: A1, A3–A5, B6–B7, C4–C5, D4–D5, E5, E7, F4–F5, G4, H1–H3, I3, J1</li></ul></div>
+    <div class="card"><h4><span class="tag t-p3">Phase 3</span> Across the estate</h4><ul>
+      <li>Batch updates (S6), version drift (S15), health and export (S16)</li>
+      <li>Rules and auto-test, supply-chain risk, private registries (S17)</li>
+      <li>Internal packages between our own repos</li>
+      <li>Objectives: A6, B8, C6, D6, G3, H4, I1–I2, I4, J2</li></ul></div>
+    <div class="card"><h4>Why this order</h4><p>The client reacted to the stripe moment, so phase 1 makes that moment work end to end with no dead ends. The registry list comes next because it's what makes the feature useful on days when nothing has been released. Estate-wide views come last because they need more data and more repos.</p></div>
+  </div>
+</section>
+
+<!-- ================= QUESTIONS ================= -->
+<section id="q">
+  <h2>Open questions</h2>
+  <p class="lead">Decisions I need before designing the screens.</p>
+  <table>
+    <tr><th style="width:5%">#</th><th>Question</th><th style="width:36%">My suggestion</th></tr>
+    <tr><td>1</td><td><b>Where does the registry live?</b> A row in Galaxy layers, a separate left-nav page, or only the card and sidebar?</td><td>A row "External packages" in Galaxy layers, list in the left panel, detail in the right sidebar. Keeps everything on the Galaxy, which the client liked.</td></tr>
+    <tr><td>2</td><td><b>Scope:</b> per business system or per repo?</td><td>Per business system, with repo as a filter and drift shown when versions differ.</td></tr>
+    <tr><td>3</td><td><b>Which ecosystems</b> for the first release? npm only, or Go and pip too (shipping-rates is Go)?</td><td>npm first (Medusa), then Go and Python for the Odoo case study.</td></tr>
+    <tr><td>4</td><td><b>Does Syntroper run the tests itself</b>, or trigger the customer's CI?</td><td>Design for both: "Run now" uses ours, a setting sends it to CI. The result screen looks the same.</td></tr>
+    <tr><td>5</td><td><b>Who pays the tokens</b> and who can spend them?</td><td>Show the estimate always. Only Maintainers can Run now on breaking updates; Contributors can request it.</td></tr>
+    <tr><td>6</td><td><b>Security in scope now?</b> Or only version updates for the first release?</td><td>Phase 2. Phase 1 stays on the approved update flow.</td></tr>
+    <tr><td>7</td><td><b>Colours:</b> keep the team's purple impact and green/orange results, or match the prototype's interaction colours?</td><td>Match the prototype for impact (selected / related / dimmed); keep green and orange only for test results.</td></tr>
+    <tr><td>8</td><td><b>Names:</b> "Dependencies", "External packages" or "Package registry" in the UI?</td><td>"External packages" for the layer and list; "Dependencies" for the card title on the Galaxy.</td></tr>
+  </table>
+</section>
+
+</main>
+<script>
+document.getElementById('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  window.scrollTo({top:0}); });
+</script>
+</body>
+</html>
