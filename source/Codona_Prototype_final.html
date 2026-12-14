@@ -23793,23 +23793,24 @@ html body:not(.light):not(#_z):not(#_y) .stage,html body:not(.light):not(#_z):no
 </style><style id="fb149">
 /* FB149 · 14 Dec 2026 (Hamza): the Galaxy layers keep their colour in the menu icons
    (Channel apps blue, Use cases purple, Contracts = APIs green, Bounded contexts pink, Consumers = integration points orange, Connections = integrations grey),
-   and every count is a pill right after its title instead of at the far right. */
-:is(#fnav,#fnTb) :is([data-nvp="ch"],[data-fnv="ch"]) .fic,:is(#fnav,#fnTb) :is([data-nvp="ch"],[data-fnv="ch"]) .fic svg,#fnTb :is([data-nvp="ch"],[data-fnv="ch"]) svg{color:#7B8CFF!important}
-body.light :is(#fnav,#fnTb) :is([data-nvp="ch"],[data-fnv="ch"]) .fic,body.light :is(#fnav,#fnTb) :is([data-nvp="ch"],[data-fnv="ch"]) .fic svg,body.light #fnTb :is([data-nvp="ch"],[data-fnv="ch"]) svg{color:#4F63E6!important}
-:is(#fnav,#fnTb) :is([data-nvp="uc"],[data-fnv="uc"]) .fic,:is(#fnav,#fnTb) :is([data-nvp="uc"],[data-fnv="uc"]) .fic svg,#fnTb :is([data-nvp="uc"],[data-fnv="uc"]) svg{color:#B18CFF!important}
-body.light :is(#fnav,#fnTb) :is([data-nvp="uc"],[data-fnv="uc"]) .fic,body.light :is(#fnav,#fnTb) :is([data-nvp="uc"],[data-fnv="uc"]) .fic svg,body.light #fnTb :is([data-nvp="uc"],[data-fnv="uc"]) svg{color:#7C4DDB!important}
-:is(#fnav,#fnTb) :is([data-nvp="ctr"],[data-fnv="ctr"]) .fic,:is(#fnav,#fnTb) :is([data-nvp="ctr"],[data-fnv="ctr"]) .fic svg,#fnTb :is([data-nvp="ctr"],[data-fnv="ctr"]) svg{color:#34D399!important}
-body.light :is(#fnav,#fnTb) :is([data-nvp="ctr"],[data-fnv="ctr"]) .fic,body.light :is(#fnav,#fnTb) :is([data-nvp="ctr"],[data-fnv="ctr"]) .fic svg,body.light #fnTb :is([data-nvp="ctr"],[data-fnv="ctr"]) svg{color:#059669!important}
-:is(#fnav,#fnTb) :is([data-nvp="ctx"],[data-fnv="ctx"]) .fic,:is(#fnav,#fnTb) :is([data-nvp="ctx"],[data-fnv="ctx"]) .fic svg,#fnTb :is([data-nvp="ctx"],[data-fnv="ctx"]) svg{color:#F472B6!important}
-body.light :is(#fnav,#fnTb) :is([data-nvp="ctx"],[data-fnv="ctx"]) .fic,body.light :is(#fnav,#fnTb) :is([data-nvp="ctx"],[data-fnv="ctx"]) .fic svg,body.light #fnTb :is([data-nvp="ctx"],[data-fnv="ctx"]) svg{color:#DB2777!important}
-:is(#fnav,#fnTb) :is([data-nvp="cons"],[data-fnv="cons"]) .fic,:is(#fnav,#fnTb) :is([data-nvp="cons"],[data-fnv="cons"]) .fic svg,#fnTb :is([data-nvp="cons"],[data-fnv="cons"]) svg{color:#FB923C!important}
-body.light :is(#fnav,#fnTb) :is([data-nvp="cons"],[data-fnv="cons"]) .fic,body.light :is(#fnav,#fnTb) :is([data-nvp="cons"],[data-fnv="cons"]) .fic svg,body.light #fnTb :is([data-nvp="cons"],[data-fnv="cons"]) svg{color:#EA580C!important}
-:is(#fnav,#fnTb) :is([data-nvp="int"],[data-fnv="int"]) .fic,:is(#fnav,#fnTb) :is([data-nvp="int"],[data-fnv="int"]) .fic svg,#fnTb :is([data-nvp="int"],[data-fnv="int"]) svg{color:#9CA3AF!important}
-body.light :is(#fnav,#fnTb) :is([data-nvp="int"],[data-fnv="int"]) .fic,body.light :is(#fnav,#fnTb) :is([data-nvp="int"],[data-fnv="int"]) .fic svg,body.light #fnTb :is([data-nvp="int"],[data-fnv="int"]) svg{color:#6B7280!important}
-#fnav .row.fnv-i .nm{flex:0 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#fnav .row.fnv-i .count{margin-left:8px!important;margin-right:auto!important;flex:none;height:20px;min-width:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:var(--surface);color:var(--text);font:600 11.5px/20px var(--font)}
-#fnav .row.fnv-i .count.red{background:rgba(229,72,77,.2);color:#ffb3b5}
-#fnav .row.fnv-i .fnv-new,#fnav .row.fnv-i .dot{margin-left:auto}
-body.light #fnav .row.fnv-i .count:not(.red){background:#E3E3E3;color:#131620}
+   and every count is a pill right after its title. Applies wherever the menu is drawn (#fnav, the business system panel, the toolbar). */
+html body .row.fnv-i:is([data-nvp="ch"],[data-fnv="ch"]) .fic,html body .row.fnv-i:is([data-nvp="ch"],[data-fnv="ch"]) .fic svg,html body .row.fnv-i:is([data-nvp="ch"],[data-fnv="ch"]):hover .fic,html body .row.fnv-i.on:is([data-nvp="ch"],[data-fnv="ch"]) .fic,html body .tbb:is([data-nvp="ch"],[data-fnv="ch"]) svg{color:#7B8CFF!important;stroke:currentColor}
+html body.light .row.fnv-i:is([data-nvp="ch"],[data-fnv="ch"]) .fic,html body.light .row.fnv-i:is([data-nvp="ch"],[data-fnv="ch"]) .fic svg,html body.light .tbb:is([data-nvp="ch"],[data-fnv="ch"]) svg{color:#4F63E6!important}
+html body .row.fnv-i:is([data-nvp="uc"],[data-fnv="uc"]) .fic,html body .row.fnv-i:is([data-nvp="uc"],[data-fnv="uc"]) .fic svg,html body .row.fnv-i:is([data-nvp="uc"],[data-fnv="uc"]):hover .fic,html body .row.fnv-i.on:is([data-nvp="uc"],[data-fnv="uc"]) .fic,html body .tbb:is([data-nvp="uc"],[data-fnv="uc"]) svg{color:#B18CFF!important;stroke:currentColor}
+html body.light .row.fnv-i:is([data-nvp="uc"],[data-fnv="uc"]) .fic,html body.light .row.fnv-i:is([data-nvp="uc"],[data-fnv="uc"]) .fic svg,html body.light .tbb:is([data-nvp="uc"],[data-fnv="uc"]) svg{color:#7C4DDB!important}
+html body .row.fnv-i:is([data-nvp="ctr"],[data-fnv="ctr"]) .fic,html body .row.fnv-i:is([data-nvp="ctr"],[data-fnv="ctr"]) .fic svg,html body .row.fnv-i:is([data-nvp="ctr"],[data-fnv="ctr"]):hover .fic,html body .row.fnv-i.on:is([data-nvp="ctr"],[data-fnv="ctr"]) .fic,html body .tbb:is([data-nvp="ctr"],[data-fnv="ctr"]) svg{color:#34D399!important;stroke:currentColor}
+html body.light .row.fnv-i:is([data-nvp="ctr"],[data-fnv="ctr"]) .fic,html body.light .row.fnv-i:is([data-nvp="ctr"],[data-fnv="ctr"]) .fic svg,html body.light .tbb:is([data-nvp="ctr"],[data-fnv="ctr"]) svg{color:#059669!important}
+html body .row.fnv-i:is([data-nvp="ctx"],[data-fnv="ctx"]) .fic,html body .row.fnv-i:is([data-nvp="ctx"],[data-fnv="ctx"]) .fic svg,html body .row.fnv-i:is([data-nvp="ctx"],[data-fnv="ctx"]):hover .fic,html body .row.fnv-i.on:is([data-nvp="ctx"],[data-fnv="ctx"]) .fic,html body .tbb:is([data-nvp="ctx"],[data-fnv="ctx"]) svg{color:#F472B6!important;stroke:currentColor}
+html body.light .row.fnv-i:is([data-nvp="ctx"],[data-fnv="ctx"]) .fic,html body.light .row.fnv-i:is([data-nvp="ctx"],[data-fnv="ctx"]) .fic svg,html body.light .tbb:is([data-nvp="ctx"],[data-fnv="ctx"]) svg{color:#DB2777!important}
+html body .row.fnv-i:is([data-nvp="cons"],[data-fnv="cons"]) .fic,html body .row.fnv-i:is([data-nvp="cons"],[data-fnv="cons"]) .fic svg,html body .row.fnv-i:is([data-nvp="cons"],[data-fnv="cons"]):hover .fic,html body .row.fnv-i.on:is([data-nvp="cons"],[data-fnv="cons"]) .fic,html body .tbb:is([data-nvp="cons"],[data-fnv="cons"]) svg{color:#FB923C!important;stroke:currentColor}
+html body.light .row.fnv-i:is([data-nvp="cons"],[data-fnv="cons"]) .fic,html body.light .row.fnv-i:is([data-nvp="cons"],[data-fnv="cons"]) .fic svg,html body.light .tbb:is([data-nvp="cons"],[data-fnv="cons"]) svg{color:#EA580C!important}
+html body .row.fnv-i:is([data-nvp="int"],[data-fnv="int"]) .fic,html body .row.fnv-i:is([data-nvp="int"],[data-fnv="int"]) .fic svg,html body .row.fnv-i:is([data-nvp="int"],[data-fnv="int"]):hover .fic,html body .row.fnv-i.on:is([data-nvp="int"],[data-fnv="int"]) .fic,html body .tbb:is([data-nvp="int"],[data-fnv="int"]) svg{color:#9CA3AF!important;stroke:currentColor}
+html body.light .row.fnv-i:is([data-nvp="int"],[data-fnv="int"]) .fic,html body.light .row.fnv-i:is([data-nvp="int"],[data-fnv="int"]) .fic svg,html body.light .tbb:is([data-nvp="int"],[data-fnv="int"]) svg{color:#6B7280!important}
+html body .row.fnv-i .nm{flex:0 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .row.fnv-i .count{margin-left:8px!important;margin-right:auto!important;flex:none;height:20px;min-width:22px;padding:0 7px!important;border-radius:999px!important;display:inline-grid!important;place-items:center;background:var(--surface)!important;color:var(--text)!important;font:600 11.5px/20px var(--font)!important}
+html body .row.fnv-i .count.red{background:rgba(229,72,77,.2)!important;color:#ffb3b5!important}
+html body .row.fnv-i .fnv-new,html body .row.fnv-i .dot{margin-left:auto}
+html body.light .row.fnv-i .count:not(.red){background:#E3E3E3!important;color:#131620!important}
+html body.light .row.fnv-i .count.red{background:#fee2e2!important;color:#b91c1c!important}
 </style></body>
 </html>
