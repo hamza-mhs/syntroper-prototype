@@ -99,7 +99,7 @@ body.light #pbB .pb-c.cur{background:#E3E3E3!important;color:#131620!important}
 (function(){
 'use strict';
 if(window.__fb144) return; window.__fb144=1;   /* one copy only (the Breadcrumbs · B tab injects a second) */
-const OPT=window.PB_OPT==='B'?'B':window.PB_OPT==='C'?'C':'A';   /* A, the bottom bar, is the default everywhere · C (14 Dec) = the same bar at the top */
+const OPT=window.PB_OPT==='B'?'B':window.PB_OPT==='A'?'A':'C';   /* FB151 (14 Dec): C, the bar at the top, is the default everywhere · A (bottom) and B (path menu) kept as backup */
 const BAR=OPT!=='B', BCL=OPT==='C'?'pb-c':OPT==='A'?'pb-a':'pb-b';
 document.body.classList.add(BCL);
 const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -197,7 +197,7 @@ function closeMenu(){ if(!openFor) return; openFor.classList.remove('open'); ope
 let A=null, B=null;
 if(BAR){ A=document.createElement('nav'); A.id='pbA'; A.setAttribute('aria-label','Location'); document.body.appendChild(A); }
 else { B=document.createElement('nav'); B.id='pbB'; B.setAttribute('aria-label','Location'); document.body.appendChild(B); }
-function rootIcon(x){ return `<i style="background:${x.org?'#3e4352':'var(--accent)'}">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
+function rootIcon(x){ if(x.org&&safe(()=>SPACES.find(s=>s.cur).square,false)) return `<i style="background:#fff"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#000" stroke-width="2.4"/><rect x="10" y="10" width="4" height="4" fill="#000"/></svg></i>`; return `<i style="background:${x.org?'#3e4352':'var(--accent)'}">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
 function item(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
   if(sb) return `<button type="button" class="${cls} ${x.cur?'cur':''}" data-pbsib="${i}" aria-haspopup="menu" aria-expanded="false" title="${X(x.kind)}: switch">${lab}<span class="pb-dd">${DOWN}</span></button>`;
   if(!clickable(x)) return `<span class="${cls} ${x.cur?'cur':''}" ${x.cur?'aria-current="location"':''} title="${X(x.kind)}">${lab}</span>`;

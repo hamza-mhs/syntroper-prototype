@@ -28,7 +28,23 @@ body.ld-on #cxItem>section{position:relative}
 .ld-pop[hidden]{display:none}
 .ld-pop .ld-q{flex:none;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;margin-bottom:4px;border-radius:8px;background:var(--surface);color:var(--text-3)}
 .ld-pop .ld-q input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--text);font:400 13px/18px var(--font);padding:0;box-shadow:none!important}
-.ld-pop .ld-ls{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.ld-pop .ld-ls{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--surface-strong) transparent}
+/* FB151 · the popup's scrollbar: slim, sidebar grey thumb, track = popup background */
+.ld-pop .ld-ls::-webkit-scrollbar{width:6px}
+.ld-pop .ld-ls::-webkit-scrollbar-track{background:transparent}
+.ld-pop .ld-ls::-webkit-scrollbar-thumb{background:var(--surface-strong);border-radius:3px}
+.ld-pop .ld-ls::-webkit-scrollbar-button{display:none;height:0}
+/* FB151 · every detail title: one line (ellipsis), the list icon 8px after the name, then the status chip */
+body.ld-on #cxItem .det h2{flex-wrap:nowrap!important;padding-right:0!important;min-width:0;gap:8px}
+body.ld-on #cxItem .det h2>:first-child{flex:0 1 auto;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important;word-break:normal!important}
+body.ld-on #cxItem .det h2>:not(:first-child){flex:none;margin-top:0!important}
+body.ld-on #cxItem .det h2 .ld-tree,.rg-detail-heading .ld-tree{margin-left:0;top:0}
+body.ld-on #cxItem .det{padding-top:8px}
+.ld-gone{display:none!important}
+/* contracts: no Rename, no copy link; the list icon sits right after the name */
+.rg-detail-heading{align-items:center!important;gap:8px!important}
+.rg-detail-heading h2{margin:0!important;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+.rg-detail-heading .rg-rename,.rg-detail-heading [data-ap="copy"]{display:none!important}
 .ld-pop .ld-i{display:flex;align-items:center;gap:8px;min-height:28px;padding:4px 8px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--text);font:500 13px/18px var(--font);cursor:pointer}
 .ld-pop .ld-i span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld-pop .ld-i small{flex:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-3);font:400 12px/16px var(--font)}
@@ -83,10 +99,13 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var b=listBox(cb);
     var on=!rp.hidden && rp.getClientRects().length>0 && !!b && getComputedStyle(rp).display!=='none';
     document.body.classList.toggle('ld-on',on);
-    if(!on){ if(rp.dataset.ld){ ['left','top','width','height','bottom'].forEach(function(p){ rp.style.removeProperty(p); }); delete rp.dataset.ld; } closePop(); return; }
+    if(!on){ if(rp.dataset.ld){ ['left','top','width','height','bottom'].forEach(function(p){ rp.style.removeProperty(p); }); delete rp.dataset.ld; } if(!(popBtn&&popBtn.dataset.ldk==='rg')) closePop(); return; }   /* FB151: the contracts popup lives outside #cxItem */
     /* move by the difference between where it is and where the list is, so it works whatever it is positioned against */
     var r=rp.getBoundingClientRect(), cs=getComputedStyle(rp);
-    var L=Math.round((parseFloat(cs.left)||0)+(b.left-r.left))+'px', T=Math.round((parseFloat(cs.top)||0)+(b.top-r.top))+'px', W=Math.round(b.width)+'px', H=Math.round(b.height)+'px';
+    /* FB151: a short list (Channel apps has 3 rows) must not make the detail short. Run down to the bottom of the left column. */
+    var cp=$('#cPanel'), cpr=cp&&cp.getBoundingClientRect(), bottom=(cpr&&cpr.height>200)?Math.min(cpr.bottom,innerHeight-12):innerHeight-12;
+    var bh=Math.max(b.height,bottom-b.top);
+    var L=Math.round((parseFloat(cs.left)||0)+(b.left-r.left))+'px', T=Math.round((parseFloat(cs.top)||0)+(b.top-r.top))+'px', W=Math.round(b.width)+'px', H=Math.round(bh)+'px';
     if(rp.style.left!==L) rp.style.setProperty('left',L,'important');
     if(rp.style.top!==T) rp.style.setProperty('top',T,'important');
     if(rp.style.width!==W) rp.style.setProperty('width',W,'important');
@@ -106,10 +125,28 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var sp=$('.ld-back span',bar); if(sp.textContent!==k[0]) sp.textContent=k[0];
     var h=$('.det h2',rp)||$('.scroll h2',rp)||$('h2',rp);
     if(h && !$('.ld-tree',h)){ h.insertAdjacentHTML('beforeend','<button class="ld-tree" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="All '+esc(k[1])+'" title="All '+esc(k[1])+'">'+TREE+'</button>'); }
+    /* FB151: same place on every layer: Back, then the name with the list icon right after it (before the status chip) */
+    if(h){ var tb=$('.ld-tree',h), nm=h.firstElementChild; if(tb && nm && nm!==tb && tb.previousElementSibling!==nm) nm.after(tb); }
+    /* FB151: no empty gap between Back and the title (the old header row and empty wrappers kept their padding) */
+    if(h){ for(var a=h; a && a!==sec; a=a.parentElement){ for(var p=a.previousElementSibling; p; p=p.previousElementSibling){ if(p===bar||p.classList.contains('ld-gone')) continue; if(empty(p)) p.classList.add('ld-gone'); } } }
   }
+  function empty(el){ if(el.matches('.ucstk,[class*="stk"]')) return false; var t=(el.textContent||'').replace(/\s+/g,'');
+    if(t) { var vis=false; el.querySelectorAll('*').forEach(function(c){ if(!vis && c.children.length===0 && (c.textContent||'').trim() && c.getClientRects().length && getComputedStyle(c).visibility!=='hidden') vis=true; }); if(vis) return false; }
+    var media=el.querySelectorAll('svg,img,input,canvas'); for(var i=0;i<media.length;i++){ if(media[i].getClientRects().length && !media[i].closest('[data-act="rpclose"]')) return false; }
+    return true; }
+
+  /* FB151 · contracts (the Integrations Registry detail): the same list icon right after the name */
+  function rgDecorate(){ var hd=document.querySelector('.rg-detail-heading'); if(!hd||!hd.getClientRects().length) return; var h=hd.querySelector('h2'); if(!h) return;
+    var tb=hd.querySelector('.ld-tree');
+    if(!tb){ h.insertAdjacentHTML('afterend','<button class="ld-tree" type="button" data-ldk="rg" aria-haspopup="listbox" aria-expanded="false" aria-label="All contracts" title="All contracts">'+TREE+'</button>'); }
+    else if(tb.previousElementSibling!==h) h.after(tb);
+    if(!h.title) h.title=h.textContent.trim(); }
+  function rgItems(){ var R=window.codonaRegistry&&codonaRegistry.x; if(!R) return []; var s=st(), ap=s&&s.ap, cur=ap?((ap.v==='chg'?'ev':ap.v)+':'+ap.id):'';
+    try{ return R.items().map(function(p){ var ref=p.kind+':'+p.id; return {rg:1,arg:ref,t:R.registryName(p),g:(R.KINDS[p.kind]||{}).label||'',on:ref===cur}; }); }catch(e){ return []; } }
 
   /* the tree popup: every item of the open kind, taken from the list in the sidebar (or the data when the list isn't there) */
   function items(){
+    if(popBtn && popBtn.dataset.ldk==='rg') return rgItems();
     var s=sel(), S_=st(), out=[], seen={};
     var pre=s ? s.t+':' : null;
     var nodes=document.querySelectorAll('#cBody [data-act][data-arg]');
@@ -137,6 +174,7 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
         if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!rows.length) return; kb=(kb+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length; rows.forEach(function(r,i){ r.classList.toggle('kb',i===kb); }); rows[kb].scrollIntoView({block:'nearest'}); }
         if(e.key==='Enter'){ var r=rows[kb>=0?kb:0]; if(r){ e.preventDefault(); r.click(); } } });
       pop.addEventListener('click',function(e){ var r=e.target.closest('.ld-i'); if(!r) return; e.stopPropagation(); var act=r.dataset.act, arg=r.dataset.arg; closePop();
+        if(r.dataset.rgi){ var t=document.createElement('button'); t.type='button'; t.hidden=true; t.dataset.rg='record'; t.dataset.ref=arg; document.body.appendChild(t); try{ t.click(); }finally{ t.remove(); } return; }
         var src=null; document.querySelectorAll('#cBody [data-act][data-arg]').forEach(function(n){ if(!src&&n.getAttribute('data-act')===act&&n.getAttribute('data-arg')===arg) src=n; });
         try{ if(src) src.click(); else if(ACT[act]) ACT[act](arg); }catch(err){ console.error('fb150',err); } });
     }
@@ -147,7 +185,7 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var on=$('.ld-i.on',pop); if(on) on.scrollIntoView({block:'nearest'});
   }
   function fill(){ var q=$('input',pop).value.trim().toLowerCase(); var L=items().filter(function(o){ return !q||o.t.toLowerCase().indexOf(q)>=0||o.g.toLowerCase().indexOf(q)>=0; });
-    $('.ld-ls',pop).innerHTML=L.length ? L.map(function(o){ return '<button type="button" role="option" class="ld-i'+(o.on?' on':'')+'" aria-selected="'+o.on+'" data-act="'+esc(o.act)+'" data-arg="'+esc(o.arg)+'"><span>'+esc(o.t)+'</span>'+(o.g?'<small>'+esc(o.g)+'</small>':'')+'</button>'; }).join('') : '<div class="ld-none">Nothing matches</div>'; }
+    $('.ld-ls',pop).innerHTML=L.length ? L.map(function(o){ return '<button type="button" role="option" class="ld-i'+(o.on?' on':'')+'" aria-selected="'+o.on+'" '+(o.rg?'data-rgi="1"':'data-act="'+esc(o.act)+'"')+' data-arg="'+esc(o.arg)+'"><span>'+esc(o.t)+'</span>'+(o.g?'<small>'+esc(o.g)+'</small>':'')+'</button>'; }).join('') : '<div class="ld-none">Nothing matches</div>'; }
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.ld-tree');
     if(b){ e.preventDefault(); e.stopPropagation(); if(popBtn===b){ closePop(); } else openPop(b); return; }
     if(pop && !pop.hidden && !e.target.closest('.ld-pop')) closePop(); },true);
@@ -186,7 +224,7 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
   window.addEventListener('wheel',function(e){ if(!(e.ctrlKey||e.metaKey)||!sl||sl.hidden) return; e.preventDefault(); e.stopPropagation();
     var now=Date.now(); if(now-wheelT<260 || Math.abs(e.deltaY)<2) return; wheelT=now; go(lv()+(e.deltaY>0?1:-1)); },{capture:true,passive:false});
 
-  function tick(){ try{ place(); }catch(e){} try{ sync(); }catch(e){} }
+  function tick(){ try{ place(); }catch(e){} try{ sync(); }catch(e){} try{ rgDecorate(); }catch(e){} }
   function boot(){ tick(); var rp=$('#cxItem'); if(rp && !rp.__ld){ rp.__ld=1; new MutationObserver(function(){ place(); }).observe(rp,{childList:true,attributes:true,attributeFilter:['hidden','class']}); } setInterval(tick,300); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();

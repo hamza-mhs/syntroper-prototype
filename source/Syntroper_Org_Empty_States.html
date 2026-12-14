@@ -15,7 +15,7 @@
   --ok:#34c759; --ok-sub:rgba(52,199,89,.16); --ok-text:#b3efbd; --warn:#ffcc4d; --warn-sub:rgba(255,204,77,.14); --warn-text:#ffe299;
   --l1:#a8daff; --l2:#d3bdff; --l3:#99f6e4; --l4:#ffa3e3; --pink:#ff4fd8;
   --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --shadow:8px 8px 16px rgba(0,0,0,.64); --rail:64px;
+  --shadow:0 8px 16px 0 rgba(0,0,0,.24); --rail:64px; /* FB151: the Codona floating-card shadow */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--canvas);color:var(--text);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
@@ -71,7 +71,8 @@ input,select,textarea{font:inherit;color:var(--text)}
 .hint{margin-top:6px;color:var(--text-3);font-size:12px;line-height:17px}
 
 /* ---------- guide: floating cards on the left ---------- */
-.gcol{position:absolute;left:12px;top:12px;bottom:12px;width:340px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;scrollbar-width:none;padding-bottom:12px}
+/* FB151: the column no longer clips its cards' shadows (room for them inside the scroll box) */
+.gcol{position:absolute;left:0;top:0;bottom:0;width:372px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;scrollbar-width:none;padding:12px 20px 32px 12px}
 .gcol::-webkit-scrollbar{display:none}
 .gcol>.card{flex:none}
 .ohd{display:flex;align-items:center;gap:12px;padding:14px 16px}
@@ -81,12 +82,22 @@ input,select,textarea{font:inherit;color:var(--text)}
 .gc .gh .tx{flex:1;min-width:0}
 .gc .gh b{display:block;font:600 14px/20px var(--font)}
 .gc .gh small{display:block;color:var(--text-3);font-size:12px;line-height:16px}
-.gc .gh .chev{color:var(--text-3);transition:transform .18s}
+.gc .gh .chev{color:var(--text-3);transition:transform .28s cubic-bezier(.2,.8,.2,1);flex:none}
 .gc.shut .gh .chev{transform:rotate(-90deg)}
-.gc .bar{height:4px;border-radius:2px;background:var(--surface);margin:0 16px;overflow:hidden}
-.gc .bar i{display:block;height:100%;border-radius:2px;background:var(--accent);transition:width .3s}
-.gc .bd{padding:12px 16px 16px}
-.gc.shut .bd{display:none}
+/* FB151: logo (or the business system icon) inside a round progress ring, left; text; the arrow stays on the right */
+.gc .pr{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center}
+.gc .pr svg.rg{position:absolute;inset:0;transform:rotate(-90deg)}
+.gc .pr .tr{fill:none;stroke:var(--surface-strong);stroke-width:3}
+.gc .pr .pv{fill:none;stroke:var(--accent-hover);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)}
+.gc .pr.ok .pv{stroke:var(--ok)}
+.gc .pr .lg,.gc .pr .bsi{width:34px;height:34px;border-radius:10px}
+.bsi{display:grid;place-items:center;background:var(--selected);color:var(--accent-on)}
+/* FB151: smooth open and close */
+.gc .bdw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
+.gc.shut .bdw{grid-template-rows:0fr}
+.gc .bdi{min-height:0;overflow:hidden}
+.gc .bd{padding:4px 16px 16px;transition:opacity .24s}
+.gc.shut .bd{opacity:0}
 .steps{display:grid}
 .step{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:8px 6px 8px 0;border-radius:10px;text-align:left;width:100%}
 button.step:hover{background:rgba(255,255,255,.03)}
@@ -194,7 +205,7 @@ button.step:hover{background:rgba(255,255,255,.03)}
 .opt .cb{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--border-strong);display:grid;place-items:center;color:#fff;flex:none}
 .opt.on .cb{background:var(--accent);box-shadow:none}
 .opts{display:grid;gap:8px}
-.cloud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cloud{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cloud .opt{flex-direction:column;align-items:flex-start;gap:10px;min-height:120px}
 .logo-tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#1c202c}
 .scan{display:grid;gap:10px}
@@ -314,10 +325,7 @@ button.step:hover{background:rgba(255,255,255,.03)}
 .orb svg.rings{position:absolute;left:-300px;top:-300px;overflow:visible}
 .orb svg.rings circle{fill:none;stroke:#ffffff;stroke-opacity:.07}
 .orb svg.rings circle.d{stroke-dasharray:2 6;stroke-opacity:.09}
-.orb .lay{position:absolute;left:0;top:0;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-.orb .lay.l1{transform:translate(calc(var(--px)*6px),calc(var(--py)*6px))}
-.orb .lay.l2{transform:translate(calc(var(--px)*11px),calc(var(--py)*11px))}
-.orb .lay.l3{transform:translate(calc(var(--px)*17px),calc(var(--py)*17px))}
+.orb .lay{position:absolute;left:0;top:0} /* FB151: no parallax */
 .orb .ring{position:absolute;left:0;top:0;animation:orbSpin var(--d) linear infinite;animation-delay:var(--dl,0s)}
 .orb .ring.ccw{animation-direction:reverse}
 .orb .it{position:absolute;left:0;top:0;transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)))}
@@ -359,7 +367,9 @@ button.step:hover{background:rgba(255,255,255,.03)}
 /* ---------- 14 Dec · live sync (guide): ring with percentage, what's being read, what's been found ---------- */
 .sync{position:fixed;z-index:1;pointer-events:none}
 .sync[hidden]{display:none}
-.sync .ringw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.sync{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+.sync .ringw{position:relative;flex:none}
+.sync .ringw svg.ring{width:100%;height:100%}
 .sync svg.ring{display:block;overflow:visible}
 .sync .tick{fill:none;stroke:#2f3341;stroke-width:6;stroke-dasharray:1.4 5.2}
 .sync .arc{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .35s linear}
@@ -371,9 +381,15 @@ button.step:hover{background:rgba(255,255,255,.03)}
 .sync .mid b{display:block;font:600 40px/44px var(--font);letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
 .sync .mid small{display:block;margin-top:4px;font:400 13px/18px var(--font);color:var(--text-2)}
 .sync .mid .btn{margin-top:14px;pointer-events:auto}
-.sync .found{position:absolute;right:12px;top:12px;width:260px;pointer-events:auto}
-.sync .found h4{padding:14px 16px 10px;font:600 14px/20px var(--font);border-bottom:1px solid var(--border)}
-.sync .found .ls{padding:6px 8px 10px}
+.sync .sdone{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;pointer-events:auto}
+.sync .sdone[hidden]{display:none}
+.sync .sdone b{font:600 16px/22px var(--font);color:var(--text)}
+.sync .sdone small{font:400 13px/18px var(--font);color:var(--text-2)}
+.sync .sdone .btn{margin-top:10px;height:36px;padding:0 16px}
+.sync .found{width:min(660px,100%);flex:none;pointer-events:auto}
+.sync .found h4{padding:12px 16px 8px;font:600 13px/18px var(--font);color:var(--text-2);text-align:center}
+.sync .found .ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;padding:0 10px 12px}
+.sync .fr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sync .fr{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 8px;border-radius:8px;font:500 13.5px/18px var(--font);color:var(--text)}
 .sync .fr svg{flex:none}
 .sync .fr .pc{height:20px;min-width:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:var(--surface);font:600 11.5px/20px var(--font);font-variant-numeric:tabular-nums;color:var(--text)}
@@ -384,8 +400,11 @@ button.step:hover{background:rgba(255,255,255,.03)}
 .syncx .sbar{height:4px;border-radius:2px;background:var(--surface);overflow:hidden;margin:6px 0 4px}
 .syncx .sbar i{display:block;height:100%;background:var(--accent);transition:width .3s linear}
 .syncx .sl{font:400 12px/17px var(--font);color:var(--text-2);font-variant-numeric:tabular-nums}
-.slog{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
-.slog h5{font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.slog{margin:8px 0 4px 40px}
+.slog h5{font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+/* FB151: the scan log is a small read-only text box inside the Sync step */
+.slog .box{height:188px;overflow-y:auto;padding:8px 10px;border-radius:10px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--border-strong);scrollbar-width:thin;scrollbar-color:var(--surface-strong) transparent;display:flex;flex-direction:column}
+.slog .box .sp0{flex:1}
 .slog .ln{display:flex;gap:8px;font:400 11.5px/20px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slog .ln span{overflow:hidden;text-overflow:ellipsis}
 .slog .ln i{font-style:normal;flex:none;width:12px;text-align:center}
@@ -393,7 +412,7 @@ button.step:hover{background:rgba(255,255,255,.03)}
 @keyframes lnIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .slog .ok i{color:var(--ok)} .slog .ctx i{color:#F472B6} .slog .fl i{color:var(--text-3)} .slog .q i{color:var(--warn)} .slog .api i{color:#34D399} .slog .ch i{color:#7B8CFF} .slog .uc i{color:#B18CFF}
 @media (prefers-reduced-motion:reduce){.sync .arc,.syncx .sbar i{transition:none}.slog .ln.nw,.sync .chords path.nw{animation:none}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}.gc .bar i{transition:none}.gc .gh .chev{transition:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.gc .pr .pv,.gc .bdw,.gc .bd{transition:none}.gc .gh .chev{transition:none}}
 </style>
 </head>
 <body>
@@ -411,7 +430,7 @@ button.step:hover{background:rgba(255,255,255,.03)}
 const MODE=(window.ES_MODE==='map'||/[?&#]map\b/.test(location.search+location.hash))?'map':'guide';
 const $=s=>document.querySelector(s);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const P={plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',chev:'<path d="m6 9 6 6 6-6"/>',
+const P={bsys:'<path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',chev:'<path d="m6 9 6 6 6-6"/>',
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 11 0v1M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20v-1a5.5 5.5 0 0 0-4-5.3"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
  galaxy:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".55"/><circle cx="19" cy="7" r="1.5"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -450,6 +469,9 @@ const nameFromEmail=e=>e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=
 /* ---------- derived ---------- */
 const bsDone=()=>ST.bs.done.filter(Boolean).length;
 const bsCur=()=>{ const i=ST.bs.done.findIndex(d=>!d); return i<0?4:i; };
+/* FB151: round progress ring around the logo (Square) or the business system icon */
+function ring(pct,inner,ok){ const R=22.5, C=2*Math.PI*R; return `<span class="pr ${ok?'ok':''}" role="img" aria-label="${Math.round(pct)}% done"><svg class="rg" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="${R}"/><circle class="pv" cx="24" cy="24" r="${R}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(100,pct))/100)).toFixed(2)}"/></svg>${inner}</span>`; }
+const BSI=s=>`<span class="bsi">${ic('bsys',s||18)}</span>`;
 const ORGSTEPS=()=>[
   {k:'name',t:'Name, logo and URL',d:'Square · syntroper.ai/'+ST.org.slug,done:1},
   {k:'plan',t:'Plan and payment',d:'Business plan · paid',done:1},
@@ -469,20 +491,21 @@ function rail(){ const b=ST.bs;
 
 /* ---------- guide ---------- */
 function stepRow(i,s,done,cur,act){ return `<${act?'button':'div'} class="step ${done?'done':''} ${cur?'cur':''} ${s.lock?'lock':''}" ${act?`data-a="${act}" data-v="${i}"`:''}><span class="n">${done?ic('check',14):s.lock?ic('lock',13):i+1}</span><span><b>${E(s.t)}</b><small>${E(s.d)}</small></span><span class="r">${s.opt?'<span class="pill opt">Optional</span>':''}</span></${act?'button':'div'}>`; }
+function bsPct(){ const b=ST.bs; return b.ready?100:b.sync>=0?Math.round(75+SY.p/4):bsDone()*25; }
 function bsCard(){ const n=bsDone(), b=ST.bs, shut=ST.shut.bs;
   const sub=b.ready?`${b.name} is ready`:b.sync>=0?`Syncing · ${Math.floor(SY.p)}%`:n?`${n} of 4 steps done`:'4 steps · about 5 minutes';
-  return `<section class="card gc ${shut?'shut':''}"><button class="gh" data-a="shut" data-v="bs" aria-expanded="${!shut}"><span class="tx"><b>${b.ready?'Your first business system':'Create your first business system'}</b><small>${E(sub)}</small></span>${b.ready?'<span class="pill ok">Ready</span>':b.sync>=0?'<span class="pill run">Syncing</span>':''}<span class="chev">${ic('chev',16)}</span></button>
-   <div class="bar"><i style="width:${b.ready?100:b.sync>=0?Math.round(75+SY.p/4):Math.max(4,n*25)}%"></i></div>
-   <div class="bd">${b.ready?`<div class="ready">${logo(32,9).replace('lg sq','lg bs').replace(SQ(25),'<b style="font-size:12px">CP</b>')}<span><b>${E(b.name)}</b><small>${b.repos.size} repositories${b.cloud&&b.cloud!=='skip'?' · '+(b.cloud==='aws'?'AWS':'Azure'):''} · 46 use cases found</small></span></div>`:''}
-    <div class="steps">${BSTEPS.map(([t,d,o],i)=>stepRow(i,{t:i===3&&b.sync>=0?'Syncing':t,d:i===3&&b.sync>=0?'Syntroper reads the code and draws the Galaxy':d,opt:o==='opt'},b.done[i]||b.ready,!b.ready&&(i===bsCur()&&b.sync<0||i===3&&b.sync>=0),b.ready||b.sync>=0?null:'wiz')+(i===3&&b.sync>=0?syncLeftHTML():'')).join('')}</div>
-    ${b.sync>=0||(b.ready&&SY.log.length)?slogHTML():''}
-    ${b.sync>=0?'':`<button class="btn primary full" style="margin-top:12px" data-a="${b.ready?'galaxy':'wiz'}">${b.ready?ic('galaxy',14):n||b.sync>=0?'':ic('plus',14)} ${ctaLabel()}</button>`}</div></section>`; }
-function orgCard(){ const S2=ORGSTEPS(), d=orgDone(), shut=ST.shut.org, curK=(S2.find(s=>!s.done&&!s.lock)||{}).k;
-  return `<section class="card gc ${shut?'shut':''}"><button class="gh" data-a="shut" data-v="org" aria-expanded="${!shut}"><span class="tx"><b>${d===5?'Square is set up':'Finish setting up Square'}</b><small>${d} of 5 done${d<5?' · teams can wait':''}</small></span><span class="chev">${ic('chev',16)}</span></button>
-   <div class="bar"><i style="width:${d*20}%"></i></div>
-   <div class="bd"><div class="steps">${S2.map((s,i)=>stepRow(i,s,s.done,s.k===curK,s.done||s.lock?null:'org')).join('')}</div></div></section>`; }
+  return `<section class="card gc ${shut?'shut':''}" data-gc="bs"><button class="gh" data-a="shut" data-v="bs" aria-expanded="${!shut}">${ring(bsPct(),BSI(18),b.ready)}<span class="tx"><b>${b.ready?'Your first business system':'Create your first business system'}</b><small id="bsSub">${E(sub)}</small></span>${b.ready?'<span class="pill ok">Ready</span>':b.sync>=0?'<span class="pill run">Syncing</span>':''}<span class="chev">${ic('chev',16)}</span></button>
+   <div class="bdw"><div class="bdi"><div class="bd">${b.ready?`<div class="ready">${logo(32,9).replace('lg sq','lg bs').replace(SQ(25),'<b style="font-size:12px">CP</b>')}<span><b>${E(b.name)}</b><small>${b.repos.size} repositories${b.cloud&&b.cloud!=='skip'?' · '+(b.cloud==='aws'?'AWS':'Azure'):''} · 46 use cases found</small></span></div>`:''}
+    <div class="steps">${BSTEPS.map(([t,d,o],i)=>stepRow(i,{t:i===3&&b.sync>=0?'Syncing':t,d:i===3&&b.sync>=0?'Syntroper reads the code and draws the Galaxy':d,opt:o==='opt'},b.done[i]||b.ready,!b.ready&&(i===bsCur()&&b.sync<0||i===3&&b.sync>=0),b.ready||b.sync>=0?null:'wiz')+(i===3&&b.sync>=0?syncLeftHTML():'')+(i===3&&(b.sync>=0||(b.ready&&SY.log.length))?slogHTML():'')).join('')}</div>
+    ${b.sync>=0?'':`<button class="btn primary full" style="margin-top:12px" data-a="${b.ready?'galaxy':'wiz'}">${b.ready?ic('galaxy',14):n||b.sync>=0?'':ic('plus',14)} ${ctaLabel()}</button>`}</div></div></div></section>`; }
+function orgCard(){ const S2=ORGSTEPS(), d=orgDone(), shut=ST.shut.org, cur=S2.findIndex(s=>!s.done&&!s.lock), curS=S2[cur];
+  return `<section class="card gc ${shut?'shut':''}" data-gc="org"><button class="gh" data-a="shut" data-v="org" aria-expanded="${!shut}">${ring(d*20,logo(34,10),d===5)}<span class="tx"><b>${d===5?'Square is set up':'Finish setting up Square'}</b><small>${d} of 5 done${d<5?' · teams can wait':''}</small></span><span class="chev">${ic('chev',16)}</span></button>
+   <div class="bdw"><div class="bdi"><div class="bd"><div class="steps">${S2.map((s,i)=>stepRow(i,s,s.done,i===cur,s.done||s.lock?null:'org')).join('')}</div>
+    ${curS?`<button class="btn primary full" style="margin-top:12px" data-a="org" data-v="${cur}">Resume setup · ${E(curS.t)}</button>`:''}</div></div></div></section>`; }
 function guide(){ const cv=$('#cv');
-  cv.innerHTML=`<div class="gcol"><section class="card ohd">${logo(40,11)}<span style="flex:1;min-width:0"><b>Square</b><small>Business plan · you’re Super admin</small></span><span class="pill paid">Business</span></section>${orgCard()}${bsCard()}</div>`;
+  /* FB151: the Square card is gone; its logo now sits in the setup card. The setup card stays after the business system exists. */
+  const sc=cv.querySelector('.gcol'), top=sc?sc.scrollTop:0;
+  cv.innerHTML=`<div class="gcol">${orgCard()}${bsCard()}</div>`; cv.querySelector('.gcol').scrollTop=top; const lb=$('#slogB'); if(lb) lb.scrollTop=lb.scrollHeight;
   art(); syncView(); }
 
 /* ---------- 14 Dec · the guide graphic ----------
@@ -513,11 +536,10 @@ const BRAND={
   conf:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.9 17.2c-.3.5-.6 1-.8 1.3-.3.4-.1 1 .3 1.2l4 2.5c.4.3 1 .1 1.2-.3.2-.3.4-.8.8-1.3 2.4-4 4.8-3.5 9.2-1.4l4 1.9c.5.2 1 0 1.2-.4l1.9-4.4c.2-.4 0-1-.4-1.2-.8-.4-2.6-1.2-4-1.9-5.9-2.9-11.1-2.7-17.4 4z" fill="#2684FF"/><path d="M2.9 17.2c-.3.5-.6 1-.8 1.3-.3.4-.1 1 .3 1.2l4 2.5c.4.3 1 .1 1.2-.3.2-.3.4-.8.8-1.3 2.4-4 4.8-3.5 9.2-1.4l4 1.9c.5.2 1 0 1.2-.4l1.9-4.4c.2-.4 0-1-.4-1.2-.8-.4-2.6-1.2-4-1.9-5.9-2.9-11.1-2.7-17.4 4z" fill="#0052CC" transform="rotate(180 12 12)"/></svg>',
   chart:['#1d212d','#a8daff','<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="15.5" y="4.5" width="3" height="13.5" rx=".8"/>'],
   cost:['#1d212d','#b3efbd','<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.3c-.4-1-1.5-1.6-2.8-1.6-1.6 0-2.8.8-2.8 2.1 0 2.9 5.7 1.6 5.7 4.4 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-2.9-1.7M12 6v1.7M12 16.3V18"/>']};
+/* FB151 (14 Dec, Hamza): only the tools float now: GitHub, AWS, Lambda, VS Code, Confluence. No people, charts or blank tiles. */
 const ORB=[ /* ring, angle, kind, extra */
-  {r:1,a:-30,k:'gh'},{r:1,a:60,k:'az'},{r:1,a:150,k:'av',f:0},{r:1,a:225,k:'aws'},
-  {r:2,a:-80,k:'svc',g:'lambda'},{r:2,a:-20,k:'vsc'},{r:2,a:35,k:'av',f:1,sq:1},{r:2,a:95,k:'gly',g:'chart'},{r:2,a:150,k:'slot',n:0},{r:2,a:205,k:'conf'},{r:2,a:265,k:'av',f:2},
-  {r:3,a:-110,k:'ph',u:1},{r:3,a:-60,k:'gly',g:'cost',dim:1},{r:3,a:-15,k:'av',f:3,dim:1},{r:3,a:30,k:'slot',n:1},{r:3,a:72,k:'svc',g:'s3',dim:1},{r:3,a:118,k:'ph'},
-  {r:3,a:160,k:'av',f:4,dim:1,sq:1},{r:3,a:200,k:'slot',n:2},{r:3,a:240,k:'ph',u:1,up:1},{r:3,a:285,k:'gly',g:'chart',dim:1},{r:3,a:322,k:'av',f:5,dim:1}];
+  {r:1,a:-35,k:'gh'},{r:1,a:145,k:'aws'},
+  {r:2,a:-100,k:'svc',g:'lambda'},{r:2,a:20,k:'vsc'},{r:2,a:200,k:'conf'}];
 const RAD={1:92,2:156,3:222}, DUR={1:'110s',2:'150s',3:'200s'}, SIZE={1:48,2:42,3:36};
 function orbTile(o){ const s=o.k==='aws'?50:(o.k==='gh'||o.k==='az')?48:SIZE[o.r]; const st=`--s:${s}px;--bd:${(-(o.a+360)%7).toFixed(1)}s`;
   const ok=`<span class="ok">${ic('check',11)}</span>`;
@@ -537,9 +559,8 @@ function art(){ const a=$('#gart'); if(!a) return; a.hidden=MODE==='map'||ST.bs.
       <svg class="rings" width="600" height="600" viewBox="-300 -300 600 600"><circle r="${RAD[1]}"/><circle r="${RAD[2]}"/><circle r="${RAD[3]}"/><circle class="d" r="288"/></svg>
       <div class="orb-mask"><div class="c">${rings}</div></div>
       <div class="core">${logo(44,12)}</div></div>
-      <div class="orb-cap"><b>Everything Square runs, in one map</b><small>Code, cloud, docs, costs and the people who own them. Each one joins the orbit as you set it up.</small></div></div>`;
-    addEventListener('pointermove',e=>{ if(a.hidden) return; const r=a.getBoundingClientRect(); const s=$('#orbS'); if(!s||!r.width) return;
-      s.style.setProperty('--px',Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(r.width/2+200))).toFixed(3)); s.style.setProperty('--py',Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(r.height/2+200))).toFixed(3)); }); }
+      <div class="orb-cap"><b>Everything Square runs, in one map</b><small>Code, cloud and docs. Each one joins the map as you set it up.</small></div></div>`;
+    /* FB151: no parallax (the orbit no longer follows the cursor) */ }
   const b=ST.bs; a.querySelectorAll('[data-o="gh"]').forEach(x=>x.classList.toggle('on',!!b.done[0]));
   a.querySelectorAll('[data-o="aws"]').forEach(x=>x.classList.toggle('on',b.cloud==='aws'&&!!b.done[2])); a.querySelectorAll('[data-o="az"]').forEach(x=>x.classList.toggle('on',b.cloud==='azure'&&!!b.done[2]));
   a.querySelectorAll('[data-slot]').forEach(x=>{ const p=ST.set.invited[+x.dataset.slot]; const key=p?p.id:'';
@@ -695,8 +716,9 @@ function wizard(){ const b=ST.bs, i=ST.wiz; const stp=`<div class="wsteps">${BST
       <label class="lbl">Repositories · ${b.repos.size} selected</label><div class="opts">${REPOS.map(([r,d,s])=>`<button class="opt ${b.repos.has(r)?'on':''}" data-a="repo" data-v="${r}"><span class="cb">${b.repos.has(r)?ic('check',12):''}</span><span style="flex:1"><b>${E(r)}</b><small>${E(d)}</small></span>${s?'<span class="pill run">Suggested</span>':''}</button>`).join('')}</div>`;
     foot=`<button class="btn ghost" data-a="wback">Back</button><span class="sp"></span><button class="btn primary" data-a="wnext" ${b.repos.size&&b.name.trim()?'':'disabled'}>Continue</button>`; }
   else if(i===2){ body=`<p style="margin-bottom:14px">Connect the cloud account these repositories deploy to, so Workloads can show what runs where. You can do this later.</p>
-      <div class="cloud">${[['aws',AWS,'Amazon Web Services','Read-only IAM role'],['azure',AZ,'Microsoft Azure','Reader role on a subscription'],['skip',ic('x',18),'Not now','Add it later in System settings']].map(([k,l,t,d])=>`<button class="opt ${b.cloud===k?'on':''}" data-a="cloud" data-v="${k}"><span class="logo-tile">${l}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`;
-    foot=`<button class="btn ghost" data-a="wback">Back</button><span class="sp"></span><button class="btn primary" data-a="wnext" ${b.cloud?'':'disabled'}>${b.cloud&&b.cloud!=='skip'?'Connect and continue':'Continue'}</button>`; }
+      <div class="cloud">${[['aws',AWS,'Amazon Web Services','Read-only IAM role'],['azure',AZ,'Microsoft Azure','Reader role on a subscription']].map(([k,l,t,d])=>`<button class="opt ${b.cloud===k?'on':''}" data-a="cloud" data-v="${k}"><span class="logo-tile">${l}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`;
+    const pick=b.cloud==='aws'||b.cloud==='azure';
+    foot=`<button class="btn ghost" data-a="wback">Back</button><span class="sp"></span><button class="btn" data-a="cskip" title="Add it later in System settings">Skip for now</button><button class="btn primary" data-a="wnext" ${pick?'':'disabled'}>Connect and continue</button>`; }
   OV.innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-label="Create business system">${mh(b.ready?'Business system ready':'Create business system')}${stp}<div class="mb">${body}</div><div class="mf">${foot}</div></div>`; OV.hidden=false;
   const f=OV.querySelector('#bsn'); if(f) f.addEventListener('input',()=>{ b.name=f.value; const n=OV.querySelector('[data-a="wnext"]'); if(n) n.disabled=!(b.repos.size&&b.name.trim()); }); }
 function orgModal(k){ ST.mdl=k; const T=ST.set.teams; let t='',body='',foot='';
@@ -751,7 +773,7 @@ const syncCount=(L,p)=>p<=L[4]?0:p>=L[5]?L[3]:Math.max(1,Math.round(L[3]*(p-L[4]
 function syncMeta(){ const p=SY.p, ph=PHASES[Math.min(3,Math.floor(p/25))], files=Math.min(FILES,Math.round(FILES*Math.min(1,p/92)));
   const left=Math.max(0,Math.ceil((100-p)*0.03)); return {p,ph,files,left}; }
 function syncLeftHTML(){ const m=syncMeta(); return `<div class="syncx"><div class="sbar"><i id="sbarI" style="width:${m.p}%"></i></div><div class="sl" id="sbarT">${E(m.ph)} · ${m.files.toLocaleString('en')} of ${FILES.toLocaleString('en')} files</div></div>`; }
-function slogHTML(){ return `<div class="slog"><h5>Scan log</h5><div id="slogL">${SY.log.map(x=>logLine(x,false)).join('')}</div></div>`; }
+function slogHTML(){ return `<div class="slog"><h5>Scan log</h5><div class="box" id="slogB" role="log" aria-label="Scan log"><span class="sp0"></span><div id="slogL">${SY.log.map(x=>logLine(x,false)).join('')}</div></div></div>`; }
 const LOGI={ok:'✓',ctx:'◆',fl:'→',q:'?',api:'◆',ch:'◆',uc:'◆'};
 const logLine=(x,nw)=>`<div class="ln ${x[0]} ${nw?'nw':''}"><i>${LOGI[x[0]]}</i><span>${E(x[1])}</span></div>`;
 function chordPath(seed){ const a=(seed*137.508)%360, d=40+((seed*53)%140); const R=150, r1=a*Math.PI/180, r2=(a+d)*Math.PI/180;
@@ -761,23 +783,28 @@ const ARC_SPAN=60, ARC_GAP=5, RR=168, CIRC=2*Math.PI*RR;
 function syncView(){ const g=$('#gsync'); if(!g) return; const b=ST.bs, on=MODE!=='map'&&(b.sync>=0||b.ready); g.hidden=!on; if(!on) return;
   if(!g.firstChild){ const arcs=LAYERS.map((L,i)=>{ const len=CIRC*(ARC_SPAN-ARC_GAP)/360, rot=-90+i*ARC_SPAN+ARC_GAP/2;
       return `<circle class="arc" data-l="${L[0]}" r="${RR}" stroke="${L[2]}" stroke-dasharray="${len.toFixed(1)} ${CIRC.toFixed(1)}" stroke-dashoffset="${len.toFixed(1)}" transform="rotate(${rot})" data-len="${len.toFixed(1)}"/>`; }).join('');
-    g.innerHTML=`<div class="ringw"><svg class="ring" width="380" height="380" viewBox="-190 -190 380 380"><circle class="tick" r="${RR}"/>${arcs}<g class="chords" id="syC"></g><circle class="head" id="syH" r="4.5" cx="0" cy="-${RR}"/></svg>
-      <div class="mid"><b id="syP">0%</b><small id="syS">Starting…</small><span id="syB"></span></div></div>
-      <section class="card found"><h4 id="syF">Found so far</h4><div class="ls">${LAYERS.map(L=>`<div class="fr wait" data-f="${L[0]}">${licon(L[0],L[2])}<span>${L[1]}</span><span class="pc">…</span></div>`).join('')}</div></section>`; }
+    g.innerHTML=`<div class="ringw"><svg class="ring" viewBox="-190 -190 380 380"><circle class="tick" r="${RR}"/>${arcs}<g class="chords" id="syC"></g><circle class="head" id="syH" r="4.5" cx="0" cy="-${RR}"/></svg>
+      <div class="mid"><b id="syP">0%</b><small id="syS">Starting…</small></div></div>
+      <div class="sdone" id="syD" hidden></div>
+      <section class="card found"><h4 id="syF">Found so far</h4><div class="ls">${LAYERS.map(L=>`<div class="fr wait" data-f="${L[0]}">${licon(L[0],L[2])}<span class="nm">${L[1]}</span><span class="pc">…</span></div>`).join('')}</div></section>`; }
   syncPaint(); placeSync(); }
 function syncPaint(){ const g=$('#gsync'); if(!g||g.hidden) return; const b=ST.bs, m=syncMeta(), p=b.ready?100:m.p;
-  $('#syP').textContent=Math.floor(p)+'%'; $('#syS').textContent=b.ready?`${b.name} is ready · 46 use cases in 9 bounded contexts`:m.left>1?`About ${m.left} minutes left`:'Less than a minute left';
-  const bt=$('#syB'); const want=b.ready?'ready':''; if(bt.dataset.k!==want){ bt.dataset.k=want; bt.innerHTML=b.ready?`<button class="btn primary" data-a="galaxy">${ic('galaxy',14)}Open Galaxy</button>`:''; }
+  $('#syP').textContent=Math.floor(p)+'%'; $('#syS').textContent=b.ready?'Synced':m.left>1?`About ${m.left} minutes left`:'Less than a minute left';
+  const bt=$('#syD'); const want=b.ready?'ready':''; if(bt.dataset.k!==want){ bt.dataset.k=want; bt.hidden=!b.ready; bt.innerHTML=b.ready?`<b>${E(b.name)} is ready</b><small>46 use cases in 9 bounded contexts</small><button class="btn primary" data-a="galaxy">${ic('galaxy',14)}Open Galaxy</button>`:''; placeSync(); }
   $('#syF').textContent=b.ready?'Found':'Found so far';
   LAYERS.forEach(L=>{ const n=b.ready?L[3]:syncCount(L,p); const a=g.querySelector(`.arc[data-l="${L[0]}"]`); a.setAttribute('stroke-dashoffset',(+a.dataset.len*(1-n/L[3])).toFixed(1));
     const r=g.querySelector(`.fr[data-f="${L[0]}"]`); const pc=r.querySelector('.pc'); const t=n?String(n):'…';
     if(pc.textContent!==t){ pc.textContent=t; r.classList.toggle('wait',!n); r.classList.remove('bump'); void r.offsetWidth; if(n) r.classList.add('bump'); } });
   const wc=Math.round(p*0.9), C=$('#syC'); while(SY.ch.length<wc){ const k=SY.ch.length; SY.ch.push(k); C.insertAdjacentHTML('beforeend',`<path class="nw" d="${chordPath(k+1)}"/>`); }
   const ang=(p/100*360-90)*Math.PI/180, H=$('#syH'); H.setAttribute('cx',(RR*Math.cos(ang)).toFixed(1)); H.setAttribute('cy',(RR*Math.sin(ang)).toFixed(1)); H.style.opacity=b.ready?0:1;
+  const pv=document.querySelector('.gc[data-gc="bs"] .pr .pv'); if(pv){ const C=+pv.getAttribute('stroke-dasharray'); pv.setAttribute('stroke-dashoffset',(C*(1-bsPct()/100)).toFixed(2)); }
+  const sb=$('#bsSub'); if(sb&&b.sync>=0) sb.textContent=`Syncing · ${Math.floor(SY.p)}%`;
   const bi=$('#sbarI'), bt2=$('#sbarT'); if(bi) bi.style.width=p+'%'; if(bt2) bt2.textContent=`${m.ph} · ${m.files.toLocaleString('en')} of ${FILES.toLocaleString('en')} files`; }
+/* FB151: ring in the middle, then the ready message, then Found so far, all centred in the space right of the cards */
 function placeSync(){ const g=$('#gsync'); if(!g||g.hidden) return; const L=64+12+340+12; g.style.left=L+'px'; g.style.top='0px'; g.style.right='0px'; g.style.bottom='0px';
-  const W=innerWidth-L, H=innerHeight, k=Math.max(.55,Math.min(1.15,(W-300)/420,(H-120)/420)); const r=g.querySelector('.ringw'); if(r){ r.style.left=Math.max(200,(W-272)/2)+'px'; r.style.transform=`translate(-50%,-50%) scale(${k.toFixed(3)})`; } }
-function pushLog(x){ SY.log.push(x); if(SY.log.length>9) SY.log.shift(); const L=$('#slogL'); if(!L) return; L.insertAdjacentHTML('beforeend',logLine(x,true)); while(L.children.length>9) L.firstElementChild.remove(); }
+  const W=innerWidth-L, H=innerHeight, f=g.querySelector('.found'), d=g.querySelector('.sdone'); const below=(f?f.offsetHeight:150)+(d&&!d.hidden?d.offsetHeight+18:0)+18+48;
+  const sz=Math.round(Math.max(200,Math.min(420,W-48,H-below))); const r=g.querySelector('.ringw'); if(r){ r.style.width=sz+'px'; r.style.height=sz+'px'; } }
+function pushLog(x){ SY.log.push(x); if(SY.log.length>40) SY.log.shift(); const L=$('#slogL'); if(!L) return; L.insertAdjacentHTML('beforeend',logLine(x,true)); while(L.children.length>40) L.firstElementChild.remove(); const B=$('#slogB'); if(B) B.scrollTop=B.scrollHeight; }
 let syncT=0;
 function startSync(){ const b=ST.bs; b.sync=0; b.done[3]=0; clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; SY.fi=0; ST.wiz=null; OV.hidden=true; OV.innerHTML='';
   const C=document.getElementById('syC'); if(C) C.innerHTML=''; paint(); let last=0, li=0;
@@ -804,10 +831,11 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const id=e.
 /* ---------- actions ---------- */
 const A={
  wiz(){ ST.wiz=ST.bs.ready?3:ST.bs.sync>=0?3:bsCur(); if(ST.wiz>3) ST.wiz=3; wizard(); },
- close, shut(v){ ST.shut[v]=!ST.shut[v]; paint(); },
+ close, shut(v){ ST.shut[v]=!ST.shut[v]; const c=document.querySelector(`.gc[data-gc="${v}"]`); if(c){ c.classList.toggle('shut',ST.shut[v]); const h=c.querySelector('.gh'); if(h) h.setAttribute('aria-expanded',String(!ST.shut[v])); } else paint(); },
  gh(){ const b=OV.querySelector('[data-a="gh"]'); if(b){ b.innerHTML=`<span class="logo-tile">${GH}</span><span><b>Installing…</b><small>Waiting for GitHub</small></span>`; } setTimeout(()=>{ ST.bs.done[0]=1; paint(); },700); },
  repo(v){ const R=ST.bs.repos; R.has(v)?R.delete(v):R.add(v); wizard(); },
  cloud(v){ ST.bs.cloud=v; wizard(); },
+ cskip(){ ST.bs.cloud='skip'; A.wnext(); },
  wnext(){ const i=ST.wiz; ST.bs.done[i]=1; ST.wiz=i+1; paint(); },
  wback(){ ST.wiz=Math.max(0,ST.wiz-1); wizard(); },
  sync(){ startSync(); },

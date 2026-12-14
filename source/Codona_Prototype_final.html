@@ -5102,7 +5102,7 @@ Object.assign(IC,{
 
 /* ---------- people and teams ---------- */
 const ME = 'Hamza M.';
-const ORG = {name:'Syntroper’s Org', members:261};
+const ORG = {name:'Square', members:261};   /* FB151: the org is Square, with its real logo */
 const CXP = {
   'Hamza M.': {c:'#624ed5', mail:'hamza@syntroper.ai',  teams:['checkout','design'], joined:'02 Mar, 2025'},
   'Ben K.': {c:'#2f7a4f', mail:'ben@syntroper.ai',  teams:['platform','payments'], joined:'20 Apr, 2025', lead:'platform'},
@@ -5638,9 +5638,8 @@ galaxySelFor = function(){ const sd=S.side;
 ========================================================= */
 const SPACES = [
   {id:'me',     name:'Hamza’s Workspace', plan:'Personal · Free', personal:true},
-  {id:'syn',    name:ORG.name, plan:'Business plan', teams:MY_TEAMS, cur:true, logo:'S', c:'#624ed5'},
-  {id:'arcus',  name:'Arcus’s Org',  plan:'Pro plan', teams:['Platform'], bell:6},
-  {id:'square', name:'Square’s Org', plan:'Pro plan', teams:[], bell:2, square:true}
+  {id:'syn',    name:ORG.name, plan:'Business plan', teams:MY_TEAMS, cur:true, square:true},
+  {id:'arcus',  name:'Arcus’s Org',  plan:'Pro plan', teams:['Platform'], bell:6}
 ];
 S.nav = {open:true, set:true, me:false};
 const SQ = '<svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff"/><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#000" stroke-width="2"/><rect x="10" y="10" width="4" height="4" fill="#000"/></svg>';
@@ -5673,10 +5672,10 @@ function railHTML(){ const N=S.nav, open=N.open, T=S.tab;
     : `<button class="nv-tile ${sp.cur?'on':''}" data-act="nvspace" data-arg="${sp.id}" aria-label="${esc(sp.name)}">${spaceAv(sp,32)}${sp.bell?`<i class="nv-badge">${sp.bell}</i>`:''}<span class="tipx"><b>${esc(sp.name)}</b>${sp.teams&&sp.teams.length?`<br>Your teams: ${esc(sp.teams.map(t=>TEAM_BY[t]?teamShort(TEAM_BY[t].name):t).join(', '))}`:''}</span></button>`).join('');
   const foot = open
     ? `<div class="nv-orgs">${spaces}</div><button class="nv-create" data-act="toast" data-arg="Create Org is not part of this prototype.">${I('plus',16)}Create Org</button>
-       <button class="nv-up" data-act="toast" data-arg="Upgrades Syntroper’s Org. Your personal workspace stays free.">${I('zap',14)}Upgrade your plan</button>
+       <button class="nv-up" data-act="toast" data-arg="Upgrades Square. Your personal workspace stays free.">${I('zap',14)}Upgrade your plan</button>
        <button class="nv-i" data-act="toast" data-arg="Help Center is not part of this prototype.">${I('help-circle',18)}<span>Help Center</span></button>`
     : `<div class="nv-orgs">${spaces}</div><button class="nv-tile add" data-act="toast" data-arg="Create Org is not part of this prototype." aria-label="Create Org">${I('plus',16)}</button>
-       <button class="nv-tile up" data-act="toast" data-arg="Upgrades Syntroper’s Org." aria-label="Upgrade your plan">${I('zap',14)}</button>${navItem('help-circle','Help Center','toast','Help Center is not part of this prototype.')}`;
+       <button class="nv-tile up" data-act="toast" data-arg="Upgrades Square." aria-label="Upgrade your plan">${I('zap',14)}</button>${navItem('help-circle','Help Center','toast','Help Center is not part of this prototype.')}`;
   return head+`<div class="nv-items">${items}</div><div class="nv-sp"></div>`+foot; }
 function topHTML(){ const cur=SPACES.find(s=>s.cur);
   return `<div class="tb-l">${spaceAv(cur,28)}<b>${esc(cur.name)}</b></div><label class="tb-s">${I('search',16)}<input placeholder="Search in workspace" aria-label="Search in workspace"></label>
@@ -6751,7 +6750,7 @@ function orgLockedHTML(name){ return `<div class="olocked"><span class="oli">${I
   <button class="btn primary" data-act="toast" data-arg="Access request sent to Hamza M. and Oliver F.">Request access</button></div>`; }
 function orgPageHTML(p){
   const sec=(t,body)=>`<div class="opg"><h2>${esc(t)}</h2>${body}</div>`; const row=(k,v,btn)=>`<div class="orow"><span>${esc(k)}</span><b>${v}</b>${btn||''}</div>`;
-  if(p==='general') return sec('General', row('Name',esc(ORG.name),'<button class="btn sm">Rename</button>')+row('Workspace URL','syntroper.app/syntroper')+row('Data region','EU (Frankfurt)')+row('Default branch to scan','main'));
+  if(p==='general') return sec('General', row('Name',esc(ORG.name),'<button class="btn sm">Rename</button>')+row('Workspace URL','syntroper.ai/square')+row('Data region','EU (Frankfurt)')+row('Default branch to scan','main'));
   if(p==='roles') return sec('Roles & permissions', [['Admin','Billing, security, members and every workspace',2],['Member','Workspaces and teams they belong to',247],['Viewer','Read-only access to the Galaxy',12]].map(([r,d,n])=>row(r,`${esc(d)}`,`<span class="tag">${n} people</span>`)).join(''));
   if(p==='billing') return sec('Billing', row('Plan','Business · yearly','<button class="btn sm">Change plan</button>')+row('Seats','261 of 300 used')+row('Next invoice','1 Dec 2026 · $7,830')+row('Payment method','Visa ending 4242','<button class="btn sm">Update</button>'));
   if(p==='security') return sec('Security', row('Single sign-on','Okta · enforced')+row('Two-step sign-in','Required for everyone')+row('Session length','12 hours')+row('IP allow list','Off','<button class="btn sm">Set up</button>'));
@@ -10414,9 +10413,9 @@ railHTML = function(){ const N=S.nav, open=N.open, T=S.tab;
     : `<button class="nv-tile ${sp.cur?'on':''}" data-act="nvspace" data-arg="${sp.id}" aria-label="${esc(sp.name)}">${spaceAv(sp,32)}${sp.bell?`<i class="nv-badge">${sp.bell}</i>`:''}<span class="tipx"><b>${esc(sp.name)}</b></span></button>`).join('');
   const foot = open
     ? `<div class="nv-orgs">${spaces}</div><button class="nv-create" data-act="toast" data-arg="${soon('Create Org')}">${I('plus',16)}Create Org</button>
-       <button class="nv-up" data-act="toast" data-arg="Upgrades Syntroper’s Org. Your personal workspace stays free.">${I('zap',12)}Upgrade your plan</button>${item('help','Help Center','toast',soon('Help Center'))}`
+       <button class="nv-up" data-act="toast" data-arg="Upgrades Square. Your personal workspace stays free.">${I('zap',12)}Upgrade your plan</button>${item('help','Help Center','toast',soon('Help Center'))}`
     : `<div class="nv-orgs">${spaces}</div><button class="nv-tile add" data-act="toast" data-arg="${soon('Create Org')}" aria-label="Create Org">${I('plus',16)}</button>
-       <button class="nv-tile up" data-act="toast" data-arg="Upgrades Syntroper’s Org." aria-label="Upgrade your plan">${I('zap',14)}</button>${item('help','Help Center','toast',soon('Help Center'))}`;
+       <button class="nv-tile up" data-act="toast" data-arg="Upgrades Square." aria-label="Upgrade your plan">${I('zap',14)}</button>${item('help','Help Center','toast',soon('Help Center'))}`;
   return head+`<div class="nv-items">${items}</div><div class="nv-sp"></div>`+foot; };
 ACT.nvgrp = k => { S.nav[k]=!S.nav[k]; renderShell(); };
 
@@ -12729,7 +12728,7 @@ function shell(){
     <button class="rb" aria-label="Integrations">${I('graph',20)}</button><button class="rb" aria-label="Settings">${I('gear',20)}</button><span class="rsp"></span>
     <button class="rb" aria-label="Profile">${I('user',20)}</button><button class="rb" aria-label="Organization">${I('building',20)}</button><button class="rb" aria-label="Help">${I('help',20)}</button>`;
   const B=TB(); const t=S.team&&B[S.team];
-  document.getElementById('top').innerHTML=`<nav class="crumb" aria-label="Breadcrumb"><button data-a="go" data-v="teams">Syntroper’s Org</button>${I('cr',14)}
+  document.getElementById('top').innerHTML=`<nav class="crumb" aria-label="Breadcrumb"><button data-a="go" data-v="teams">Square</button>${I('cr',14)}
     ${S.page==='team'&&t?`<button data-a="go" data-v="teams">Teams</button>${I('cr',14)}<span class="cur">${esc(t.name)}</span>`:`<span class="cur">${S.page==='users'?'Users':'Teams'}</span>`}</nav>
     <label class="search">${I('search',16)}<input placeholder="Search entire org" aria-label="Search entire org"></label>`;
 }
@@ -12762,7 +12761,7 @@ function chartHTML(){ const node=t=>{ const ks=kids(t.id); const open=S.open.has
       <div class="r">${tAv(t,'sm')}<b>${esc(t.name)}</b></div><span class="meta"><span>${pl(allMembers(t.id).length,'member')}</span>${ks.length?`<span>${pl(ks.length,'sub-team')}</span>`:''}</span><span class="meta"><span class="cr">Created ${esc(t.created)}</span></span>
       ${ks.length?`<button class="ex" data-a="tog" data-v="${t.id}">${open?I('cd',12)+' Hide':I('cr',12)+' '+ks.length}</button>`:''}</div>
       ${ks.length&&open?`<ul>${ks.map(node).join('')}</ul>`:''}</li>`; };
-  return `<div class="chart"><div class="oc"><ul><li class="root"><div class="ocard" data-id="__root"><div class="r"><span class="av t sm" style="background:#fff">${logo(14)}</span><b>Syntroper’s Org</b></div><span class="meta"><span>${pl(T.filter(t=>!t.parent).length,'top-level team')}</span></span></div>
+  return `<div class="chart"><div class="oc"><ul><li class="root"><div class="ocard" data-id="__root"><div class="r"><span class="av t sm" style="background:#fff">${logo(14)}</span><b>Square</b></div><span class="meta"><span>${pl(T.filter(t=>!t.parent).length,'top-level team')}</span></span></div>
     <ul>${kids(null).map(node).join('')}</ul></li></ul></div></div>`; }
 function teamsHTML(){ S._nd=false; const n=T.length, bu=T.filter(t=>t.type==='bu').length, dp=T.filter(t=>t.type==='dept').length, tm=T.filter(t=>t.type==='team').length, orphan=T.filter(t=>!t.parent&&t.type==='team').length;
   return `<div class="hd"><h2>${pl(n,'Team')}</h2><span class="sp"></span>
@@ -12860,12 +12859,12 @@ function menuHTML(){ const M=S.menu; if(!M) return ''; const B=TB();
   return ''; }
 
 /* ---------- render ---------- */
-const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#624ed5" d="M12 2 21 7v10l-9 5-9-5V7z"/><path fill="#fff" d="M15.5 9.2c-.6-.9-1.8-1.5-3.3-1.5-2 0-3.4 1-3.4 2.4 0 1.6 1.4 2 3.2 2.4 1.2.3 1.7.5 1.7 1s-.6.9-1.5.9c-1 0-1.8-.4-2.3-1.2l-1.4 1c.7 1.1 2 1.8 3.7 1.8 2.1 0 3.5-1 3.5-2.6 0-1.6-1.4-2.1-3.3-2.5-1.1-.2-1.6-.4-1.6-.9 0-.4.5-.8 1.3-.8.8 0 1.4.3 1.9 1z"/></svg>`;
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff"/><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#000" stroke-width="2"/><rect x="10" y="10" width="4" height="4" fill="#000"/></svg>`;   /* FB151: Square */
 function render(){ shell(); const B=TB(); let main='';
   if(S.page==='teams') main=teamsHTML(); else if(S.page==='team') main=teamHTML(); else if(S.page==='users') main=usersHTML();
   else main=`<div class="hd"><h2>${S.page==='billing'?'Billing':'Activity'}</h2></div><div class="empty">Not part of this prototype.</div>`;
   const qf=document.activeElement&&document.activeElement.id; const sel=qf&&document.activeElement.selectionStart;
-  document.getElementById('app').innerHTML=`<div class="wrap"><div class="org"><span class="lg">${logo(28)}</span><span><b>Syntroper’s Org</b><small>261 Members | 42 Workloads</small></span></div><div class="cols">${nav()}<section>${main}</section></div></div>
+  document.getElementById('app').innerHTML=`<div class="wrap"><div class="org"><span class="lg">${logo(28)}</span><span><b>Square</b><small>261 Members | 42 Workloads</small></span></div><div class="cols">${nav()}<section>${main}</section></div></div>
     ${S.guide?`<aside class="guide" aria-label="What changed"><b>What’s new in Teams<button data-a="guide" aria-label="Close">${I('x',14)}</button></b><ol>
       <li><b>Structure.</b> Any team can hold sub-teams, as deep as you need.</li>
       <li><b>Tree and Org chart.</b> Expand, collapse, search keeps the path.</li>
@@ -13162,7 +13161,7 @@ chartHTML=function(){ const q=(S.q||'').trim().toLowerCase();
       <button class="add" data-a="addsub" data-v="${t.id}" aria-label="Add a team under ${esc(t.name)}" title="Add a team under ${esc(t.name)}">${I('plus',14)}</button></div>
       ${kidsHTML?`<ul>${kidsHTML}</ul>`:''}</li>`; };
   const top=kids(null);
-  return `<div class="ocw"><div class="chart"><div class="oc"><ul><li class="root"><div class="ocard" data-id="__root"><div class="r"><span class="av t sm" style="background:#fff">${logo(14)}</span><b>Syntroper’s Org</b></div><span class="meta"><span>${pl(top.length,'top-level team')}</span><span>${pl(new Set(T.flatMap(t=>t.m.map(x=>x[0]))).size,'member')}</span></span>
+  return `<div class="ocw"><div class="chart"><div class="oc"><ul><li class="root"><div class="ocard" data-id="__root"><div class="r"><span class="av t sm" style="background:#fff">${logo(14)}</span><b>Square</b></div><span class="meta"><span>${pl(top.length,'top-level team')}</span><span>${pl(new Set(T.flatMap(t=>t.m.map(x=>x[0]))).size,'member')}</span></span>
       <button class="add" data-a="addsub" data-v="__root" aria-label="Add a top-level team">${I('plus',14)}</button></div>
     <ul>${window.orgOnly?orgOnly():''}${top.map(node).join('')}${adding('__root')}</ul></li></ul></div></div>
     <div class="zm"><button data-a="zoom" data-v="out" aria-label="Zoom out">−</button><span>${Math.round((S.zoom||1)*100)}%</span><button data-a="zoom" data-v="in" aria-label="Zoom in">+</button><button data-a="zoom" data-v="fit" aria-label="Reset">⤢</button></div>
@@ -13354,7 +13353,7 @@ document.addEventListener('click',e=>{ if(!down) return; const moved=Math.hypot(
 (function(){
 window.addmHTML=t=>{ const M=S.addm; const q=(M.q||'').toLowerCase(); const have=new Set(t.m.map(x=>x[0]));
   const L=PEOPLE.map(x=>PB[x[0]]).filter(p=>!have.has(p.id)&&(!q||p.n.toLowerCase().includes(q)||p.e.toLowerCase().includes(q)));
-  return `<div class="am" data-a="noop"><input class="q" id="amQ" value="${esc(M.q||'')}" placeholder="Search people in Syntroper’s Org" autocomplete="off">
+  return `<div class="am" data-a="noop"><input class="q" id="amQ" value="${esc(M.q||'')}" placeholder="Search people in Square" autocomplete="off">
     <div class="ls">${L.map(p=>{ const on=M.sel.has(p.id); return `<button class="pr" data-a="ampick" data-v="${p.id}" role="checkbox" aria-checked="${on}"><span class="cb ${on?'on':''}">${on?I('check',11):''}</span>${pAv(p.id,'sm')}<span class="nm" title="${esc(p.e)}">${esc(p.n)}</span></button>`; }).join('')||`<span class="none">${q?'Nobody in the org matches.':'Everyone in the org is already in this team.'}</span>`}</div>
     <div class="ft"><button class="inv" data-a="amorg">Invite to org</button><span class="sp"></span><button class="btn sm" data-a="amx">Cancel</button><button class="btn primary sm" data-a="amgo" data-v="${t.id}" ${M.sel.size?'':'disabled'}>Add${M.sel.size?' '+M.sel.size:''}</button></div></div>`; };
 A.addm=v=>{ S.addm={tid:v,sel:new Set(),q:''}; render(); setTimeout(()=>{ const i=document.getElementById('amQ'); if(i) i.focus(); },0); };
@@ -14703,14 +14702,14 @@ function dlg(title,body,foot){ mhost().innerHTML=`<div class="sdm-bg" data-act="
 const cur=()=>SPECS.find(s=>s.id===S.specs.open);
 /* share, after Figma “Share this Workload / Story” (9938:97294) */
 const mail=n=>{ const p=(n||'').toLowerCase().split(/[\s.]+/)[0]; return p+'@syntroper.ai'; };
-const ACC=[['invited','Only invited members','users'],['org','Anyone in Syntroper’s Org','globe'],['link','Anyone with the link','link'],['me','Only me','lock']];
+const ACC=[['invited','Only invited members','users'],['org','Anyone in Square','globe'],['link','Anyone with the link','link'],['me','Only me','lock']];
 function shareDlg(view){ const x=cur(); const sh=x.share; if(sh.access==='team') sh.access='invited'; M=Object.assign(M||{},{share:view||'main'});
   const url=`https://app.syntroper.com/commerce-platform/specs/${x.num.toLowerCase()}`;
   const role=(r,i)=>r==='Owner'?'<span class="own">Owner</span>':`<select class="shs" data-sdrole="${i}" aria-label="Role">${['Editor','Commenter','Viewer'].map(o=>`<option ${r===o?'selected':''}>${o}</option>`).join('')}</select>`;
   const a=ACC.find(z=>z[0]===sh.access)||ACC[0];
   const main=`<div class="shh"><b>Share this specification</b><button class="shl" data-act="sdcopy">${I('copy',14)}Copy link</button><button class="ib" data-act="sdx" aria-label="Close">${I('x',16)}</button></div>
     <div class="shb"><label class="shk" for="sdAcc">Who can view?</label><div class="shsel">${I(a[2],14)}<select id="sdAcc">${ACC.map(([k,l])=>`<option value="${k}" ${sh.access===k?'selected':''}>${l}</option>`).join('')}</select>${I('chevron-down',14)}</div>
-      ${sh.access!=='me'?`<div class="shi">${I('alert',14)}<span>${sh.access==='link'?'Anyone with the link can open this revision. Reviewers keep their access.':sh.access==='org'?'Everyone in Syntroper’s Org can open it. Only people below can comment or edit.':'Only the people below can open it. Reviewers are added automatically.'}</span></div>`:''}
+      ${sh.access!=='me'?`<div class="shi">${I('alert',14)}<span>${sh.access==='link'?'Anyone with the link can open this revision. Reviewers keep their access.':sh.access==='org'?'Everyone in Square can open it. Only people below can comment or edit.':'Only the people below can open it. Reviewers are added automatically.'}</span></div>`:''}
       ${sh.access!=='me'?`<div class="shk">People with access (${sh.people.length})</div>
       <div class="shinv"><input id="sdInv" placeholder="Invite by email" autocomplete="off"><select id="sdInvR" class="shs" aria-label="Role"><option>Editor</option><option>Commenter</option><option selected>Viewer</option></select><button class="btn primary sm" data-act="sdinv2">Invite</button></div>
       <div class="shp">${sh.people.map(([n,r],i)=>`<div class="shr">${pAv(n,28)}<span class="nm"><b>${esc(n)}</b><small>${esc(mail(n))}</small></span>${role(r,i)}</div>`).join('')}</div>`:''}</div>
@@ -21604,7 +21603,7 @@ try{ render(); }catch(e){ console.error(e); }
   <div class="note">Use the switch above to compare <b>Current</b> and <b>Proposed</b>, and <b>Rail + menu</b> against <b>Menu only</b>. Nothing else in the prototype changes. Every page the sidebar opens already existed; only the way you get there is new (apart from Cloud, which is a sample page).</div>
   <h2>Three levels</h2>
   <div class="tree">
-    <div class="col"><h4>1 · Organization</h4><ul><li><b>Syntroper’s Org</b></li><li>Switch org: the org cards at the bottom of the workspace sidebar, as today</li><li>Organization settings, billing, plans</li></ul></div>
+    <div class="col"><h4>1 · Organization</h4><ul><li><b>Square</b></li><li>Switch org: the org cards at the bottom of the workspace sidebar, as today</li><li>Organization settings, billing, plans</li></ul></div>
     <div class="col"><h4>2 · Workspace home</h4><ul><li>Home (dashboard)</li><li>Business systems (all, archived, create)</li><li>Architecture library</li><li>Teams</li><li class="g">Your business systems</li><li>Commerce platform · Warehouse operations · …</li><li>+ Add business system</li><li class="g">Settings</li><li>Organization · My Account</li></ul></div>
     <div class="col"><h4>3 · Inside a business system</h4><ul><li><b>[Commerce platform ▾]</b> switcher</li><li>Galaxy · Stories · Questions</li><li class="g">Domain</li><li>Channel apps · Use cases · Bounded contexts</li><li class="g">Contracts</li><li>APIs · Events · Schemas · Integrations</li><li class="g">Code</li><li>Repositories · Packages · CI/CD and tests</li><li class="g">Cloud</li><li>Workloads · Snapshots</li><li class="g">Changes</li><li>Change specifications · Sync history</li><li class="g">Bottom</li><li>System settings · Help Center</li></ul></div>
   </div>
@@ -21612,7 +21611,7 @@ try{ render(); }catch(e){ console.error(e); }
   <table><thead><tr><th>Where</th><th>What it does</th><th>Why</th></tr></thead><tbody>
     <tr><td><b>Rail</b> (far left)</td><td>Your org on top (workspace home), then one tile per business system with a red count for open questions and a dot when it is out of sync or syncing. “+” adds a system; the search tile opens the switcher.</td><td>Status at a glance and one click to switch. Same model as Slack and Discord.</td></tr>
     <tr><td><b>Sidebar header</b></td><td>The current system with its sync state. Click to open the switcher: search, every system with owner team and status, Add business system, All business systems.</td><td>Scales to 30+ systems, where a rail stops working. Same model as Vercel, Supabase and Linear.</td></tr>
-    <tr><td><b>Top bar</b></td><td>Breadcrumb “Syntroper’s Org / Commerce platform ▾”. Also opens the switcher. <b>⌘K</b> opens it from anywhere.</td><td>Always shows where you are, even with the sidebar collapsed.</td></tr>
+    <tr><td><b>Top bar</b></td><td>Breadcrumb “Square / Commerce platform ▾”. Also opens the switcher. <b>⌘K</b> opens it from anywhere.</td><td>Always shows where you are, even with the sidebar collapsed.</td></tr>
     <tr><td><b>Business system card</b></td><td>The switch button that used to show a toast now opens the same switcher.</td><td>Keeps the existing entry point.</td></tr>
   </tbody></table>
   <h2>What happens to the floating card on the Galaxy</h2>
@@ -21655,7 +21654,7 @@ try{ render(); }catch(e){ console.error(e); }
     <li>Open <b>Cloud › Workloads</b> and <b>Snapshots</b>: sample pages showing what a system-scoped cloud view would hold.</li>
     <li>Click a section heading (Domain, Contracts…) to fold it. Collapse the sidebar: the rail stays, the sidebar turns into icons with tooltips.</li>
     <li>Click the org tile at the top of the rail: you are back in the workspace, where the sidebar lists Home, Business systems, the library, Teams and your systems.</li>
-    <li>Switch to <b>Menu only</b> above: the rail goes away, and a “← Syntroper’s Org” link above the switcher takes you back to the workspace.</li>
+    <li>Switch to <b>Menu only</b> above: the rail goes away, and a “← Square” link above the switcher takes you back to the workspace.</li>
   </ol>
 </section>
 
@@ -23584,7 +23583,7 @@ body.light #pbB .pb-c.cur{background:#E3E3E3!important;color:#131620!important}
 (function(){
 'use strict';
 if(window.__fb144) return; window.__fb144=1;   /* one copy only (the Breadcrumbs · B tab injects a second) */
-const OPT=window.PB_OPT==='B'?'B':window.PB_OPT==='C'?'C':'A';   /* A, the bottom bar, is the default everywhere · C (14 Dec) = the same bar at the top */
+const OPT=window.PB_OPT==='B'?'B':window.PB_OPT==='A'?'A':'C';   /* FB151 (14 Dec): C, the bar at the top, is the default everywhere · A (bottom) and B (path menu) kept as backup */
 const BAR=OPT!=='B', BCL=OPT==='C'?'pb-c':OPT==='A'?'pb-a':'pb-b';
 document.body.classList.add(BCL);
 const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -23682,7 +23681,7 @@ function closeMenu(){ if(!openFor) return; openFor.classList.remove('open'); ope
 let A=null, B=null;
 if(BAR){ A=document.createElement('nav'); A.id='pbA'; A.setAttribute('aria-label','Location'); document.body.appendChild(A); }
 else { B=document.createElement('nav'); B.id='pbB'; B.setAttribute('aria-label','Location'); document.body.appendChild(B); }
-function rootIcon(x){ return `<i style="background:${x.org?'#3e4352':'var(--accent)'}">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
+function rootIcon(x){ if(x.org&&safe(()=>SPACES.find(s=>s.cur).square,false)) return `<i style="background:#fff"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#000" stroke-width="2.4"/><rect x="10" y="10" width="4" height="4" fill="#000"/></svg></i>`; return `<i style="background:${x.org?'#3e4352':'var(--accent)'}">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
 function item(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
   if(sb) return `<button type="button" class="${cls} ${x.cur?'cur':''}" data-pbsib="${i}" aria-haspopup="menu" aria-expanded="false" title="${X(x.kind)}: switch">${lab}<span class="pb-dd">${DOWN}</span></button>`;
   if(!clickable(x)) return `<span class="${cls} ${x.cur?'cur':''}" ${x.cur?'aria-current="location"':''} title="${X(x.kind)}">${lab}</span>`;
@@ -23842,7 +23841,23 @@ body.ld-on #cxItem>section{position:relative}
 .ld-pop[hidden]{display:none}
 .ld-pop .ld-q{flex:none;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;margin-bottom:4px;border-radius:8px;background:var(--surface);color:var(--text-3)}
 .ld-pop .ld-q input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--text);font:400 13px/18px var(--font);padding:0;box-shadow:none!important}
-.ld-pop .ld-ls{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.ld-pop .ld-ls{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--surface-strong) transparent}
+/* FB151 · the popup's scrollbar: slim, sidebar grey thumb, track = popup background */
+.ld-pop .ld-ls::-webkit-scrollbar{width:6px}
+.ld-pop .ld-ls::-webkit-scrollbar-track{background:transparent}
+.ld-pop .ld-ls::-webkit-scrollbar-thumb{background:var(--surface-strong);border-radius:3px}
+.ld-pop .ld-ls::-webkit-scrollbar-button{display:none;height:0}
+/* FB151 · every detail title: one line (ellipsis), the list icon 8px after the name, then the status chip */
+body.ld-on #cxItem .det h2{flex-wrap:nowrap!important;padding-right:0!important;min-width:0;gap:8px}
+body.ld-on #cxItem .det h2>:first-child{flex:0 1 auto;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important;word-break:normal!important}
+body.ld-on #cxItem .det h2>:not(:first-child){flex:none;margin-top:0!important}
+body.ld-on #cxItem .det h2 .ld-tree,.rg-detail-heading .ld-tree{margin-left:0;top:0}
+body.ld-on #cxItem .det{padding-top:8px}
+.ld-gone{display:none!important}
+/* contracts: no Rename, no copy link; the list icon sits right after the name */
+.rg-detail-heading{align-items:center!important;gap:8px!important}
+.rg-detail-heading h2{margin:0!important;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+.rg-detail-heading .rg-rename,.rg-detail-heading [data-ap="copy"]{display:none!important}
 .ld-pop .ld-i{display:flex;align-items:center;gap:8px;min-height:28px;padding:4px 8px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--text);font:500 13px/18px var(--font);cursor:pointer}
 .ld-pop .ld-i span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld-pop .ld-i small{flex:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-3);font:400 12px/16px var(--font)}
@@ -23897,10 +23912,13 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var b=listBox(cb);
     var on=!rp.hidden && rp.getClientRects().length>0 && !!b && getComputedStyle(rp).display!=='none';
     document.body.classList.toggle('ld-on',on);
-    if(!on){ if(rp.dataset.ld){ ['left','top','width','height','bottom'].forEach(function(p){ rp.style.removeProperty(p); }); delete rp.dataset.ld; } closePop(); return; }
+    if(!on){ if(rp.dataset.ld){ ['left','top','width','height','bottom'].forEach(function(p){ rp.style.removeProperty(p); }); delete rp.dataset.ld; } if(!(popBtn&&popBtn.dataset.ldk==='rg')) closePop(); return; }   /* FB151: the contracts popup lives outside #cxItem */
     /* move by the difference between where it is and where the list is, so it works whatever it is positioned against */
     var r=rp.getBoundingClientRect(), cs=getComputedStyle(rp);
-    var L=Math.round((parseFloat(cs.left)||0)+(b.left-r.left))+'px', T=Math.round((parseFloat(cs.top)||0)+(b.top-r.top))+'px', W=Math.round(b.width)+'px', H=Math.round(b.height)+'px';
+    /* FB151: a short list (Channel apps has 3 rows) must not make the detail short. Run down to the bottom of the left column. */
+    var cp=$('#cPanel'), cpr=cp&&cp.getBoundingClientRect(), bottom=(cpr&&cpr.height>200)?Math.min(cpr.bottom,innerHeight-12):innerHeight-12;
+    var bh=Math.max(b.height,bottom-b.top);
+    var L=Math.round((parseFloat(cs.left)||0)+(b.left-r.left))+'px', T=Math.round((parseFloat(cs.top)||0)+(b.top-r.top))+'px', W=Math.round(b.width)+'px', H=Math.round(bh)+'px';
     if(rp.style.left!==L) rp.style.setProperty('left',L,'important');
     if(rp.style.top!==T) rp.style.setProperty('top',T,'important');
     if(rp.style.width!==W) rp.style.setProperty('width',W,'important');
@@ -23920,10 +23938,28 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var sp=$('.ld-back span',bar); if(sp.textContent!==k[0]) sp.textContent=k[0];
     var h=$('.det h2',rp)||$('.scroll h2',rp)||$('h2',rp);
     if(h && !$('.ld-tree',h)){ h.insertAdjacentHTML('beforeend','<button class="ld-tree" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="All '+esc(k[1])+'" title="All '+esc(k[1])+'">'+TREE+'</button>'); }
+    /* FB151: same place on every layer: Back, then the name with the list icon right after it (before the status chip) */
+    if(h){ var tb=$('.ld-tree',h), nm=h.firstElementChild; if(tb && nm && nm!==tb && tb.previousElementSibling!==nm) nm.after(tb); }
+    /* FB151: no empty gap between Back and the title (the old header row and empty wrappers kept their padding) */
+    if(h){ for(var a=h; a && a!==sec; a=a.parentElement){ for(var p=a.previousElementSibling; p; p=p.previousElementSibling){ if(p===bar||p.classList.contains('ld-gone')) continue; if(empty(p)) p.classList.add('ld-gone'); } } }
   }
+  function empty(el){ if(el.matches('.ucstk,[class*="stk"]')) return false; var t=(el.textContent||'').replace(/\s+/g,'');
+    if(t) { var vis=false; el.querySelectorAll('*').forEach(function(c){ if(!vis && c.children.length===0 && (c.textContent||'').trim() && c.getClientRects().length && getComputedStyle(c).visibility!=='hidden') vis=true; }); if(vis) return false; }
+    var media=el.querySelectorAll('svg,img,input,canvas'); for(var i=0;i<media.length;i++){ if(media[i].getClientRects().length && !media[i].closest('[data-act="rpclose"]')) return false; }
+    return true; }
+
+  /* FB151 · contracts (the Integrations Registry detail): the same list icon right after the name */
+  function rgDecorate(){ var hd=document.querySelector('.rg-detail-heading'); if(!hd||!hd.getClientRects().length) return; var h=hd.querySelector('h2'); if(!h) return;
+    var tb=hd.querySelector('.ld-tree');
+    if(!tb){ h.insertAdjacentHTML('afterend','<button class="ld-tree" type="button" data-ldk="rg" aria-haspopup="listbox" aria-expanded="false" aria-label="All contracts" title="All contracts">'+TREE+'</button>'); }
+    else if(tb.previousElementSibling!==h) h.after(tb);
+    if(!h.title) h.title=h.textContent.trim(); }
+  function rgItems(){ var R=window.codonaRegistry&&codonaRegistry.x; if(!R) return []; var s=st(), ap=s&&s.ap, cur=ap?((ap.v==='chg'?'ev':ap.v)+':'+ap.id):'';
+    try{ return R.items().map(function(p){ var ref=p.kind+':'+p.id; return {rg:1,arg:ref,t:R.registryName(p),g:(R.KINDS[p.kind]||{}).label||'',on:ref===cur}; }); }catch(e){ return []; } }
 
   /* the tree popup: every item of the open kind, taken from the list in the sidebar (or the data when the list isn't there) */
   function items(){
+    if(popBtn && popBtn.dataset.ldk==='rg') return rgItems();
     var s=sel(), S_=st(), out=[], seen={};
     var pre=s ? s.t+':' : null;
     var nodes=document.querySelectorAll('#cBody [data-act][data-arg]');
@@ -23951,6 +23987,7 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
         if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!rows.length) return; kb=(kb+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length; rows.forEach(function(r,i){ r.classList.toggle('kb',i===kb); }); rows[kb].scrollIntoView({block:'nearest'}); }
         if(e.key==='Enter'){ var r=rows[kb>=0?kb:0]; if(r){ e.preventDefault(); r.click(); } } });
       pop.addEventListener('click',function(e){ var r=e.target.closest('.ld-i'); if(!r) return; e.stopPropagation(); var act=r.dataset.act, arg=r.dataset.arg; closePop();
+        if(r.dataset.rgi){ var t=document.createElement('button'); t.type='button'; t.hidden=true; t.dataset.rg='record'; t.dataset.ref=arg; document.body.appendChild(t); try{ t.click(); }finally{ t.remove(); } return; }
         var src=null; document.querySelectorAll('#cBody [data-act][data-arg]').forEach(function(n){ if(!src&&n.getAttribute('data-act')===act&&n.getAttribute('data-arg')===arg) src=n; });
         try{ if(src) src.click(); else if(ACT[act]) ACT[act](arg); }catch(err){ console.error('fb150',err); } });
     }
@@ -23961,7 +23998,7 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var on=$('.ld-i.on',pop); if(on) on.scrollIntoView({block:'nearest'});
   }
   function fill(){ var q=$('input',pop).value.trim().toLowerCase(); var L=items().filter(function(o){ return !q||o.t.toLowerCase().indexOf(q)>=0||o.g.toLowerCase().indexOf(q)>=0; });
-    $('.ld-ls',pop).innerHTML=L.length ? L.map(function(o){ return '<button type="button" role="option" class="ld-i'+(o.on?' on':'')+'" aria-selected="'+o.on+'" data-act="'+esc(o.act)+'" data-arg="'+esc(o.arg)+'"><span>'+esc(o.t)+'</span>'+(o.g?'<small>'+esc(o.g)+'</small>':'')+'</button>'; }).join('') : '<div class="ld-none">Nothing matches</div>'; }
+    $('.ld-ls',pop).innerHTML=L.length ? L.map(function(o){ return '<button type="button" role="option" class="ld-i'+(o.on?' on':'')+'" aria-selected="'+o.on+'" '+(o.rg?'data-rgi="1"':'data-act="'+esc(o.act)+'"')+' data-arg="'+esc(o.arg)+'"><span>'+esc(o.t)+'</span>'+(o.g?'<small>'+esc(o.g)+'</small>':'')+'</button>'; }).join('') : '<div class="ld-none">Nothing matches</div>'; }
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.ld-tree');
     if(b){ e.preventDefault(); e.stopPropagation(); if(popBtn===b){ closePop(); } else openPop(b); return; }
     if(pop && !pop.hidden && !e.target.closest('.ld-pop')) closePop(); },true);
@@ -24000,7 +24037,7 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
   window.addEventListener('wheel',function(e){ if(!(e.ctrlKey||e.metaKey)||!sl||sl.hidden) return; e.preventDefault(); e.stopPropagation();
     var now=Date.now(); if(now-wheelT<260 || Math.abs(e.deltaY)<2) return; wheelT=now; go(lv()+(e.deltaY>0?1:-1)); },{capture:true,passive:false});
 
-  function tick(){ try{ place(); }catch(e){} try{ sync(); }catch(e){} }
+  function tick(){ try{ place(); }catch(e){} try{ sync(); }catch(e){} try{ rgDecorate(); }catch(e){} }
   function boot(){ tick(); var rp=$('#cxItem'); if(rp && !rp.__ld){ rp.__ld=1; new MutationObserver(function(){ place(); }).observe(rp,{childList:true,attributes:true,attributeFilter:['hidden','class']}); } setInterval(tick,300); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();

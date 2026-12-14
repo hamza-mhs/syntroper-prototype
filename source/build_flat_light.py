@@ -179,7 +179,7 @@ SCRIPT = r"""
   function light(){ if(!document.body.classList.contains('light')){ try{ if(typeof ACT!=='undefined'&&ACT.theme){ ACT.theme(); return; } }catch(e){} document.body.classList.add('light'); } }
   if(window.FLAT_DOT) document.documentElement.style.setProperty('--fdot',(+window.FLAT_DOT)+'px');
   if(window.FLAT_V==2) document.documentElement.classList.add('fv2');
-  function go(){ light(); last(); }
+  function go(){ if(!window.FLAT_NOFORCE) light(); last(); }   /* FB151: the Codona tab keeps its own theme switch; light mode there = v2 */
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
   window.addEventListener('load',function(){ go(); setTimeout(go,400); setTimeout(go,1500); });
   new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++) for(var j=0;j<ms[i].addedNodes.length;j++){ var n=ms[i].addedNodes[j]; if(n.tagName==='STYLE'||n.tagName==='LINK'){ last(); return; } } })
@@ -227,11 +227,16 @@ patch = '<style id="flat-light">' + CSS + '</style>' + SCRIPT
 (here / 'flat_light.patch.html').write_text(patch, encoding='utf-8')
 j = src.rfind('</body>')
 out = src[:j] + patch + src[j:]
-(here.parent / 'Codona_Light_Flat.html').write_text(out, encoding='utf-8')
-# 14 Dec: the 32px-gap dots version (34px pitch)
-out32 = out.replace('<head>', '<head><script>window.FLAT_DOT=34;</script>', 1)
-(here.parent / 'Codona_Light_Flat_Dots32.html').write_text(out32, encoding='utf-8')
+# FB151 (14 Dec): the Light mode flat and flat · 32px dots tabs are gone. Backup: set KEEP_OLD_FLAT = True to write them again.
+KEEP_OLD_FLAT = False
+if KEEP_OLD_FLAT:
+    (here.parent / 'Codona_Light_Flat.html').write_text(out, encoding='utf-8')
+    out32 = out.replace('<head>', '<head><script>window.FLAT_DOT=34;</script>', 1)  # 32px-gap dots (34px pitch)
+    (here.parent / 'Codona_Light_Flat_Dots32.html').write_text(out32, encoding='utf-8')
 # 14 Dec: Light mode v2 (flat, 16px dots, white floating cards, package + node colours)
 out2 = out.replace('<head>', '<head><script>window.FLAT_V=2;</script>', 1)
 (here.parent / 'Codona_Light_V2.html').write_text(out2, encoding='utf-8')
+# FB151 (14 Dec): Codona itself = dark by default, and its light mode uses the Light mode v2 palette (no forced light)
+outc = out.replace('<head>', '<head><script>window.FLAT_V=2;window.FLAT_NOFORCE=1;</script>', 1)
+(here.parent / 'Codona_Prototype_final.html').write_text(outc, encoding='utf-8')
 print('patch', len(patch) // 1024, 'KB ·', len(FLOAT), 'floating selectors ·', len(kill_border), 'outline rules removed ·', len(keep_shadow), 'indicator/ring rules kept')
