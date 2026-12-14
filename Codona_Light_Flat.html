@@ -13368,7 +13368,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.addm){ S.addm=nu
 const _r=render; render=function(){ if(S.addm&&S.addm.tid!==S.panel) S.addm=null; _r(); };
 })();
 <\/script>
-<style>.ocw{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important}</style>
+<style>.ocw{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.01px)!important}</style>
 <style>
 /* members as tree nodes */
 .ocard.pn{flex-direction:row;align-items:center;gap:10px;padding:10px 12px;cursor:default;background:var(--canvas)}
@@ -15170,7 +15170,7 @@ function post(){ const n=document.querySelector('#npModal .ncm.npm'); if(!n||!S.
 </script>
 <style>
 /* FB90 · canvas dots: brighter in dark mode, subtler in light mode */
-body:not(.light) .stage,body:not(.light) #ucFlow,body:not(.light) #dbd,body:not(.light) .wstage,body:not(.light) .npx .npb3 .db-cv,body:not(.light) .npg,body:not(.light) .ocw,body:not(.light) .npx .ue-r,body:not(.light) .sd-bd,body:not(.light) .udg,body:not(.light) #npModal .npph{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
+body:not(.light) .stage,body:not(.light) #ucFlow,body:not(.light) #dbd,body:not(.light) .wstage,body:not(.light) .npx .npb3 .db-cv,body:not(.light) .npg,body:not(.light) .ocw,body:not(.light) .npx .ue-r,body:not(.light) .sd-bd,body:not(.light) .udg,body:not(.light) #npModal .npph{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
 body.light:not(.nodots) .stage,body.light:not(.nodots) #ucFlow,body.light:not(.nodots) #dbd,body.light:not(.nodots) .wstage,body.light:not(.nodots) .npx .npb3 .db-cv,body.light:not(.nodots) .npg,body.light:not(.nodots) .ocw,body.light:not(.nodots) .npx .ue-r,body.light:not(.nodots) .sd-bd,body.light:not(.nodots) .udg,body.light:not(.nodots) #npModal .npph{background-image:radial-gradient(circle at 1px 1px,#cdd0da 1.05px,transparent 1.25px)!important;background-size:18px 18px!important}
 </style>
 <style>
@@ -15326,7 +15326,7 @@ ACT.ncback=function(){ if(!S.ncHold) return; S.nc=S.ncHold; S.ncHold=null; if(S.
 { const _r=render; render=function(){ _r(); b.hidden=!S.ncHold||!!S.nc; if(!b.hidden) b.innerHTML=`${I('arrow-left',14)}Back to ${S.ncHold.mode==='add'?'the move':'New bounded context'}`; }; }
 })();
 </script>
-<style>body:not(.light) #csDoc .udg-live,body:not(.light) #vSpecs .sd-bd,body:not(.light) #lStage,body:not(.light) .lstage{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}</style>
+<style>body:not(.light) #csDoc .udg-live,body:not(.light) #vSpecs .sd-bd,body:not(.light) #lStage,body:not(.light) .lstage{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.01px)!important;background-size:18px 18px!important}</style>
 <script>
 /* FB95 · review guide grouped by day, newest first: 23 Nov (incl. 24), 20 Nov, 19 Nov. Change specifications are left out for now. */
 (function(){
@@ -23449,7 +23449,7 @@ try{ ACT.cxorg=a=>open(({members:'users'})[a]||(PAGES.some(p=>p[0]===a)?a:'teams
 function go(page){ PAGE=page; const d=fdoc(); if(d){ const b=d.querySelector(`.snav [data-v="${page}"]`); if(b) b.click(); } paintNav(); try{ dispatchEvent(new Event('fb145')); }catch(e){} }
 const INNER=`/* FB145 · inside the Teams frame */
 html,body{background:#060B15!important}
-body{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
+body{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
 #app{overflow:hidden!important}
 .wrap{max-width:none!important;margin:0!important;padding:0!important}
 .wrap>.org,.snav{display:none!important}
@@ -23457,7 +23457,7 @@ body{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1p
 .cols>section{padding:calc(var(--fbt,12px) + 84px) 24px 24px var(--padl,364px)!important;box-sizing:border-box;min-height:100vh}
 .cols>section>.hd:first-child{position:fixed!important;left:var(--padl,364px);right:12px;top:12px;z-index:20;margin:0!important;padding:10px 12px 10px 20px!important;min-height:56px;box-sizing:border-box;align-items:center;background:#131620;border:1px solid #1c202c;border-radius:20px;box-shadow:8px 8px 16px rgba(0,0,0,.64)}
 .cols>section>.hd:first-child h2{margin:0!important}
-html body .ocw{position:fixed!important;inset:0!important;height:auto!important;border:0!important;border-radius:0!important;z-index:1;background-color:#060B15!important;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
+html body .ocw{position:fixed!important;inset:0!important;height:auto!important;border:0!important;border-radius:0!important;z-index:1;background-color:#060B15!important;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
 html body .ocw .chart{padding:96px 48px 96px var(--padl,364px)!important}
 html body .ocw .zm{left:calc(var(--padl,364px) + (100% - var(--padl,364px))/2)!important;transform:translateX(-50%);bottom:12px!important;padding:4px!important;border-radius:14px!important;background:#131620!important;box-shadow:8px 8px 16px rgba(0,0,0,.64)}
 html body .ocw .hint{bottom:18px!important}
@@ -23814,13 +23814,13 @@ html body.light .row.fnv-i .count:not(.red){background:#E3E3E3!important;color:#
 html body.light .row.fnv-i .count.red{background:#fee2e2!important;color:#b91c1c!important}
 </style><style id="fb150">
 /* FB150 · 14 Dec 2026 (Hamza)
-   1 · Dots everywhere: 2px dots, 16px gap (18px apart). Dark = white 12%, light = black 12%. Replaces the 12/13/32px versions.
+   1 · Dots everywhere: 2px dots, 16px gap (18px apart). Dark = white 6%, light = black 12%. Replaces the 12/13/32px versions.
    2 · Detail opens in the left sidebar, one level down from the list (no right panel). Back returns to the list.
        A tree icon next to the title opens a small list of every item of that kind, with search.
    3 · Level switcher: floating on the right, middle of the canvas. Drag the dot, click a level, +/−, or Ctrl/⌘ + scroll. */
 :root{--dk-dot:18px}
 html body:not(#_z):not(#_y):not(#_x) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){background-size:18px 18px!important}
-html body:not(.light):not(#_z):not(#_y):not(#_x) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important}
+html body:not(.light):not(#_z):not(#_y):not(#_x) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.01px)!important}
 html body.light:not(.nodots):not(#_z):not(#_y):not(#_x) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.12) 1px,transparent 1.01px)!important}
 
 /* 5 · dark mode floating cards: one shadow (Hamza, 14 Dec) */
