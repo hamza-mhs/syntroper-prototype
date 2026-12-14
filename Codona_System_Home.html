@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commerce platform · Codona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Codona · Business system home (one-screen triage)
+   Arcus DS dark tokens, copied from Codona_Prototype_final.html.
+   Light · Flat tokens follow Mapped mode "Light · Flat". */
+:root{
+  color-scheme:dark;
+  --canvas:#060b15; --panel:#131620; --surface:#1d212d; --surface-strong:#2f3341; --surface-strong-h:#3e4352;
+  --border:#1c202c; --border-strong:#2f3341;
+  --text:#ffffff; --text-2:#a3a7b5; --text-3:#778196;
+  --accent:#624ed5; --accent-hover:#8673f2; --accent-on:#d3bdff; --accent-sub:rgba(98,78,213,.32); --selected:rgba(98,78,213,.16);
+  --warn:#ffcc4d; --warn-sub:rgba(255,204,77,.16); --warn-text:#ffe299;
+  --ok:#34c759; --ok-sub:rgba(52,199,89,.16); --ok-text:#b3efbd;
+  --danger:#ea4d44; --danger-sub:rgba(234,77,68,.16); --danger-text:#ffafa3;
+  --l1:#a8daff; --l2:#d3bdff; --l3:#99f6e4; --l4:#ffa3e3; --l5:#ff8b4d; --l6:#a3a7b5;
+  --dot:rgba(255,255,255,.12);
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:8px 8px 16px rgba(0,0,0,.64);
+  --rail:64px;
+}
+body.light{
+  color-scheme:light;
+  --canvas:#ededed; --panel:#ffffff; --surface:#e9e9e9; --surface-strong:#e4e6ed; --surface-strong-h:#d7dae3;
+  --border:#e3e3e3; --border-strong:#cfd3dc;
+  --text:#141821; --text-2:#4b5263; --text-3:#7d8497;
+  --accent-on:#624ed5; --accent-sub:rgba(98,78,213,.12); --selected:rgba(98,78,213,.08);
+  --warn-text:#4a3500; --ok-text:#15803d; --danger-text:#4d0a00;
+  --l1:#2563eb; --l2:#7c3aed; --l3:#0d9488; --l4:#db2777; --l5:#ea580c; --l6:#4b5563;
+  --dot:rgba(0,0,0,.12);
+  --shadow:0 1px 2px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--canvas);color:var(--text);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--text-2);outline-offset:2px;border-radius:8px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:var(--mono)}
+kbd{font:500 12px/16px var(--mono);color:var(--text-3);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px}
+
+/* ---------- Rail ---------- */
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);background:#06070b;border-right:1px solid #12151e;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:12px;z-index:5}
+.rail .logo{width:32px;height:32px;display:grid;place-items:center;color:#8673f2;font:700 24px/1 var(--font)}
+.rail hr{width:28px;border:0;border-top:1px solid #1d212d;margin:0}
+.tile{position:relative;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:600 14px/1 var(--font);color:#fff}
+.tile.on{box-shadow:0 0 0 2px #06070b,0 0 0 4px #624ed5}
+.tile.on::before{content:"";position:absolute;left:-12px;top:10px;width:4px;height:20px;border-radius:0 4px 4px 0;background:#fff}
+.tile .bdg{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ea4d44;color:#fff;font:600 12px/20px var(--font);border:2px solid #06070b}
+.tile.add{border:1px dashed #2f3341;color:#a3a7b5}
+.rail .sp{flex:1}
+.rbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#a3a7b5;position:relative}
+.rbtn:hover{background:#1d212d;color:#fff}
+.rbtn .pip{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#ea4d44}
+.av{width:32px;height:32px;border-radius:50%;background:#2f7a4f;color:#fff;display:grid;place-items:center;font:600 12px/1 var(--font)}
+
+/* ---------- Canvas ---------- */
+.cv{position:fixed;left:var(--rail);top:0;right:0;bottom:0;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto minmax(0,1fr);gap:16px;
+  background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.2px);background-size:18px 18px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);min-width:0}
+body.light .card{border-color:transparent}
+
+/* System bar */
+.sys{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 12px;min-height:56px}
+.sys-name{display:flex;align-items:center;gap:12px;border-radius:12px;padding:4px 8px 4px 4px}
+.sys-name:hover{background:var(--surface)}
+.sys-name .tile{width:32px;height:32px;border-radius:8px;font-size:12px}
+.sys-name b{font:600 16px/24px var(--font)}
+.sys-links{display:flex;gap:12px;color:var(--text-2);font-size:14px}
+.sys-links button:hover{color:var(--text);text-decoration:underline}
+.sync{display:flex;align-items:center;gap:8px;color:var(--text-3);font-size:12px;line-height:16px;padding-left:16px;border-left:1px solid var(--border-strong);min-width:0}
+.sync .bar{width:120px;height:4px;border-radius:2px;background:var(--surface-strong);overflow:hidden}
+.sync .bar i{display:block;height:100%;width:0;background:var(--accent-hover);transition:width .4s}
+.sys .grow{flex:1}
+.search{display:flex;align-items:center;gap:8px;width:300px;height:40px;padding:0 12px;border-radius:12px;background:var(--surface);color:var(--text-3)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px}
+.search input::placeholder{color:var(--text-3)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:var(--surface);color:var(--text);font:500 14px/1 var(--font);white-space:nowrap}
+.btn:hover{background:var(--surface-strong)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.sm{height:32px;padding:0 12px;border-radius:8px}
+.btn.ghost{background:none;color:var(--text-2)}
+.btn.ghost:hover{background:var(--surface);color:var(--text)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+
+/* Hero */
+.hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:24px;padding:20px 20px 20px 24px}
+.verdict{display:flex;flex-direction:column;min-width:0}
+.who{display:flex;align-items:center;gap:8px;color:var(--text-3);font-size:12px;line-height:16px}
+.who .sy{width:20px;height:20px;border-radius:6px;background:var(--accent-sub);color:var(--accent-on);display:grid;place-items:center}
+.who .sy svg{width:12px;height:12px}
+.verdict h1{margin:12px 0 8px;font:600 24px/32px var(--font);letter-spacing:-.01em;max-width:30ch;text-wrap:balance}
+.verdict p{margin:0;color:var(--text-2);max-width:68ch}
+.attn{margin-top:auto;padding-top:16px}
+.attn-bar{display:flex;gap:4px;height:8px}
+.attn-bar button{height:100%;border-radius:4px;transition:flex-grow .5s,opacity .2s;min-width:0}
+.attn-bar button:hover,.attn-bar button.on{opacity:1}
+.attn-bar.has-on button:not(.on){opacity:.35}
+.attn-key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-size:12px;line-height:16px;color:var(--text-2)}
+.attn-key button{display:flex;align-items:center;gap:8px;border-radius:6px}
+.attn-key button:hover{color:var(--text)}
+.attn-key i{width:8px;height:8px;border-radius:2px}
+.attn-key b{color:var(--text);font-weight:600}
+
+.vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vt{text-align:left;padding:12px 14px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:2px;min-width:0;transition:background .15s}
+body.light .vt{background:#f5f5f5}
+.vt:hover{background:var(--surface-strong)}
+.vt.on{background:var(--selected);box-shadow:inset 0 0 0 1px var(--accent)}
+.vt .l{font-size:12px;line-height:16px;color:var(--text-2);display:flex;justify-content:space-between;gap:8px}
+.vt .v{font:600 20px/28px var(--font);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:6px}
+.vt .v small{font:400 12px/16px var(--font);color:var(--text-3)}
+.vt .m{font-size:12px;line-height:16px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt .m .bad{color:var(--danger-text)} .vt .m .wn{color:var(--warn-text)}
+.seg{display:flex;gap:2px;height:4px;margin:6px 0 4px;border-radius:2px;overflow:hidden}
+.seg i{display:block;height:100%;transition:flex-grow .5s}
+.qdots{display:flex;gap:3px;margin:6px 0 4px;height:4px}
+.qdots i{flex:1;border-radius:2px;background:var(--surface-strong-h);transition:background .3s}
+.qdots i.me{background:var(--accent-hover)} .qdots i.done{background:var(--ok)}
+
+/* Queue */
+.queue{display:flex;flex-direction:column;overflow:hidden}
+.q-head{display:flex;align-items:center;gap:16px;padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+body.light .q-head{border-color:var(--border)}
+.q-head h2,.ctx h2{margin:0;font:600 16px/24px var(--font);white-space:nowrap}
+.tabs{display:flex;gap:4px}
+.tab{height:32px;padding:0 12px;border-radius:8px;color:var(--text-2);font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab:hover{background:var(--surface);color:var(--text)}
+.tab.on{background:var(--surface-strong);color:var(--text)}
+.tab span{font-size:12px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px}
+.fchip{display:flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 10px;border-radius:8px;background:var(--accent-sub);color:var(--accent-on);font-size:12px;font-weight:500;white-space:nowrap}
+.fchip svg{width:14px;height:14px}
+.q-head .hint{margin-left:auto;color:var(--text-3);font-size:12px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.q-list{flex:1;overflow:auto;padding:4px 8px 12px;scrollbar-width:thin;scrollbar-color:var(--surface-strong) transparent}
+.grp{display:flex;align-items:center;gap:8px;padding:12px 12px 4px;font-size:12px;line-height:16px;color:var(--text-3)}
+.grp i{width:8px;height:8px;border-radius:2px}
+.grp b{color:var(--text-2);font-weight:600}
+.q-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:14px;outline:none;position:relative;transition:background .15s}
+.q-row:hover{background:var(--surface)}
+body.light .q-row:hover{background:#f5f5f5}
+.q-row:focus-visible,.q-row.kf{background:var(--selected);box-shadow:inset 0 0 0 1px var(--accent-sub)}
+.q-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.k-broken .q-ic{background:var(--danger-sub);color:var(--danger)}
+.k-risk .q-ic{background:var(--warn-sub);color:var(--warn)}
+body.light .k-risk .q-ic{color:#a37800}
+.k-decide .q-ic{background:var(--accent-sub);color:var(--accent-on)}
+.k-review .q-ic{background:var(--surface-strong);color:var(--text-2)}
+.q-main{min-width:0;cursor:pointer}
+.q-title{font-weight:500;color:var(--text)}
+.q-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;line-height:16px;color:var(--text-3);margin-top:4px}
+.q-meta .cx{display:inline-flex;align-items:center;gap:6px;color:var(--text-2)}
+.q-meta .cx::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--l4)}
+.q-meta .who-w{color:var(--accent-on)}
+.q-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opt{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 6px;border-radius:8px;border:1px solid var(--border-strong);font-size:14px;color:var(--text);transition:background .15s,border-color .15s}
+.opt kbd{border:0;background:var(--surface-strong);padding:0 5px}
+.opt:hover{background:var(--surface);border-color:var(--surface-strong-h)}
+.opt.picked{border-color:var(--accent);background:var(--selected)}
+.opt.ghost{border-style:dashed;color:var(--text-2);padding-left:12px}
+.q-more{display:none;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface);color:var(--text-2);max-width:72ch}
+body.light .q-more{background:#f5f5f5}
+.q-row.open .q-more{display:block}
+.q-more .ev{display:flex;align-items:center;gap:8px;margin-top:8px;font:400 12px/16px var(--mono);color:var(--text-2)}
+.q-more .ev svg{width:14px;height:14px;color:var(--text-3)}
+.q-more .links{display:flex;gap:16px;margin-top:10px;font-size:12px;line-height:16px}
+.q-more .links button{color:var(--accent-on);font-weight:500}
+.q-more .links button:hover{text-decoration:underline}
+.q-acts{display:flex;gap:8px;align-items:center;padding-top:0}
+.q-run{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px;color:var(--text-2);min-width:220px}
+.q-run .st{display:flex;align-items:center;gap:8px}
+.q-run .st.wait{color:var(--text-3)}
+.q-run .st.ok svg{color:var(--ok)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--surface-strong-h);border-top-color:var(--accent-hover);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.q-done{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--ok-sub);color:var(--ok-text);margin:4px 0;animation:in .25s ease-out}
+.q-done.asg{background:var(--selected);color:var(--accent-on)}
+.q-done span{flex:1}
+.q-done button{font-weight:600;font-size:14px;text-decoration:underline}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.more-q{display:flex;align-items:center;gap:8px;margin:0 12px 4px 56px;font-size:12px;line-height:16px;color:var(--text-3)}
+.more-q button{color:var(--accent-on);font-weight:500}
+.empty{padding:48px 24px;text-align:center;color:var(--text-2)}
+.empty b{display:block;color:var(--text);font:600 16px/24px var(--font);margin-bottom:4px}
+.done-foot{padding:12px 12px 0 56px;font-size:12px;color:var(--text-3)}
+
+/* Contexts */
+.ctx{display:flex;flex-direction:column;overflow:hidden}
+.ctx-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px}
+.ctx-head span{font-size:12px;color:var(--text-3)}
+.ctx-top{display:grid;grid-template-columns:148px 1fr;gap:20px;align-items:center;padding:0 20px 12px}
+.ring{width:148px;height:148px;display:block}
+.ring path{transition:opacity .2s,stroke-width .2s;cursor:pointer}
+.ring.hov path:not(.hl){opacity:.25}
+.ring path.hl{stroke-width:16}
+.ring text{fill:var(--text);font-family:var(--font)}
+.leg{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px;color:var(--text-2)}
+.leg div{display:flex;align-items:center;gap:8px}
+.leg i{width:8px;height:8px;border-radius:2px}
+.leg b{margin-left:auto;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.leg .rd{color:var(--text-3);margin-top:4px;line-height:16px}
+.c-th,.c-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 84px 72px;gap:12px;align-items:center;padding:0 12px}
+.c-th{font-size:12px;line-height:16px;color:var(--text-3);padding:8px 20px 6px;border-top:1px solid var(--border)}
+.c-th span:nth-child(2){text-align:right}
+.c-rows{flex:1;overflow:auto;padding:0 8px 8px;scrollbar-width:thin}
+.c-row{height:44px;border-radius:12px;text-align:left;width:100%}
+.c-row:hover,.c-row.hl{background:var(--surface)}
+body.light .c-row:hover,body.light .c-row.hl{background:#f5f5f5}
+.c-row.on{background:var(--selected);box-shadow:inset 0 0 0 1px var(--accent)}
+.c-nm{display:flex;align-items:center;gap:10px;min-width:0}
+.c-nm .sd{width:8px;height:8px;border-radius:50%;flex:none}
+.c-nm .sd.sug{background:transparent!important;border:2px dashed currentColor}
+.c-nm b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-nm small{font-size:12px;color:var(--text-3);white-space:nowrap}
+.c-uc{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.c-ts{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.c-ts .tb{flex:1;height:4px;border-radius:2px;background:var(--surface-strong);overflow:hidden}
+.c-ts .tb i{display:block;height:100%;background:var(--ok);opacity:.8}
+.c-sg{display:flex;gap:4px;justify-content:flex-end}
+.c-sg span{min-width:20px;height:20px;padding:0 5px;border-radius:6px;font:600 12px/20px var(--font);text-align:center}
+.c-sg .b{background:var(--danger-sub);color:var(--danger-text)}
+.c-sg .r{background:var(--warn-sub);color:var(--warn-text)}
+.c-sg .d{background:var(--accent-sub);color:var(--accent-on)}
+.c-sg .ok{color:var(--ok);display:grid;place-items:center;padding:0}
+.c-sg .ok svg{width:14px;height:14px}
+.ctx-foot{border-top:1px solid var(--border);padding:12px 20px 14px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px;color:var(--text-3)}
+.ctx-foot .r{display:flex;align-items:center;gap:8px}
+.ctx-foot .r b{color:var(--text-2);font-weight:500}
+.ctx-foot .r .dg{margin-left:auto;font-family:var(--mono);color:var(--text-2)}
+.ctx-foot .dt{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.ctx-foot .dt.w{background:var(--warn)}
+.ctx-foot .lk{color:var(--accent-on);font-weight:500}
+
+/* Popover + toast */
+.pop{position:fixed;z-index:20;width:280px;padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--border-strong);box-shadow:var(--shadow);animation:in .15s ease-out}
+body.light .pop{box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.pop h4{margin:0;padding:8px 10px 4px;font:500 12px/16px var(--font);color:var(--text-3)}
+.pop button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;text-align:left}
+.pop button:hover{background:var(--surface)}
+.pop .pa{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font);color:#fff;flex:none}
+.pop small{display:block;font-size:12px;line-height:16px;color:var(--text-3)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;display:flex;gap:16px;align-items:center;padding:12px 16px;border-radius:12px;background:#2f3341;color:#fff;box-shadow:var(--shadow);max-width:560px;animation:in .2s ease-out}
+.toast[hidden]{display:none}
+
+@media (max-width:1180px){
+  body{overflow:auto}
+  .cv{position:static;margin-left:var(--rail);grid-template-columns:1fr;grid-template-rows:none}
+  .hero{grid-template-columns:1fr}
+  .queue,.ctx{max-height:none}
+  .q-list,.c-rows{overflow:visible}
+  .search{display:none}
+}
+@media (max-width:720px){
+  .vitals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sync,.sys-links,.q-head .hint{display:none}
+  .q-row{grid-template-columns:32px minmax(0,1fr)}
+  .q-acts{grid-column:2;flex-wrap:wrap}
+  .q-head{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.4 9.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3M7.5 15h9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.4 8-8 9-4.6-1-8-4.4-8-9V6z"/><path d="M12 8v4.5M12 15.5h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 16.8h.01"/></symbol>
+  <symbol id="i-pkg" viewBox="0 0 24 24"><path d="M21 7.5 12 3 3 7.5 12 12z"/><path d="M3 7.5v9L12 21l9-4.5v-9M12 12v9"/></symbol>
+  <symbol id="i-drift" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-4 5.5-9.5 6.5"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.4v.5M12 16.8h.01"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M11 6h9M11 12h9M11 18h9M4.5 18h2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-ctx" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9a9 9 0 0 0-9-9z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-galaxy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="8.5"/><circle cx="18" cy="6" r="1.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M8 4h6l4 4v12H8zM14 4v4h4"/></symbol>
+</svg>
+
+<nav class="rail" aria-label="Business systems">
+  <div class="logo" aria-label="Syntroper">S</div>
+  <hr>
+  <button class="tile on" style="background:#624ed5" title="Commerce platform · 12 open questions">CP<span class="bdg" id="railBdg">12</span></button>
+  <button class="tile" style="background:#2b7a68" title="Loyalty · synced 1d ago">LY</button>
+  <button class="tile" style="background:#a0602a" title="Data platform · synced 3d ago">DP</button>
+  <button class="tile add" title="Add business system"><svg class="i"><use href="#i-plus"/></svg></button>
+  <div class="sp"></div>
+  <button class="rbtn" title="Updates: package and contract alerts"><svg class="i" style="width:20px;height:20px"><use href="#i-bell"/></svg><span class="pip"></span></button>
+  <button class="rbtn" id="theme" title="Switch to light mode (flat)"><svg class="i" style="width:20px;height:20px"><use href="#i-moon"/></svg></button>
+  <div class="av" title="Hamza M. · In Syntroper">HM</div>
+</nav>
+
+<main class="cv">
+  <header class="sys card">
+    <button class="sys-name" title="Switch business system"><span class="tile" style="background:#624ed5">CP</span><b>Commerce platform</b><svg class="i" style="color:var(--text-3)"><use href="#i-down"/></svg></button>
+    <div class="sys-links"><button data-toast="Repositories opens in the left panel.">3 repositories</button><button data-toast="External packages opens in the left panel.">217 packages</button></div>
+    <div class="sync" id="sync"></div>
+    <div class="grow"></div>
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search business system" aria-label="Search business system"><kbd>⌘K</kbd></label>
+    <button class="btn" id="resync"><svg class="i"><use href="#i-sync"/></svg>Resync</button>
+    <button class="btn primary" data-toast="Opens the Galaxy (Level 0) for Commerce platform."><svg class="i"><use href="#i-galaxy"/></svg>Open Galaxy</button>
+  </header>
+
+  <section class="hero card" aria-label="State of the business system">
+    <div class="verdict">
+      <div class="who"><span class="sy"><svg class="i"><use href="#i-spark"/></svg></span><span id="whoLine">Syntroper read sync #47 and your last test runs · 2h ago</span></div>
+      <h1 id="headline"></h1>
+      <p id="subline"></p>
+      <div class="attn">
+        <div class="attn-bar" id="attnBar"></div>
+        <div class="attn-key" id="attnKey"></div>
+      </div>
+    </div>
+    <div class="vitals" id="vitals"></div>
+  </section>
+
+  <section class="queue card" aria-label="Needs you">
+    <div class="q-head">
+      <h2>Needs you</h2>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="chips" id="chips"></div>
+      <div class="hint"><kbd>J</kbd><kbd>K</kbd> move <kbd>1</kbd>–<kbd>3</kbd> answer <kbd>↵</kbd> details</div>
+    </div>
+    <div class="q-list" id="qlist"></div>
+  </section>
+
+  <aside class="ctx card" aria-label="Bounded contexts">
+    <div class="ctx-head"><h2>Bounded contexts</h2><span>8 contexts · 398 use cases</span></div>
+    <div class="ctx-top">
+      <svg class="ring" id="ring" viewBox="0 0 148 148" role="img" aria-label="Contexts by state"></svg>
+      <div class="leg" id="leg"></div>
+    </div>
+    <div class="c-th"><span>Context</span><span>Use cases</span><span>Tested</span><span style="text-align:right">Open</span></div>
+    <div class="c-rows" id="crows"></div>
+    <div class="ctx-foot" id="cfoot"></div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s), E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I=(n,st='')=>`<svg class="i" ${st?`style="${st}"`:''}><use href="#i-${n}"/></svg>`;
+
+/* ---------------- Data (Commerce platform sample) ---------------- */
+const CTX=[
+ {id:'payments', name:'Payments',            uc:41, tested:66, owner:'Oliver F.', team:'Payments team', sug:true},
+ {id:'orders',   name:'Orders',              uc:78, tested:71, owner:'Oliver F.', team:'Checkout team', sug:true},
+ {id:'cart',     name:'Cart',                uc:62, tested:84, owner:'Hamza M.',  team:'Checkout team', sug:false},
+ {id:'inventory',name:'Inventory',           uc:38, tested:79, owner:'Zoe K.',    team:'Platform team', sug:true},
+ {id:'pricing',  name:'Pricing & Promotions',uc:35, tested:81, owner:'Amy N.',    team:'Checkout team', sug:true},
+ {id:'products', name:'Products',            uc:64, tested:82, owner:'Ryan S.',   team:'Platform team', sug:true},
+ {id:'fulfillment',name:'Fulfillment',       uc:44, tested:74, owner:'Hamza M.',  team:'Platform team', sug:true},
+ {id:'customers',name:'Customers',           uc:36, tested:88, owner:'Sarah R.',  team:'Platform team', sug:true}
+];
+const CN=Object.fromEntries(CTX.map(c=>[c.id,c.name]));
+const PEOPLE={'Oliver F.':'#8a5a1f','Hamza M.':'#2f7a4f','Zoe K.':'#7a2f6b','Amy N.':'#2f5f8a','Sarah R.':'#624ed5','Ryan S.':'#5a6274'};
+
+const KINDS={
+ broken:{name:'Broken',            grp:'Broken now',                 c:'var(--danger)'},
+ risk:  {name:'At risk',           grp:'Could break',                c:'var(--warn)'},
+ decide:{name:'Decisions',         grp:'Waiting on your decision',   c:'var(--accent-hover)'},
+ review:{name:'Reviews',           grp:'To review',                  c:'var(--text-3)'}
+};
+const TAGS={test:'Tests',pkg:'Packages',q:'Questions',drift:'Drift',review:'Reviews'};
+
+const ITEMS=[
+ {id:'refund',kind:'broken',ic:'test',tag:'test',ctx:['payments'],short:'Refunds are failing',
+  title:'Refund Payment fails its test',
+  meta:['refund-payment.spec.ts','failing since sync #47','last run 40 min ago'],
+  why:'Expected a refund of €49.00, got €0.00. Refunds started reading the amount from the order instead of the payment capture in commit a41c9e2. Shoppers who return items get nothing back.',
+  ev:'packages/modules/payment/src/services/payment-module.ts:412',
+  acts:[{l:'Ask the agent to fix',p:1,run:['Reading the failed check','Writing the fix in payment-module.ts','Running Refund Payment again'],done:'PR #2490 opened with the fix. The refund test passes. Oliver F. is reviewing.'},{l:'View log',toast:'Opens the GitHub Actions log for run #318.'}]},
+ {id:'lodash',kind:'broken',ic:'shield',tag:'pkg',ctx:['orders'],short:'order emails are open to a known exploit',
+  title:'lodash 4.17.20 has a security advisory you can reach',
+  meta:['CVE-2021-23337 · High 7.2','4 use cases','advisory 2h ago'],
+  why:'Command injection in _.template. You call it in subscribers/order-placed.ts:22 to build the order email, with text the shopper typed. 4.17.21 fixes it and changes nothing else you call.',
+  ev:'packages/modules/notification/subscribers/order-placed.ts:22',
+  acts:[{l:'Update to 4.17.21',p:1,run:['Updating lodash in 2 codebases','Running 4 affected use cases'],done:'PR #2491 updates lodash to 4.17.21. 4 of 4 use cases passed.'},{l:'Accept risk',menu:'accept'}]},
+ {id:'stripe',kind:'risk',ic:'pkg',tag:'pkg',ctx:['payments','cart','orders'],
+  title:'stripe 17.0.0 breaks 10 use cases',
+  meta:['15.12.0 → 17.0.0, skips 16.0.0','2 of the 10 have no test','released 12 min ago'],
+  why:'paymentIntents.create and paymentIntents.update now reject amount as a string. You send a string in StripeBase.updatePayment(), which Complete Checkout and Apply Promotion Code go through.',
+  ev:'packages/modules/providers/payment-stripe/src/core/stripe-base.ts:188',
+  acts:[{l:'Test first',p:1,run:['Writing 2 missing tests','Running 10 use cases on 17.0.0'],done:'8 passed, 2 need a change in StripeBase.updatePayment(). Added to the plan for "Update to 17.0.0".'},{l:'Snooze',menu:'snooze'}]},
+ {id:'secret',kind:'risk',ic:'alert',tag:'test',ctx:['payments'],
+  title:'Tests for 6 use cases can’t run',
+  meta:['GitHub secret STRIPE_API_KEY is missing','medusajs/medusa'],
+  why:'The workflow file asks for STRIPE_API_KEY, but the repository has no secret with that name. Until it is added, these tests report "Couldn’t run" and Syntroper can’t tell you if they work.',
+  ev:'.github/workflows/syntroper-tests.yml:31',
+  acts:[{l:'How to fix',toast:'Settings › Secrets and variables › Actions › New secret "STRIPE_API_KEY". Then press Check again.'},{l:'Check again',run:['Checking the secret'],done:'STRIPE_API_KEY found. 6 use cases can run again.'}]},
+ {id:'drift',kind:'risk',ic:'drift',tag:'drift',ctx:['orders','inventory'],
+  title:'Orders now calls Inventory directly for reservations',
+  meta:['Orders → Inventory','createOrderWorkflow','3 use cases','commit a41c9e2'],
+  why:'Before sync #47 Orders reserved stock through the reservation workflow. Now createOrderWorkflow calls DELETE /admin/reservations itself. If that’s intended, the map keeps the new arrow.',
+  ev:'packages/core/core-flows/src/order/workflows/create-order.ts:96',
+  opts:['Looks right','Not intended'],done:o=>o===0?'Kept. The Galaxy shows the new Orders → Inventory arrow.':'Marked as not intended. A task went to Checkout team.'},
+ {id:'flaky',kind:'risk',ic:'retry',tag:'test',ctx:['cart'],
+  title:'Complete Checkout passed on retry in 3 of the last 5 runs',
+  meta:['checkout.spec.ts','“reserves stock” times out'],
+  why:'The scenario waits a fixed 2 seconds for stock to be reserved. On busy runners it takes longer, so it fails first and passes on retry.',
+  ev:'integration-tests/http/__tests__/cart/checkout.spec.ts:144',
+  acts:[{l:'Make it stable',run:['Replacing the fixed wait','Running it 10 times'],done:'PR #2492 waits for the reservation event. 10 of 10 runs passed.'},{l:'Run again',run:['Running Complete Checkout'],done:'Passed, first try this time.'}]},
+ {id:'q1',kind:'decide',ic:'q',tag:'q',ctx:['cart','payments'],
+  title:'Which context owns cart_payment_collection?',
+  meta:['Changes the map’s arrows','seen in 3 files'],
+  why:'Cart creates the link and Payments reads it. Whichever owns it gets the arrow, and the other calls through an integration point.',
+  ev:'packages/modules/link-modules/src/definitions/cart-payment-collection.ts:8',
+  opts:['Cart','Payments','Shared by both'],asg:['Oliver F.','Hamza M.']},
+ {id:'q2',kind:'decide',ic:'q',tag:'q',ctx:['payments'],
+  title:'Which provider does PAY_PROVIDER_ID select?',
+  meta:['Settles 5 use cases at once','medusa-config.ts'],
+  why:'The code supports three providers. The value comes from the environment, which Syntroper can’t see.',
+  ev:'medusa-config.ts:41',
+  opts:['Stripe','Our acme-pay provider','The system default'],asg:['Oliver F.','Ryan S.'],
+  done:o=>`Saved. Authorize Payment and 4 related use cases now run through ${['Stripe','acme-pay','the system default'][o]}.`},
+ {id:'q3',kind:'decide',ic:'q',tag:'q',ctx:['inventory','cart'],
+  title:'Is authorizing before reserving intended?',
+  meta:['Ownership, exposure and risk','Complete Checkout'],
+  why:'Complete Checkout authorizes the payment and then reserves stock. If stock runs out, the shopper is charged and then refunded.',
+  ev:'packages/core/core-flows/src/cart/workflows/complete-cart.ts:120',
+  opts:['Intended, authorize first','A bug, reserve first'],asg:['Zoe K.','Hamza M.']},
+ {id:'q4',kind:'decide',ic:'q',tag:'q',ctx:['orders'],
+  title:'How should Orders be divided?',
+  meta:['How the work is divided','78 use cases'],
+  why:'Returns and exchanges have their own workflows and their own team asks. Splitting them gives Orders a smaller, clearer boundary.',
+  ev:'packages/modules/order/src/services/order-module-service.ts',
+  opts:['Keep Orders as one context','Split Returns & Exchanges'],asg:['Oliver F.']},
+ {id:'newuc',kind:'review',ic:'list',tag:'review',ctx:['cart'],
+  title:'4 new use cases found in Cart',
+  meta:['Complete Cart and 3 more','found by sync #47'],
+  why:'Complete Cart, Transfer Cart, Add Shipping Method and Remove Line Item came in with the last 14 commits. Each is marked Suggested until someone reviews it.',
+  ev:'packages/medusa/src/api/store/carts/[id]/',
+  acts:[{l:'Review 4',p:0,toast:'Opens the first of 4 use cases to review.'}]},
+ {id:'sugctx',kind:'review',ic:'ctx',tag:'review',ctx:['orders','payments','inventory','pricing','products','fulfillment','customers'],
+  title:'7 of 8 bounded contexts are still suggestions',
+  meta:['Only Cart is confirmed','owners set for all 8'],
+  why:'Suggested contexts are drawn dashed on the Galaxy. Confirming them lets Syntroper treat their boundaries as rules when it checks drift.',
+  ev:'Galaxy › Bounded contexts',
+  acts:[{l:'Confirm contexts',toast:'Opens Bounded contexts, starting with Orders.'}]},
+ {id:'cs142',kind:'review',ic:'doc',tag:'review',ctx:['payments'],
+  title:'CS-142 · Extract Refunds from Payments',
+  meta:['Change specification','waiting for your approval · 1 day'],
+  why:'Moves 6 APIs and 4 use cases into a new Refunds context. 2 decisions are still open in the spec.',
+  ev:'Change specifications › CS-142 rev 2',
+  acts:[{l:'Open spec',toast:'Opens CS-142 in Change specifications.'}]}
+];
+ITEMS.forEach(i=>i.st='open');
+
+const S={tab:'all',ctx:null,tag:null,q:'',done:0,answered:0,sync:{n:47,running:false,pct:0},kf:-1};
+const isOpen=i=>i.st==='open'||i.st==='running';
+const live=()=>ITEMS.filter(isOpen);
+const cnt=k=>live().filter(i=>i.kind===k).length;
+
+/* ---------------- Headline ---------------- */
+function headline(){
+  const b=live().filter(i=>i.kind==='broken'), r=cnt('risk'), d=cnt('decide'), v=cnt('review');
+  let h;
+  if(b.length===2) h=`${cap(b[0].short)}, and ${b[1].short}.`;
+  else if(b.length===1) h=`${cap(b[0].short)}. Nothing else is broken.`;
+  else if(r) h=`Nothing is broken. ${r===1?'One thing':num(r)+' things'} could break next.`;
+  else if(d) h=`The system is healthy. ${d===1?'One decision':num(d)+' decisions'} would sharpen the map.`;
+  else h='Everything Syntroper checked is working.';
+  $('#headline').textContent=h;
+  const bits=[];
+  if(!live().find(i=>i.id==='stripe')) {} else bits.push('A stripe update released 12 minutes ago would break checkout and promotions if merged as is.');
+  if(live().find(i=>i.id==='refund')) bits.unshift('Refund Payment started failing after commit a41c9e2 changed where the refund amount comes from.');
+  if(!bits.length) bits.push(d?`${d} open question${d>1?'s':''} still need${d>1?'':'s'} you. The rest of the map matches the code.`:'The map matches the code as of the last sync.');
+  $('#subline').textContent=bits.slice(0,2).join(' ');
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const num=n=>['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'][n]||n;
+
+/* ---------------- Attention bar ---------------- */
+function attn(){
+  const ks=Object.keys(KINDS);
+  $('#attnBar').classList.toggle('has-on',S.tab!=='all');
+  $('#attnBar').innerHTML=ks.map(k=>{const n=cnt(k);return `<button data-tab="${k}" class="${S.tab===k?'on':''}" style="flex-grow:${n};background:${KINDS[k].c};${n?'':'display:none'}" title="${KINDS[k].grp}: ${n}"></button>`}).join('');
+  $('#attnKey').innerHTML=ks.map(k=>`<button data-tab="${k}"><i style="background:${KINDS[k].c}"></i><b>${cnt(k)}</b> ${KINDS[k].grp.toLowerCase()}</button>`).join('')
+   + (S.done?`<span style="display:flex;align-items:center;gap:6px;color:var(--ok-text)">${I('check','width:14px;height:14px')} ${S.done} handled today</span>`:'');
+}
+
+/* ---------------- Vitals ---------------- */
+function vitals(){
+  const refund=isOpen(ITEMS.find(i=>i.id==='refund')), flaky=isOpen(ITEMS.find(i=>i.id==='flaky')), secret=isOpen(ITEMS.find(i=>i.id==='secret'));
+  const fail=refund?1:0, fl=flaky?1:0, cr=secret?6:0, tested=312, pass=tested-fail-fl-cr;
+  const qOpen=12-S.answered, me=cnt('decide');
+  const lod=isOpen(ITEMS.find(i=>i.id==='lodash')), stp=isOpen(ITEMS.find(i=>i.id==='stripe'));
+  const drift=isOpen(ITEMS.find(i=>i.id==='drift'));
+  const V=[
+   {tag:'test',l:'Use cases with a test',v:`${tested}<small>of 398</small>`,
+    viz:`<div class="seg"><i style="flex-grow:${pass};background:var(--ok)"></i><i style="flex-grow:${fail*6};background:var(--danger)"></i><i style="flex-grow:${(fl+cr)*2};background:var(--warn)"></i><i style="flex-grow:86;background:var(--surface-strong-h)"></i></div>`,
+    m:[fail?`<span class="bad">${fail} failing</span>`:'',fl?`<span class="wn">${fl} flaky</span>`:'',cr?`${cr} can’t run`:'' ,'86 untested'].filter(Boolean).join(' · ')},
+   {tag:'review',l:'Use cases reviewed',v:`90%<small>360 of 398</small>`,
+    viz:`<div class="seg"><i style="flex-grow:360;background:var(--l2)"></i><i style="flex-grow:38;background:var(--surface-strong-h)"></i></div>`,m:'38 to review · 4 new this sync'},
+   {tag:'q',l:'Open questions',v:`${qOpen}<small>of 31 asked</small>`,
+    viz:`<div class="qdots">${Array.from({length:12},(_,k)=>`<i class="${k<S.answered?'done':k<S.answered+me?'me':''}"></i>`).join('')}</div>`,m:`${me} waiting on you · ${qOpen-me} on others`},
+   {tag:'drift',l:'Changed since sync #46',v:`6<small>changes</small>`,
+    viz:`<div class="seg"><i style="flex-grow:14;background:var(--ok)"></i><i style="flex-grow:6;background:var(--warn)"></i><i style="flex-grow:3;background:var(--danger)"></i></div>`,m:`+14 −3 ~6 · ${drift?'1 needs you':'all confirmed'}`},
+   {tag:'pkg',l:'External packages',v:`217<small>${(lod?1:0)+(stp?1:0)} need you</small>`,
+    viz:`<div class="seg"><i style="flex-grow:200;background:var(--surface-strong-h)"></i><i style="flex-grow:${lod?6:0};background:var(--danger)"></i><i style="flex-grow:${stp?6:0};background:var(--warn)"></i><i style="flex-grow:11;background:var(--l1)"></i></div>`,
+    m:[lod?'<span class="bad">1 security</span>':'',stp?'<span class="wn">1 breaking</span>':'','11 minor'].filter(Boolean).join(' · ')},
+   {tag:null,l:'Integrations',v:`969<small>across 8 contexts</small>`,
+    viz:`<div class="seg"><i style="flex-grow:962;background:var(--l6)"></i><i style="flex-grow:7;background:var(--warn)"></i></div>`,m:'7 destinations not resolved',toast:'Opens Integrations › Connections, filtered to unresolved.'}
+  ];
+  $('#vitals').innerHTML=V.map(x=>`<button class="vt ${x.tag&&S.tag===x.tag?'on':''}" ${x.tag?`data-tag="${x.tag}"`:`data-toast="${x.toast}"`}><span class="l">${x.l}</span><span class="v">${x.v}</span>${x.viz}<span class="m">${x.m}</span></button>`).join('');
+  $('#railBdg').textContent=qOpen;
+}
+
+/* ---------------- Tabs & chips ---------------- */
+function tabs(){
+  const all=live().length;
+  $('#tabs').innerHTML=[['all','All',all],...Object.keys(KINDS).map(k=>[k,KINDS[k].name,cnt(k)])]
+    .map(([k,l,n])=>`<button class="tab ${S.tab===k?'on':''}" data-tab="${k}" role="tab" aria-selected="${S.tab===k}">${l}<span>${n}</span></button>`).join('');
+  const ch=[];
+  if(S.ctx) ch.push(`<button class="fchip" data-clear="ctx">${E(CN[S.ctx])}${I('x')}</button>`);
+  if(S.tag) ch.push(`<button class="fchip" data-clear="tag">${TAGS[S.tag]}${I('x')}</button>`);
+  if(S.q) ch.push(`<button class="fchip" data-clear="q">“${E(S.q)}”${I('x')}</button>`);
+  $('#chips').innerHTML=ch.join('');
+}
+
+/* ---------------- Queue ---------------- */
+function visible(i){
+  if(i.st==='gone') return false;
+  if(S.tab!=='all'&&i.kind!==S.tab) return false;
+  if(S.ctx&&!i.ctx.includes(S.ctx)) return false;
+  if(S.tag&&i.tag!==S.tag) return false;
+  if(S.q){const t=(i.title+' '+i.meta.join(' ')+' '+i.ctx.map(c=>CN[c]).join(' ')+' '+i.why).toLowerCase(); if(!t.includes(S.q.toLowerCase())) return false;}
+  return true;
+}
+function rowHTML(i){
+  if(i.st==='done') return `<div class="q-done ${i.asg?'asg':''}" data-id="${i.id}">${I(i.asg?'q':'check')}<span>${E(i.res)}</span><button data-undo="${i.id}">Undo</button></div>`;
+  const ctxs=i.ctx.length>3?`<span class="cx">${i.ctx.length} contexts</span>`:i.ctx.map(c=>`<span class="cx">${E(CN[c])}</span>`).join('');
+  const opts=i.opts&&i.st==='open'?`<div class="q-opts">${i.opts.map((o,k)=>`<button class="opt" data-opt="${k}" data-id="${i.id}"><kbd>${k+1}</kbd>${E(o)}</button>`).join('')}${i.kind==='decide'?`<button class="opt ghost" data-dk="${i.id}">I don’t know</button>`:''}</div>`:'';
+  let acts='';
+  if(i.st==='running'){
+    acts=`<div class="q-run">${i.run.map((s,k)=>`<div class="st ${k<i.step?'ok':k===i.step?'':'wait'}">${k<i.step?I('check','width:14px;height:14px'):k===i.step?'<span class="spin"></span>':'<span style="width:14px"></span>'}${E(s)}</div>`).join('')}</div>`;
+  } else if(i.acts){
+    acts=i.acts.map((a,k)=>`<button class="btn sm ${a.p?'primary':''}" data-act="${k}" data-id="${i.id}">${E(a.l)}</button>`).join('');
+  } else if(i.asg){
+    acts=`<button class="btn sm ghost" data-assign="${i.id}">Assign</button>`;
+  }
+  return `<div class="q-row k-${i.kind} ${i.open?'open':''}" tabindex="0" data-id="${i.id}">
+    <div class="q-ic">${I(i.ic,'width:18px;height:18px')}</div>
+    <div class="q-main" data-expand="${i.id}">
+      <div class="q-title">${E(i.title)}</div>
+      <div class="q-meta">${ctxs}${i.meta.map(m=>`<span>${E(m)}</span>`).join('')}</div>
+      ${opts}
+      <div class="q-more">${E(i.why)}<div class="ev">${I('file')}${E(i.ev)}</div>
+        <div class="links"><button data-toast="Opens the Galaxy focused on ${E(i.ctx.map(c=>CN[c]).slice(0,2).join(' and '))}.">Show in Galaxy</button><button data-toast="Opens the code with the evidence lines highlighted.">View code</button><button data-toast="Comment pinned. People in ${E(CN[i.ctx[0]])} were notified.">Comment</button></div></div>
+    </div>
+    <div class="q-acts">${acts}</div>
+  </div>`;
+}
+function queue(){
+  const L=$('#qlist'); const keep=L.scrollTop;
+  const vis=ITEMS.filter(visible);
+  let h='';
+  for(const k of Object.keys(KINDS)){
+    const g=vis.filter(i=>i.kind===k); if(!g.length) continue;
+    const n=g.filter(isOpen).length;
+    h+=`<div class="grp"><i style="background:${KINDS[k].c}"></i><b>${KINDS[k].grp}</b>${n}</div>`+g.map(rowHTML).join('');
+    if(k==='decide'&&!S.ctx&&!S.q) h+=`<div class="more-q">${12-S.answered-cnt('decide')} more questions are assigned to others. <button data-toast="Opens Questions › My teams.">See all questions</button></div>`;
+  }
+  if(!vis.length) h=`<div class="empty"><b>${S.ctx||S.tag||S.q?'Nothing here matches':'You’re clear'}</b>${S.ctx||S.tag||S.q?'Clear the filter to see everything that needs you.':'Nothing needs you right now. Syntroper checks again on the next push.'}</div>`;
+  if(S.done) h+=`<div class="done-foot">${S.done} handled today. They stay in Sync history.</div>`;
+  L.innerHTML=h; L.scrollTop=keep;
+}
+
+/* ---------------- Contexts ---------------- */
+function ctxState(id){
+  const its=live().filter(i=>i.ctx.includes(id)&&i.id!=='sugctx');
+  const n=k=>its.filter(i=>i.kind===k).length;
+  return {b:n('broken'),r:n('risk'),d:n('decide'),v:n('review'),st:n('broken')?'broken':n('risk')?'risk':n('decide')?'decide':'ok'};
+}
+const SC={broken:'var(--danger)',risk:'var(--warn)',decide:'var(--accent-hover)',ok:'var(--ok)'};
+function contexts(){
+  const tot=CTX.reduce((a,c)=>a+c.uc,0), R=60, cx=74, gap=2.2; let a0=-90;
+  const arc=(s,e)=>{const p=d=>[cx+R*Math.cos(d*Math.PI/180),cx+R*Math.sin(d*Math.PI/180)];const[x1,y1]=p(s),[x2,y2]=p(e);return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 ${e-s>180?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`};
+  const st=CTX.map(c=>({...c,...ctxState(c.id)}));
+  const need=st.filter(c=>c.st==='broken'||c.st==='risk').length;
+  let p='';
+  st.forEach(c=>{const sw=c.uc/tot*360; p+=`<path d="${arc(a0+gap/2,a0+sw-gap/2)}" stroke="${SC[c.st]}" stroke-width="12" fill="none" stroke-linecap="butt" data-c="${c.id}" class="${S.ctx===c.id?'hl':''}"><title>${c.name} · ${c.uc} use cases</title></path>`; a0+=sw;});
+  p+=`<text x="74" y="72" text-anchor="middle" font-size="32" font-weight="600">${need}</text><text x="74" y="92" text-anchor="middle" font-size="12" style="fill:var(--text-3)">of 8 at risk</text>`;
+  $('#ring').innerHTML=p; $('#ring').classList.toggle('hov',!!S.ctx);
+  const c=k=>st.filter(x=>x.st===k).length;
+  $('#leg').innerHTML=`<div><i style="background:var(--danger)"></i>Something is broken<b>${c('broken')}</b></div><div><i style="background:var(--warn)"></i>Could break<b>${c('risk')}</b></div><div><i style="background:var(--accent-hover)"></i>Waiting on a decision<b>${c('decide')}</b></div><div><i style="background:var(--ok)"></i>Healthy<b>${c('ok')}</b></div><div class="rd">Arc length is each context’s share of use cases. Pick one to filter.</div>`;
+  $('#crows').innerHTML=st.map(x=>`<button class="c-row ${S.ctx===x.id?'on':''}" data-c="${x.id}" title="${x.sug?'Suggested context':'Confirmed context'} · owner ${x.owner}, ${x.team}">
+    <span class="c-nm"><span class="sd ${x.sug?'sug':''}" style="background:${SC[x.st]};color:${SC[x.st]}"></span><b>${x.name}</b><small>${x.owner}</small></span>
+    <span class="c-uc">${x.uc}</span>
+    <span class="c-ts"><span class="tb"><i style="width:${x.tested}%"></i></span>${x.tested}%</span>
+    <span class="c-sg">${x.b?`<span class="b" title="Broken">${x.b}</span>`:''}${x.r?`<span class="r" title="Could break">${x.r}</span>`:''}${x.d?`<span class="d" title="Decisions">${x.d}</span>`:''}${!x.b&&!x.r&&!x.d?`<span class="ok" title="Nothing open">${I('check')}</span>`:''}</span>
+  </button>`).join('');
+}
+function foot(){
+  const s=S.sync;
+  $('#cfoot').innerHTML=`<div class="r"><span class="dt"></span><b>medusajs/medusa</b><span class="dg">+12 −3 ~5</span></div>
+   <div class="r"><span class="dt"></span><b>medusajs/nextjs-starter-medusa</b><span class="dg">+2 −0 ~1</span></div>
+   <div class="r"><span class="dt w"></span><b>medusajs/js-sdk</b><span class="dg">3 commits not synced</span></div>
+   <div class="r" style="margin-top:2px">Sync #${s.n} · ${s.n>47?'just now':'2h ago'} · syncs on every push<button class="lk" style="margin-left:auto" data-toast="Opens Sync history: syncs #${s.n} to #40.">Sync history</button></div>`;
+  $('#sync').innerHTML=s.running?`<span class="spin"></span><span>Syncing #${s.n+1} · ${['medusajs/medusa','nextjs-starter-medusa','js-sdk'][Math.min(2,Math.floor(s.pct/34))]}</span><span class="bar"><i style="width:${s.pct}%"></i></span>`
+   :`${I('check','width:14px;height:14px;color:var(--ok)')}<span>Sync #${s.n} · ${s.n>47?'just now':'2h ago'}${s.n>47?'':' · 3 commits not synced yet'}</span>`;
+}
+
+function render(){headline();attn();vitals();tabs();queue();contexts();foot();}
+
+/* ---------------- Actions ---------------- */
+let toastT;
+function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${E(msg)}</span>${undo?`<button data-undo="${undo}" style="font-weight:600;text-decoration:underline">Undo</button>`:''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4200);}
+const byId=id=>ITEMS.find(i=>i.id===id);
+function resolve(i,msg,opts={}){
+  i.st='done'; i.res=msg; i.asg=!!opts.asg; if(i.tag==='q'&&!opts.asg) {S.answered++; i.counted=1;}
+  S.done++; render();
+  i.t=setTimeout(()=>{ if(i.st==='done'){i.st='gone';render();} },6000);
+}
+function undo(id){const i=byId(id); if(!i||(i.st!=='done'&&i.st!=='gone')) return; clearTimeout(i.t); if(i.counted){S.answered--;i.counted=0;} i.st='open'; i.asg=false; S.done--; $('#toast').hidden=true; render();}
+function runSteps(i,steps,done){
+  i.st='running'; i.run=steps; i.step=0; render();
+  const tick=()=>{ i.step++; if(i.step>=steps.length){ resolve(i,done); } else { render(); setTimeout(tick,1100);} };
+  setTimeout(tick,1100);
+}
+function answer(i,k){
+  const row=document.querySelector(`.q-row[data-id="${i.id}"] [data-opt="${k}"]`); if(row) row.classList.add('picked');
+  const msg=i.done?i.done(k):`Saved “${i.opts[k]}”. The Galaxy now shows ${i.ctx.map(c=>CN[c]).join(' and ')} with this answer.`;
+  setTimeout(()=>resolve(i,msg),220);
+}
+function popover(anchor,html,onPick){
+  closePop(); const r=anchor.getBoundingClientRect(); const p=document.createElement('div'); p.className='pop'; p.innerHTML=html;
+  document.body.appendChild(p); const w=280; let x=Math.min(r.right-w,innerWidth-w-12), y=r.bottom+6; if(y+p.offsetHeight>innerHeight-12) y=r.top-p.offsetHeight-6;
+  p.style.left=Math.max(12,x)+'px'; p.style.top=y+'px';
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-pick]'); if(b){onPick(b.dataset.pick);closePop();}});
+  setTimeout(()=>document.addEventListener('click',outside),0);
+}
+function outside(e){if(!e.target.closest('.pop')) closePop();}
+function closePop(){document.querySelectorAll('.pop').forEach(p=>p.remove());document.removeEventListener('click',outside);}
+const pAv=n=>`<span class="pa" style="background:${PEOPLE[n]||'#3e4352'}">${n.split(/[ .]/).filter(Boolean).map(s=>s[0]).join('')}</span>`;
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-expand]'); if(!t) return;
+  const d=t.dataset;
+  if(d.undo){undo(d.undo);return;}
+  if(d.toast){toast(d.toast);return;}
+  if(d.tab){S.tab=(S.tab===d.tab&&d.tab!=='all')?'all':d.tab;render();return;}
+  if(d.tag){S.tag=S.tag===d.tag?null:d.tag;render();return;}
+  if(d.clear){S[d.clear]=d.clear==='q'?'':null; if(d.clear==='q') $('#q').value=''; render();return;}
+  if(d.c){S.ctx=S.ctx===d.c?null:d.c;render();return;}
+  if(d.opt){answer(byId(d.id),+d.opt);return;}
+  if(d.dk){const i=byId(d.dk); toast('Kept open. Syntroper will ask '+(i.asg[0])+', who changed these files last.');return;}
+  if(d.assign){const i=byId(d.assign); const ppl=[...i.asg.map((n,k)=>[n,k===0?'CODEOWNERS for these files':'Changed them last']),[CTX.find(c=>c.id===i.ctx[0]).team,'Owns '+CN[i.ctx[0]]]];
+    popover(t,`<h4>Assign this question</h4>`+ppl.map(([n,w])=>`<button data-pick="${E(n)}">${pAv(n)}<span>${E(n)}<small>${E(w)}</small></span></button>`).join(''),n=>{resolve(i,`Assigned to ${n}. They were notified, and it now waits on them.`,{asg:1});});return;}
+  if(d.act!==undefined&&d.id){const i=byId(d.id), a=i.acts[+d.act];
+    if(a.toast){toast(a.toast);return;}
+    if(a.run){runSteps(i,a.run,a.done);return;}
+    if(a.menu==='snooze') popover(t,`<h4>Snooze stripe 17.0.0</h4><button data-pick="1 week">${I('retry')}<span>For 1 week<small>Comes back on 21 Dec</small></span></button><button data-pick="next">${I('pkg')}<span>Until the next release<small>stripe 17.0.1 or later</small></span></button><button data-pick="stay">${I('x')}<span>Stay on 15.12.0<small>The team sees your reason</small></span></button>`,v=>resolve(i,v==='1 week'?'Snoozed to 21 Dec. The team can see who snoozed it.':v==='next'?'Snoozed until the next stripe release.':'Staying on 15.12.0. Your reason is shown to the team.'));
+    if(a.menu==='accept') popover(t,`<h4>Accept the risk for</h4><button data-pick="30">${I('shield')}<span>30 days<small>Asks again on 13 Jan</small></span></button><button data-pick="90">${I('shield')}<span>90 days<small>Asks again on 14 Mar</small></span></button>`,v=>resolve(i,`Risk accepted for ${v} days. Security owners were told.`));
+    return;}
+  if(d.expand){const i=byId(d.expand); if(e.target.closest('.q-opts,.q-more .links')) return; i.open=!i.open; queue(); return;}
+});
+
+/* Ring + row hover link */
+const hl=id=>{document.querySelectorAll('#ring path').forEach(p=>p.classList.toggle('hl',p.dataset.c===id||S.ctx===p.dataset.c));document.querySelectorAll('.c-row').forEach(r=>r.classList.toggle('hl',r.dataset.c===id));$('#ring').classList.toggle('hov',!!id||!!S.ctx);};
+['#ring','#crows'].forEach(s=>{$(s).addEventListener('mouseover',e=>{const c=e.target.closest('[data-c]');hl(c?c.dataset.c:null)});$(s).addEventListener('mouseleave',()=>hl(null));});
+
+/* Search filters the queue */
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();tabs();queue();});
+
+/* Resync */
+$('#resync').addEventListener('click',()=>{ if(S.sync.running) return; S.sync.running=true;S.sync.pct=0;$('#resync').disabled=true;foot();
+  const iv=setInterval(()=>{S.sync.pct+=4; if(S.sync.pct>=100){clearInterval(iv);S.sync.running=false;S.sync.n++;$('#resync').disabled=false;$('#whoLine').textContent=`Syntroper read sync #${S.sync.n} and your last test runs · just now`;toast(`Sync #${S.sync.n} finished. 3 commits read, nothing new needs you.`);} foot();},160);
+  toast('Sync #48 started. The Galaxy keeps sync #47 until it finishes.');
+});
+
+/* Theme */
+$('#theme').addEventListener('click',()=>{document.body.classList.toggle('light');$('#theme').title=document.body.classList.contains('light')?'Switch to dark mode':'Switch to light mode (flat)';});
+
+/* Keyboard */
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();return;}
+  if(e.target.matches('input')){ if(e.key==='Escape'){e.target.blur();} return; }
+  if(e.key==='Escape'){closePop();return;}
+  const rows=[...document.querySelectorAll('.q-row')]; if(!rows.length) return;
+  let ix=rows.indexOf(document.activeElement.closest?.('.q-row'));
+  if(e.key==='j'||e.key==='ArrowDown'&&ix>-1){e.preventDefault();rows[Math.min(rows.length-1,ix+1)].focus();}
+  else if(e.key==='k'||e.key==='ArrowUp'&&ix>-1){e.preventDefault();rows[Math.max(0,ix-1)].focus();}
+  else if(ix>-1&&e.key==='Enter'&&document.activeElement.classList.contains('q-row')){const i=byId(rows[ix].dataset.id);i.open=!i.open;queue();document.querySelector(`.q-row[data-id="${i.id}"]`)?.focus();}
+  else if(ix>-1&&/^[1-3]$/.test(e.key)){const i=byId(rows[ix].dataset.id); if(i.opts&&i.opts[+e.key-1]){const nx=rows[ix+1]?.dataset.id; answer(i,+e.key-1); setTimeout(()=>document.querySelector(`.q-row[data-id="${nx}"]`)?.focus(),260);}}
+});
+
+render();
+</script>
+</body>
+</html>

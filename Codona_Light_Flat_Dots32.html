@@ -13413,7 +13413,7 @@ const padl=()=>parseFloat(getComputedStyle(document.documentElement).getProperty
 function room(c){ const w=c.clientWidth, h=c.clientHeight; return {L:padl(),T:96,R:w-48,B:h-80}; }
 function apply(){ const c=ch(); if(!c) return; const oc=c.querySelector('.oc'); if(!oc) return; oc.style.zoom=''; S.zoom=Z.k;
   oc.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`;
-  const w=c.closest('.ocw'); if(w){ const g=18*Math.max(.5,Math.min(2,Z.k)); w.style.setProperty('background-size',g+'px '+g+'px','important'); w.style.setProperty('background-position',(Z.x%g)+'px '+(Z.y%g)+'px','important'); }
+  const w=c.closest('.ocw'); if(w){ const g=34*Math.max(.5,Math.min(2,Z.k)); w.style.setProperty('background-size',g+'px '+g+'px','important'); w.style.setProperty('background-position',(Z.x%g)+'px '+(Z.y%g)+'px','important'); }
   const lb=w&&w.querySelector('.zm span'); if(lb) lb.textContent=Math.round(Z.k*100)+'%'; }
 function home(c){ const oc=c.querySelector('.oc'), R=room(c); Z.k=1; Z.x=Math.round(R.L+((R.R-R.L)-oc.offsetWidth)/2); Z.y=R.T; Z.init=true; }
 function fit(c){ const oc=c.querySelector('.oc'), R=room(c), w=oc.offsetWidth, h=oc.offsetHeight; const k=Math.max(MIN,Math.min(1,(R.R-R.L)/w,(R.B-R.T)/h));
@@ -23562,6 +23562,20 @@ body.light #pbB{background:var(--panel)}
 body.light #pbB .pb-c{background:#fff;border-color:#e4e7f0;color:#3a3f4d}
 body.light #pbB .pb-c.cur{background:rgba(98,78,213,.14);color:#2b1f7a}
 @media (prefers-reduced-motion:no-preference){ .pb-menu{animation:pbIn .14s cubic-bezier(.2,.8,.2,1)} @keyframes pbIn{from{opacity:0;transform:translateY(var(--pb-from,4px))}} }
+
+/* ---------- 14 Dec (Hamza) · option C: the bar at the very top · B: quiet chips ---------- */
+body.pb-c .view{top:30px!important}
+body.pb-c #fnav{top:42px!important}
+body.pb-c #c2Dr{top:42px!important}
+body.pb-c #pbA{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--pb-line)}
+#pbB{background:var(--pb-bg)!important;border-color:var(--pb-line)!important;box-shadow:none!important}
+#pbB .pb-c{background:transparent!important;border-color:transparent!important;color:var(--text-2)}
+#pbB button.pb-c:hover,#pbB button.pb-c:focus-visible,#pbB .pb-c.open{background:var(--surface)!important;color:var(--text)}
+#pbB .pb-c.cur,#pbB .pb-c.cur:hover{background:var(--surface-strong)!important;border-color:transparent!important;color:var(--text)!important}
+body.light #pbB{background:#EDEDED!important;border-color:#E3E3E3!important}
+body.light #pbB .pb-c.cur{background:#E3E3E3!important;color:#131620!important}
+/* the Selected · Connected · Hover legend under the diagrams is gone */
+.fbleg{display:none!important}
 </style>
 <script id="fb144js">
 /* FB144 v2 · 13 Dec 2026 (Hamza): the path is the route you took, read from Codona's own state:
@@ -23570,8 +23584,9 @@ body.light #pbB .pb-c.cur{background:rgba(98,78,213,.14);color:#2b1f7a}
 (function(){
 'use strict';
 if(window.__fb144) return; window.__fb144=1;   /* one copy only (the Breadcrumbs · B tab injects a second) */
-const OPT=window.PB_OPT==='B'?'B':'A';   /* A, the bottom bar, is the default everywhere */
-document.body.classList.add(OPT==='A'?'pb-a':'pb-b');
+const OPT=window.PB_OPT==='B'?'B':window.PB_OPT==='C'?'C':'A';   /* A, the bottom bar, is the default everywhere · C (14 Dec) = the same bar at the top */
+const BAR=OPT!=='B', BCL=OPT==='C'?'pb-c':OPT==='A'?'pb-a':'pb-b';
+document.body.classList.add(BCL);
 const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const SV=(p,z=14,w=1.8)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const CHEV=SV('<path d="m9 6 6 6-6 6"/>',12), DOWN=SV('<path d="m6 9 6 6 6-6"/>',12), CHECK=SV('<path d="M20 6 9 17l-5-5"/>',14);
@@ -23598,7 +23613,10 @@ function label(sd){ const s=st();
     case 'bs': return {t:'System settings',kind:'Section'};
     default: return null; } }
 const sameSlot=(a,b)=>a&&b&&a.v===b.v&&(a.v!=='item'||(a.sel&&b.sel&&a.sel.t===b.sel.t));
-function path(){ const s=st(); const P=[{t:sysName(),kind:'Business system',go:{home:1},root:1}];
+/* 14 Dec (Hamza): the bars (A, C) start with the organization, then the business system */
+function orgName(){ return safe(()=>SPACES.find(x=>x.cur).name,'Organization'); }
+function path(){ const P=path0(); if(BAR&&P[0].kind!=='Organization') P.unshift({t:orgName(),kind:'Organization',go:{org:'teams'},root:1,org:1}); return P; }
+function path0(){ const s=st(); const P=[{t:sysName(),kind:'Business system',go:{home:1},root:1}];
   if(!s) return P;
   /* pages outside the Galaxy */
   if(s.tab==='teams'){ const org=safe(()=>SPACES.find(x=>x.cur).name,'Organization'); const pg=safe(()=>window.FB145&&FB145.page(),'teams');
@@ -23662,19 +23680,19 @@ function closeMenu(){ if(!openFor) return; openFor.classList.remove('open'); ope
 
 /* ---------- 3 · drawing ---------- */
 let A=null, B=null;
-if(OPT==='A'){ A=document.createElement('nav'); A.id='pbA'; A.setAttribute('aria-label','Location'); document.body.appendChild(A); }
+if(BAR){ A=document.createElement('nav'); A.id='pbA'; A.setAttribute('aria-label','Location'); document.body.appendChild(A); }
 else { B=document.createElement('nav'); B.id='pbB'; B.setAttribute('aria-label','Location'); document.body.appendChild(B); }
-function rootIcon(x){ return `<i style="background:var(--accent)">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
+function rootIcon(x){ return `<i style="background:${x.org?'#3e4352':'var(--accent)'}">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
 function item(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
   if(sb) return `<button type="button" class="${cls} ${x.cur?'cur':''}" data-pbsib="${i}" aria-haspopup="menu" aria-expanded="false" title="${X(x.kind)}: switch">${lab}<span class="pb-dd">${DOWN}</span></button>`;
   if(!clickable(x)) return `<span class="${cls} ${x.cur?'cur':''}" ${x.cur?'aria-current="location"':''} title="${X(x.kind)}">${lab}</span>`;
   return `<button type="button" class="${cls}" ${goAttr(x,i)} data-pbgo title="${X(x.kind)}: ${X(x.t)}">${lab}</button>`; }
-const MORE=n=>`<button type="button" class="${OPT==='A'?'pb-i pb-more':'pb-c more'}" data-pbpath aria-haspopup="menu" aria-expanded="false" title="${n} earlier step${n===1?'':'s'}">…</button>`;
+const MORE=n=>`<button type="button" class="${BAR?'pb-i pb-more':'pb-c more'}" data-pbpath aria-haspopup="menu" aria-expanded="false" title="${n} earlier step${n===1?'':'s'}">…</button>`;
 function draw(el,cls,keep){ const sep=`<span class="pb-sep" aria-hidden="true">/</span>`; /* slashes: chevrons are for dropdowns */ const n=P.length; keep=Math.min(keep,n);
   /* option A keeps the business system in view; option B folds it too */
-  const lead=OPT==='A'&&keep<n?1:0; const start=n-keep;
+  const lead=BAR&&keep<n?Math.min(2,n-1):0; const start=Math.max(lead,n-keep);
   HID=[]; for(let i=lead;i<start;i++) HID.push(i);
-  const parts=[]; if(lead) parts.push(item(P[0],0,cls)); if(HID.length) parts.push(MORE(HID.length));
+  const parts=[]; for(let i=0;i<lead;i++) parts.push(item(P[i],i,cls)); if(HID.length) parts.push(MORE(HID.length));
   for(let i=Math.max(start,lead);i<n;i++) parts.push(item(P[i],i,cls));
   return parts.join(sep); }
 function paintA(){ const meta=document.querySelector('#cPanel .sys-h [data-act="scans"], #fnav .sys-h [data-act="scans"]');
@@ -23706,7 +23724,7 @@ function paint(){ raf=0; let np; try{ np=path(); }catch(e){ console.error('FB144
   if(A){ const rl=document.querySelector('#rail .nvp-rail')||document.getElementById('rail'), rr=rl&&rl.getBoundingClientRect(); A.style.left=(rr&&rr.width?Math.round(rr.right):64)+'px';
     /* journeys: no path on the sign-in, setup and empty-workspace screens */
     const js=document.getElementById('jrScr'), jc=document.getElementById('jrCv'); const off=!!((js&&!js.hidden&&js.innerHTML.trim())||(jc&&!jc.hidden));
-    A.hidden=off; document.body.classList.toggle('pb-a',!off); }
+    A.hidden=off; document.body.classList.toggle(BCL,!off); }
   if(ns!==sig||ng!==geo){ sig=ns; geo=ng; P=np; if(openFor) closeMenu(); if(A) paintA(); else paintB(); }
   const f=document.querySelector('#cPanel .sys label.field'), q=document.getElementById('cq');
   if(f) f.classList.remove('fb7-pinned'); if(q&&!q.placeholder) q.placeholder='Search business system'; }
@@ -23768,6 +23786,10 @@ try{ hook(); }catch(e){}
 #pbA .pb-dd svg,#pbB .pb-dd svg{transition:transform .5s cubic-bezier(.34,1.45,.5,1);transform-origin:50% 50%}
 #pbA [aria-expanded="true"] .pb-dd svg,#pbB [aria-expanded="true"] .pb-dd svg{transform:rotate(-180deg)}
 @media (prefers-reduced-motion:reduce){#pbA .pb-dd svg,#pbB .pb-dd svg{transition:none}}
+</style><style id="fb148">
+/* FB148 · 14 Dec 2026 (Hamza): dark mode dots, 2px with a 32px gap (34px apart). Change --dk-dot to go back (the old value was 13px). */
+:root{--dk-dot:34px}
+html body:not(.light):not(#_z):not(#_y) .stage,html body:not(.light):not(#_z):not(#_y) #ucFlow,html body:not(.light):not(#_z):not(#_y) .wstage,html body:not(.light):not(#_z):not(#_y) #dbd,html body:not(.light):not(#_z):not(#_y) .npg,html body:not(.light):not(#_z):not(#_y) .npx .npb3 .db-cv,html body:not(.light):not(#_z):not(#_y) .npx .ue-r,html body:not(.light):not(#_z):not(#_y) .sd-bd,html body:not(.light):not(#_z):not(#_y) .udg,html body:not(.light):not(#_z):not(#_y) #npModal .npph,html body:not(.light):not(#_z):not(#_y) #csDoc .udg-live,html body:not(.light):not(#_z):not(#_y) #vSpecs .sd-bd,html body:not(.light):not(#_z):not(#_y) #lStage,html body:not(.light):not(#_z):not(#_y) .lstage,html body:not(.light):not(#_z):not(#_y) #vWl .wlx,html body:not(.light):not(#_z):not(#_y) #vWl::before,html body:not(.light):not(#_z):not(#_y) #vStories{background-size:var(--dk-dot) var(--dk-dot)!important}
 </style><style id="flat-light">
 /* ===== Codona · Light flat — Hamza 13 Dec 2026 (generated by source/build_flat_light.py) ===== */
 html body.light{
@@ -24237,6 +24259,7 @@ html body.light:not(#_z):not(#_y):not(#_x) #pbB{border-color:transparent!importa
 html body.light:not(#_z):not(#_y):not(#_x) #pbB button.pb-c:hover,html body.light:not(#_z):not(#_y):not(#_x) #pbB button.pb-c:focus-visible,html body.light:not(#_z):not(#_y):not(#_x) #pbB .pb-c.open{border-color:transparent!important}
 html body.light:not(#_z):not(#_y):not(#_x) #pbB .pb-c.cur{border-color:rgba(134,115,242,.6)!important}
 html body.light:not(#_z):not(#_y):not(#_x) #pbB .pb-c{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) #pbB{border-color:var(--pb-line)!important}
 /* selection bars drawn as ::before follow the Figma frame too: 2px #624ED5 */
 html body.light:not(#_z):not(#_y):not(#_x) .row.on::before, html body.light:not(#_z):not(#_y):not(#_x) .pkv.open::before, html body.light:not(#_z):not(#_y):not(#_x) .pkv .pkv-ver.on::before{width:2px!important;background:#624ED5!important}
 /* kept: indicator bars, selection rings, outlines on unfilled elements */
@@ -24638,6 +24661,7 @@ html body.light:not(#_z):not(#_y):not(#_x) #vWl .wlx-card{box-shadow:0 1px 2px 0
 html body.light:not(#_z):not(#_y):not(#_x) .nvp-rail .fb145-org.on{box-shadow:0 0 0 4px var(--accent-hover)!important}
 html body.light:not(#_z):not(#_y):not(#_x) .pb-menu{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) #pbB{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
+html body.light:not(#_z):not(#_y):not(#_x) #pbB{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) #cxItem .ucstk{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) #cxItem .ucstk-in{box-shadow:none!important}
 /* sidebar last, so nothing above can take its stroke away */
