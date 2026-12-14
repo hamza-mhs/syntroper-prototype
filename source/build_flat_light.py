@@ -163,6 +163,8 @@ html body.light [style*="border:1px solid var(--border"]{border-color:transparen
 html body.light .row.on::before, html body.light .pkv.open::before, html body.light .pkv .pkv-ver.on::before{width:2px!important;background:#624ED5!important}
 /* kept: indicator bars, selection rings, outlines on unfilled elements */
 %(keep)s
+/* FB150 level switcher + tree popup: floating, so they get the one subtle shadow */
+html body.light .lvsl, html body.light .ld-pop, html body.light #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important;border-color:transparent!important}
 /* sidebar last, so nothing above can take its stroke away */
 html body.light .nvp-rail{background:#E9E9E9!important;border-right:1px solid #E3E3E3!important}
 """ % {'canvas': canvas_sel, 'dots': dots_sel, 'inputs': inputs_sel,
@@ -176,6 +178,7 @@ SCRIPT = r"""
   function last(){ if(st && st.parentNode && st!==document.body.lastElementChild){ document.body.appendChild(st); } }
   function light(){ if(!document.body.classList.contains('light')){ try{ if(typeof ACT!=='undefined'&&ACT.theme){ ACT.theme(); return; } }catch(e){} document.body.classList.add('light'); } }
   if(window.FLAT_DOT) document.documentElement.style.setProperty('--fdot',(+window.FLAT_DOT)+'px');
+  if(window.FLAT_V==2) document.documentElement.classList.add('fv2');
   function go(){ light(); last(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
   window.addEventListener('load',function(){ go(); setTimeout(go,400); setTimeout(go,1500); });
@@ -193,6 +196,33 @@ CSS = CSS.replace('@@B3@@ *:not(:focus-visible), @@B3@@ *::before, @@B3@@ *::aft
                   B2 + ' *:not(:focus-visible), ' + B2 + ' *::before, ' + B2 + ' *::after')
 CSS = CSS.replace('@@B3@@{\n  --canvas', 'html body.light{\n  --canvas')
 CSS = CSS.replace('@@B3@@', B3)
+
+# 14 Dec (Hamza) · Light mode v2 = flat with 16px dots + these. Scoped to html.fv2 (window.FLAT_V=2), one extra fake id so it beats B3.
+V = 'html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w)'
+SH2 = '0 8px 16px 0 rgba(6,11,21,.02),0 1px 2px 0 rgba(6,11,21,.06)'
+float_sel = ','.join(V + ' ' + f for f in sorted(FLOAT)) if FLOAT else V + ' .float'
+CSS2 = """
+/* ===== Light mode v2 (14 Dec 2026) ===== */
+%(fl)s{box-shadow:%(sh)s!important}
+V .float,V .lvsl,V .ld-pop,V #tip{box-shadow:%(sh)s!important}
+V #cPanel>section,V #cxItem>section,V #pkR>section,V .dock,V .vtabs,V .lvsl,V #aiChat.aichat{border-radius:24px!important;background:#FFF!important;box-shadow:%(sh)s!important;border-color:transparent!important}
+V .ld-pop{border-radius:16px!important;background:#FFF!important}
+V .nvp-rail{border-right:0!important}
+V, V .view{background:#EDEDED}
+/* packages */
+V .pkv{border-bottom:1px solid #F0F0F0!important}
+V .pkv.open::before{background:#CDCDCD!important;width:2px!important;z-index:2}
+V .pkv.open,V .pkv.open .pkv-vs,V .pkv .pkv-ver{background:#EDEDED!important}
+V .pkv.open>.pkv-h{background:#FFF!important}
+V .pkv .pkv-ver{border-top:1px solid #F0F0F0!important}
+V .pkv .pkv-ver:hover{background:#E6E6E6!important}
+V .pkv .pkv-ver.on,V .pkv .pkv-ver.on:hover{background:rgba(98,78,213,.16)!important}
+V .pkv .pkv-ver.on::before{background:#624ED5!important;width:2px!important;z-index:3}
+/* context diagram nodes */
+V .dcard:not(.sel):not(.bp-gw):not(.bp-ev),V #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev),V #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev):hover{box-shadow:2px 2px 0 0 #DDD!important}
+V .dcard.sel,V #cWorld .dcard.sel,V #cWorld .dcard.sel:hover{box-shadow:0 0 0 2px var(--sel,#624ED5),2px 2px 0 0 #DDD!important}
+""".replace('V ', V + ' ').replace('V,', V + ',') % {'fl': float_sel, 'sh': SH2}
+CSS = CSS + CSS2
 patch = '<style id="flat-light">' + CSS + '</style>' + SCRIPT
 (here / 'flat_light.patch.html').write_text(patch, encoding='utf-8')
 j = src.rfind('</body>')
@@ -201,4 +231,7 @@ out = src[:j] + patch + src[j:]
 # 14 Dec: the 32px-gap dots version (34px pitch)
 out32 = out.replace('<head>', '<head><script>window.FLAT_DOT=34;</script>', 1)
 (here.parent / 'Codona_Light_Flat_Dots32.html').write_text(out32, encoding='utf-8')
+# 14 Dec: Light mode v2 (flat, 16px dots, white floating cards, package + node colours)
+out2 = out.replace('<head>', '<head><script>window.FLAT_V=2;</script>', 1)
+(here.parent / 'Codona_Light_V2.html').write_text(out2, encoding='utf-8')
 print('patch', len(patch) // 1024, 'KB ·', len(FLOAT), 'floating selectors ·', len(kill_border), 'outline rules removed ·', len(keep_shadow), 'indicator/ring rules kept')

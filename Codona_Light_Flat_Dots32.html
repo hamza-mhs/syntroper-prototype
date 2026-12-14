@@ -13368,7 +13368,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.addm){ S.addm=nu
 const _r=render; render=function(){ if(S.addm&&S.addm.tid!==S.panel) S.addm=null; _r(); };
 })();
 <\/script>
-<style>.ocw{background-image:radial-gradient(circle at 1px 1px,#2a2f3d 1px,transparent 1.2px)!important}</style>
+<style>.ocw{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important}</style>
 <style>
 /* members as tree nodes */
 .ocard.pn{flex-direction:row;align-items:center;gap:10px;padding:10px 12px;cursor:default;background:var(--canvas)}
@@ -13413,7 +13413,7 @@ const padl=()=>parseFloat(getComputedStyle(document.documentElement).getProperty
 function room(c){ const w=c.clientWidth, h=c.clientHeight; return {L:padl(),T:96,R:w-48,B:h-80}; }
 function apply(){ const c=ch(); if(!c) return; const oc=c.querySelector('.oc'); if(!oc) return; oc.style.zoom=''; S.zoom=Z.k;
   oc.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`;
-  const w=c.closest('.ocw'); if(w){ const g=34*Math.max(.5,Math.min(2,Z.k)); w.style.setProperty('background-size',g+'px '+g+'px','important'); w.style.setProperty('background-position',(Z.x%g)+'px '+(Z.y%g)+'px','important'); }
+  const w=c.closest('.ocw'); if(w){ const g=18*Math.max(.5,Math.min(2,Z.k)); w.style.setProperty('background-size',g+'px '+g+'px','important'); w.style.setProperty('background-position',(Z.x%g)+'px '+(Z.y%g)+'px','important'); }
   const lb=w&&w.querySelector('.zm span'); if(lb) lb.textContent=Math.round(Z.k*100)+'%'; }
 function home(c){ const oc=c.querySelector('.oc'), R=room(c); Z.k=1; Z.x=Math.round(R.L+((R.R-R.L)-oc.offsetWidth)/2); Z.y=R.T; Z.init=true; }
 function fit(c){ const oc=c.querySelector('.oc'), R=room(c), w=oc.offsetWidth, h=oc.offsetHeight; const k=Math.max(MIN,Math.min(1,(R.R-R.L)/w,(R.B-R.T)/h));
@@ -15170,7 +15170,7 @@ function post(){ const n=document.querySelector('#npModal .ncm.npm'); if(!n||!S.
 </script>
 <style>
 /* FB90 · canvas dots: brighter in dark mode, subtler in light mode */
-body:not(.light) .stage,body:not(.light) #ucFlow,body:not(.light) #dbd,body:not(.light) .wstage,body:not(.light) .npx .npb3 .db-cv,body:not(.light) .npg,body:not(.light) .ocw,body:not(.light) .npx .ue-r,body:not(.light) .sd-bd,body:not(.light) .udg,body:not(.light) #npModal .npph{background-image:radial-gradient(circle at 1px 1px,#2a2f3d 1px,transparent 1.2px)!important;background-size:18px 18px!important}
+body:not(.light) .stage,body:not(.light) #ucFlow,body:not(.light) #dbd,body:not(.light) .wstage,body:not(.light) .npx .npb3 .db-cv,body:not(.light) .npg,body:not(.light) .ocw,body:not(.light) .npx .ue-r,body:not(.light) .sd-bd,body:not(.light) .udg,body:not(.light) #npModal .npph{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
 body.light:not(.nodots) .stage,body.light:not(.nodots) #ucFlow,body.light:not(.nodots) #dbd,body.light:not(.nodots) .wstage,body.light:not(.nodots) .npx .npb3 .db-cv,body.light:not(.nodots) .npg,body.light:not(.nodots) .ocw,body.light:not(.nodots) .npx .ue-r,body.light:not(.nodots) .sd-bd,body.light:not(.nodots) .udg,body.light:not(.nodots) #npModal .npph{background-image:radial-gradient(circle at 1px 1px,#cdd0da 1.05px,transparent 1.25px)!important;background-size:18px 18px!important}
 </style>
 <style>
@@ -15326,7 +15326,7 @@ ACT.ncback=function(){ if(!S.ncHold) return; S.nc=S.ncHold; S.ncHold=null; if(S.
 { const _r=render; render=function(){ _r(); b.hidden=!S.ncHold||!!S.nc; if(!b.hidden) b.innerHTML=`${I('arrow-left',14)}Back to ${S.ncHold.mode==='add'?'the move':'New bounded context'}`; }; }
 })();
 </script>
-<style>body:not(.light) #csDoc .udg-live,body:not(.light) #vSpecs .sd-bd,body:not(.light) #lStage,body:not(.light) .lstage{background-image:radial-gradient(circle at 1px 1px,#2a2f3d 1px,transparent 1.2px)!important;background-size:18px 18px!important}</style>
+<style>body:not(.light) #csDoc .udg-live,body:not(.light) #vSpecs .sd-bd,body:not(.light) #lStage,body:not(.light) .lstage{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}</style>
 <script>
 /* FB95 · review guide grouped by day, newest first: 23 Nov (incl. 24), 20 Nov, 19 Nov. Change specifications are left out for now. */
 (function(){
@@ -23449,7 +23449,7 @@ try{ ACT.cxorg=a=>open(({members:'users'})[a]||(PAGES.some(p=>p[0]===a)?a:'teams
 function go(page){ PAGE=page; const d=fdoc(); if(d){ const b=d.querySelector(`.snav [data-v="${page}"]`); if(b) b.click(); } paintNav(); try{ dispatchEvent(new Event('fb145')); }catch(e){} }
 const INNER=`/* FB145 · inside the Teams frame */
 html,body{background:#060B15!important}
-body{background-image:radial-gradient(circle at 1px 1px,#1d212d 1px,transparent 1.2px)!important;background-size:18px 18px!important}
+body{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
 #app{overflow:hidden!important}
 .wrap{max-width:none!important;margin:0!important;padding:0!important}
 .wrap>.org,.snav{display:none!important}
@@ -23457,7 +23457,7 @@ body{background-image:radial-gradient(circle at 1px 1px,#1d212d 1px,transparent 
 .cols>section{padding:calc(var(--fbt,12px) + 84px) 24px 24px var(--padl,364px)!important;box-sizing:border-box;min-height:100vh}
 .cols>section>.hd:first-child{position:fixed!important;left:var(--padl,364px);right:12px;top:12px;z-index:20;margin:0!important;padding:10px 12px 10px 20px!important;min-height:56px;box-sizing:border-box;align-items:center;background:#131620;border:1px solid #1c202c;border-radius:20px;box-shadow:8px 8px 16px rgba(0,0,0,.64)}
 .cols>section>.hd:first-child h2{margin:0!important}
-html body .ocw{position:fixed!important;inset:0!important;height:auto!important;border:0!important;border-radius:0!important;z-index:1;background-color:#060B15!important;background-image:radial-gradient(circle at 1px 1px,#2a2f3d 1px,transparent 1.2px)!important;background-size:18px 18px!important}
+html body .ocw{position:fixed!important;inset:0!important;height:auto!important;border:0!important;border-radius:0!important;z-index:1;background-color:#060B15!important;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important;background-size:18px 18px!important}
 html body .ocw .chart{padding:96px 48px 96px var(--padl,364px)!important}
 html body .ocw .zm{left:calc(var(--padl,364px) + (100% - var(--padl,364px))/2)!important;transform:translateX(-50%);bottom:12px!important;padding:4px!important;border-radius:14px!important;background:#131620!important;box-shadow:8px 8px 16px rgba(0,0,0,.64)}
 html body .ocw .hint{bottom:18px!important}
@@ -23788,7 +23788,7 @@ try{ hook(); }catch(e){}
 @media (prefers-reduced-motion:reduce){#pbA .pb-dd svg,#pbB .pb-dd svg{transition:none}}
 </style><style id="fb148">
 /* FB148 · 14 Dec 2026 (Hamza): dark mode dots, 2px with a 32px gap (34px apart). Change --dk-dot to go back (the old value was 13px). */
-:root{--dk-dot:34px}
+:root{--dk-dot:18px}
 html body:not(.light):not(#_z):not(#_y) .stage,html body:not(.light):not(#_z):not(#_y) #ucFlow,html body:not(.light):not(#_z):not(#_y) .wstage,html body:not(.light):not(#_z):not(#_y) #dbd,html body:not(.light):not(#_z):not(#_y) .npg,html body:not(.light):not(#_z):not(#_y) .npx .npb3 .db-cv,html body:not(.light):not(#_z):not(#_y) .npx .ue-r,html body:not(.light):not(#_z):not(#_y) .sd-bd,html body:not(.light):not(#_z):not(#_y) .udg,html body:not(.light):not(#_z):not(#_y) #npModal .npph,html body:not(.light):not(#_z):not(#_y) #csDoc .udg-live,html body:not(.light):not(#_z):not(#_y) #vSpecs .sd-bd,html body:not(.light):not(#_z):not(#_y) #lStage,html body:not(.light):not(#_z):not(#_y) .lstage,html body:not(.light):not(#_z):not(#_y) #vWl .wlx,html body:not(.light):not(#_z):not(#_y) #vWl::before,html body:not(.light):not(#_z):not(#_y) #vStories{background-size:var(--dk-dot) var(--dk-dot)!important}
 </style><style id="fb149">
 /* FB149 · 14 Dec 2026 (Hamza): the Galaxy layers keep their colour in the menu icons
@@ -23812,7 +23812,200 @@ html body .row.fnv-i .count.red{background:rgba(229,72,77,.2)!important;color:#f
 html body .row.fnv-i .fnv-new,html body .row.fnv-i .dot{margin-left:auto}
 html body.light .row.fnv-i .count:not(.red){background:#E3E3E3!important;color:#131620!important}
 html body.light .row.fnv-i .count.red{background:#fee2e2!important;color:#b91c1c!important}
-</style><style id="flat-light">
+</style><style id="fb150">
+/* FB150 · 14 Dec 2026 (Hamza)
+   1 · Dots everywhere: 2px dots, 16px gap (18px apart). Dark = white 12%, light = black 12%. Replaces the 12/13/32px versions.
+   2 · Detail opens in the left sidebar, one level down from the list (no right panel). Back returns to the list.
+       A tree icon next to the title opens a small list of every item of that kind, with search.
+   3 · Level switcher: floating on the right, middle of the canvas. Drag the dot, click a level, +/−, or Ctrl/⌘ + scroll. */
+:root{--dk-dot:18px}
+html body:not(#_z):not(#_y):not(#_x) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){background-size:18px 18px!important}
+html body:not(.light):not(#_z):not(#_y):not(#_x) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.01px)!important}
+html body.light:not(.nodots):not(#_z):not(#_y):not(#_x) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.12) 1px,transparent 1.01px)!important}
+
+/* 5 · dark mode floating cards: one shadow (Hamza, 14 Dec) */
+html body:not(.light){--shadow:0 8px 16px 0 rgba(0,0,0,.24)}
+html body:not(.light):not(#_z):not(#_y) :is(#cPanel>section,#cBody>section,#cxItem>section,#pkR>section,#fnTb>.card,.dock,.vtabs,.crumbbar,.lvsl,.ld-pop,#aiChat.aichat,.lvmenu,.menu.float,.float.card){box-shadow:0 8px 16px 0 rgba(0,0,0,.24)!important}
+
+/* 2 · detail in the left sidebar */
+body.ld-on #cBody{visibility:hidden!important}
+body.ld-on #cxItem{right:auto!important}
+body.ld-on #cxItem [data-act="rpclose"],body.ld-on #cxItem .rp-h .k{display:none!important}
+body.ld-on #cxItem>section{position:relative}
+.ld-bar{flex:none;display:flex;align-items:center;gap:8px;padding:12px 16px 4px;position:relative;z-index:7}
+.ld-back{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:2px 0;font:500 13px/20px var(--font);color:var(--text-2);background:none;border:0;cursor:pointer}
+.ld-back:hover{color:var(--text)}
+.ld-back svg{flex:none}
+.ld-tree{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;margin-left:6px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text-3);vertical-align:middle;cursor:pointer;position:relative;top:-1px}
+.ld-tree:hover,.ld-tree[aria-expanded="true"]{background:var(--surface);color:var(--text)}
+.ld-pop{position:fixed;z-index:9000;width:264px;max-height:340px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--panel);box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.4))}
+.ld-pop[hidden]{display:none}
+.ld-pop .ld-q{flex:none;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;margin-bottom:4px;border-radius:8px;background:var(--surface);color:var(--text-3)}
+.ld-pop .ld-q input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--text);font:400 13px/18px var(--font);padding:0;box-shadow:none!important}
+.ld-pop .ld-ls{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.ld-pop .ld-i{display:flex;align-items:center;gap:8px;min-height:28px;padding:4px 8px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--text);font:500 13px/18px var(--font);cursor:pointer}
+.ld-pop .ld-i span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-pop .ld-i small{flex:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-3);font:400 12px/16px var(--font)}
+.ld-pop .ld-i:hover,.ld-pop .ld-i.kb{background:var(--surface)}
+.ld-pop .ld-i.on{background:rgba(98,78,213,.16);box-shadow:inset 2px 0 0 #624ED5}
+.ld-pop .ld-none{padding:10px 8px;color:var(--text-3);font:400 12px/16px var(--font)}
+body.light .ld-pop{background:#fff;border-color:#E4E7F0;box-shadow:0 8px 16px 0 rgba(6,11,21,.06),0 1px 2px 0 rgba(6,11,21,.08)}
+body.light .ld-pop .ld-q{background:#F4F4F4}
+
+/* 4 · Modify with Chat floats on the right like the other cards (was docked full height to the edge) */
+html body #aiChat.aichat{top:calc(var(--top,0px) + 12px)!important;right:12px!important;bottom:12px!important;left:auto!important;width:360px!important;border:1px solid var(--border)!important;border-radius:20px!important;background:var(--panel)!important;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.4))!important;overflow:hidden}
+html body.ai-left #aiChat.aichat{left:calc(var(--rail) + 12px)!important;right:auto!important}
+html body.light #aiChat.aichat{background:#fff!important;border-color:#E4E7F0!important}
+#aiChat .aictx,#aiChat .aih{background:transparent!important}
+
+/* 3 · level switcher */
+#cDock .lvt,#cDock .dv:has(+ .lvt),#cDock .lvmenu{display:none!important}
+.lvsl{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:40;width:56px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);user-select:none;-webkit-user-select:none;touch-action:none}
+.lvsl[hidden]{display:none}
+#vCodona.ai .lvsl{right:396px}
+.lvsl .lz{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-2);cursor:pointer}
+.lvsl .lz:hover:not(:disabled){background:var(--surface);color:var(--text)}
+.lvsl .lz:disabled{opacity:.35;cursor:default}
+.lvsl .lt{position:relative;width:100%;height:200px;cursor:pointer}
+.lvsl .ll{position:absolute;left:10px;height:20px;margin-top:-10px;padding:0;border:0;background:transparent;font:500 12px/20px var(--font);color:var(--text-3);cursor:pointer}
+.lvsl .ll:hover{color:var(--text-2)}
+.lvsl .ll.on{color:var(--text);font-weight:600}
+.lvsl .lr{position:absolute;right:15px;top:20px;bottom:20px;width:2px;border-radius:2px;background:var(--border-strong,#2a2f3d)}
+.lvsl .ld{position:absolute;right:9px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#624ED5;box-shadow:0 0 0 3px rgba(98,78,213,.32);cursor:grab;transition:top .18s cubic-bezier(.3,1.3,.5,1)}
+.lvsl.drag .ld{transition:none;cursor:grabbing}
+.lvsl .ld:focus-visible{outline:2px solid #8673f2;outline-offset:3px}
+body.light .lvsl{background:#fff;border-color:#E4E7F0;box-shadow:0 8px 16px 0 rgba(6,11,21,.02),0 1px 2px 0 rgba(6,11,21,.06)}
+body.light .lvsl .lr{background:#D9DBE3}
+body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
+@media (prefers-reduced-motion:reduce){.lvsl .ld{transition:none}}
+</style>
+<script id="fb150js">
+(function(){
+  var $=function(s,r){ return (r||document).querySelector(s); };
+  var TREE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12H21M3 6H21M3 18H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var BACK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SRCH='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.75"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
+  var KIND={uc:['Use cases','use cases'],ctx:['Bounded contexts','bounded contexts'],api:['Contracts','contracts'],chan:['Channel apps','channel apps'],channel:['Channel apps','channel apps'],int:['Connections','connections'],ext:['Connections','connections'],pt:['Consumers','consumers']};
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function st(){ try{ return S; }catch(e){ return null; } }
+  function sel(){ var s=st(); return s&&s.side&&s.side.v==='item'&&s.side.sel ? s.side.sel : null; }
+  function kind(){ var s=sel(); if(s) return KIND[s.t]||['Back','items']; var S_=st(); if(S_&&S_.level>0) return ['Level '+S_.level,'on this level']; return ['Back','items']; }
+
+  /* ---------- 2 · detail in the left sidebar ---------- */
+  function place(){
+    var rp=$('#cxItem'), cb=$('#cBody'); if(!rp||!cb) return;
+    var b=listBox(cb);
+    var on=!rp.hidden && rp.getClientRects().length>0 && !!b && getComputedStyle(rp).display!=='none';
+    document.body.classList.toggle('ld-on',on);
+    if(!on){ if(rp.dataset.ld){ ['left','top','width','height','bottom'].forEach(function(p){ rp.style.removeProperty(p); }); delete rp.dataset.ld; } closePop(); return; }
+    /* move by the difference between where it is and where the list is, so it works whatever it is positioned against */
+    var r=rp.getBoundingClientRect(), cs=getComputedStyle(rp);
+    var L=Math.round((parseFloat(cs.left)||0)+(b.left-r.left))+'px', T=Math.round((parseFloat(cs.top)||0)+(b.top-r.top))+'px', W=Math.round(b.width)+'px', H=Math.round(b.height)+'px';
+    if(rp.style.left!==L) rp.style.setProperty('left',L,'important');
+    if(rp.style.top!==T) rp.style.setProperty('top',T,'important');
+    if(rp.style.width!==W) rp.style.setProperty('width',W,'important');
+    if(rp.style.height!==H) rp.style.setProperty('height',H,'important');
+    rp.style.setProperty('bottom','auto','important'); rp.dataset.ld='1';
+    decorate(rp);
+  }
+  /* #cBody is display:contents in the wide layout (0x0 box), so measure the cards inside it */
+  function listBox(cb){ var els=cb.getBoundingClientRect().width>40 ? [cb] : [].slice.call(cb.children); var L=1e9,T=1e9,R=-1e9,B=-1e9;
+    els.forEach(function(e){ var q=e.getBoundingClientRect(); if(q.width<40||q.height<40) return; L=Math.min(L,q.left); T=Math.min(T,q.top); R=Math.max(R,q.right); B=Math.max(B,q.bottom); });
+    return R>L ? {left:L,top:T,width:R-L,height:B-T} : null; }
+  function decorate(rp){
+    var sec=rp.firstElementChild; if(!sec) return; var k=kind();
+    var bar=$(':scope > .ld-bar',sec);
+    if(!bar){ sec.insertAdjacentHTML('afterbegin','<div class="ld-bar"><button class="ld-back" type="button">'+BACK+'<span></span></button></div>'); bar=$(':scope > .ld-bar',sec);
+      $('.ld-back',bar).addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); closePop(); var x=$('#cxItem [data-act="rpclose"]'); if(x) x.click(); else { try{ goBack(); }catch(_){} } }); }
+    var sp=$('.ld-back span',bar); if(sp.textContent!==k[0]) sp.textContent=k[0];
+    var h=$('.det h2',rp)||$('.scroll h2',rp)||$('h2',rp);
+    if(h && !$('.ld-tree',h)){ h.insertAdjacentHTML('beforeend','<button class="ld-tree" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="All '+esc(k[1])+'" title="All '+esc(k[1])+'">'+TREE+'</button>'); }
+  }
+
+  /* the tree popup: every item of the open kind, taken from the list in the sidebar (or the data when the list isn't there) */
+  function items(){
+    var s=sel(), S_=st(), out=[], seen={};
+    var pre=s ? s.t+':' : null;
+    var nodes=document.querySelectorAll('#cBody [data-act][data-arg]');
+    for(var i=0;i<nodes.length;i++){ var n=nodes[i], a=n.getAttribute('data-arg'), act=n.getAttribute('data-act');
+      if(pre ? a.indexOf(pre)!==0 : act!=='lnode') continue; if(seen[act+'|'+a]) continue;
+      var nm=n.querySelector('.nm')||n.querySelector('b')||n; var t=(nm.textContent||'').replace(/\s+/g,' ').trim(); if(!t) continue;
+      var g=n.closest('.grp'), gh=g&&g.querySelector('.grp-h,.gh,h4'); var gl=gh?(gh.firstChild&&gh.firstChild.nodeType===3?gh.firstChild.textContent:gh.textContent).replace(/\d+\s*$/,'').trim():'';
+      seen[act+'|'+a]=1; out.push({act:act,arg:a,t:t,g:gl}); }
+    if(!out.length && s){ try{
+      if(s.t==='uc') UC.forEach(function(u){ out.push({act:'gsel',arg:'uc:'+u.id,t:u.name,g:(CTB[u.ctx]||{}).name||''}); });
+      else if(s.t==='ctx') CTX.forEach(function(c){ out.push({act:'gsel',arg:'ctx:'+c.id,t:c.name,g:''}); });
+      else if(s.t==='int') INTS.forEach(function(x){ out.push({act:'gsel',arg:'int:'+x.id,t:x.label,g:''}); });
+    }catch(e){} }
+    var cur=s ? s.t+':'+s.id : (S_&&S_.node)||'';
+    out.forEach(function(o){ o.on=(o.arg===cur); });
+    return out;
+  }
+  var pop=null, popBtn=null, kb=-1;
+  function closePop(){ if(pop){ pop.hidden=true; } if(popBtn){ popBtn.setAttribute('aria-expanded','false'); popBtn=null; } }
+  function openPop(btn){
+    if(!pop){ document.body.insertAdjacentHTML('beforeend','<div class="ld-pop" role="dialog" aria-label="Jump to" hidden><label class="ld-q">'+SRCH+'<input type="text" placeholder="Search" aria-label="Search"></label><div class="ld-ls" role="listbox"></div></div>'); pop=$('.ld-pop');
+      var inp=$('input',pop);
+      inp.addEventListener('input',function(){ kb=-1; fill(); });
+      inp.addEventListener('keydown',function(e){ var rows=pop.querySelectorAll('.ld-i'); if(e.key==='Escape'){ e.preventDefault(); var b=popBtn; closePop(); if(b) b.focus(); return; }
+        if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!rows.length) return; kb=(kb+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length; rows.forEach(function(r,i){ r.classList.toggle('kb',i===kb); }); rows[kb].scrollIntoView({block:'nearest'}); }
+        if(e.key==='Enter'){ var r=rows[kb>=0?kb:0]; if(r){ e.preventDefault(); r.click(); } } });
+      pop.addEventListener('click',function(e){ var r=e.target.closest('.ld-i'); if(!r) return; e.stopPropagation(); var act=r.dataset.act, arg=r.dataset.arg; closePop();
+        var src=null; document.querySelectorAll('#cBody [data-act][data-arg]').forEach(function(n){ if(!src&&n.getAttribute('data-act')===act&&n.getAttribute('data-arg')===arg) src=n; });
+        try{ if(src) src.click(); else if(ACT[act]) ACT[act](arg); }catch(err){ console.error('fb150',err); } });
+    }
+    popBtn=btn; btn.setAttribute('aria-expanded','true'); $('input',pop).value=''; kb=-1; fill();
+    pop.hidden=false; var r=btn.getBoundingClientRect(), w=264, x=Math.min(Math.max(8,r.left-8),innerWidth-w-8), y=r.bottom+6;
+    pop.style.left=x+'px'; pop.style.top=Math.min(y,innerHeight-200)+'px'; pop.style.maxHeight=Math.max(180,Math.min(340,innerHeight-y-12))+'px';
+    setTimeout(function(){ $('input',pop).focus(); },0);
+    var on=$('.ld-i.on',pop); if(on) on.scrollIntoView({block:'nearest'});
+  }
+  function fill(){ var q=$('input',pop).value.trim().toLowerCase(); var L=items().filter(function(o){ return !q||o.t.toLowerCase().indexOf(q)>=0||o.g.toLowerCase().indexOf(q)>=0; });
+    $('.ld-ls',pop).innerHTML=L.length ? L.map(function(o){ return '<button type="button" role="option" class="ld-i'+(o.on?' on':'')+'" aria-selected="'+o.on+'" data-act="'+esc(o.act)+'" data-arg="'+esc(o.arg)+'"><span>'+esc(o.t)+'</span>'+(o.g?'<small>'+esc(o.g)+'</small>':'')+'</button>'; }).join('') : '<div class="ld-none">Nothing matches</div>'; }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.ld-tree');
+    if(b){ e.preventDefault(); e.stopPropagation(); if(popBtn===b){ closePop(); } else openPop(b); return; }
+    if(pop && !pop.hidden && !e.target.closest('.ld-pop')) closePop(); },true);
+  window.addEventListener('resize',function(){ closePop(); place(); });
+
+  /* the canvas no longer has to leave room for a right panel */
+  try{ var _area=area; area=function(){ var r=_area.apply(this,arguments); try{ if(document.body.classList.contains('ld-on') && !(window.npArea&&npArea())) r.w+=380; }catch(e){} return r; }; }catch(e){}
+
+  /* ---------- 3 · level switcher ---------- */
+  var NL=5, STEP=40, sl=null, dragging=false, wheelT=0;
+  function lv(){ try{ return canvasLevel(); }catch(e){ var s=st(); return s?s.level||0:0; } }
+  function go(n){ n=Math.max(0,Math.min(NL-1,n)); if(n===lv()) { paint(n); return; } try{ setLevel(n); }catch(e){ console.error('fb150',e); } setTimeout(sync,0); }
+  function build(){ var v=$('#vCodona'); if(!v) return null;
+    var s='<div class="lvsl" id="lvSl" role="group" aria-label="Levels"><button class="lz" type="button" data-d="1" aria-label="One level deeper">'+
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><div class="lt"><span class="lr"></span>';
+    for(var i=0;i<NL;i++) s+='<button class="ll" type="button" data-l="'+i+'" style="top:'+(20+i*STEP)+'px" title="Level '+i+(window.LEVELS&&LEVELS[i]?' · '+esc(LEVELS[i].name):'')+'">L'+i+'</button>';
+    s+='<span class="ld" role="slider" tabindex="0" aria-label="Level" aria-valuemin="0" aria-valuemax="'+(NL-1)+'"></span></div><button class="lz" type="button" data-d="-1" aria-label="One level out">'+
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button></div>';
+    v.insertAdjacentHTML('beforeend',s); sl=$('#lvSl');
+    try{ LEVELS.forEach(function(L,i){ var b=sl.querySelector('[data-l="'+i+'"]'); if(b) b.title='Level '+i+' · '+L.name; }); }catch(e){}
+    sl.addEventListener('click',function(e){ e.stopPropagation(); var z=e.target.closest('.lz'); if(z){ go(lv()+(+z.dataset.d)); return; } var l=e.target.closest('.ll'); if(l){ go(+l.dataset.l); return; } });
+    var tr=$('.lt',sl), dot=$('.ld',sl);
+    function at(y){ var r=tr.getBoundingClientRect(); return Math.max(0,Math.min(NL-1,Math.round((y-r.top-20)/STEP))); }
+    tr.addEventListener('pointerdown',function(e){ if(e.target.closest('.ll')) return; e.preventDefault(); dragging=true; sl.classList.add('drag'); tr.setPointerCapture(e.pointerId); var r=tr.getBoundingClientRect(); dot.style.top=Math.max(20,Math.min(20+(NL-1)*STEP,e.clientY-r.top))+'px'; paintLabels(at(e.clientY)); });
+    tr.addEventListener('pointermove',function(e){ if(!dragging) return; var r=tr.getBoundingClientRect(); dot.style.top=Math.max(20,Math.min(20+(NL-1)*STEP,e.clientY-r.top))+'px'; paintLabels(at(e.clientY)); });
+    function end(e){ if(!dragging) return; dragging=false; sl.classList.remove('drag'); var n=at(e.clientY); paint(n); go(n); }
+    tr.addEventListener('pointerup',end); tr.addEventListener('pointercancel',function(){ dragging=false; sl.classList.remove('drag'); paint(lv()); });
+    dot.addEventListener('keydown',function(e){ var k=e.key; if(k==='ArrowDown'||k==='ArrowRight'){ e.preventDefault(); go(lv()+1); } else if(k==='ArrowUp'||k==='ArrowLeft'){ e.preventDefault(); go(lv()-1); } else if(k==='Home'){ e.preventDefault(); go(0); } else if(k==='End'){ e.preventDefault(); go(NL-1); } });
+    return sl; }
+  function paintLabels(n){ sl.querySelectorAll('.ll').forEach(function(b){ b.classList.toggle('on',+b.dataset.l===n); }); }
+  function paint(n){ if(!sl) return; paintLabels(n); var d=$('.ld',sl); if(!dragging) d.style.top=(20+n*STEP)+'px'; d.setAttribute('aria-valuenow',n); try{ d.setAttribute('aria-valuetext','Level '+n+' · '+LEVELS[n].name); }catch(e){}
+    sl.querySelectorAll('.lz').forEach(function(z){ z.disabled = (+z.dataset.d<0 ? n<=0 : n>=NL-1); }); }
+  function shown(){ var v=$('#vCodona'), s=st(); if(!v||v.hidden||v.getClientRects().length===0||getComputedStyle(v).display==='none') return false; if(s&&s.tab&&s.tab!=='codona') return false; var pg=$('#cPage'); if(pg&&!pg.hidden) return false; return true; }
+  function sync(){ if(!sl && !build()) return; var on=shown(); if(sl.hidden===on) sl.hidden=!on; if(on && !dragging) paint(lv()); }
+  /* Ctrl / ⌘ + scroll: down = one level deeper, up = one level out (the dot follows the wheel) */
+  window.addEventListener('wheel',function(e){ if(!(e.ctrlKey||e.metaKey)||!sl||sl.hidden) return; e.preventDefault(); e.stopPropagation();
+    var now=Date.now(); if(now-wheelT<260 || Math.abs(e.deltaY)<2) return; wheelT=now; go(lv()+(e.deltaY>0?1:-1)); },{capture:true,passive:false});
+
+  function tick(){ try{ place(); }catch(e){} try{ sync(); }catch(e){} }
+  function boot(){ tick(); var rp=$('#cxItem'); if(rp && !rp.__ld){ rp.__ld=1; new MutationObserver(function(){ place(); }).observe(rp,{childList:true,attributes:true,attributeFilter:['hidden','class']}); } setInterval(tick,300); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+<style id="flat-light">
 /* ===== Codona · Light flat — Hamza 13 Dec 2026 (generated by source/build_flat_light.py) ===== */
 html body.light{
   --canvas:#EDEDED; --surface:#F9F9F9; --border:#E3E3E3;
@@ -24282,6 +24475,9 @@ html body.light:not(#_z):not(#_y):not(#_x) #pbB button.pb-c:hover,html body.ligh
 html body.light:not(#_z):not(#_y):not(#_x) #pbB .pb-c.cur{border-color:rgba(134,115,242,.6)!important}
 html body.light:not(#_z):not(#_y):not(#_x) #pbB .pb-c{border-color:transparent!important}
 html body.light:not(#_z):not(#_y):not(#_x) #pbB{border-color:var(--pb-line)!important}
+html body.light:not(#_z):not(#_y):not(#_x) .ld-pop{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) .lvsl{border-color:transparent!important}
 /* selection bars drawn as ::before follow the Figma frame too: 2px #624ED5 */
 html body.light:not(#_z):not(#_y):not(#_x) .row.on::before, html body.light:not(#_z):not(#_y):not(#_x) .pkv.open::before, html body.light:not(#_z):not(#_y):not(#_x) .pkv .pkv-ver.on::before{width:2px!important;background:#624ED5!important}
 /* kept: indicator bars, selection rings, outlines on unfilled elements */
@@ -24686,8 +24882,37 @@ html body.light:not(#_z):not(#_y):not(#_x) #pbB{box-shadow:0 1px 2px 0 rgba(0,0,
 html body.light:not(#_z):not(#_y):not(#_x) #pbB{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) #cxItem .ucstk{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) #cxItem .ucstk-in{box-shadow:none!important}
+html body.light:not(#_z):not(#_y):not(#_x) #cBody>section,html body.light:not(#_z):not(#_y):not(#_x) #cxItem>section,html body.light:not(#_z):not(#_y):not(#_x) #pkR>section,html body.light:not(#_z):not(#_y):not(#_x) #fnTb>.card,html body.light:not(#_z):not(#_y):not(#_x) .dock,html body.light:not(#_z):not(#_y):not(#_x) .vtabs,html body.light:not(#_z):not(#_y):not(#_x) .crumbbar,html body.light:not(#_z):not(#_y):not(#_x) .lvsl,html body.light:not(#_z):not(#_y):not(#_x) .ld-pop,html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat,html body.light:not(#_z):not(#_y):not(#_x) .lvmenu,html body.light:not(#_z):not(#_y):not(#_x) .menu.float,html body.light:not(#_z):not(#_y):not(#_x) .float.card){box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
+html body.light:not(#_z):not(#_y):not(#_x) .ld-pop{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
+html body.light:not(#_z):not(#_y):not(#_x) .ld-pop .ld-q input{box-shadow:none!important}
+html body.light:not(#_z):not(#_y):not(#_x) .ld-pop .ld-i.on{box-shadow:inset 2px 0 0 #624ED5!important}
+html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
+html body.light:not(#_z):not(#_y):not(#_x) .lvsl{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
+html body.light:not(#_z):not(#_y):not(#_x) .lvsl .ld{box-shadow:0 0 0 3px rgba(98,78,213,.32)!important}
+/* FB150 level switcher + tree popup: floating, so they get the one subtle shadow */
+html body.light:not(#_z):not(#_y):not(#_x) .lvsl, html body.light:not(#_z):not(#_y):not(#_x) .ld-pop, html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important;border-color:transparent!important}
 /* sidebar last, so nothing above can take its stroke away */
 html body.light:not(#_z):not(#_y):not(#_x) .nvp-rail{background:#E9E9E9!important;border-right:1px solid #E3E3E3!important}
+
+/* ===== Light mode v2 (14 Dec 2026) ===== */
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #aiChat.aichat,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #bsSet.bss,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cBody .codona-filter-popup,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #csDoc,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #csList,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #dbd .db-side,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #dgBar .grp,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #dgTog .grp,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #fbMerge .fbm,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #fnav>.card,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #fnvTip,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #fxKey,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #hpop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #invPop .ip,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #memPop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #ncBack,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #npModal .npside,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #pbB,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #pkFlows>button,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #pkPill,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #rail .fnr .tipx,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #rg-rename-dialog,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #tip,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #toast,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #ucPop .ucpop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #ucPop2 .ucpop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #vStories .stm,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #vStories .stp,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #vWl .wl-c,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #vWl .wlx-card,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .bss,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .card,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .cl-head,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .cl-tip,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .codewin,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .csside .cfp2,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .cx-mention,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .epop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .float,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .guide,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .ide,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .imp .itip,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .invm,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .ld-pop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .lvsl,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .md,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .menu,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .ncm,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .npca .m,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .nv-pop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .nv2 .tipx,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .nvp-sw-b .tipx,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .nvp-t .tipx,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pfs-m,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkg-list-tip,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .rail-btn .tipx,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .rsc,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .sdm,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .spd,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .spmenu,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .sq-lh,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .sq-pop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .sys-fback,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .tb-menu,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .toast,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .tpn,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .vtabs.atdock{box-shadow:0 8px 16px 0 rgba(6,11,21,.02),0 1px 2px 0 rgba(6,11,21,.06)!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .float,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .lvsl,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .ld-pop,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #tip{box-shadow:0 8px 16px 0 rgba(6,11,21,.02),0 1px 2px 0 rgba(6,11,21,.06)!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cPanel>section,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cxItem>section,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #pkR>section,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .dock,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .vtabs,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .lvsl,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #aiChat.aichat{border-radius:24px!important;background:#FFF!important;box-shadow:0 8px 16px 0 rgba(6,11,21,.02),0 1px 2px 0 rgba(6,11,21,.06)!important;border-color:transparent!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .ld-pop{border-radius:16px!important;background:#FFF!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .nvp-rail{border-right:0!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w), html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .view{background:#EDEDED}
+/* packages */
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv{border-bottom:1px solid #F0F0F0!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open::before{background:#CDCDCD!important;width:2px!important;z-index:2}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open .pkv-vs,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver{background:#EDEDED!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open>.pkv-h{background:#FFF!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver{border-top:1px solid #F0F0F0!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver:hover{background:#E6E6E6!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver.on,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver.on:hover{background:rgba(98,78,213,.16)!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver.on::before{background:#624ED5!important;width:2px!important;z-index:3}
+/* context diagram nodes */
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .dcard:not(.sel):not(.bp-gw):not(.bp-ev),html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev),html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev):hover{box-shadow:2px 2px 0 0 #DDD!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .dcard.sel,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard.sel,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard.sel:hover{box-shadow:0 0 0 2px var(--sel,#624ED5),2px 2px 0 0 #DDD!important}
 </style>
 <script>
 /* Codona · Light flat: force light mode, keep the flat layer last so runtime-injected styles don't win */
@@ -24696,6 +24921,7 @@ html body.light:not(#_z):not(#_y):not(#_x) .nvp-rail{background:#E9E9E9!importan
   function last(){ if(st && st.parentNode && st!==document.body.lastElementChild){ document.body.appendChild(st); } }
   function light(){ if(!document.body.classList.contains('light')){ try{ if(typeof ACT!=='undefined'&&ACT.theme){ ACT.theme(); return; } }catch(e){} document.body.classList.add('light'); } }
   if(window.FLAT_DOT) document.documentElement.style.setProperty('--fdot',(+window.FLAT_DOT)+'px');
+  if(window.FLAT_V==2) document.documentElement.classList.add('fv2');
   function go(){ light(); last(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
   window.addEventListener('load',function(){ go(); setTimeout(go,400); setTimeout(go,1500); });
