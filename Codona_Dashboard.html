@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · Commerce platform</title>
+<style>
+/* 14 Dec 2026 (Hamza): one data-rich dashboard for a business system, codebase and cloud together.
+   Clean and minimal: every number answers "is this system understood, healthy and affordable?".
+   Tokens: Codona Desktop Dark. Galaxy layer colours as in the menu (FB149). Sample data, consistent with the Codona prototype. */
+:root{
+  --canvas:#060B15; --panel:#131620; --surface:#1d212d; --surface-strong:#2f3341; --line:#3e4352;
+  --border:#1c202c; --border-strong:#2f3341; --text:#fff; --text-2:#a3a7b5; --text-3:#778196;
+  --accent:#624ed5; --accent-hover:#8673f2; --accent-on:#d3bdff;
+  --ok:#34c759; --ok-sub:rgba(52,199,89,.16); --ok-text:#b3efbd; --warn:#ffcc4d; --warn-sub:rgba(255,204,77,.14); --warn-text:#ffe299;
+  --bad:#ff6b6b; --bad-sub:rgba(255,107,107,.16); --bad-text:#ffb3b5;
+  --ch:#7B8CFF; --uc:#B18CFF; --api:#34D399; --ctx:#F472B6; --pt:#FB923C; --int:#9CA3AF;
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--canvas);color:var(--text);font:400 13px/20px var(--font);-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(circle at 1px 1px,#141927 1px,transparent 1.2px);background-size:34px 34px;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent-hover);outline-offset:2px}
+svg{display:block}
+.ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums}
+
+/* rail */
+.rail{position:fixed;left:0;top:0;bottom:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0;border-right:1px solid var(--border);background:var(--canvas);z-index:5}
+.rail .t{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--text-2)}
+.rail .t.on{background:var(--surface);color:var(--text)}
+.rail .lg{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);font:700 13px/1 var(--font)}
+.rail .sp{flex:1}
+.rail .me{width:32px;height:32px;border-radius:50%;background:#2f7a4f;display:grid;place-items:center;font:600 11px/1 var(--font)}
+
+/* page */
+.page{margin-left:64px;padding:20px 24px 40px;max-width:1520px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.top .bs{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font:700 13px/1 var(--font);flex:none}
+.top h1{font:600 20px/26px var(--font)}
+.top .sub{color:var(--text-2);font-size:12.5px;line-height:18px}
+.top .sub b{color:var(--ok-text);font-weight:500}
+.top .sp{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--panel);border:1px solid var(--border)}
+.seg button{height:28px;padding:0 12px;border-radius:7px;font:500 12px/28px var(--font);color:var(--text-2)}
+.seg button.on{background:var(--surface-strong);color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;font:600 12.5px/1 var(--font);box-shadow:inset 0 0 0 1px var(--border-strong)}
+.btn:hover{background:var(--surface)}
+.btn.primary{background:var(--accent);box-shadow:none} .btn.primary:hover{background:var(--accent-hover)}
+
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;min-width:0;position:relative}
+.card h3{display:flex;align-items:center;gap:8px;font:600 14px/20px var(--font);margin-bottom:2px}
+.card h3 .sp{flex:1}
+.card .cap{color:var(--text-3);font-size:12px;line-height:17px}
+.card .hl{margin-left:auto;color:var(--text-3);font:500 12px/17px var(--font)}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:1180px){.c2{grid-column:span 4}.c3,.c4,.c5{grid-column:span 6}.c6,.c7,.c8{grid-column:span 12}}
+@media (max-width:760px){.c2,.c3,.c4,.c5,.c6{grid-column:span 12}}
+.sec{grid-column:span 12;display:flex;align-items:center;gap:10px;margin:14px 2px 0;font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.sec::after{content:"";flex:1;height:1px;background:var(--border)}
+
+/* KPI tiles */
+.kpi{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.kpi .k{display:flex;align-items:center;gap:8px;color:var(--text-2);font:500 12.5px/18px var(--font)}
+.kpi .v{display:flex;align-items:baseline;gap:8px;font:600 26px/30px var(--font);letter-spacing:-.01em}
+.kpi .v small{font:500 12px/16px var(--font);color:var(--text-3);letter-spacing:0}
+.kpi .d{font:500 12px/16px var(--font)}
+.up{color:var(--ok-text)} .dn{color:var(--bad-text)} .flat{color:var(--text-3)}
+.kpi .spark{margin-top:auto}
+
+/* galaxy layers */
+.layers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:1180px){.layers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ly{padding:12px;border-radius:12px;background:var(--canvas);border:1px solid var(--border);min-width:0}
+.ly .h{display:flex;align-items:center;gap:8px;font:500 12.5px/18px var(--font);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly .n{font:600 22px/28px var(--font);margin:6px 0 8px}
+.ly .n small{font:500 11.5px/16px var(--font);color:var(--text-3);margin-left:6px}
+.stack{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--surface);gap:2px}
+.stack i{display:block;height:100%}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;color:var(--text-3);font:500 11.5px/16px var(--font)}
+.lgd span{display:inline-flex;align-items:center;gap:6px}
+.lgd i{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* lists */
+.rows{display:grid;margin-top:10px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:38px;border-top:1px solid var(--border)}
+.rw:first-child{border-top:0}
+.rw .nm{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw .nm small{color:var(--text-3)}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font:600 11px/1 var(--font);white-space:nowrap}
+.pill.ok{background:var(--ok-sub);color:var(--ok-text)} .pill.warn{background:var(--warn-sub);color:var(--warn-text)} .pill.bad{background:var(--bad-sub);color:var(--bad-text)} .pill.gr{background:var(--surface);color:var(--text-2)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{font:600 11px/16px var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--border)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;padding-right:0}
+.mono{font-family:var(--mono);font-size:12px}
+.langbar{display:flex;width:90px;height:6px;border-radius:3px;overflow:hidden;gap:1px}
+
+/* charts */
+.chart{position:relative;margin-top:12px}
+.chart svg text{font:500 10.5px/1 var(--font);fill:var(--text-3)}
+.chart .grid line{stroke:var(--border);stroke-width:1}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .bar{transition:opacity .15s}
+.chart.hov .bar:not(.on){opacity:.35}
+.tip{position:fixed;z-index:50;pointer-events:none;padding:8px 10px;border-radius:10px;background:#0d111b;border:1px solid var(--border-strong);box-shadow:0 12px 30px rgba(0,0,0,.5);font:500 12px/18px var(--font);color:var(--text);min-width:140px}
+.tip[hidden]{display:none}
+.tip b{display:block;font-weight:600;margin-bottom:4px}
+.tip div{display:flex;align-items:center;gap:8px;color:var(--text-2)} .tip div span:last-child{margin-left:auto;color:var(--text);font-variant-numeric:tabular-nums}
+.donut{display:flex;align-items:center;gap:18px;margin-top:12px}
+.donut .lst{display:grid;gap:8px;flex:1;min-width:0}
+.donut .lst div{display:flex;align-items:center;gap:8px;color:var(--text-2)} .donut .lst div b{margin-left:auto;color:var(--text);font-weight:600}
+.big{font:600 13px/18px var(--font)}
+.meter{height:6px;border-radius:3px;background:var(--surface);overflow:hidden} .meter i{display:block;height:100%;border-radius:3px}
+.qrow{display:flex;align-items:center;gap:10px;min-height:40px;border-top:1px solid var(--border)}
+.qrow:first-child{border-top:0}
+.qrow .tx{flex:1;min-width:0} .qrow .tx b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .qrow .tx small{color:var(--text-3)}
+</style>
+</head>
+<body>
+<aside class="rail" aria-label="Rail">
+  <span class="lg" title="Commerce platform">CP</span>
+  <button class="t on" aria-label="Dashboard"><svg class="ic" width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></button>
+  <button class="t" aria-label="Galaxy"><svg class="ic" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".55"/><circle cx="19" cy="7" r="1.5"/></svg></button>
+  <span class="sp"></span><span class="me">HM</span>
+</aside>
+<main class="page">
+  <header class="top">
+    <span class="bs">CP</span>
+    <div><h1>Commerce platform</h1><div class="sub">3 repositories · AWS eu-west-1 · <b>Synced 18 Oct</b> · sync #47</div></div>
+    <span class="sp"></span>
+    <div class="seg" role="tablist" aria-label="Period"><button data-r="30" class="on">30 days</button><button data-r="90">90 days</button><button data-r="180">6 months</button></div>
+    <button class="btn" onclick="toast('Opens the Galaxy in Codona.')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".55"/></svg>Open Galaxy</button>
+  </header>
+  <div class="grid" id="G"></div>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('en'), usd=n=>'$'+(n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':Math.round(n));
+const LC={ch:'#7B8CFF',uc:'#B18CFF',api:'#34D399',ctx:'#F472B6',pt:'#FB923C',int:'#9CA3AF'};
+const LIC={ch:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18"/>',uc:'<ellipse cx="12" cy="12" rx="9" ry="5.5"/>',api:'<rect x="5" y="4" width="14" height="16" rx="4"/><path d="M10 9v2M14 9v2M10 15c1.2 1 2.8 1 4 0"/>',
+  ctx:'<circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8.2" r="1.8"/><circle cx="18.5" cy="15.8" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="5.5" cy="15.8" r="1.8"/><circle cx="5.5" cy="8.2" r="1.8"/>',
+  pt:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',int:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
+const li=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${LC[k]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIC[k]}</svg>`;
+const ST={ok:'#34c759',sg:'#8673f2',cl:'#ffcc4d',bad:'#ff6b6b'};
+
+/* ---------- sample data (matches the Codona prototype) ---------- */
+const LAYERS=[['ch','Channel apps',4,[3,1,0]],['uc','Use cases',46,[6,35,5]],['api','APIs',100,[61,31,8]],['ctx','Bounded contexts',9,[5,3,1]],['pt','Integration points',26,[14,9,3]],['int','Integrations',20,[12,6,2]]];
+const CTX=[['Cart',5,[2,3,0]],['Orders',8,[1,6,1]],['Payments',6,[1,3,2]],['Products',6,[1,5,0]],['Inventory',5,[0,4,1]],['Fulfillment',5,[1,4,0]],['Customers',5,[0,5,0]],['Pricing & Promotions',3,[0,3,0]],['No context',3,[0,2,1]]];
+/* syncs: id, label, added, changed, removed */
+const SYNCS=[[36,'Aug 9',6,4,1],[37,'Aug 16',3,6,0],[38,'Aug 23',2,3,2],[39,'Aug 30',8,5,1],[40,'Sep 6',1,2,0],[41,'Sep 13',4,7,3],[42,'Sep 20',2,3,1],[43,'Sep 27',5,9,2],[44,'Oct 4',3,4,0],[45,'Oct 8',2,6,1],[46,'Oct 13',7,5,2],[47,'Oct 18',4,6,2]];
+/* monthly AWS cost by service */
+const SVC=[['Lambda','#ED7100'],['API Gateway','#8C4FFF'],['NAT gateway','#5b6cff'],['S3','#7AA116'],['SQS','#E7157B'],['CloudWatch','#c2569b']];
+const COST={Jul:[920,610,540,410,260,180],Aug:[980,640,560,430,270,190],Sep:[1040,650,590,450,300,200],Oct:[1110,690,600,470,320,220],Nov:[1180,710,640,490,330,230],Dec:[1260,730,690,520,350,240]};
+const WL=[['Data pipeline','eu-west-1','ok','13 resources · 2 AZs',1410],['Checkout API','eu-west-1','ok','9 resources',1120],['Storefront','eu-west-1','warn','1 alarm · p95 latency 1.8 s',860],['Shipping rates','eu-west-1','ok','4 resources',390],['Notifications','eu-west-1','bad','Dead-letter queue: 12 messages',250]];
+const REPOS=[['medusa','TypeScript',[['#3178c6',92],['#f1e05a',8]],7,'2 h ago',[214,3],0],['nextjs-starter-medusa','Next.js',[['#3178c6',78],['#563d7c',14],['#f1e05a',8]],1,'2 h ago',[88,0],1],['shipping-rates','Go',[['#00ADD8',100]],1,'1 d ago',[41,0],0]];
+const QUEUE=[['Who owns refund calculation: Payment or Order?','Payments · asked by the sync','cl'],['PAYMENT_SERVICE_ADDR has no known destination','Integration point · Payments','cl'],['refund-payment test failing on main','CI · since sync #46','bad'],['lodash 4.17.20 · prototype pollution (CVE-2021-23337)','Package · medusa','bad'],['CS-142 · Extract Refunds from Payment','Change specification · waiting for approval','sg']];
+
+let RANGE=30;
+function syncsIn(){ return RANGE===30?SYNCS.slice(-5):RANGE===90?SYNCS:SYNCS; }
+function costMonths(){ const M=Object.keys(COST); return RANGE===30?M.slice(-2):RANGE===90?M.slice(-3):M; }
+
+/* ---------- tiny chart helpers ---------- */
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function spark(vals,col,w=140,h=30){ const mx=Math.max(...vals), mn=Math.min(...vals), r=mx-mn||1; const pts=vals.map((v,i)=>[i/(vals.length-1)*w, h-3-(v-mn)/r*(h-6)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''); const gid='g'+Math.random().toString(36).slice(2,7);
+  return `<svg class="spark" width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; }
+function stackBar(parts,cols){ const t=sum(parts)||1; return `<div class="stack">${parts.map((p,i)=>p?`<i style="width:${p/t*100}%;background:${cols[i]}"></i>`:'').join('')}</div>`; }
+function donut(parts,cols,size=132,stroke=16,center=''){ const R=(size-stroke)/2, C=2*Math.PI*R, t=sum(parts); let off=0;
+  const segs=parts.map((p,i)=>{ const len=p/t*C, gap=parts.filter(Boolean).length>1?2:0; const s=`<circle r="${R}" fill="none" stroke="${cols[i]}" stroke-width="${stroke}" stroke-dasharray="${Math.max(0,len-gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90)"/>`; off+=len; return s; }).join('');
+  return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}" aria-hidden="true"><circle r="${R}" fill="none" stroke="var(--surface)" stroke-width="${stroke}"/>${segs}${center}</svg>`; }
+/* grouped/stacked vertical bars with axis and hover */
+function barsV(id,labels,series,cols,names,{h=200,stacked=true,fmtV=v=>v,yTicks=4}={}){ const W=640, pl=34, pr=8, pt=8, pb=26, iw=W-pl-pr, ih=h-pt-pb, n=labels.length;
+  const tot=labels.map((_,i)=>stacked?sum(series.map(s=>s[i])):Math.max(...series.map(s=>s[i]))); const mx=niceMax(Math.max(...tot));
+  const bw=Math.min(34,iw/n*.56); let g='';
+  for(let k=0;k<=yTicks;k++){ const v=mx/yTicks*k, y=pt+ih-ih*v/mx; g+=`<line x1="${pl}" x2="${W-pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${pl-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${E(fmtV(v))}</text>`; }
+  let b='';
+  labels.forEach((l,i)=>{ const cx=pl+iw/n*(i+.5); let acc=0;
+    b+=`<g class="bar" data-i="${i}">`+series.map((s,k)=>{ const v=s[i]; if(!v) return ''; const hh=ih*v/mx, y=pt+ih-ih*(acc+v)/mx; acc+=v; return `<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,hh-1.5).toFixed(1)}" rx="3" fill="${cols[k]}"/>`; }).join('')
+      +`<rect class="hit" x="${(cx-iw/n/2).toFixed(1)}" y="${pt}" width="${(iw/n).toFixed(1)}" height="${ih}"/></g><text x="${cx.toFixed(1)}" y="${h-8}" text-anchor="middle">${E(l.length>11?l.slice(0,10)+'…':l)}</text>`; });
+  TIPS[id]=i=>`<b>${E(labels[i])}</b>`+series.map((s,k)=>`<div><span class="dot" style="background:${cols[k]};border-radius:2px"></span><span>${E(names[k])}</span><span>${E(fmtV(s[i]))}</span></div>`).join('')+(stacked&&series.length>1?`<div><span></span><span>Total</span><span>${E(fmtV(tot[i]))}</span></div>`:'');
+  return `<div class="chart" data-chart="${id}"><svg width="100%" viewBox="0 0 ${W} ${h}" aria-hidden="true"><g class="grid">${g}</g>${b}</svg></div>`; }
+/* stacked area (cost) */
+function areaS(id,labels,series,cols,names,{h=200,fmtV=v=>v}={}){ const W=640, pl=40, pr=10, pt=8, pb=26, iw=W-pl-pr, ih=h-pt-pb, n=labels.length;
+  const tot=labels.map((_,i)=>sum(series.map(s=>s[i]))), mx=niceMax(Math.max(...tot)); const X=i=>pl+(n===1?iw/2:iw*i/(n-1)), Y=v=>pt+ih-ih*v/mx;
+  let g=''; for(let k=0;k<=4;k++){ const v=mx/4*k, y=Y(v); g+=`<line x1="${pl}" x2="${W-pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${pl-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${E(fmtV(v))}</text>`; }
+  const acc=labels.map(()=>0); let a='';
+  series.forEach((s,k)=>{ const lo=acc.slice(); s.forEach((v,i)=>acc[i]+=v); const top=labels.map((_,i)=>[X(i),Y(acc[i])]), bot=labels.map((_,i)=>[X(i),Y(lo[i])]).reverse();
+    a+=`<path d="M${top.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}L${bot.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="${cols[k]}" fill-opacity=".78" stroke="#131620" stroke-width="1"/>`; });
+  const lab=labels.map((l,i)=>`<text x="${X(i).toFixed(1)}" y="${h-8}" text-anchor="middle">${E(l)}</text>`).join('');
+  const hits=labels.map((_,i)=>{ const w=n===1?iw:iw/(n-1); return `<g class="bar" data-i="${i}"><line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${pt}" y2="${pt+ih}" stroke="#a3a7b5" stroke-opacity="0" class="vl"/><rect class="hit" x="${(X(i)-w/2).toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${ih}"/></g>`; }).join('');
+  TIPS[id]=i=>`<b>${E(labels[i])}</b>`+series.map((s,k)=>`<div><span class="dot" style="background:${cols[k]};border-radius:2px"></span><span>${E(names[k])}</span><span>${E(fmtV(s[i]))}</span></div>`).slice().reverse().join('')+`<div><span></span><span>Total</span><span>${E(fmtV(tot[i]))}</span></div>`;
+  return `<div class="chart" data-chart="${id}" data-area="1"><svg width="100%" viewBox="0 0 ${W} ${h}" aria-hidden="true"><g class="grid">${g}</g>${a}${lab}${hits}</svg></div>`; }
+function niceMax(v){ if(v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))), f=v/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+const TIPS={};
+
+/* ---------- the page ---------- */
+function render(){ const S=syncsIn(), M=costMonths(), last=M[M.length-1], prev=Object.keys(COST)[Object.keys(COST).indexOf(last)-1];
+  const costNow=sum(COST[last]), costPrev=sum(COST[prev]), dCost=(costNow-costPrev)/costPrev*100;
+  const reviewed=LAYERS[1][3][0], ucT=46, drift=sum(S.slice(-1).map(x=>x[2]+x[3]+x[4]));
+  const allMonths=Object.keys(COST);
+  let h='';
+  /* KPIs */
+  const k=(t,v,sub,d,dc,sp,col)=>`<section class="card kpi c2"><div class="k">${t}</div><div class="v num">${v}${sub?`<small>${sub}</small>`:''}</div><div class="d ${dc}">${d}</div>${sp?spark(sp,col):''}</section>`;
+  h+=k('Use cases reviewed',`${reviewed}`,`of ${ucT}`,'13% accepted · 35 suggested','flat',[1,1,2,3,3,4,5,6],'#B18CFF');
+  h+=k('Open questions','14','3 block a decision','↓ 4 since sync #43','up',[22,21,19,18,18,16,15,14],'#ffcc4d');
+  h+=k('Changed in last sync',`${drift}`,'items','sync #47 · 2 contexts touched','flat',S.map(x=>x[2]+x[3]+x[4]),'#8673f2');
+  h+=k('Use cases with tests','29','of 46 · 63%','1 failing · refund-payment','dn',[20,21,23,24,26,27,28,29],'#34c759');
+  h+=k('Cloud cost this month',usd(costNow),'AWS',`${dCost>=0?'↑':'↓'} ${Math.abs(dCost).toFixed(1)}% vs ${prev}`,dCost>5?'dn':'flat',allMonths.map(m=>sum(COST[m])),'#FB923C');
+  h+=k('Workloads healthy','3','of 5','1 alarm · 1 dead-letter queue','dn',[5,5,4,5,4,4,3,3],'#7B8CFF');
+
+  /* understanding */
+  h+=`<div class="sec">What Syntroper understands</div>`;
+  h+=`<section class="card c8"><h3>Galaxy layers<span class="hl">reviewed · suggested · needs clarification</span></h3><p class="cap">Everything the last sync found in the code, by layer, and how much of it a person has confirmed.</p>
+    <div class="layers">${LAYERS.map(([k2,n,c,p])=>`<div class="ly"><div class="h">${li(k2)}${n}</div><div class="n num">${c}<small>${Math.round(p[0]/c*100)}% reviewed</small></div>${stackBar(p,[ST.ok,ST.sg,ST.cl])}</div>`).join('')}</div>
+    <div class="lgd"><span><i style="background:${ST.ok}"></i>Reviewed</span><span><i style="background:${ST.sg}"></i>Suggested by Syntroper</span><span><i style="background:${ST.cl}"></i>Needs clarification</span></div></section>`;
+  const qp=[3,6,5]; h+=`<section class="card c4"><h3>Open questions<span class="hl">14</span></h3><p class="cap">What the sync couldn’t decide on its own.</p>
+    <div class="donut">${donut(qp,['#ff6b6b','#ffcc4d','#8673f2'],128,15,`<text text-anchor="middle" y="-2" style="font:600 22px var(--font);fill:#fff">14</text><text text-anchor="middle" y="16" style="font:500 11px var(--font);fill:#778196">open</text>`)}
+      <div class="lst"><div><span class="dot" style="background:#ff6b6b"></span>Block a decision<b>3</b></div><div><span class="dot" style="background:#ffcc4d"></span>Ownership unclear<b>6</b></div><div><span class="dot" style="background:#8673f2"></span>Unknown destination<b>5</b></div><div style="color:var(--text-3)">Oldest · 12 days</div></div></div></section>`;
+  h+=`<section class="card c7"><h3>Use cases by bounded context<span class="hl">46 use cases · 9 contexts</span></h3>${barsV('ctx',CTX.map(c=>c[0]),[0,1,2].map(j=>CTX.map(c=>c[2][j])),[ST.ok,ST.sg,ST.cl],['Reviewed','Suggested','Needs clarification'],{h:210})}</section>`;
+  h+=`<section class="card c5"><h3>Change per sync<span class="hl">${S.length} syncs</span></h3>${barsV('sync',S.map(x=>'#'+x[0]),[S.map(x=>x[2]),S.map(x=>x[3]),S.map(x=>x[4])],['#34c759','#8673f2','#ff6b6b'],['Added','Changed','Removed'],{h:210})}
+    <div class="lgd"><span><i style="background:#34c759"></i>Added</span><span><i style="background:#8673f2"></i>Changed</span><span><i style="background:#ff6b6b"></i>Removed</span></div></section>`;
+
+  /* cloud */
+  h+=`<div class="sec">Cloud · AWS eu-west-1</div>`;
+  h+=`<section class="card c7"><h3>Cost by service<span class="hl">${E(M[0])} to ${E(last)}</span></h3>${areaS('cost',M,SVC.map((_,i)=>M.map(m=>COST[m][i])),SVC.map(s=>s[1]),SVC.map(s=>s[0]),{h:210,fmtV:usd})}
+    <div class="lgd">${SVC.map(s=>`<span><i style="background:${s[1]}"></i>${s[0]}</span>`).join('')}</div></section>`;
+  const wlMax=Math.max(...WL.map(w=>w[4]));
+  h+=`<section class="card c5"><h3>Workloads<span class="hl">${usd(sum(WL.map(w=>w[4])))} this month</span></h3><div class="rows">${WL.map(([n,r,s,d,c])=>`<div class="rw"><span class="nm"><span class="dot" style="background:${s==='ok'?ST.ok:s==='warn'?ST.cl:ST.bad}"></span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${E(n)} <small>· ${E(d)}</small></span></span><span style="display:flex;align-items:center;gap:10px"><span class="meter" style="width:70px"><i style="width:${c/wlMax*100}%;background:#FB923C"></i></span><span class="num" style="width:44px;text-align:right">${usd(c)}</span></span></div>`).join('')}</div></section>`;
+
+  /* code */
+  h+=`<div class="sec">Code</div>`;
+  h+=`<section class="card c7"><h3>Repositories<span class="hl">3 repositories · 2,214 files</span></h3><table><thead><tr><th>Repository</th><th>Languages</th><th class="r">Contexts</th><th class="r">Tests</th><th>Last sync</th><th class="r">Findings</th></tr></thead><tbody>
+    ${REPOS.map(([n,l,lb,c,ls,t,f])=>`<tr><td class="mono">${E(n)}</td><td><div style="display:flex;align-items:center;gap:8px"><span class="langbar">${lb.map(([col,p])=>`<i style="display:block;width:${p}%;background:${col}"></i>`).join('')}</span><span style="color:var(--text-3)">${E(l)}</span></div></td><td class="r num">${c}</td><td class="r num">${t[1]?`<span class="pill bad">${t[1]} failing</span>`:`<span class="pill ok">${t[0]} passing</span>`}</td><td style="color:var(--text-2)">${E(ls)}</td><td class="r">${f?`<span class="pill warn">${f} finding</span>`:'<span class="pill gr">None</span>'}</td></tr>`).join('')}</tbody></table></section>`;
+  h+=`<section class="card c5"><h3>Packages<span class="hl">217 dependencies</span></h3>
+    <div class="rows"><div class="rw"><span class="nm">Vulnerabilities</span><span style="display:flex;gap:6px"><span class="pill bad">1 high</span><span class="pill warn">2 moderate</span></span></div>
+    <div class="rw"><span class="nm">Out of date <small>· a major version behind</small></span><span class="num big">11</span></div>
+    <div class="rw"><span class="nm">Shared packages <small>· used by more than one context</small></span><span class="num big">6</span></div>
+    <div class="rw"><span class="nm">Licences</span><span style="display:flex;align-items:center;gap:8px;width:160px">${stackBar([182,27,8],['#34c759','#7B8CFF','#ffcc4d'])}</span></div></div>
+    <div class="lgd"><span><i style="background:#34c759"></i>MIT 182</span><span><i style="background:#7B8CFF"></i>Apache-2.0 27</span><span><i style="background:#ffcc4d"></i>Other 8</span></div></section>`;
+
+  /* what needs a person */
+  h+=`<div class="sec">Needs a person</div>`;
+  h+=`<section class="card c12"><div class="rows" style="margin-top:0">${QUEUE.map(([t,s,c])=>`<div class="qrow"><span class="dot" style="background:${ST[c]}"></span><span class="tx"><b>${E(t)}</b><small>${E(s)}</small></span><button class="btn" style="height:30px" onclick="toast('Opens it in Codona.')">Open</button></div>`).join('')}</div></section>`;
+  $('#G').innerHTML=h; }
+
+/* tooltips: one for every chart */
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{ const g=e.target.closest&&e.target.closest('.chart .bar'); const ch=g&&g.closest('.chart');
+  document.querySelectorAll('.chart.hov').forEach(c=>{ if(c!==ch){ c.classList.remove('hov'); c.querySelectorAll('.bar.on').forEach(b=>b.classList.remove('on')); c.querySelectorAll('.vl').forEach(v=>v.setAttribute('stroke-opacity',0)); } });
+  if(!g){ tip.hidden=true; return; } const f=TIPS[ch.dataset.chart]; if(!f) return;
+  ch.querySelectorAll('.bar.on').forEach(b=>{ if(b!==g){ b.classList.remove('on'); const v=b.querySelector('.vl'); if(v) v.setAttribute('stroke-opacity',0); } });
+  if(!ch.dataset.area) ch.classList.add('hov'); g.classList.add('on'); const v=g.querySelector('.vl'); if(v) v.setAttribute('stroke-opacity',.6);
+  tip.innerHTML=f(+g.dataset.i); tip.hidden=false; const w=tip.offsetWidth, hh=tip.offsetHeight;
+  let x=e.clientX+14, y=e.clientY-hh-10; if(x+w>innerWidth-8) x=e.clientX-w-14; if(y<8) y=e.clientY+16; tip.style.left=x+'px'; tip.style.top=y+'px'; });
+document.addEventListener('pointerleave',()=>{ tip.hidden=true; });
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ RANGE=+b.dataset.r; document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); render(); }));
+let tt=0; window.toast=m=>{ let t=$('#toast'); if(!t){ t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;padding:10px 14px;border-radius:12px;background:#131620;border:1px solid #2f3341;font:500 13px/18px var(--font)'; document.body.appendChild(t); } t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2400); };
+render();
+})();
+</script>
+</body>
+</html>

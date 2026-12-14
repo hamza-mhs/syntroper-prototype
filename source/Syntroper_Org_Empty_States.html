@@ -355,6 +355,44 @@ button.step:hover{background:rgba(255,255,255,.03)}
 .orb-cap b{display:block;font:600 16px/22px var(--font);color:var(--text)}
 .orb-cap small{display:block;max-width:360px;margin:6px auto 0;font:400 13px/19px var(--font);color:var(--text-2)}
 @media (prefers-reduced-motion:reduce){.orb .ring,.orb .rot,.orb .tl,.orb .pulse{animation:none!important}.orb .lay{transition:none}.am{animation:none}}
+
+/* ---------- 14 Dec · live sync (guide): ring with percentage, what's being read, what's been found ---------- */
+.sync{position:fixed;z-index:1;pointer-events:none}
+.sync[hidden]{display:none}
+.sync .ringw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.sync svg.ring{display:block;overflow:visible}
+.sync .tick{fill:none;stroke:#2f3341;stroke-width:6;stroke-dasharray:1.4 5.2}
+.sync .arc{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .35s linear}
+.sync .chords path{fill:none;stroke:#a3a7b5;stroke-opacity:.16;stroke-width:.8}
+.sync .chords path.nw{animation:chIn .8s ease both}
+@keyframes chIn{from{stroke-opacity:0}to{stroke-opacity:.16}}
+.sync .head{fill:#8673f2}
+.sync .mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center}
+.sync .mid b{display:block;font:600 40px/44px var(--font);letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+.sync .mid small{display:block;margin-top:4px;font:400 13px/18px var(--font);color:var(--text-2)}
+.sync .mid .btn{margin-top:14px;pointer-events:auto}
+.sync .found{position:absolute;right:12px;top:12px;width:260px;pointer-events:auto}
+.sync .found h4{padding:14px 16px 10px;font:600 14px/20px var(--font);border-bottom:1px solid var(--border)}
+.sync .found .ls{padding:6px 8px 10px}
+.sync .fr{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 8px;border-radius:8px;font:500 13.5px/18px var(--font);color:var(--text)}
+.sync .fr svg{flex:none}
+.sync .fr .pc{height:20px;min-width:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:var(--surface);font:600 11.5px/20px var(--font);font-variant-numeric:tabular-nums;color:var(--text)}
+.sync .fr.wait{color:var(--text-3)} .sync .fr.wait svg{opacity:.4} .sync .fr.wait .pc{color:var(--text-3)}
+.sync .fr.bump .pc{animation:pcB .35s ease}
+@keyframes pcB{40%{background:rgba(134,115,242,.35)}}
+.syncx{margin:2px 0 4px 40px}
+.syncx .sbar{height:4px;border-radius:2px;background:var(--surface);overflow:hidden;margin:6px 0 4px}
+.syncx .sbar i{display:block;height:100%;background:var(--accent);transition:width .3s linear}
+.syncx .sl{font:400 12px/17px var(--font);color:var(--text-2);font-variant-numeric:tabular-nums}
+.slog{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.slog h5{font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.slog .ln{display:flex;gap:8px;font:400 11.5px/20px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slog .ln span{overflow:hidden;text-overflow:ellipsis}
+.slog .ln i{font-style:normal;flex:none;width:12px;text-align:center}
+.slog .ln.nw{animation:lnIn .3s ease both}
+@keyframes lnIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.slog .ok i{color:var(--ok)} .slog .ctx i{color:#F472B6} .slog .fl i{color:var(--text-3)} .slog .q i{color:var(--warn)} .slog .api i{color:#34D399} .slog .ch i{color:#7B8CFF} .slog .uc i{color:#B18CFF}
+@media (prefers-reduced-motion:reduce){.sync .arc,.syncx .sbar i{transition:none}.slog .ln.nw,.sync .chords path.nw{animation:none}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}.gc .bar i{transition:none}.gc .gh .chev{transition:none}}
 </style>
 </head>
@@ -362,6 +400,7 @@ button.step:hover{background:rgba(255,255,255,.03)}
 <aside class="rail" id="rail" aria-label="Rail"></aside>
 <main class="cv" id="cv" aria-label="Square"></main>
 <div class="orb" id="gart" hidden aria-hidden="true"></div>
+<div class="sync" id="gsync" hidden></div>
 <div class="ov" id="ov" hidden></div>
 <div class="onb" id="onb" hidden></div>
 <div class="rev" id="rev"></div>
@@ -431,19 +470,20 @@ function rail(){ const b=ST.bs;
 /* ---------- guide ---------- */
 function stepRow(i,s,done,cur,act){ return `<${act?'button':'div'} class="step ${done?'done':''} ${cur?'cur':''} ${s.lock?'lock':''}" ${act?`data-a="${act}" data-v="${i}"`:''}><span class="n">${done?ic('check',14):s.lock?ic('lock',13):i+1}</span><span><b>${E(s.t)}</b><small>${E(s.d)}</small></span><span class="r">${s.opt?'<span class="pill opt">Optional</span>':''}</span></${act?'button':'div'}>`; }
 function bsCard(){ const n=bsDone(), b=ST.bs, shut=ST.shut.bs;
-  const sub=b.ready?`${b.name} is ready`:b.sync>=0?`Syncing · ${SCAN[Math.min(b.sync,3)]}`:n?`${n} of 4 steps done`:'4 steps · about 5 minutes';
+  const sub=b.ready?`${b.name} is ready`:b.sync>=0?`Syncing · ${Math.floor(SY.p)}%`:n?`${n} of 4 steps done`:'4 steps · about 5 minutes';
   return `<section class="card gc ${shut?'shut':''}"><button class="gh" data-a="shut" data-v="bs" aria-expanded="${!shut}"><span class="tx"><b>${b.ready?'Your first business system':'Create your first business system'}</b><small>${E(sub)}</small></span>${b.ready?'<span class="pill ok">Ready</span>':b.sync>=0?'<span class="pill run">Syncing</span>':''}<span class="chev">${ic('chev',16)}</span></button>
-   <div class="bar"><i style="width:${b.ready?100:Math.max(4,n*25)}%"></i></div>
+   <div class="bar"><i style="width:${b.ready?100:b.sync>=0?Math.round(75+SY.p/4):Math.max(4,n*25)}%"></i></div>
    <div class="bd">${b.ready?`<div class="ready">${logo(32,9).replace('lg sq','lg bs').replace(SQ(25),'<b style="font-size:12px">CP</b>')}<span><b>${E(b.name)}</b><small>${b.repos.size} repositories${b.cloud&&b.cloud!=='skip'?' · '+(b.cloud==='aws'?'AWS':'Azure'):''} · 46 use cases found</small></span></div>`:''}
-    <div class="steps">${BSTEPS.map(([t,d,o],i)=>stepRow(i,{t,d,opt:o==='opt'},b.done[i]||b.ready||(i===3&&b.sync>=0&&false),!b.ready&&i===bsCur()&&b.sync<0,b.ready?null:'wiz')).join('')}</div>
-    <button class="btn primary full" style="margin-top:12px" data-a="${b.ready?'galaxy':'wiz'}">${b.ready?ic('galaxy',14):n||b.sync>=0?'':ic('plus',14)} ${ctaLabel()}</button></div></section>`; }
+    <div class="steps">${BSTEPS.map(([t,d,o],i)=>stepRow(i,{t:i===3&&b.sync>=0?'Syncing':t,d:i===3&&b.sync>=0?'Syntroper reads the code and draws the Galaxy':d,opt:o==='opt'},b.done[i]||b.ready,!b.ready&&(i===bsCur()&&b.sync<0||i===3&&b.sync>=0),b.ready||b.sync>=0?null:'wiz')+(i===3&&b.sync>=0?syncLeftHTML():'')).join('')}</div>
+    ${b.sync>=0||(b.ready&&SY.log.length)?slogHTML():''}
+    ${b.sync>=0?'':`<button class="btn primary full" style="margin-top:12px" data-a="${b.ready?'galaxy':'wiz'}">${b.ready?ic('galaxy',14):n||b.sync>=0?'':ic('plus',14)} ${ctaLabel()}</button>`}</div></section>`; }
 function orgCard(){ const S2=ORGSTEPS(), d=orgDone(), shut=ST.shut.org, curK=(S2.find(s=>!s.done&&!s.lock)||{}).k;
   return `<section class="card gc ${shut?'shut':''}"><button class="gh" data-a="shut" data-v="org" aria-expanded="${!shut}"><span class="tx"><b>${d===5?'Square is set up':'Finish setting up Square'}</b><small>${d} of 5 done${d<5?' · teams can wait':''}</small></span><span class="chev">${ic('chev',16)}</span></button>
    <div class="bar"><i style="width:${d*20}%"></i></div>
    <div class="bd"><div class="steps">${S2.map((s,i)=>stepRow(i,s,s.done,s.k===curK,s.done||s.lock?null:'org')).join('')}</div></div></section>`; }
 function guide(){ const cv=$('#cv');
   cv.innerHTML=`<div class="gcol"><section class="card ohd">${logo(40,11)}<span style="flex:1;min-width:0"><b>Square</b><small>Business plan · you’re Super admin</small></span><span class="pill paid">Business</span></section>${orgCard()}${bsCard()}</div>`;
-  art(); }
+  art(); syncView(); }
 
 /* ---------- 14 Dec · the guide graphic ----------
    Square sits in the centre. Three slow orbits carry what it connects to: GitHub and AWS close in (raised),
@@ -490,7 +530,7 @@ function orbTile(o){ const s=o.k==='aws'?50:(o.k==='gh'||o.k==='az')?48:SIZE[o.r
   if(o.k==='av') return `<div class="tl av ${o.sq?'sq':''} ${o.dim?'flat dim':'up'}" style="${st}">${face(o.f)}</div>`;
   if(o.k==='slot') return `<div class="tl ph slot ${o.r===3?'far':''}" data-slot="${o.n}" style="${st}"><i></i></div>`;
   return `<div class="tl ph ${o.u?'u':''} ${o.up?'up':''} ${o.r===3&&!o.up?'far':''}" style="${st}">${o.u?ic('user',20):'<i></i>'}</div>`; }
-function art(){ const a=$('#gart'); if(!a) return; a.hidden=MODE==='map'; if(MODE==='map') return;
+function art(){ const a=$('#gart'); if(!a) return; a.hidden=MODE==='map'||ST.bs.sync>=0||ST.bs.ready; if(a.hidden) return;
   if(!a.firstChild){ const t0=-(performance.now()/1000);
     const rings=[1,2,3].map(r=>`<div class="lay l${r}"><div class="ring ${r===2?'ccw':''}" style="--d:${DUR[r]};--dl:${t0}s">${ORB.filter(o=>o.r===r).map(o=>`<div class="it" style="--a:${o.a}deg;--r:${RAD[r]}px"><div class="rot">${orbTile(o)}</div></div>`).join('')}</div></div>`).join('');
     a.innerHTML=`<div class="orb-in"><div class="orb-stage" id="orbS">
@@ -687,8 +727,65 @@ function paint(){ rail(); if(MODE==='map') mapView(); else guide();
   $('#rev').innerHTML=`<span>PROTOTYPE · ${MODE==='map'?'MAP':'GUIDE'}</span><button data-a="obstart">Start from sign-up</button><button data-a="demo">Fill in</button><button data-a="reset">Reset</button>`;
   if(ST.wiz!=null) wizard(); }
 let tt=0; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600); }
+
+/* ---------- 14 Dec (Hamza) · the sync, live: what Syntroper is reading, what it has found, how far along it is ---------- */
+const LAYERS=[ /* key, name, colour, total, starts at %, done at % */
+  ['ch','Channel apps','#7B8CFF',4,8,30],['uc','Use cases','#B18CFF',46,55,96],['api','APIs','#34D399',100,20,62],
+  ['ctx','Bounded contexts','#F472B6',9,38,70],['pt','Integration points','#FB923C',26,60,90],['int','Integrations','#9CA3AF',20,66,94]];
+const LIC={ch:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18"/>',uc:'<ellipse cx="12" cy="12" rx="9" ry="5.5"/>',api:'<rect x="5" y="4" width="14" height="16" rx="4"/><path d="M10 9v2M14 9v2M10 15c1.2 1 2.8 1 4 0"/>',
+  ctx:'<circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8.2" r="1.8"/><circle cx="18.5" cy="15.8" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="5.5" cy="15.8" r="1.8"/><circle cx="5.5" cy="8.2" r="1.8"/>',
+  pt:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',int:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
+const licon=(k,c,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIC[k]}</svg>`;
+const FILES=1912, PHASES=['Retrieving source','Discovering interfaces','Mapping bounded contexts','Inferring use cases'];
+const SRC=['commerce-api/src/modules/cart/cart.service.ts','commerce-api/src/modules/cart/cart.controller.ts','commerce-api/src/modules/order/order.service.ts','commerce-api/src/modules/order/order.events.ts',
+  'commerce-api/src/modules/payment/payment.service.ts','commerce-api/src/modules/payment/providers/stripe.ts','commerce-api/src/modules/inventory/reservation.ts','commerce-api/src/modules/pricing/price-list.ts',
+  'commerce-api/src/modules/promotion/promotion.service.ts','commerce-api/src/modules/customer/customer.service.ts','commerce-api/src/api/store/carts/route.ts','commerce-api/src/api/admin/orders/route.ts',
+  'storefront-web/app/checkout/page.tsx','storefront-web/app/cart/page.tsx','storefront-web/lib/data/cart.ts','storefront-web/app/account/orders/page.tsx',
+  'shipping-rates/internal/rates/rates.go','shipping-rates/internal/carriers/dhl.go','shipping-rates/cmd/server/main.go','commerce-api/src/modules/fulfillment/fulfillment.service.ts'];
+const FINDS=[[12,'ch','channel Storefront · Next.js'],[16,'api','POST /store/carts'],[22,'api','POST /store/carts/:id/line-items'],[26,'ch','channel Admin dashboard'],[30,'api','POST /store/carts/:id/complete'],
+  [40,'ctx','context Cart · 5 use cases'],[45,'ctx','context Orders · 8 use cases'],[49,'fl','Cart → Orders · cart.completed'],[52,'ctx','context Payments · 6 use cases'],[57,'q','owner unclear: proration-rules.ts'],
+  [61,'fl','Orders → Inventory · reservation.created'],[64,'ctx','context Fulfillment · 5 use cases'],[68,'fl','shipping-rates · calls api.shipfast.example'],[72,'uc','use case Complete Checkout'],[76,'uc','use case Cancel Order'],
+  [80,'q','unknown destination: PAYMENT_SERVICE_ADDR'],[84,'uc','use case Request Return'],[88,'uc','use case Apply Promotion Code'],[92,'uc','use case Refund Payment']];
+const SY={p:0,log:[],f:{},ch:[],lastFind:-1,fi:0};
+const syncCount=(L,p)=>p<=L[4]?0:p>=L[5]?L[3]:Math.max(1,Math.round(L[3]*(p-L[4])/(L[5]-L[4])));
+function syncMeta(){ const p=SY.p, ph=PHASES[Math.min(3,Math.floor(p/25))], files=Math.min(FILES,Math.round(FILES*Math.min(1,p/92)));
+  const left=Math.max(0,Math.ceil((100-p)*0.03)); return {p,ph,files,left}; }
+function syncLeftHTML(){ const m=syncMeta(); return `<div class="syncx"><div class="sbar"><i id="sbarI" style="width:${m.p}%"></i></div><div class="sl" id="sbarT">${E(m.ph)} · ${m.files.toLocaleString('en')} of ${FILES.toLocaleString('en')} files</div></div>`; }
+function slogHTML(){ return `<div class="slog"><h5>Scan log</h5><div id="slogL">${SY.log.map(x=>logLine(x,false)).join('')}</div></div>`; }
+const LOGI={ok:'✓',ctx:'◆',fl:'→',q:'?',api:'◆',ch:'◆',uc:'◆'};
+const logLine=(x,nw)=>`<div class="ln ${x[0]} ${nw?'nw':''}"><i>${LOGI[x[0]]}</i><span>${E(x[1])}</span></div>`;
+function chordPath(seed){ const a=(seed*137.508)%360, d=40+((seed*53)%140); const R=150, r1=a*Math.PI/180, r2=(a+d)*Math.PI/180;
+  const x1=R*Math.cos(r1), y1=R*Math.sin(r1), x2=R*Math.cos(r2), y2=R*Math.sin(r2); return `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1+x2)*.18).toFixed(1)} ${((y1+y2)*.18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; }
+/* six arcs round the ring, one per Galaxy layer; each fills as its layer is found */
+const ARC_SPAN=60, ARC_GAP=5, RR=168, CIRC=2*Math.PI*RR;
+function syncView(){ const g=$('#gsync'); if(!g) return; const b=ST.bs, on=MODE!=='map'&&(b.sync>=0||b.ready); g.hidden=!on; if(!on) return;
+  if(!g.firstChild){ const arcs=LAYERS.map((L,i)=>{ const len=CIRC*(ARC_SPAN-ARC_GAP)/360, rot=-90+i*ARC_SPAN+ARC_GAP/2;
+      return `<circle class="arc" data-l="${L[0]}" r="${RR}" stroke="${L[2]}" stroke-dasharray="${len.toFixed(1)} ${CIRC.toFixed(1)}" stroke-dashoffset="${len.toFixed(1)}" transform="rotate(${rot})" data-len="${len.toFixed(1)}"/>`; }).join('');
+    g.innerHTML=`<div class="ringw"><svg class="ring" width="380" height="380" viewBox="-190 -190 380 380"><circle class="tick" r="${RR}"/>${arcs}<g class="chords" id="syC"></g><circle class="head" id="syH" r="4.5" cx="0" cy="-${RR}"/></svg>
+      <div class="mid"><b id="syP">0%</b><small id="syS">Starting…</small><span id="syB"></span></div></div>
+      <section class="card found"><h4 id="syF">Found so far</h4><div class="ls">${LAYERS.map(L=>`<div class="fr wait" data-f="${L[0]}">${licon(L[0],L[2])}<span>${L[1]}</span><span class="pc">…</span></div>`).join('')}</div></section>`; }
+  syncPaint(); placeSync(); }
+function syncPaint(){ const g=$('#gsync'); if(!g||g.hidden) return; const b=ST.bs, m=syncMeta(), p=b.ready?100:m.p;
+  $('#syP').textContent=Math.floor(p)+'%'; $('#syS').textContent=b.ready?`${b.name} is ready · 46 use cases in 9 bounded contexts`:m.left>1?`About ${m.left} minutes left`:'Less than a minute left';
+  const bt=$('#syB'); const want=b.ready?'ready':''; if(bt.dataset.k!==want){ bt.dataset.k=want; bt.innerHTML=b.ready?`<button class="btn primary" data-a="galaxy">${ic('galaxy',14)}Open Galaxy</button>`:''; }
+  $('#syF').textContent=b.ready?'Found':'Found so far';
+  LAYERS.forEach(L=>{ const n=b.ready?L[3]:syncCount(L,p); const a=g.querySelector(`.arc[data-l="${L[0]}"]`); a.setAttribute('stroke-dashoffset',(+a.dataset.len*(1-n/L[3])).toFixed(1));
+    const r=g.querySelector(`.fr[data-f="${L[0]}"]`); const pc=r.querySelector('.pc'); const t=n?String(n):'…';
+    if(pc.textContent!==t){ pc.textContent=t; r.classList.toggle('wait',!n); r.classList.remove('bump'); void r.offsetWidth; if(n) r.classList.add('bump'); } });
+  const wc=Math.round(p*0.9), C=$('#syC'); while(SY.ch.length<wc){ const k=SY.ch.length; SY.ch.push(k); C.insertAdjacentHTML('beforeend',`<path class="nw" d="${chordPath(k+1)}"/>`); }
+  const ang=(p/100*360-90)*Math.PI/180, H=$('#syH'); H.setAttribute('cx',(RR*Math.cos(ang)).toFixed(1)); H.setAttribute('cy',(RR*Math.sin(ang)).toFixed(1)); H.style.opacity=b.ready?0:1;
+  const bi=$('#sbarI'), bt2=$('#sbarT'); if(bi) bi.style.width=p+'%'; if(bt2) bt2.textContent=`${m.ph} · ${m.files.toLocaleString('en')} of ${FILES.toLocaleString('en')} files`; }
+function placeSync(){ const g=$('#gsync'); if(!g||g.hidden) return; const L=64+12+340+12; g.style.left=L+'px'; g.style.top='0px'; g.style.right='0px'; g.style.bottom='0px';
+  const W=innerWidth-L, H=innerHeight, k=Math.max(.55,Math.min(1.15,(W-300)/420,(H-120)/420)); const r=g.querySelector('.ringw'); if(r){ r.style.left=Math.max(200,(W-272)/2)+'px'; r.style.transform=`translate(-50%,-50%) scale(${k.toFixed(3)})`; } }
+function pushLog(x){ SY.log.push(x); if(SY.log.length>9) SY.log.shift(); const L=$('#slogL'); if(!L) return; L.insertAdjacentHTML('beforeend',logLine(x,true)); while(L.children.length>9) L.firstElementChild.remove(); }
 let syncT=0;
-function startSync(){ const b=ST.bs; b.sync=0; b.done[3]=0; clearInterval(syncT); paint(); syncT=setInterval(()=>{ b.sync++; if(b.sync>=4){ clearInterval(syncT); b.ready=true; b.done[3]=1; b.sync=-1; toast(`${b.name} is ready.`); } if(ST.wiz!=null) wizard(); rail(); if(MODE==='map') mapView(); else guide(); },900); }
+function startSync(){ const b=ST.bs; b.sync=0; b.done[3]=0; clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; SY.fi=0; ST.wiz=null; OV.hidden=true; OV.innerHTML='';
+  const C=document.getElementById('syC'); if(C) C.innerHTML=''; paint(); let last=0, li=0;
+  syncT=setInterval(()=>{ SY.p=Math.min(100,SY.p+0.42+Math.random()*0.28); const ph=Math.min(3,Math.floor(SY.p/25));
+    li++; if(li%3===0&&SY.p<97){ while(SY.fi<FINDS.length&&FINDS[SY.fi][0]<=SY.p){ const f=FINDS[SY.fi++]; pushLog([f[1],f[2]]); } if(li%6===0) pushLog(['ok',SRC[(li/6)%SRC.length|0]]); }
+    if(SY.p>=100){ clearInterval(syncT); b.ready=true; b.done[3]=1; b.sync=-1; pushLog(['ok',`done · ${FILES.toLocaleString('en')} files · 46 use cases`]); paint(); syncPaint(); toast(`${b.name} is ready.`); return; }
+    if(ph!==b.sync){ b.sync=ph; if(ST.wiz!=null) wizard(); rail(); if(MODE==='map') mapView(); else guide(); }
+    if(MODE==='map'){ if(ST.wiz!=null) wizard(); } else syncPaint(); },120); }
 
 function addTeam(n){ const C=['#0d9488','#db2777','#ea580c','#2563eb']; ST.set.teams.push({n,c:C[ST.set.teams.length%C.length],mem:[['me','Team admin']]}); }
 /* typing in a picker's search, picking a role, picking a team */
@@ -742,9 +839,9 @@ const A={
  mshare(){ ST.set.shared=true; close(); toast(`${ST.set.teams[0].n} can open ${ST.bs.name}.`); },
  z(v){ const r=room(); if(v==='fit') fit(); else if(v==='100') zoomAt(1/Z.k,(r.L+r.R)/2,(r.T+r.B)/2); else zoomAt(v==='in'?1.2:1/1.2,(r.L+r.R)/2,(r.T+r.B)/2); },
  toast(v){ toast(v); },
- reset(){ clearInterval(syncT); MSEL=null; ST=fresh(); OB=0; Z.user=false; onboarding(); close(); },
+ reset(){ clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } MSEL=null; ST=fresh(); OB=0; Z.user=false; onboarding(); close(); },
  demo(){ ST.bs.done=[1,1,0,0]; ST.bs.cloud=null; toast('Two of four steps done: the card now says Resume.'); paint(); },
- obstart(){ clearInterval(syncT); MSEL=null; ST=fresh(); OB=1; onboarding(); close(); },
+ obstart(){ clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; { const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } } MSEL=null; ST=fresh(); OB=1; onboarding(); close(); },
  ob1(){ OB=1; onboarding(); },
  ob2(){ const n=$('#on'), u=$('#ou'); ST.org.name=(n&&n.value.trim())||'Square'; ST.org.slug=(u&&u.value.trim())||'square'; OB=2; onboarding(); },
  ob3(){ OB=0; onboarding(); paint(); toast(`${ST.org.name} is ready. You’re its Super admin.`); }
@@ -753,7 +850,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
 document.addEventListener('pointerdown',e=>{ if(ST.ui.plus&&!(e.target.closest&&e.target.closest('.addw'))){ ST.ui.plus=false; const w=document.querySelector('.addw.open'); if(w) w.classList.remove('open'); } },true);
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(ST.ui.plus){ ST.ui.plus=false; paint(); return; } if(!OV.hidden) close(); else if(ST.ui.addm||ST.ui.inv||ST.ui.tnew){ ST.ui.addm=null; ST.ui.inv=null; ST.ui.tnew=false; paint(); } else if(MSEL){ MSEL=null; paintSel(); } });
 OV.addEventListener('click',e=>{ if(e.target===OV) close(); });
-addEventListener('resize',()=>{ if(MODE==='map'){ if(!Z.user) fit(); } else placeArt(); });
+addEventListener('resize',()=>{ if(MODE==='map'){ if(!Z.user) fit(); } else { placeArt(); placeSync(); } });
 paint();
 })();
 </script>
