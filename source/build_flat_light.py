@@ -179,6 +179,7 @@ SCRIPT = r"""
   function light(){ if(!document.body.classList.contains('light')){ try{ if(typeof ACT!=='undefined'&&ACT.theme){ ACT.theme(); return; } }catch(e){} document.body.classList.add('light'); } }
   if(window.FLAT_DOT) document.documentElement.style.setProperty('--fdot',(+window.FLAT_DOT)+'px');
   if(window.FLAT_V==2) document.documentElement.classList.add('fv2');
+  if(window.FLAT_V==3) document.documentElement.classList.add('fv2','fv3');   /* v3 = v2 + depth tokens (14 Dec) */
   function go(){ if(!window.FLAT_NOFORCE) light(); last(); }   /* FB151: the Codona tab keeps its own theme switch; light mode there = v2 */
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
   window.addEventListener('load',function(){ go(); setTimeout(go,400); setTimeout(go,1500); });
@@ -209,12 +210,13 @@ V #cPanel>section,V #cxItem>section,V #pkR>section,V .dock,V .vtabs,V .lvsl,V #a
 V .ld-pop{border-radius:16px!important;background:#FFF!important}
 V .nvp-rail{border-right:0!important}
 V, V .view{background:#EDEDED}
-/* packages */
+/* packages · FB152: versions sit in a #EDEDED box inside the white card (8px around), no open-package bar, no dividers inside the box */
 V .pkv{border-bottom:1px solid #F0F0F0!important}
-V .pkv.open::before{background:#CDCDCD!important;width:2px!important;z-index:2}
-V .pkv.open,V .pkv.open .pkv-vs,V .pkv .pkv-ver{background:#EDEDED!important}
-V .pkv.open>.pkv-h{background:#FFF!important}
-V .pkv .pkv-ver{border-top:1px solid #F0F0F0!important}
+V .pkv.open::before{display:none!important}
+V .pkv.open,V .pkv.open>.pkv-h{background:#FFF!important}
+V .pkv.open .pkv-vs,V .pkv .pkv-ver{background:transparent!important}
+V #pkRows .pkv-box{background:#EDEDED!important}
+V .pkv .pkv-ver{border-top:0!important}
 V .pkv .pkv-ver:hover{background:#E6E6E6!important}
 V .pkv .pkv-ver.on,V .pkv .pkv-ver.on:hover{background:rgba(98,78,213,.16)!important}
 V .pkv .pkv-ver.on::before{background:#624ED5!important;width:2px!important;z-index:3}
@@ -223,7 +225,59 @@ V .dcard:not(.sel):not(.bp-gw):not(.bp-ev),V #cWorld .dcard:not(.sel):not(.bp-gw
 V .dcard.sel,V #cWorld .dcard.sel,V #cWorld .dcard.sel:hover{box-shadow:0 0 0 2px var(--sel,#624ED5),2px 2px 0 0 #DDD!important}
 """.replace('V ', V + ' ').replace('V,', V + ',') % {'fl': float_sel, 'sh': SH2}
 CSS = CSS + CSS2
-patch = '<style id="flat-light">' + CSS + '</style>' + SCRIPT
+
+# 14 Dec (Hamza) · Light mode v3 = a copy of v2 with his depth tokens: canvas #EEEEEE, card #FFF, inset #F4F4F4, 1px #F9F9F9 stroke,
+# low / medium / high / inset shadows. Accents stay purple. html.fv3 also carries fv2, so every v2 rule applies first; two more fake ids beat all of v2.
+# The stroke is drawn as an inset 1px ring inside box-shadow, so no element changes size (an added border would move the layout by 2px).
+V3 = 'html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u)'
+TOK = {
+    'ST': 'inset 0 0 0 1px #F9F9F9',
+    'LO': '0px 1px 3px 0px rgba(37,37,37,.055)',
+    'MD': '0px 2px 4px -1px rgba(37,37,37,.055),0px 12px 28px -9px rgba(37,37,37,.104)',
+    'HI': '0px 3px 8px -2px rgba(37,37,37,.072),0px 22px 45px -12px rgba(37,37,37,.159)',
+    'IN': 'inset 0px 2px 5px rgba(23,33,53,.063),inset 0px -1px 3px rgba(23,33,53,.035)',
+}
+HIGH = re.compile(r'pop|tip|menu|toast|dialog|mention|\.md$|\.ncm|\.invm|\.npca \.m|\.pfs-m|\.sdm|\.grp|lvsl|vtabs|#pkPill|#pbB|#ncBack')
+f_hi = [f for f in sorted(FLOAT) if HIGH.search(f)]
+f_md = [f for f in sorted(FLOAT) if not HIGH.search(f)]
+J = lambda xs: ','.join('W ' + x for x in xs)
+canvas3 = ','.join('W ' + d for d in DOTS)
+inputs3 = ','.join('W ' + d for d in INPUTS)
+CSS3 = """
+/* ===== Light mode v3 (14 Dec 2026) · depth tokens ===== */
+html.fv3 body.light{--canvas:#EEEEEE;--card:#FFFFFF;--inset-surface:#F4F4F4;--stroke:#F9F9F9}
+W, W .view, W #rail, W #appTop{background:#EEEEEE!important}
+W .nvp-rail{background:#EEEEEE!important}
+%(canvas)s{background-color:#EEEEEE!important}
+/* medium: cards, panels, chart containers */
+%(md)s{box-shadow:ST,MD!important}
+W #cPanel>section,W #cxItem>section,W #pkR>section,W #aiChat.aichat,W .card{background:#FFF!important;box-shadow:ST,MD!important}
+/* high: popovers, menus, tooltips, toasts, floating toolbars */
+%(hi)s{box-shadow:ST,HI!important}
+W .float,W .ld-pop,W #tip,W .dock,W .vtabs,W .lvsl{box-shadow:ST,HI!important}
+W .ld-pop{background:#FFF!important}
+/* canvas nodes: low + medium, high on hover, purple ring when selected */
+W .dcard:not(.sel):not(.bp-gw):not(.bp-ev),W #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev),W .fx-c:not(.alt){border-color:#F9F9F9!important;box-shadow:LO,MD!important}
+W .dcard:not(.sel):not(.bp-gw):not(.bp-ev):hover,W #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev):hover,W .fx-c:not(.alt):hover{box-shadow:HI!important}
+W .dcard.sel,W #cWorld .dcard.sel,W #cWorld .dcard.sel:hover{border-color:#F9F9F9!important;box-shadow:0 0 0 2px var(--sel,#624ED5),LO,MD!important}
+/* low: small buttons and inputs (button outlines stay; fills stay) */
+W .btn:not(.ghost):not([disabled]){box-shadow:inset 0 0 0 1px var(--border-strong),LO!important}
+W .pk-btn{box-shadow:LO!important}
+W .btn.primary:not([disabled]),W .pk-btn.p{box-shadow:LO!important}
+%(inputs)s{box-shadow:LO!important}
+W #cPanel .sys label.field,W #fnav .sys label.field,W #fnav label.field.fnv-q,W .search,W .tb-s{background:#F4F4F4!important}
+/* recessed: the open package's version box */
+W .pkv.open,W .pkv.open>.pkv-h{background:#FFF!important}
+W #pkRows .pkv-box{background:#F4F4F4!important;box-shadow:IN!important}
+W .pkv .pkv-ver:hover{background:#EDEDED!important}
+W .pkv .pkv-ver.on,W .pkv .pkv-ver.on:hover{background:rgba(98,78,213,.16)!important}
+W .pkv .pkv-ver.on::before{background:#624ED5!important;width:2px!important;z-index:3}
+""" % {'canvas': canvas3, 'md': J(f_md), 'hi': J(f_hi), 'inputs': inputs3}
+for k, v in TOK.items():
+    CSS3 = re.sub(r'\b%s\b' % k, v, CSS3)
+CSS3 = CSS3.replace('W ', V3 + ' ').replace('W,', V3 + ',')
+CSS = CSS + CSS3
+patch ='<style id="flat-light">' + CSS + '</style>' + SCRIPT
 (here / 'flat_light.patch.html').write_text(patch, encoding='utf-8')
 j = src.rfind('</body>')
 out = src[:j] + patch + src[j:]
@@ -236,6 +290,9 @@ if KEEP_OLD_FLAT:
 # 14 Dec: Light mode v2 (flat, 16px dots, white floating cards, package + node colours)
 out2 = out.replace('<head>', '<head><script>window.FLAT_V=2;</script>', 1)
 (here.parent / 'Codona_Light_V2.html').write_text(out2, encoding='utf-8')
+# 14 Dec: Light mode v3 (v2 + canvas/card/inset surfaces, #F9F9F9 stroke, low/medium/high/inset shadows)
+out3 = out.replace('<head>', '<head><script>window.FLAT_V=3;</script>', 1)
+(here.parent / 'Codona_Light_V3.html').write_text(out3, encoding='utf-8')
 # FB151 (14 Dec): Codona itself = dark by default, and its light mode uses the Light mode v2 palette (no forced light)
 outc = out.replace('<head>', '<head><script>window.FLAT_V=2;window.FLAT_NOFORCE=1;</script>', 1)
 (here.parent / 'Codona_Prototype_final.html').write_text(outc, encoding='utf-8')

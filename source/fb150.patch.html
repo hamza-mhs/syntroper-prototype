@@ -41,6 +41,9 @@ body.ld-on #cxItem .det h2>:not(:first-child){flex:none;margin-top:0!important}
 body.ld-on #cxItem .det h2 .ld-tree,.rg-detail-heading .ld-tree{margin-left:0;top:0}
 body.ld-on #cxItem .det{padding-top:8px}
 .ld-gone{display:none!important}
+/* FB153 · 14 Dec (Hamza): one back button in the left sidebar. The detail's own header row (back + close) goes;
+   the Back above the title does its job and is labelled with where it goes. Dark and light. */
+#cxItem section:has(> .ld-bar) .rp-h{display:none!important}
 /* contracts: no Rename, no copy link; the list icon sits right after the name */
 .rg-detail-heading{align-items:center!important;gap:8px!important}
 .rg-detail-heading h2{margin:0!important;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
@@ -121,8 +124,9 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var sec=rp.firstElementChild; if(!sec) return; var k=kind();
     var bar=$(':scope > .ld-bar',sec);
     if(!bar){ sec.insertAdjacentHTML('afterbegin','<div class="ld-bar"><button class="ld-back" type="button">'+BACK+'<span></span></button></div>'); bar=$(':scope > .ld-bar',sec);
-      $('.ld-back',bar).addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); closePop(); var x=$('#cxItem [data-act="rpclose"]'); if(x) x.click(); else { try{ goBack(); }catch(_){} } }); }
-    var sp=$('.ld-back span',bar); if(sp.textContent!==k[0]) sp.textContent=k[0];
+      $('.ld-back',bar).addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); closePop(); var hb=$('#cxItem .rp-h .back'); if(hb){ hb.click(); return; } var x=$('#cxItem [data-act="rpclose"]'); if(x) x.click(); else { try{ goBack(); }catch(_){} } }); }
+    /* FB153: the hidden header's back (history, or levels → use case) names where Back goes */
+    var hb=$('.rp-h .back',rp), lb=hb?(hb.textContent||'').replace(/\s+/g,' ').trim():''; var sp=$('.ld-back span',bar), want=lb||k[0]; if(sp.textContent!==want) sp.textContent=want;
     var h=$('.det h2',rp)||$('.scroll h2',rp)||$('h2',rp);
     if(h && !$('.ld-tree',h)){ h.insertAdjacentHTML('beforeend','<button class="ld-tree" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="All '+esc(k[1])+'" title="All '+esc(k[1])+'">'+TREE+'</button>'); }
     /* FB151: same place on every layer: Back, then the name with the list icon right after it (before the status chip) */

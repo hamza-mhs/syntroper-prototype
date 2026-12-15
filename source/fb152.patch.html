@@ -1,0 +1,13 @@
+<style id="fb152">
+/* FB152 · 14 Dec 2026 (Hamza): an open package shows its versions in a recessed box, 8px in from the card on the left, right and bottom,
+   so the package's bottom divider never touches it. Dark and light. The full-height bar on the open package is gone; the box does that job. */
+#pkRows .pkv.open{background:var(--panel)!important}
+#pkRows .pkv.open>.pkv-h{background:transparent!important}
+#pkRows .pkv.open::before{display:none!important}
+#pkRows .pkv .pkv-vs{padding:0 8px 8px!important;background:transparent!important;box-shadow:none!important}
+#pkRows .pkv .pkv-vs.pkv-ghost{background:transparent!important}
+#pkRows .pkv-box{border-radius:12px;overflow:hidden;background:var(--canvas)}
+#pkRows .pkv-box .pkv-ver{padding:4px 6px 4px 32px;background:transparent!important;border-top:0!important}   /* 40px before, minus the 8px inset: chips stay in line */
+#pkRows .pkv-box button.pkv-ver:hover{background:var(--surface)!important}
+#pkRows .pkv-box .pkv-ver.on,#pkRows .pkv-box .pkv-ver.on:hover{background:var(--selected)!important}
+</style>

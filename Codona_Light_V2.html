@@ -16893,12 +16893,12 @@ function pkgCard(b){ const p=PK[b], vs=versOf(b), open=vOpen().has(b);
     <div class="pkv-h"><button type="button" class="pkv-tog" data-pk="vtog" data-a="${E(b)}" aria-expanded="${open}">${packageStatusIcon(b, packageStatusText(b))}
       <span class="pkv-nm"><span class="nm">${E(p.name)}</span><span class="pkv-n">${vs.length} version${vs.length===1?'':'s'} in use</span></span>${badge}<span class="chev">${I(open?'chevron-down':'chevron-right',15)}</span></button>
       <a class="pkv-link" href="${OFFICIAL(p.name)}" target="_blank" rel="noopener" title="Open ${E(p.name)} on ${p.eco==='go'?'pkg.go.dev':'npm'}" aria-label="Official page of ${E(p.name)}">${J('ext',14)}</a></div>
-    ${open?`<div class="pkv-vs ${D.justOpened===b?'anim':''}">${vs.map(verRow).join('')}</div>`:''}</div>`; }
+    ${open?`<div class="pkv-vs ${D.justOpened===b?'anim':''}"><div class="pkv-box">${vs.map(verRow).join('')}</div></div>`:''}</div>`; }
 function upCard([n,v,eco]){ const repos=currentPackageRepositories[n]||[MD]; const open=vOpen().has(n);
   return `<div class="pkv ${open?'open':''}"><div class="pkv-h"><button type="button" class="pkv-tog" data-pk="vtog" data-a="${E(n)}" aria-expanded="${open}">${packageStatusIcon(null, packageStatusText(null))}
       <span class="pkv-nm"><span class="nm">${E(n)}</span><span class="pkv-n">1 version in use</span></span><span class="chev">${I(open?'chevron-down':'chevron-right',15)}</span></button>
       <a class="pkv-link" href="${OFFICIAL(n)}" target="_blank" rel="noopener" title="Open ${E(n)} on ${eco==='go'?'pkg.go.dev':'npm'}" aria-label="Official page of ${E(n)}">${J('ext',14)}</a></div>
-    ${open?`<div class="pkv-vs"><div class="pkv-ver flat"><span class="pk-v">${E(v)}</span><span class="pkv-cb">${repos.length} codebase${repos.length===1?'':'s'}</span><span class="pk-c ok">Up to date</span></div></div>`:''}</div>`; }
+    ${open?`<div class="pkv-vs"><div class="pkv-box"><div class="pkv-ver flat"><span class="pk-v">${E(v)}</span><span class="pkv-cb">${repos.length} codebase${repos.length===1?'':'s'}</span><span class="pk-c ok">Up to date</span></div></div></div>`:''}</div>`; }
 listRows = function(){
   const updated=ORDER.filter(passF), current=UPTODATE.filter(passU);
   if(!updated.length && !current.length) return '<div class="lf-empty"><b>Nothing matches</b><span>Try a package name or remove a filter.</span><button class="btn sm" data-pk="fclear">Clear search and filters</button></div>';
@@ -23854,6 +23854,9 @@ body.ld-on #cxItem .det h2>:not(:first-child){flex:none;margin-top:0!important}
 body.ld-on #cxItem .det h2 .ld-tree,.rg-detail-heading .ld-tree{margin-left:0;top:0}
 body.ld-on #cxItem .det{padding-top:8px}
 .ld-gone{display:none!important}
+/* FB153 · 14 Dec (Hamza): one back button in the left sidebar. The detail's own header row (back + close) goes;
+   the Back above the title does its job and is labelled with where it goes. Dark and light. */
+#cxItem section:has(> .ld-bar) .rp-h{display:none!important}
 /* contracts: no Rename, no copy link; the list icon sits right after the name */
 .rg-detail-heading{align-items:center!important;gap:8px!important}
 .rg-detail-heading h2{margin:0!important;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
@@ -23934,8 +23937,9 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
     var sec=rp.firstElementChild; if(!sec) return; var k=kind();
     var bar=$(':scope > .ld-bar',sec);
     if(!bar){ sec.insertAdjacentHTML('afterbegin','<div class="ld-bar"><button class="ld-back" type="button">'+BACK+'<span></span></button></div>'); bar=$(':scope > .ld-bar',sec);
-      $('.ld-back',bar).addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); closePop(); var x=$('#cxItem [data-act="rpclose"]'); if(x) x.click(); else { try{ goBack(); }catch(_){} } }); }
-    var sp=$('.ld-back span',bar); if(sp.textContent!==k[0]) sp.textContent=k[0];
+      $('.ld-back',bar).addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); closePop(); var hb=$('#cxItem .rp-h .back'); if(hb){ hb.click(); return; } var x=$('#cxItem [data-act="rpclose"]'); if(x) x.click(); else { try{ goBack(); }catch(_){} } }); }
+    /* FB153: the hidden header's back (history, or levels → use case) names where Back goes */
+    var hb=$('.rp-h .back',rp), lb=hb?(hb.textContent||'').replace(/\s+/g,' ').trim():''; var sp=$('.ld-back span',bar), want=lb||k[0]; if(sp.textContent!==want) sp.textContent=want;
     var h=$('.det h2',rp)||$('.scroll h2',rp)||$('h2',rp);
     if(h && !$('.ld-tree',h)){ h.insertAdjacentHTML('beforeend','<button class="ld-tree" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="All '+esc(k[1])+'" title="All '+esc(k[1])+'">'+TREE+'</button>'); }
     /* FB151: same place on every layer: Back, then the name with the list icon right after it (before the status chip) */
@@ -24042,6 +24046,19 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<style id="fb152">
+/* FB152 · 14 Dec 2026 (Hamza): an open package shows its versions in a recessed box, 8px in from the card on the left, right and bottom,
+   so the package's bottom divider never touches it. Dark and light. The full-height bar on the open package is gone; the box does that job. */
+#pkRows .pkv.open{background:var(--panel)!important}
+#pkRows .pkv.open>.pkv-h{background:transparent!important}
+#pkRows .pkv.open::before{display:none!important}
+#pkRows .pkv .pkv-vs{padding:0 8px 8px!important;background:transparent!important;box-shadow:none!important}
+#pkRows .pkv .pkv-vs.pkv-ghost{background:transparent!important}
+#pkRows .pkv-box{border-radius:12px;overflow:hidden;background:var(--canvas)}
+#pkRows .pkv-box .pkv-ver{padding:4px 6px 4px 32px;background:transparent!important;border-top:0!important}   /* 40px before, minus the 8px inset: chips stay in line */
+#pkRows .pkv-box button.pkv-ver:hover{background:var(--surface)!important}
+#pkRows .pkv-box .pkv-ver.on,#pkRows .pkv-box .pkv-ver.on:hover{background:var(--selected)!important}
+</style>
 <style id="flat-light">
 /* ===== Codona · Light flat — Hamza 13 Dec 2026 (generated by source/build_flat_light.py) ===== */
 html body.light{
@@ -24926,6 +24943,7 @@ html body.light:not(#_z):not(#_y):not(#_x) .ld-pop .ld-i.on{box-shadow:inset 2px
 html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl .ld{box-shadow:0 0 0 3px rgba(98,78,213,.32)!important}
+html body.light:not(#_z):not(#_y):not(#_x) #pkRows .pkv .pkv-vs{box-shadow:none!important}
 /* FB150 level switcher + tree popup: floating, so they get the one subtle shadow */
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl, html body.light:not(#_z):not(#_y):not(#_x) .ld-pop, html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important;border-color:transparent!important}
 /* sidebar last, so nothing above can take its stroke away */
@@ -24938,18 +24956,48 @@ html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cPanel>section,html.fv2
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .ld-pop{border-radius:16px!important;background:#FFF!important}
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .nvp-rail{border-right:0!important}
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w), html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .view{background:#EDEDED}
-/* packages */
+/* packages · FB152: versions sit in a #EDEDED box inside the white card (8px around), no open-package bar, no dividers inside the box */
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv{border-bottom:1px solid #F0F0F0!important}
-html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open::before{background:#CDCDCD!important;width:2px!important;z-index:2}
-html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open .pkv-vs,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver{background:#EDEDED!important}
-html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open>.pkv-h{background:#FFF!important}
-html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver{border-top:1px solid #F0F0F0!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open::before{display:none!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open>.pkv-h{background:#FFF!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv.open .pkv-vs,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver{background:transparent!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #pkRows .pkv-box{background:#EDEDED!important}
+html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver{border-top:0!important}
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver:hover{background:#E6E6E6!important}
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver.on,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver.on:hover{background:rgba(98,78,213,.16)!important}
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .pkv .pkv-ver.on::before{background:#624ED5!important;width:2px!important;z-index:3}
 /* context diagram nodes */
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .dcard:not(.sel):not(.bp-gw):not(.bp-ev),html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev),html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev):hover{box-shadow:2px 2px 0 0 #DDD!important}
 html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .dcard.sel,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard.sel,html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) #cWorld .dcard.sel:hover{box-shadow:0 0 0 2px var(--sel,#624ED5),2px 2px 0 0 #DDD!important}
+
+/* ===== Light mode v3 (14 Dec 2026) · depth tokens ===== */
+html.fv3 body.light{--canvas:#EEEEEE;--card:#FFFFFF;--inset-surface:#F4F4F4;--stroke:#F9F9F9}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u), html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .view, html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #rail, html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #appTop{background:#EEEEEE!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .nvp-rail{background:#EEEEEE!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .stage,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #ucFlow,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .wstage,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #dbd,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .npg,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .npx .npb3 .db-cv,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .ocw,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .npx .ue-r,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .sd-bd,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .udg,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #npModal .npph,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #csDoc .udg-live,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #vSpecs .sd-bd,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #lStage,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .lstage{background-color:#EEEEEE!important}
+/* medium: cards, panels, chart containers */
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #aiChat.aichat,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #bsSet.bss,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #csDoc,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #csList,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #dbd .db-side,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #fbMerge .fbm,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #fnav>.card,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #fnvTip,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #fxKey,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #invPop .ip,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #memPop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #npModal .npside,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #pkFlows>button,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #vStories .stm,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #vStories .stp,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #vWl .wl-c,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #vWl .wlx-card,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .bss,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .card,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .cl-head,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .codewin,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .csside .cfp2,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .float,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .guide,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .ide,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .rsc,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .spd,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .sq-lh,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .sys-fback,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .tpn{box-shadow:inset 0 0 0 1px #F9F9F9,0px 2px 4px -1px rgba(37,37,37,.055),0px 12px 28px -9px rgba(37,37,37,.104)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cPanel>section,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cxItem>section,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #pkR>section,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #aiChat.aichat,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .card{background:#FFF!important;box-shadow:inset 0 0 0 1px #F9F9F9,0px 2px 4px -1px rgba(37,37,37,.055),0px 12px 28px -9px rgba(37,37,37,.104)!important}
+/* high: popovers, menus, tooltips, toasts, floating toolbars */
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cBody .codona-filter-popup,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #dgBar .grp,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #dgTog .grp,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #hpop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #ncBack,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #pbB,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #pkPill,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #rail .fnr .tipx,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #rg-rename-dialog,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #tip,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #toast,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #ucPop .ucpop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #ucPop2 .ucpop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .cl-tip,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .cx-mention,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .epop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .imp .itip,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .invm,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .ld-pop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .lvsl,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .md,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .menu,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .ncm,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .npca .m,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .nv-pop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .nv2 .tipx,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .nvp-sw-b .tipx,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .nvp-t .tipx,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pfs-m,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkg-list-tip,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .rail-btn .tipx,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .sdm,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .spmenu,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .sq-pop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .tb-menu,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .toast,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .vtabs.atdock{box-shadow:inset 0 0 0 1px #F9F9F9,0px 3px 8px -2px rgba(37,37,37,.072),0px 22px 45px -12px rgba(37,37,37,.159)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .float,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .ld-pop,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #tip,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .dock,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .vtabs,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .lvsl{box-shadow:inset 0 0 0 1px #F9F9F9,0px 3px 8px -2px rgba(37,37,37,.072),0px 22px 45px -12px rgba(37,37,37,.159)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .ld-pop{background:#FFF!important}
+/* canvas nodes: low + medium, high on hover, purple ring when selected */
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .dcard:not(.sel):not(.bp-gw):not(.bp-ev),html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev),html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .fx-c:not(.alt){border-color:#F9F9F9!important;box-shadow:0px 1px 3px 0px rgba(37,37,37,.055),0px 2px 4px -1px rgba(37,37,37,.055),0px 12px 28px -9px rgba(37,37,37,.104)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .dcard:not(.sel):not(.bp-gw):not(.bp-ev):hover,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cWorld .dcard:not(.sel):not(.bp-gw):not(.bp-ev):hover,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .fx-c:not(.alt):hover{box-shadow:0px 3px 8px -2px rgba(37,37,37,.072),0px 22px 45px -12px rgba(37,37,37,.159)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .dcard.sel,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cWorld .dcard.sel,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cWorld .dcard.sel:hover{border-color:#F9F9F9!important;box-shadow:0 0 0 2px var(--sel,#624ED5),0px 1px 3px 0px rgba(37,37,37,.055),0px 2px 4px -1px rgba(37,37,37,.055),0px 12px 28px -9px rgba(37,37,37,.104)!important}
+/* low: small buttons and inputs (button outlines stay; fills stay) */
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .btn:not(.ghost):not([disabled]){box-shadow:inset 0 0 0 1px var(--border-strong),0px 1px 3px 0px rgba(37,37,37,.055)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pk-btn{box-shadow:0px 1px 3px 0px rgba(37,37,37,.055)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .btn.primary:not([disabled]),html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pk-btn.p{box-shadow:0px 1px 3px 0px rgba(37,37,37,.055)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .search,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .inp,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .field,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .tb-s,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .bss-f .field,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .npx .npa input,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pfs-new input,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pfs-new textarea,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) textarea,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) select,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .cx-otool .field{box-shadow:0px 1px 3px 0px rgba(37,37,37,.055)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #cPanel .sys label.field,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #fnav .sys label.field,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #fnav label.field.fnv-q,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .search,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .tb-s{background:#F4F4F4!important}
+/* recessed: the open package's version box */
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv.open,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv.open>.pkv-h{background:#FFF!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) #pkRows .pkv-box{background:#F4F4F4!important;box-shadow:inset 0px 2px 5px rgba(23,33,53,.063),inset 0px -1px 3px rgba(23,33,53,.035)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv .pkv-ver:hover{background:#EDEDED!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv .pkv-ver.on,html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv .pkv-ver.on:hover{background:rgba(98,78,213,.16)!important}
+html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv .pkv-ver.on::before{background:#624ED5!important;width:2px!important;z-index:3}
 </style>
 <script>
 /* Codona · Light flat: force light mode, keep the flat layer last so runtime-injected styles don't win */
@@ -24959,6 +25007,7 @@ html.fv2 body.light:not(#_z):not(#_y):not(#_x):not(#_w) .dcard.sel,html.fv2 body
   function light(){ if(!document.body.classList.contains('light')){ try{ if(typeof ACT!=='undefined'&&ACT.theme){ ACT.theme(); return; } }catch(e){} document.body.classList.add('light'); } }
   if(window.FLAT_DOT) document.documentElement.style.setProperty('--fdot',(+window.FLAT_DOT)+'px');
   if(window.FLAT_V==2) document.documentElement.classList.add('fv2');
+  if(window.FLAT_V==3) document.documentElement.classList.add('fv2','fv3');   /* v3 = v2 + depth tokens (14 Dec) */
   function go(){ if(!window.FLAT_NOFORCE) light(); last(); }   /* FB151: the Codona tab keeps its own theme switch; light mode there = v2 */
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
   window.addEventListener('load',function(){ go(); setTimeout(go,400); setTimeout(go,1500); });

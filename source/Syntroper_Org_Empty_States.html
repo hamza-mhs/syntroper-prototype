@@ -412,6 +412,19 @@ button.step:hover{background:rgba(255,255,255,.03)}
 @keyframes lnIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .slog .ok i{color:var(--ok)} .slog .ctx i{color:#F472B6} .slog .fl i{color:var(--text-3)} .slog .q i{color:var(--warn)} .slog .api i{color:#34D399} .slog .ch i{color:#7B8CFF} .slog .uc i{color:#B18CFF}
 @media (prefers-reduced-motion:reduce){.sync .arc,.syncx .sbar i{transition:none}.slog .ln.nw,.sync .chords path.nw{animation:none}}
+/* FB153 · 14 Dec (Hamza): step circles centred under the logo/icon of the card header (ring centre = 16 + 24 = 40px; circle centre was 16 + 14 = 30px) */
+.gc .steps>.step{margin-left:10px;width:calc(100% - 10px)}
+.gc .steps>.syncx,.gc .steps>.slog{margin-left:50px}
+/* FB153: Found so far is one list, centred under the ring; each count sits right after its name */
+.sync .found{width:300px}
+.sync .found .ls{grid-template-columns:1fr;gap:2px;padding:0 12px 12px}
+.sync .fr .nm{flex:0 1 auto}
+/* FB153: Open Galaxy = the real Codona in place; the setup card floats on it, collapsed */
+#cdx{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;background:var(--canvas)}
+body.cx-on #rail,body.cx-on #gart,body.cx-on #gsync,body.cx-on #onb{display:none!important}
+body.cx-on .cv{left:432px;top:46px;right:auto;bottom:auto;width:340px;height:auto;overflow:visible;background:none;z-index:45}
+body.cx-on .gcol{position:relative;width:340px;padding:0;overflow:visible}
+body.cx-on.cx-map .cv{display:none}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}.gc .pr .pv,.gc .bdw,.gc .bd{transition:none}.gc .gh .chev{transition:none}}
 </style>
 </head>
@@ -505,7 +518,7 @@ function orgCard(){ const S2=ORGSTEPS(), d=orgDone(), shut=ST.shut.org, cur=S2.f
 function guide(){ const cv=$('#cv');
   /* FB151: the Square card is gone; its logo now sits in the setup card. The setup card stays after the business system exists. */
   const sc=cv.querySelector('.gcol'), top=sc?sc.scrollTop:0;
-  cv.innerHTML=`<div class="gcol">${orgCard()}${bsCard()}</div>`; cv.querySelector('.gcol').scrollTop=top; const lb=$('#slogB'); if(lb) lb.scrollTop=lb.scrollHeight;
+  cv.innerHTML=`<div class="gcol">${orgCard()}${CX?'':bsCard()}</div>`; cv.querySelector('.gcol').scrollTop=top; const lb=$('#slogB'); if(lb) lb.scrollTop=lb.scrollHeight;
   art(); syncView(); }
 
 /* ---------- 14 Dec · the guide graphic ----------
@@ -748,6 +761,20 @@ function onboarding(){ const o=$('#onb'); if(OB===0){ o.hidden=true; o.innerHTML
 function paint(){ rail(); if(MODE==='map') mapView(); else guide();
   $('#rev').innerHTML=`<span>PROTOTYPE · ${MODE==='map'?'MAP':'GUIDE'}</span><button data-a="obstart">Start from sign-up</button><button data-a="demo">Fill in</button><button data-a="reset">Reset</button>`;
   if(ST.wiz!=null) wizard(); }
+/* FB153 · 14 Dec (Hamza): Open Galaxy shows the real Codona (rail, top bar, sidebar, Galaxy) in place.
+   The setup card stays on top, collapsed, so the last step (share) is one click away. Reset brings the guide back. */
+let CX=false;
+function codonaDoc(){ try{ const P=window.parent; if(P&&P!==window){ const d=P.document.getElementById('src-codona'); if(d){ const tag='scr'+'ipt'; let doc=JSON.parse(d.textContent);
+      doc=doc.replace('<head>','<head><'+tag+'>window.FLAT_V=2;window.FLAT_NOFORCE=1;</'+tag+'>');
+      const fl=P.document.getElementById('src-flat'); if(fl){ const L=JSON.parse(fl.textContent), j=doc.lastIndexOf('</bo'+'dy>'); doc=j>0?doc.slice(0,j)+L+doc.slice(j):doc+L; }
+      return {doc}; } } }catch(e){}
+  return {src:'Codona_Prototype_final.html'}; }
+function cxOn(){ if(CX) return; CX=true; ST.shut.org=true; document.body.classList.add('cx-on'); document.body.classList.toggle('cx-map',MODE==='map');
+  let f=document.getElementById('cdx');
+  if(!f){ f=document.createElement('iframe'); f.id='cdx'; f.title='Codona'; const c=codonaDoc(); if(c.doc) f.srcdoc=c.doc; else f.src=c.src+'#/codona';
+    f.addEventListener('load',()=>{ try{ if(!f.contentWindow.location.hash) f.contentWindow.location.hash='#/codona'; }catch(e){} },{once:true}); document.body.appendChild(f); }
+  paint(); }
+function cxOff(){ if(!CX) return; CX=false; document.body.classList.remove('cx-on','cx-map'); const f=document.getElementById('cdx'); if(f) f.remove(); }
 let tt=0; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600); }
 
 /* ---------- 14 Dec (Hamza) · the sync, live: what Syntroper is reading, what it has found, how far along it is ---------- */
@@ -839,7 +866,7 @@ const A={
  wnext(){ const i=ST.wiz; ST.bs.done[i]=1; ST.wiz=i+1; paint(); },
  wback(){ ST.wiz=Math.max(0,ST.wiz-1); wizard(); },
  sync(){ startSync(); },
- galaxy(){ close(); toast('In the prototype, the Galaxy is in the Codona tab.'); },
+ galaxy(){ close(); cxOn(); },   /* FB153: open the real Codona here, setup card collapsed on top */
  org(v){ const k=['name','plan','team','invite','share'][+v]; if(k==='share'&&!(ST.bs.ready&&ST.set.teams.length)){ toast(ST.bs.ready?'Create a team first.':'Create the business system first.'); return; } orgModal(k); },
  mteam(){ const v=(OV.querySelector('#tn').value||'').trim()||'Payments team'; addTeam(v); close(); toast(`${v} created. You’re its Team admin.`); },
  /* map: hover the organization, press +, name the new team */
@@ -867,7 +894,7 @@ const A={
  mshare(){ ST.set.shared=true; close(); toast(`${ST.set.teams[0].n} can open ${ST.bs.name}.`); },
  z(v){ const r=room(); if(v==='fit') fit(); else if(v==='100') zoomAt(1/Z.k,(r.L+r.R)/2,(r.T+r.B)/2); else zoomAt(v==='in'?1.2:1/1.2,(r.L+r.R)/2,(r.T+r.B)/2); },
  toast(v){ toast(v); },
- reset(){ clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } MSEL=null; ST=fresh(); OB=0; Z.user=false; onboarding(); close(); },
+ reset(){ cxOff(); clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } MSEL=null; ST=fresh(); OB=0; Z.user=false; onboarding(); close(); },
  demo(){ ST.bs.done=[1,1,0,0]; ST.bs.cloud=null; toast('Two of four steps done: the card now says Resume.'); paint(); },
  obstart(){ clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; { const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } } MSEL=null; ST=fresh(); OB=1; onboarding(); close(); },
  ob1(){ OB=1; onboarding(); },
