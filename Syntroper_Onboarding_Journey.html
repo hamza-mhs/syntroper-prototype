@@ -44,7 +44,7 @@
   --danger:#EA4D44;   --danger-text:#FFAFA3;                                         /* bg/danger, text/danger */
   --av:#34373E; --av-brand:#392C89; --text-accent:#8673F2;                          /* bg/surface-strong, bg/accent-muted, text/accent (Avatar) */
   --overlay:rgba(0,0,0,.64);                                                         /* bg/overlay */
-  --dot:rgba(255,255,255,.12);                                                       /* canvas dot grid (V2: 2px dots, 32px gap) */
+  --dot:rgba(255,255,255,.16);                                                       /* canvas dot grid (V2: 2px dots, 32px gap) */
   --shadow:0 8px 16px rgba(0,0,0,.24);
   --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -56,7 +56,7 @@ html.light{
   --text:#141414; --text-2:#3A3D46; --text-3:#60636B; --text-dis:#60636B; --icon-2:#3A3D46;
   --pa:#000000; --pa-h:#1C1C1C; --pa-p:#393939; --on-pa:#FFFFFF; --inverse:#000000;
   --success-text:#00400B; --danger-text:#4D0A00; --av:#E4E7F0; --av-brand:#8673F2; --text-accent:#624ED5;
-  --overlay:rgba(6,11,21,.40); --dot:rgba(0,0,0,.12); --shadow:0 8px 16px rgba(0,0,0,.08);
+  --overlay:rgba(6,11,21,.40); --dot:rgba(0,0,0,.16); --shadow:0 8px 16px rgba(0,0,0,.08);
   color-scheme:light;
 }
 /* the art is drawn white-on-black; in light mode it is inverted to black-on-white and sits on bg/canvas */
@@ -82,7 +82,7 @@ svg{display:block;flex:none}
 #right canvas{display:block}
 #art{position:absolute;inset:0;width:100%;height:100%}
 #scanGalaxy{position:relative;width:min(100%,100vh,1200px);/* FB163: bigger while scanning */aspect-ratio:1;height:auto}
-/* scan only: the Codona V2 canvas dot grid (2px dots, 32px gap, 12% white / black) */
+/* scan only: the Codona V2 canvas dot grid (2px dots, 32px gap, 16% white / black) */
 #right.scan{background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.01px);background-size:32px 32px;background-position:center}
 @media(max-width:900px){#app{grid-template-columns:100%}#right{display:none}}
 

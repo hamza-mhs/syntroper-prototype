@@ -38,6 +38,11 @@ FB164 = (here / 'fb164_dots.patch.html').read_text(encoding='utf-8')
 if 'id="fb164"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB164 + src[i:]
+# FB165 (15 Dec, Hamza): V2 canvas dots 16%, levels bar 2px inset + 2px gap, smooth card expansion when the levels appear
+FB165 = (here / 'fb165.patch.html').read_text(encoding='utf-8')
+if 'id="fb165"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB165 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
 

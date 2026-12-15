@@ -26086,6 +26086,49 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',()=>setTimeout(boot,200)); else setTimeout(boot,200);
 })();
 </script>
+<!-- FB165 (15 Dec 2026, Hamza): V2 canvas dots 16%, levels bar 2px inset + 2px gap, smooth business system card expansion -->
+<style id="fb165">
+/* ---------- 1 · canvas dots: 12% → 16% white (dark) / black (light) ---------- */
+html.cv2 body:not(.light){--v2-dot:rgba(255,255,255,.16)!important}
+html.cv2 body.light{--v2-dot:rgba(0,0,0,.16)!important}
+
+/* ---------- 2 · levels bar: 2px inset around the pills, 2px between them (bar 32 → 36) ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .card.sys .v162-lv{box-sizing:border-box;padding:2px;column-gap:2px}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .card.sys .v162-lv button{height:32px}
+
+/* ---------- 3 · open / closed states; the motion itself is driven from JS (below) ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .card.sys .v162-lv{height:0;margin-top:0;opacity:0;visibility:hidden;overflow:hidden;transform:none;transition:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .card.sys.v163-lv-on .v162-lv{height:36px;margin-top:16px;opacity:1;visibility:visible}
+</style>
+<script id="fb165js">
+/* FB165 · why the card jumped: the sidebar redraw often replaces the card, so the new bar is born already open
+   (or closed) and a CSS transition never runs. Here the open/closed state is tracked on #cPanel, not on the element,
+   and the bar is animated with the Web Animations API. If a redraw swaps the bar mid-way, the new one carries on
+   from the same point in time, so the card grows and shrinks in one smooth movement. */
+(function(){
+  if(window.__fb165) return; window.__fb165=1;
+  const DUR=320, EASE='cubic-bezier(.22,1,.36,1)';
+  const OPEN={height:'36px',marginTop:'16px',opacity:1,visibility:'visible'}, SHUT={height:'0px',marginTop:'0px',opacity:0,visibility:'visible'};
+  const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last=null, t0=0, dir=null, el=null, anim=null;
+  function run(lv,from,to,elapsed){ if(anim){ try{ anim.cancel(); }catch(e){} }
+    anim=lv.animate([from,to],{duration:DUR,easing:EASE});
+    if(elapsed>0) anim.currentTime=Math.min(DUR-1,elapsed);
+    anim.onfinish=()=>{ anim=null; dir=null; }; el=lv; }
+  function check(){ const c=document.querySelector('#cPanel > .card.sys'); const lv=c&&c.querySelector('.v162-lv'); if(!lv) return;
+    const on=c.classList.contains('v163-lv-on');
+    if(last===null){ last=on; el=lv; return; }
+    if(on!==last){ last=on; if(still()) return; t0=performance.now(); dir=on;
+      run(lv,on?SHUT:OPEN,on?OPEN:SHUT,0); return; }
+    /* same state, but the bar element was replaced while it was still moving: continue on the new one */
+    if(lv!==el&&dir!==null&&dir===on){ const e=performance.now()-t0; if(e<DUR) run(lv,on?SHUT:OPEN,on?OPEN:SHUT,e); else el=lv; }
+    else if(lv!==el) el=lv; }
+  /* fb163 toggles the class inside renderChrome/renderShell/render; check right after, in the same task */
+  ['renderChrome','renderShell','render'].forEach(n=>{ try{ const f=window[n]; if(typeof f==='function'){ window[n]=function(){ const r=f.apply(this,arguments); try{ check(); }catch(e){} return r; }; } }catch(e){} });
+  new MutationObserver(()=>{ try{ check(); }catch(e){} }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  check();
+})();
+</script>
 <style id="fb163es">
 /* FB163 · Codona V2 empty states · 15 Dec 2026 (Hamza). Loaded on top of the full Codona V2 (rail collapse, rounded canvas,
    light/dark all real) with window.V2_ES = 'guided' | 'cards'.
