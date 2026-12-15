@@ -134,9 +134,12 @@ body.light #pbA .pb-pick:hover,body.light #pbA .pb-pick[aria-expanded="true"]{ba
     document.querySelectorAll('#cPanel section, body.ld-on #cxItem > section').forEach(function(c){ if(!c.getClientRects().length) return; var q=c.getBoundingClientRect(); if(q.width<160||q.height<24) return; R=Math.max(R,q.right); if(T==null||q.top<T) T=q.top; });
     var L=Math.round((R||vr.left)-vr.left+12), Tp=Math.round((T==null?vr.top+12:T)-vr.top);
     var dh=d.getBoundingClientRect().height||0;
-    /* FB156 · Codona V2: the two bars (tools + levels) are centred on the canvas's height, together */
-    if(document.documentElement.classList.contains('cv2')){ var lv=$('#lvSl'), lh=lv&&!lv.hidden?(lv.getBoundingClientRect().height||0):0, tot=dh+(lh?8+lh:0);
-      Tp=Math.max(12,Math.round((vr.height-tot)/2)); }
+    /* FB157 · Codona V2: the two bars (tools + levels) are centred, together, on the navigation sidebar's height (the tallest
+       sidebar card: the menu, or the list that replaces it, e.g. Use cases). They follow it as it grows or shrinks. */
+    if(document.documentElement.classList.contains('cv2')){ var lv=$('#lvSl'), lh=lv&&!lv.hidden?(lv.getBoundingClientRect().height||0):0, tot=dh+(lh?8+lh:0), big=null;
+      document.querySelectorAll('#cPanel section, body.ld-on #cxItem > section').forEach(function(c){ if(!c.getClientRects().length) return; var q=c.getBoundingClientRect(); if(q.width<160||q.height<24) return; if(!big||q.height>big.height) big=q; });
+      var mid=big?(big.top+big.height/2-vr.top):vr.height/2;
+      Tp=Math.round(Math.max(12,Math.min(vr.height-tot-12,mid-tot/2))); }
     set(v,'--f4l',L+'px'); set(v,'--f4t',Tp+'px'); set(v,'--f4t2',Math.round(Tp+dh+8)+'px');
     /* the chat (position:fixed) sizes itself to the canvas: top = below the breadcrumb bar, bottom/right = the canvas edges */
     var pb=$('#pbA'), ct=vr.top; if(pb&&!pb.hidden&&pb.getClientRects().length){ var pr=pb.getBoundingClientRect(); if(pr.bottom>ct&&pr.top<vr.top+40) ct=pr.bottom; }

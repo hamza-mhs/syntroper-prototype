@@ -30,9 +30,9 @@ html.cv2 body:not(.light){
   --v2-rel:#555555;
   --v2-focus:#aaaaaa;
   --v2-shadow:0 8px 20px rgba(0,0,0,.33);
-  --v2-dot:rgba(255,255,255,.12);   /* canvas dots: 2px, 26px apart, white 12% */
+  --v2-dot:rgba(255,255,255,.12);   /* canvas dots: 2px, 32px apart (FB157), white 12% */
   --v2-dot-size:1px;                /* radius → 2px dot */
-  --v2-dot-gap:26px;
+  --v2-dot-gap:32px;
   /* shell geometry */
   --v2-rail-w:68px; --v2-gap:12px; --v2-radius:24px; --v2-crumb-h:50px; --v2-toggle-y:31px;
   --v2-dur:340ms; --v2-ease:cubic-bezier(.25,.8,.25,1);
@@ -50,6 +50,16 @@ html.cv2 body:not(.light){
   --shadow:var(--v2-shadow)!important;
 }
 html.cv2:has(body:not(.light)){background:var(--v2-frame,#141414)}
+/* FB157 · Codona V2 light: the same shell with the Light mode v3 colours (the palette itself comes from the v3 layer, FLAT_V=3).
+   Frame white, canvas #EEEEEE, floating cards #FFF; only the shell tokens are needed here. */
+html.cv2 body.light{
+  --v2-frame:#ffffff; --v2-canvas:#eeeeee; --v2-float:#ffffff; --v2-input:#f4f4f4; --v2-pick:#f4f4f4; --v2-hover:#f4f4f4;
+  --v2-border:#e3e3e3; --v2-text:#0a0a0a; --v2-text-2:#52525b; --v2-text-3:#71717a; --v2-sel-soft:rgba(0,0,0,.06);
+  --v2-shadow:0 0 0 1px #F9F9F9,0 2px 6px rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06);
+  --v2-dot:rgba(0,0,0,.12); --v2-dot-size:1px; --v2-dot-gap:32px;
+  --v2-rail-w:68px; --v2-gap:12px; --v2-radius:24px; --v2-crumb-h:50px; --v2-toggle-y:31px;
+  --v2-dur:340ms; --v2-ease:cubic-bezier(.25,.8,.25,1)}
+html.cv2:has(body.light){background:#fff}
 
 /* ================= 2 · surfaces ================= */
 html.cv2 body:not(.light):not(#_z):not(#_y):not(#_x) :is(#cPanel>section,#cBody>section,#cxItem>section,#pkR>section,#fnTb>.card,.dock,.vtabs,.crumbbar,.lvsl,.ld-pop,#aiChat.aichat,.lvmenu,.float,.card,.fx-card,.ocw .zm,.f4bar){border-color:transparent!important;outline:none!important;box-shadow:var(--v2-shadow)!important}
@@ -67,7 +77,7 @@ html.cv2 body:not(.light):not(#_z):not(#_y) :is(.btn.primary,.cx-cb.on,.cx-cb.mi
 html.cv2 body:not(.light) .lvsl .ld{box-shadow:0 0 0 3px var(--v2-sel-soft)!important}
 html.cv2 body:not(.light):not(#_z):not(#_y) .btn.primary:hover{background-color:var(--v2-on-hover)!important}
 
-/* ================= 3 · dots: 2px, 26px apart, white 12% ================= */
+/* ================= 3 · dots: 2px, 32px apart, white 12% ================= */
 html.cv2 body:not(.light):not(#_z):not(#_y):not(#_x):not(#_w):not(#_v) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.npx .npb3 .db-cv,.ocw,.npx .ue-r,.sd-bd,.udg,#npModal .npph,#csDoc .udg-live,#vSpecs .sd-bd,#lStage,.lstage,#vWl .wlx,#vWl::before,#vStories){
   background-image:radial-gradient(circle at var(--v2-dot-size) var(--v2-dot-size),var(--v2-dot) var(--v2-dot-size),transparent calc(var(--v2-dot-size) + .01px))!important;background-size:var(--v2-dot-gap) var(--v2-dot-gap)!important}
 html.cv2 body:not(.light) .f4bar{background:var(--v2-float)!important}
@@ -75,38 +85,38 @@ html.cv2 body:not(.light) .f4bar{background:var(--v2-float)!important}
 /* ================= 4 · the shell: sidebar slides away, canvas grows to full bleed ================= */
 /* one number drives it: --v2-open (1 = sidebar out, 0 = in). It is a registered property, so it animates; everything else is calc() on it */
 @property --v2-open{syntax:'<number>';inherits:true;initial-value:1}
-html.cv2 body.fn-on.fn-cv:not(.light):not(#_z){--v2-open:1;--v2-left:calc(var(--v2-rail-w) * var(--v2-open));--v2-inset:calc(var(--v2-gap) * var(--v2-open));
+html.cv2 body.fn-on.fn-cv:not(#_z){--v2-open:1;--v2-left:calc(var(--v2-rail-w) * var(--v2-open));--v2-inset:calc(var(--v2-gap) * var(--v2-open));
   --rail:var(--v2-left)!important;background:var(--v2-frame)!important;background-image:none!important}
-html.cv2 body.fn-on.fn-cv.v2-closed:not(.light):not(#_z){--v2-open:0}
-@media (prefers-reduced-motion:no-preference){ html.cv2 body.fn-on.fn-cv:not(.light):not(#_z){transition:--v2-open var(--v2-dur) var(--v2-ease)!important} }
-html.cv2 body.fn-on.fn-cv:not(.light):not(#_z):not(#_y) #rail{display:flex!important;width:var(--v2-rail-w)!important;background:var(--v2-frame)!important;border:0!important;box-shadow:none!important;
-  transform:translate3d(calc(var(--v2-left) - var(--v2-rail-w)),0,0);z-index:80;will-change:transform}
-html.cv2 body.fn-on.fn-cv.v2-closed:not(.light) #rail{pointer-events:none}
-html.cv2 body.fn-on.fn-cv:not(.light):not(#_z):not(#_y) #rail .nvp-rail{width:var(--v2-rail-w)!important;background:var(--v2-frame)!important;border:0!important;padding-top:calc(var(--v2-toggle-y) - 20px)!important}
-html.cv2 body.fn-on.fn-cv:not(.light) #rail :is(.fb145-org,.fnr-logo){display:none!important}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_z){--v2-open:0}
+@media (prefers-reduced-motion:no-preference){ html.cv2 body.fn-on.fn-cv:not(#_z){transition:--v2-open var(--v2-dur) var(--v2-ease)!important} }
+html.cv2 body.fn-on.fn-cv:not(#_z):not(#_y) #rail{display:flex!important;width:var(--v2-rail-w)!important;background:var(--v2-frame)!important;border:0!important;box-shadow:none!important;
+  left:calc(var(--v2-left) - var(--v2-rail-w))!important;transform:none!important;z-index:80}   /* FB157: left, not transform: a transform would trap the fixed account card + menu */
+html.cv2 body.fn-on.fn-cv.v2-closed #rail{pointer-events:none}
+html.cv2 body.fn-on.fn-cv:not(#_z):not(#_y) #rail .nvp-rail{width:var(--v2-rail-w)!important;background:var(--v2-frame)!important;border:0!important;padding-top:calc(var(--v2-toggle-y) - 20px)!important}
+html.cv2 body.fn-on.fn-cv #rail :is(.fb145-org,.fnr-logo){display:none!important}
 /* the breadcrumb bar is the top of the canvas; the canvas below it */
-html.cv2 body.fn-on.fn-cv:not(.light):not(#_z):not(#_y) #pbA{box-sizing:border-box;left:var(--v2-left)!important;right:var(--v2-inset)!important;width:auto!important;top:0!important;bottom:auto!important;height:var(--v2-crumb-h)!important;
+html.cv2 body.fn-on.fn-cv:not(#_z):not(#_y) #pbA{box-sizing:border-box;left:var(--v2-left)!important;right:var(--v2-inset)!important;width:auto!important;top:0!important;bottom:auto!important;height:var(--v2-crumb-h)!important;
   padding:var(--v2-gap) 20px 0 18px!important;border:0!important;border-radius:0!important;transition:none!important;background-color:var(--v2-canvas)!important;
   background-image:radial-gradient(circle at var(--v2-dot-size) var(--v2-dot-size),var(--v2-dot) var(--v2-dot-size),transparent calc(var(--v2-dot-size) + .01px))!important;background-size:var(--v2-dot-gap) var(--v2-dot-gap)!important;background-position:0 0!important}
-html.cv2 body.fn-on.fn-cv:not(.light):not(#_z):not(#_y) #vCodona{left:var(--v2-left)!important;right:var(--v2-inset)!important;top:var(--v2-crumb-h)!important;bottom:var(--v2-inset)!important;border-radius:0!important;transition:none!important}
+html.cv2 body.fn-on.fn-cv:not(#_z):not(#_y) #vCodona{left:var(--v2-left)!important;right:var(--v2-inset)!important;top:var(--v2-crumb-h)!important;bottom:var(--v2-inset)!important;border-radius:0!important;transition:none!important}
 /* keep the dot grid continuous from the bar into the canvas */
-html.cv2 body.fn-on.fn-cv:not(.light):not(#_z):not(#_y):not(#_x):not(#_w):not(#_v) #vCodona :is(#cStage,.wstage){background-position:0 calc(-1 * var(--v2-crumb-h))!important}
+html.cv2 body.fn-on.fn-cv:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v) #vCodona :is(#cStage,.wstage){background-position:0 calc(-1 * var(--v2-crumb-h))!important}
 /* the rounded frame: a ring of shell colour over the canvas edge, radius 24 → 0 as the sidebar goes */
 #v2Rim{display:none}
-html.cv2 body.fn-on.fn-cv:not(.light) #v2Rim{display:block;position:fixed;pointer-events:none;z-index:70;inset:var(--v2-inset) var(--v2-inset) var(--v2-inset) var(--v2-left);
+html.cv2 body.fn-on.fn-cv #v2Rim{display:block;position:fixed;pointer-events:none;z-index:70;inset:var(--v2-inset) var(--v2-inset) var(--v2-inset) var(--v2-left);
   border-radius:calc(var(--v2-radius) * var(--v2-open));box-shadow:0 0 0 200px var(--v2-frame)}
 /* the two buttons: collapse at the top of the sidebar; expand in the breadcrumb bar, fading in as the sidebar leaves */
 .v2-tg{width:36px;height:36px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:var(--v2-text-2,#ccc);cursor:pointer;pointer-events:auto}
 .v2-tg:hover{color:var(--v2-text,#fff);background:var(--v2-sel-soft,#ffffff12)}
 .v2-tg:focus-visible{outline:2px solid var(--v2-text,#fff);outline-offset:1px}
 .v2-tg svg{display:block;width:20px;height:20px}
-html:not(.cv2) .v2-tg,body.light .v2-tg,body:not(.fn-cv) .v2-tg{display:none!important}
+html:not(.cv2) .v2-tg,body:not(.fn-cv) .v2-tg{display:none!important}
 html.cv2 #rail #v2Hide{flex:0 0 40px;width:40px;height:40px;margin:0 auto!important}
-html.cv2 body.fn-on.fn-cv:not(.light) #pbA #v2Show{display:grid;position:absolute;left:6px;top:calc(var(--v2-gap) + 1px);margin:0;opacity:calc(1 - var(--v2-open))}
-html.cv2 body.fn-on.fn-cv:not(.light):not(.v2-closed) #pbA #v2Show{pointer-events:none}
-html.cv2 body.fn-on.fn-cv:not(.light):not(#_z) #pbA .pb-trail{margin-left:calc(30px * (1 - var(--v2-open)))!important}
+html.cv2 body.fn-on.fn-cv #pbA #v2Show{display:grid;position:absolute;left:6px;top:calc(var(--v2-gap) + 1px);margin:0;opacity:calc(1 - var(--v2-open))}
+html.cv2 body.fn-on.fn-cv:not(.v2-closed) #pbA #v2Show{pointer-events:none}
+html.cv2 body.fn-on.fn-cv:not(#_z) #pbA .pb-trail{margin-left:calc(30px * (1 - var(--v2-open)))!important}
 /* the chat and the slim input sit inside the canvas, whatever its edges are doing */
-html.cv2 body.fn-on.fn-cv:not(.light) #pkInbox{left:calc(var(--v2-left) + 8px)!important}
+html.cv2 body.fn-on.fn-cv #pkInbox{left:calc(var(--v2-left) + 8px)!important}
 
 /* ================= 5 · content ================= */
 /* profile menu: no organization list (the organization is the business system, it's on the sidebar) */
@@ -145,7 +155,11 @@ html.cv2 .nvp-av.v2l.ring{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
     if(rail&&!rail.querySelector('#v2Hide')) rail.insertAdjacentHTML('afterbegin',btn('v2Hide','Collapse business systems',false));
     if(rail){ var h=rail.querySelector('#v2Hide'); if(h&&h!==rail.firstElementChild) rail.prepend(h); }
     if(bar&&!bar.querySelector('#v2Show')) bar.insertAdjacentHTML('afterbegin',btn('v2Show','Expand business systems',true));
-    var r=$('#rail'); if(r) r.inert=closed; var s=$('#v2Show'); if(s) s.tabIndex=closed?0:-1; }
+    var r=$('#rail'); if(r){ r.inert=false; var bot=r.querySelector('.nvp-rail .bot');
+      /* FB157: closed → everything on the rail is inert except the account card (notifications + profile) */
+      [].forEach.call(r.querySelectorAll('.nvp-rail > *, .nvp-rail .bot > *'),function(c){ var keep=c===bot||(c.parentNode===bot&&(c.classList.contains('pk-bell')||c.classList.contains('me'))); c.inert=closed&&!keep; });
+      if(bot){ bot.classList.toggle('v2-acct',closed); } }
+    var s=$('#v2Show'); if(s) s.tabIndex=closed?0:-1; }
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#v2Hide,#v2Show'); if(!b) return; e.preventDefault(); e.stopPropagation(); toggle(); },true);
 
   /* ---------- 5 · business systems are real companies ---------- */

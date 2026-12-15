@@ -1,0 +1,114 @@
+<style id="fb157">
+/* FB157 · 15 Dec 2026 (Hamza) · CODONA V2 round 2. Gated by html.cv2 like FB156, so Codona itself is unchanged.
+   1 top bar = the canvas colour, no dots · 2 account card when the sidebar is collapsed · 3 menu: counts on the right,
+   no folding headings, rounded hover/active rows (Linear style) · 4 light mode = the same shell with Light mode v3 colours
+   · 5 (html.uui only) every shell icon from the Untitled UI pack. The dock + levels centring is in fb154 (placeCol). */
+html.cv2 body:not(.light){--v2-nav-h:rgba(255,255,255,.05);--v2-nav-on:rgba(255,255,255,.08)}
+html.cv2 body.light{--v2-nav-h:rgba(0,0,0,.04);--v2-nav-on:rgba(0,0,0,.06)}
+
+/* ---------- 1 · breadcrumb bar: solid canvas, the dots stop at the canvas ---------- */
+html.cv2 body.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #pbA{background-image:none!important;background-color:var(--v2-canvas)!important}
+
+/* ---------- 2 · sidebar collapsed: notifications + profile float top right, level with the Square card ---------- */
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d) #rail .nvp-rail .bot{position:fixed;top:var(--v2-acct-t,62px);right:calc(var(--v2-inset,0px) + 12px);left:auto;bottom:auto;
+  display:flex;flex-direction:row;align-items:center;gap:2px;padding:4px;border-radius:999px;background:var(--v2-float);box-shadow:var(--v2-shadow);z-index:95;pointer-events:auto;animation:v2acct .26s var(--v2-ease,ease) both}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d) #rail{z-index:180!important}   /* the rail is off-screen; this lifts the account card above canvas panels */
+@keyframes v2acct{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){ html.cv2 body.v2-closed #rail .nvp-rail .bot{animation:none} }
+html.cv2 body.fn-on.fn-cv.v2-closed #rail .nvp-rail .bot>:not(.pk-bell):not(.me){display:none!important}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d) #rail .nvp-rail .bot .fnr{width:36px!important;height:36px!important;border-radius:999px!important}
+html.cv2 body.fn-on.fn-cv.v2-closed #rail .nvp-rail .bot .fnr:hover{background:var(--v2-nav-h)!important}
+html.cv2 body.fn-on.fn-cv.v2-closed #rail .nvp-rail .bot .tipx{display:none!important}
+html.cv2 body.fn-on.fn-cv.v2-closed #rail .fnr.me .me-ctx{box-shadow:0 0 0 2px var(--v2-float)!important}
+/* the profile menu and the notifications inbox open under the card instead of beside the rail */
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d) .tb-menu.fnr-menu{left:auto!important;right:calc(var(--v2-inset,0px) + 12px)!important;top:calc(var(--v2-acct-t,62px) + 52px)!important;bottom:auto!important}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d) #pkInbox{left:auto!important;right:calc(var(--v2-inset,0px) + 12px)!important;top:calc(var(--v2-acct-t,62px) + 52px)!important;bottom:auto!important;max-height:calc(100vh - var(--v2-acct-t,62px) - 76px)}
+
+/* ---------- 3 · the menu ---------- */
+/* headings are labels, they don't fold */
+html.cv2 .fnv-sec{pointer-events:none!important;cursor:default!important}
+html.cv2 .fnv-sec .fch{display:none!important}
+/* counts, tags and dots sit on the far right */
+html.cv2 .row.fnv-i .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.cv2 .row.fnv-i>:is(.count,.fnv-new,.dot){margin-left:auto!important;flex:none}
+/* rows: rounded, inset 8px from the card; hover = faint, active = a step stronger; no side bar (Linear / Vercel) */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .row.fnv-i{box-sizing:border-box;width:calc(100% - 16px)!important;margin:1px 8px!important;padding:6px 6px!important;min-height:34px;border-radius:8px!important;
+  background:transparent!important;box-shadow:none!important;transition:background-color .12s}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .row.fnv-i:hover{background:var(--v2-nav-h)!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) :is(.row.fnv-i.on,.row.fnv-i[aria-current=page]){background:var(--v2-nav-on)!important;box-shadow:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .row.fnv-i::before,html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .row.fnv-i::after{display:none!important}
+html.cv2 .row.fnv-i:focus-visible{outline:2px solid var(--v2-text);outline-offset:-2px}
+
+/* ---------- 4 · light mode: v3 colours, V2 shell (beats the v3 layer's 6-id rules) ---------- */
+html.cv2 body.light.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:var(--v2-frame)!important;background-image:none!important}
+html.cv2 body.light.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(#rail,#rail .nvp-rail){background:var(--v2-frame)!important;border:0!important;box-shadow:none!important}
+html.cv2 body.light.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(#vCodona,#cStage){background-color:var(--v2-canvas)!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.ocw,.sd-bd,.udg,#lStage,.lstage,#vWl .wlx,#vStories){
+  background-image:radial-gradient(circle at var(--v2-dot-size) var(--v2-dot-size),var(--v2-dot) var(--v2-dot-size),transparent calc(var(--v2-dot-size) + .01px))!important;background-size:var(--v2-dot-gap) var(--v2-dot-gap)!important}
+html.cv2 body.light .fnr.me .me-ctx{box-shadow:0 0 0 2px var(--v2-frame)!important}
+
+/* ---------- 5 · Untitled UI icons tab ---------- */
+html.uui svg.uui{display:block;flex:none}
+#uuiAudit{position:fixed;right:16px;bottom:16px;z-index:9999;max-width:300px;padding:10px 12px;border-radius:12px;background:var(--v2-float,#141414);color:var(--v2-text,#fafafa);box-shadow:var(--v2-shadow);font:500 12px/18px var(--font,system-ui)}
+#uuiAudit b{font-weight:600}
+#uuiAudit small{display:block;color:var(--v2-text-3,#929292)}
+#uuiAudit button{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer}
+</style>
+<script id="fb157js">
+(function(){
+  var H=document.documentElement;
+  if(!window.CODONA_V2 && !H.classList.contains('cv2')) return;
+  if(window.__fb157) return; window.__fb157=1;
+  var $=function(s,r){ return (r||document).querySelector(s); }, $$=function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
+  function st(){ try{ return S; }catch(e){ return null; } }
+
+  /* menu headings never fold: open every group, and swallow heading clicks before the old handler sees them */
+  function unfold(){ var s=st(); if(s&&s.nv&&s.nv.fg){ var any=false; Object.keys(s.nv.fg).forEach(function(k){ if(s.nv.fg[k]){ s.nv.fg[k]=false; any=true; } }); if(any) try{ renderShell(); }catch(e){} } }
+  window.addEventListener('click',function(e){ var g=e.target.closest&&e.target.closest('[data-fnvg]'); if(g){ e.preventDefault(); e.stopPropagation(); } },true);
+  function heads(){ $$('.fnv-sec').forEach(function(b){ if(b.tabIndex!==-1) b.tabIndex=-1; if(b.hasAttribute('aria-expanded')) b.removeAttribute('aria-expanded'); }); }
+
+  /* the account card sits level with the Square card */
+  function acct(){ var t=null; $$('#cPanel > section').some(function(c){ if(!c.getClientRects().length) return false; var r=c.getBoundingClientRect(); if(r.width<160||r.height<24) return false; t=r.top; return true; });
+    if(t==null){ var v=$('#vCodona'); t=v?v.getBoundingClientRect().top+12:62; }
+    var val=Math.round(t)+'px'; if(H.style.getPropertyValue('--v2-acct-t')!==val) H.style.setProperty('--v2-acct-t',val); }
+
+  /* ---------- Untitled UI icons (html.uui) ---------- */
+  var U=window.UUI_ICONS||{}, UUI=H.classList.contains('uui')||!!window.CODONA_UUI;
+  if(UUI) H.classList.add('uui');
+  function svg(k,z){ var P=U[k]; if(!P) return null; return '<svg class="uui" data-uui="'+k+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    P.map(function(p){ return '<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>'; }).join('')+'</svg>'; }
+  var NAV={qs:'message-question-circle',specs:'clipboard',galaxy:'atom-01',stories:'play-square',ch:'monitor-01',uc:'target-04',ctx:'hexagon-01',ctr:'brackets',
+    cons:'log-in-04',int:'link-03',repos:'git-branch-01',pkgs:'package',cicd:'refresh-cw-05',work:'cloud-01',snap:'camera-01',events:'stars-02',apis:'brackets'};
+  /* by label (aria-label / title), for the rail, the Square card, the dock and the level slider */
+  var LBL=[[/notification/i,'bell-01'],[/collapse|expand (business|navigation)/i,'layout-left'],[/add business/i,'plus'],[/review guide/i,'edit-05'],[/find a business|search/i,'search-sm'],
+    [/sync|refresh/i,'refresh-cw-01'],[/deeper/i,'plus'],[/level out/i,'minus'],[/zoom in/i,'zoom-in'],[/zoom out/i,'zoom-out'],[/fit/i,'maximize-01'],[/comment/i,'message-text-square-01'],
+    [/stor/i,'play-square'],[/filter/i,'filter-lines'],[/go back|^back/i,'arrow-left'],[/close/i,'x-close'],[/more|menu|options/i,'chevron-right']];
+  var MENU={org:'building-07',apps:'grid-01',me:'user-01',theme:'moon-01',toast:'log-out-01'};
+  var done=0, left=[];
+  function put(host,k,z){ if(!host||!k) return false; var old=host.querySelector(':scope > svg:not(.uui)')||host.querySelector('svg:not(.uui)'); if(!old) return !!host.querySelector('svg.uui');
+    var n=svg(k,z||+(old.getAttribute('width'))||18); if(!n) return false; old.insertAdjacentHTML('afterend',n); old.remove(); done++; return true; }
+  function swap(){ if(!UUI) return; left=[];
+    $$('.row.fnv-i').forEach(function(r){ var k=r.dataset.nvp||r.dataset.fnv; if(NAV[k]) put(r.querySelector('.fic'),NAV[k],18); });
+    $$('#cPanel label.field, #cPanel .search').forEach(function(f){ put(f,'search-sm',16); });
+    $$('#rail button, #cPanel .sys-h button, #cPanel section button.ib, #cDock button, #lvSl button, #v2Show, #v2Hide, .fnv-col').forEach(function(b){
+      if(b.closest('.nvp-t:not(.add)')||b.classList.contains('me')) return;   /* business system logos and the profile photo stay */
+      if(!b.querySelector('svg:not(.uui)')) return; if(b.closest('.row.fnv-i')) return;
+      var l=(b.getAttribute('aria-label')||'')+' '+(b.getAttribute('title')||'')+' '+(b.dataset.fnt||'');
+      if(b.closest('.ai-db')) return;  /* the Syntroper logo */
+      var hit=b.classList.contains('cx-dm')?'chevron-right':b.closest('.cx-dc')?'message-text-square-01':b.closest('.st-dc')?'play-square':null;
+      if(!hit) LBL.some(function(x){ if(x[0].test(l)){ hit=x[1]; return true; } return false; });
+      if(hit) put(b,hit); else left.push(l.trim()||b.className); });
+    $$('.fnr-menu > button').forEach(function(b){ var k=b.dataset.nvp||b.dataset.fnv||b.dataset.act; if(MENU[k]) put(b,MENU[k],18); });
+    audit(); }
+  var shut=false;
+  function audit(){ if(shut) return; var a=$('#uuiAudit'); if(!a){ a=document.createElement('div'); a.id='uuiAudit'; a.setAttribute('role','status'); document.body.appendChild(a);
+      a.addEventListener('click',function(e){ if(e.target.closest('button')){ shut=true; a.remove(); } }); }
+    var n=$$('svg.uui').length, keys={}; $$('svg.uui').forEach(function(s){ keys[s.dataset.uui]=1; });
+    var html='<button type="button" aria-label="Close">×</button><b>Untitled UI icons only</b><small>'+n+' icons on screen from the Figma pack ('+Object.keys(keys).length+' different) · logos kept'+(left.length?' · not matched: '+left.slice(0,4).join(', '):'')+'</small>';
+    if(a.dataset.h!==html){ a.dataset.h=html; a.innerHTML=html; } }
+
+  function tick(){ try{ unfold(); }catch(e){} try{ heads(); }catch(e){} try{ acct(); }catch(e){} try{ swap(); }catch(e){} }
+  var pending=false; new MutationObserver(function(){ if(pending) return; pending=true; requestAnimationFrame(function(){ pending=false; tick(); }); }).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',tick); setInterval(acct,400); tick();
+})();
+</script>

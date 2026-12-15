@@ -1,7 +1,7 @@
 """FB156 · 15 Dec 2026 (Hamza): Codona V2 layer (gated by html.cv2) + breadcrumb: in V2 the organization crumb replaces the
 business system crumb (they are the same thing). Idempotent: string edit in the breadcrumb code (Codona + fb144 patch), then
 fb156.patch.html before </body> of Codona. Codona V2 itself = Codona with window.CODONA_V2=1 (see build_v2.py and the index tab).
-Usage: cd source && python3 apply_fb150.py && python3 apply_fb151.py && python3 apply_fb152.py && python3 apply_fb154.py && python3 apply_fb155.py && python3 apply_fb156.py && python3 build_flat_light.py && python3 build_v2.py && python3 apply_fb156_es.py && python3 build_index.py"""
+Usage: cd source && python3 apply_fb150.py && python3 apply_fb151.py && python3 apply_fb152.py && python3 apply_fb154.py && python3 apply_fb155.py && python3 apply_fb156.py && python3 apply_fb157.py && python3 build_flat_light.py && python3 build_v2.py && python3 apply_fb156_es.py && python3 build_index.py"""
 import re, pathlib
 here = pathlib.Path(__file__).parent
 

@@ -25,6 +25,11 @@ EDITS = [
      "MSEL='n:m'+v; Z.user=true; paint(); const i=$('#amQ'); if(i) i.focus({preventScroll:true}); ensureVisible('m'+v); },"),
     ("function layout(){ const mw=$('#mw'); let y=0; [0,1,2].forEach(r=>{",
      "function layout(){ const mw=$('#mw'); let y=0; [0,1,2,3].forEach(r=>{"),
+    # FB157: tree layout (fb156_es_map.js treeLayout / wireFor). A second layout() declared after the first one wins.
+    ("function box(id){ const el=$('#mw')",
+     "function layout(){ if(MODE==='map'&&typeof treeLayout==='function') return treeLayout(); const mw=$('#mw'); let y=0; [0,1,2,3].forEach(r=>{ const L=[...mw.querySelectorAll(`.nd[data-row=\"${r}\"]`)]; if(!L.length) return; L.forEach(el=>el.style.top=y+'px'); y+=Math.max(...L.map(el=>el.offsetHeight))+96; }); }   /* FB157 */\nfunction box(id){ const el=$('#mw')"),
+    ("    else { x1=A.x+A.w/2; y1=A.y+A.h; x2=B.x+B.w/2; y2=B.y; d=curve(x1,y1,x2,y2); }",
+     "    else if(typeof wireFor==='function'&&MODE==='map'){ [x1,y1,x2,y2,d]=wireFor(a,b,A,B); }\n    else { x1=A.x+A.w/2; y1=A.y+A.h; x2=B.x+B.w/2; y2=B.y; d=curve(x1,y1,x2,y2); }"),
     ("<b>Build Square’s map</b><small>${d} of 6 set up · you’re Super admin</small>",
      "<b>Square’s map</b><small>${people().length} people · ${ST.set.teams.length} teams · you’re Super admin</small>"),
     ("Start with a business system. Teams get access to business systems and people join teams; both can wait. Click a card to see what it connects to.",
