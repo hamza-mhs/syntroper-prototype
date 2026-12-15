@@ -8,7 +8,8 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'jrlayer': 'journeys_layer.html', 'decisions': 'Decisions.html',
          'pb': 'fb144_breadcrumb_options.patch.html', 'es': 'Syntroper_Org_Empty_States.html',
          'flat': 'flat_light.patch.html', 'dash': 'Codona_Dashboard.html',
-         'onboarding': '../Syntroper_Onboarding_Journey.html'}  # FB159
+         'onboarding': '../Syntroper_Onboarding_Journey.html',  # FB159
+         'fb161': 'fb161_buttons.patch.html'}  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 for key, fn in pages.items():
     doc = (here / fn).read_text()

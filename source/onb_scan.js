@@ -1,4 +1,5 @@
-/* FB159 · the scan radial from Syntroper Onboarding V4 (progress-driven), unchanged. scanGalaxy(percent) draws into #scanGalaxy. */
+/* FB159 · the scan radial from Syntroper Onboarding V4 (progress-driven). scanGalaxy(percent) draws into #scanGalaxy; percent may be fractional.
+   FB160 · 15 Dec 2026: no zoom (fixed scale), ticks/branches fade in over a longer eased window so nodes arrive smoothly, redrawn every frame. */
 const scanGalaxy=(()=>{
 const TAU=Math.PI*2
 let ctx
@@ -22,13 +23,13 @@ const words='auth.session orders.stream checkout.worker inventory.sync gateway.r
 function radial(t){
  let wide=true,k=Math.min(width/(wide?1090:428),height/(wide?1030:800))
  ctx.translate(width*(wide?.5:1.11),height*(wide?.5:.59))
- k*=.74+.26*clamp(t/6.8);ctx.scale(k,k)
+ ctx.scale(k,k)
  let sweep=clamp(t/6.8)*TAU
  for(let r of [65,68,306,323]){
  ctx.beginPath();ctx.arc(0,0,r,1.55,1.55+sweep);ctx.globalAlpha=.31;ctx.lineWidth=.48;ctx.stroke()
  }
  for(let i=0;i<360;i++){
- let n=ticks[i],a=TAU*i/360,u=clamp((t-a*.87-n.delay*.32)/.44)
+ let n=ticks[i],a=TAU*i/360,u=ease(clamp((t-a*.87-n.delay*.32)/.9))
  if(!u)continue
  ctx.save();ctx.rotate(a+1.55)
  line(309,0,i%5?311:315,0,.65,.66*u)
@@ -41,10 +42,10 @@ function radial(t){
  ctx.save();ctx.translate(286,0);ctx.rotate(-Math.PI/2)
  text(['AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER','JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY'][Math.floor(i/30)],0,0,7,.96*u,'center',600);ctx.restore()
  }
- let v=out(clamp((t-a*.87-n.delay)/.65))
+ let v=out(clamp((t-a*.87-n.delay)/1.2))
  if(n.length&&v){
  let end=337+n.length*v
- line(337,0,end,0,.35,.48)
+ line(337,0,end,0,.35,.48*Math.min(1,v*2))
  if(n.length>108)dot(end,0,2,.57,true)
  let str=words[i%12]+' / '+words[(i+5)%12]+'   '+(10000+71*i)
  let left=Math.cos(a+1.55)<0
@@ -53,8 +54,8 @@ function radial(t){
  }
  if(n.branch>.57&&v){
  let r=68+(n.r-49)*v
- line(68,0,r,0,.52,.54);dot(68,0,1,.79);dot(r,0,n.size,.9,n.branch>.9)
- if(n.branch>.74){let mid=68+(r-68)*.54;dot(mid,0,1.65,.96);line(mid,0,r-5,-4,.55,.62);dot(r-5,-4,1.1,.94)}
+ let q=Math.min(1,v*1.6);line(68,0,r,0,.52,.54*q);dot(68,0,1,.79*q);dot(r,0,n.size*(.4+.6*q),.9*q,n.branch>.9)
+ if(n.branch>.74){let mid=68+(r-68)*.54;dot(mid,0,1.65,.96*q);line(mid,0,r-5,-4,.55,.62*q);dot(r-5,-4,1.1,.94*q)}
  }
  ctx.restore()
  }
@@ -68,6 +69,6 @@ return function(percent){
  width=height=size;ctx=el.getContext('2d')
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,size,size)
  ctx.fillStyle=ctx.strokeStyle='white';ctx.textBaseline='middle'
- radial(6.8*percent/100)
+ radial(7.4*percent/100)
 }
 })()

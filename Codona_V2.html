@@ -25745,5 +25745,16 @@ html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv .
     .observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<style id="fb161">
+/* FB161 · 15 Dec 2026 (Hamza): all text buttons are pills; primary = white/black in dark (FB156), black/white in light (was purple);
+   light text/primary #141414 (Figma Mapped Light). Icon buttons keep the DS Icon button radius. Used by build_v2.py and the index V2 tab. */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn,.pk-btn,.nv-create,.selbtn,.wl-add,.cx-send,.cx-cmt .cx-new){border-radius:9999px!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn.primary,.cx-cb.on,.cx-cb.mix,.cx-send,.cx-cmt.on,.cx-cmt .cx-new,.nv-tile.up svg,.nv-up svg,.tb-sw.on,.cx-db.on,.cx-dmenu .sw.on,.fbchip.on,.lsrch .fbtn .n,.ucs.on .n,.aic-s,.fx-s.on .n,.room-sum .it .ck.on,.fn.on .n,.rsum .it .ck.on,.npsteps button.on .k,.sq-step.on,.fvt.sql button.on .lvn,#dgBar button.on .lvn,.sq-lbl.on,.ucst li button.on .n,#fxKey i.s,.cb.on,.tog.on,.ocard .add,.ocard .xp .am .cb.on,.csside .fbtn .n,#vStories .own i,#cBody .ch-row .fbtn .n,.pk-btn.p,.pk-who .lg,.pk-slack .lg,.pk-tog .sw.on,#pkModal .tg input:checked+span,.pk2 .ch-row .fbtn .n,.cl-open button.on,.c2-3 li.now::before,.stpop .si:hover .th,.wl-add,.pb-row.here .pb-n,.lvsl .ld){background-color:#000000!important;color:#FFFFFF!important;border-color:#000000!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn.primary,.pk-btn.p,.wl-add,.cx-send):hover{background-color:#1C1C1C!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn.primary,.pk-btn.p,.wl-add,.cx-send):active{background-color:#393939!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .btn.primary{box-shadow:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .tundo{color:var(--text)!important}
+html.cv2 body.light{--text:#141414}
+</style>
 </body>
 </html>

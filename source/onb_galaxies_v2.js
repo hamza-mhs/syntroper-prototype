@@ -337,14 +337,20 @@ function tree(t){
 return [network,radial,tree].map((fn,i)=>t=>{width=W;height=H;ctx.textBaseline="middle";fn(t+(i===0?.19:0))})})();
 const views=[galaxy,t=>galaxy(t,true),...mono,stacks,scatter,signals,tree],dur=[18,18,8,8,6.5,8,8,8,8],names=['Galaxy · Dots','Galaxy · Blocks','Node network','Radial galaxy','Branching map','Flow graph','Block field','Signals','System map']
 
-let current=-1,t=0,last=0,raf=0,hold=0
+let current=-1,t=0,last=0,raf=0,hold=0,lastView=-1
 function resize(){let r=Math.min(devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*r),h=Math.round(canvas.clientHeight*r);if(w&&h&&(w!==W||h!==H)){W=canvas.width=w;H=canvas.height=h}}
 function draw(){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle=c.strokeStyle='#fff';views[current](t)}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+/* FB160: view 0 (Galaxy·Dots) forms once (16s) and then keeps turning slowly for ever - its rotation is t*.034 rad/s,
+   so t just keeps running. Other views still play once, hold 2.5s, replay. */
 function frame(now){raf=requestAnimationFrame(frame);if(current<0||!W)return;if(now-last<(current<2?32:15))return;let dt=Math.min(.12,(now-last)/1000);last=now
- /* plays once, holds the finished picture 2.5s, then replays */
- if(t>=dur[current]-.05){hold+=dt;if(hold>2.5){hold=0;t=0}}else t=Math.min(dur[current]-.05,t+dt)
+ if(current===0){if(!still)t+=dt}
+ else if(t>=dur[current]-.05){hold+=dt;if(hold>2.5){hold=0;t=0}}else t=Math.min(dur[current]-.05,t+dt)
  draw()}
 new ResizeObserver(()=>{resize();if(current>=0&&W)draw()}).observe(canvas)
-return {names,dur,play(i){resize();if(i!==current){current=i;t=still?dur[i]-.05:0;hold=0}if(!raf)raf=requestAnimationFrame(frame)},stop(){cancelAnimationFrame(raf);raf=0;current=-1}}
+return {names,dur,
+ /* play(i): same view as last time = carry on from where it was (no re-forming when you come back from the scan) */
+ play(i){resize();if(i!==current){if(i!==lastView){t=still?dur[i]-.05:0;hold=0}current=i;lastView=i;last=performance.now()}if(!raf)raf=requestAnimationFrame(frame)},
+ pause(){cancelAnimationFrame(raf);raf=0;current=-1},
+ stop(){cancelAnimationFrame(raf);raf=0;current=-1;lastView=-1}}
 }

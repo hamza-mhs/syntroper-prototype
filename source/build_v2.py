@@ -15,5 +15,11 @@ src = src.replace(V2L, '<script>window.FLAT_V=3;window.FLAT_NOFORCE=1;</script>'
 # FB159 (15 Dec): one Codona V2 = the V2 build with the Untitled UI icons (html.uui; use cases + comments keep their original icons)
 UUI = '<script>window.CODONA_UUI=1;document.documentElement.classList.add("uui");</script>'
 src = src.replace('<head>', '<head>' + UUI, 1)
+# FB161 (15 Dec, Hamza): every text button is a pill, primary = white on black in dark (FB156) and black on white in light
+# (was purple). Light text/primary = #141414 (Figma Mapped Light). Icon buttons keep their small radius (DS Icon button).
+FB161 = (here / 'fb161_buttons.patch.html').read_text(encoding='utf-8')
+if 'id="fb161"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB161 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
