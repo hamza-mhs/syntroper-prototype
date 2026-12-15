@@ -9,8 +9,12 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'pb': 'fb144_breadcrumb_options.patch.html', 'es': 'Syntroper_Org_Empty_States.html',
          'flat': 'flat_light.patch.html', 'dash': 'Codona_Dashboard.html',
          'onboarding': '../Syntroper_Onboarding_Journey.html',  # FB159
-         'fb161': 'fb161_buttons.patch.html'}  # FB161: V2 pill buttons, injected by the loader when t.v2
+         'fb161': 'fb161_buttons.patch.html',
+         'fb162': 'fb162.patch.html'}  # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
+if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
+    k = s.find('<script type="application/json" id="src-fb161">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb162">""</script>' + s[e:]
 for key, fn in pages.items():
     doc = (here / fn).read_text()
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'

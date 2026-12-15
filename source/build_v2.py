@@ -21,5 +21,11 @@ FB161 = (here / 'fb161_buttons.patch.html').read_text(encoding='utf-8')
 if 'id="fb161"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB161 + src[i:]
+# FB162 (15 Dec, Hamza + Arsalan call): slim business system card (sync chip, settings, levels bar), tools pill top right,
+# search bars bg/canvas + round, light form inputs white, Sandboxes, puzzle/Git icons, pinned chip with icon + x
+FB162 = (here / 'fb162.patch.html').read_text(encoding='utf-8')
+if 'id="fb162"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB162 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')

@@ -25747,14 +25747,173 @@ html.fv3 body.light:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) .pkv .
 </script>
 <style id="fb161">
 /* FB161 · 15 Dec 2026 (Hamza): all text buttons are pills; primary = white/black in dark (FB156), black/white in light (was purple);
+   FB162 (15 Dec): light primary #141414 charcoal, not #000 (Figma bg/primary-action Light → color/gray-light/950);
    light text/primary #141414 (Figma Mapped Light). Icon buttons keep the DS Icon button radius. Used by build_v2.py and the index V2 tab. */
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn,.pk-btn,.nv-create,.selbtn,.wl-add,.cx-send,.cx-cmt .cx-new){border-radius:9999px!important}
-html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn.primary,.cx-cb.on,.cx-cb.mix,.cx-send,.cx-cmt.on,.cx-cmt .cx-new,.nv-tile.up svg,.nv-up svg,.tb-sw.on,.cx-db.on,.cx-dmenu .sw.on,.fbchip.on,.lsrch .fbtn .n,.ucs.on .n,.aic-s,.fx-s.on .n,.room-sum .it .ck.on,.fn.on .n,.rsum .it .ck.on,.npsteps button.on .k,.sq-step.on,.fvt.sql button.on .lvn,#dgBar button.on .lvn,.sq-lbl.on,.ucst li button.on .n,#fxKey i.s,.cb.on,.tog.on,.ocard .add,.ocard .xp .am .cb.on,.csside .fbtn .n,#vStories .own i,#cBody .ch-row .fbtn .n,.pk-btn.p,.pk-who .lg,.pk-slack .lg,.pk-tog .sw.on,#pkModal .tg input:checked+span,.pk2 .ch-row .fbtn .n,.cl-open button.on,.c2-3 li.now::before,.stpop .si:hover .th,.wl-add,.pb-row.here .pb-n,.lvsl .ld){background-color:#000000!important;color:#FFFFFF!important;border-color:#000000!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn.primary,.cx-cb.on,.cx-cb.mix,.cx-send,.cx-cmt.on,.cx-cmt .cx-new,.nv-tile.up svg,.nv-up svg,.tb-sw.on,.cx-db.on,.cx-dmenu .sw.on,.fbchip.on,.lsrch .fbtn .n,.ucs.on .n,.aic-s,.fx-s.on .n,.room-sum .it .ck.on,.fn.on .n,.rsum .it .ck.on,.npsteps button.on .k,.sq-step.on,.fvt.sql button.on .lvn,#dgBar button.on .lvn,.sq-lbl.on,.ucst li button.on .n,#fxKey i.s,.cb.on,.tog.on,.ocard .add,.ocard .xp .am .cb.on,.csside .fbtn .n,#vStories .own i,#cBody .ch-row .fbtn .n,.pk-btn.p,.pk-who .lg,.pk-slack .lg,.pk-tog .sw.on,#pkModal .tg input:checked+span,.pk2 .ch-row .fbtn .n,.cl-open button.on,.c2-3 li.now::before,.stpop .si:hover .th,.wl-add,.pb-row.here .pb-n,.lvsl .ld){background-color:#141414!important;color:#FFFFFF!important;border-color:#141414!important}
 html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn.primary,.pk-btn.p,.wl-add,.cx-send):hover{background-color:#1C1C1C!important}
 html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.btn.primary,.pk-btn.p,.wl-add,.cx-send):active{background-color:#393939!important}
 html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .btn.primary{box-shadow:none!important}
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .tundo{color:var(--text)!important}
 html.cv2 body.light{--text:#141414}
 </style>
+<style id="fb162">
+/* FB162 · 15 Dec 2026 (Hamza, after the 15 Dec call with Arsalan). Codona V2 only (html.cv2).
+   1 business system card: name + sync chip + settings; no repositories/packages row; pill search bar; L0–L4 levels bar under it
+   2 the floating tool column leaves the canvas: comments + zoom are a horizontal pill top right; the level slider is gone
+   3 sidebar collapsed → notifications + profile pill sits right of it (FB157 account card), same 40px height
+   4 search bars = bg/canvas (dark #000, light canvas), fully rounded; light form inputs = bg/raised (white)
+   5 nav: no collapse button, Change specifications hidden, Snapshots → Sandboxes, puzzle piece for bounded contexts, Git for repositories
+   6 selected element pinned in the search bar as one chip: type icon + name + ×  */
+html.cv2 body:not(.light){--v162-lv-bg:#202226;--v162-lv-on:#34373E;--v162-lv-on-t:#FFFFFF;--v162-lv-t:#B4B6BC;
+  --v162-ok-bg:rgba(52,199,89,.16);--v162-ok-t:#B3EFBD;--v162-warn-bg:rgba(255,204,77,.16);--v162-warn-t:#FFE299;--v162-chip:#2B2D33;--v162-search:#000000}
+html.cv2 body.light{--v162-lv-bg:#EEEEEE;--v162-lv-on:#FFFFFF;--v162-lv-on-t:#141414;--v162-lv-t:#52525B;
+  --v162-ok-bg:rgba(52,199,89,.16);--v162-ok-t:#00400B;--v162-warn-bg:rgba(255,204,77,.16);--v162-warn-t:#4A3500;--v162-chip:#FFFFFF;--v162-search:var(--v2-canvas,#EEEEEE)}
+
+/* ---------- 1 · business system card (Figma 25590:275528: 340 wide, radius 24, padding 16, gap 12) ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) #cPanel>.card.sys{display:flex!important;flex-direction:column!important;gap:12px!important;padding:16px!important;border-radius:24px!important;height:auto!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) #cPanel .card.sys .sys-h{display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;padding:0!important;min-height:24px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) #cPanel .card.sys .sys-h .tx{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;flex:1 1 auto!important;min-width:0!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) #cPanel .card.sys .sys-h .tx>b{order:1!important;font-size:16px!important;line-height:24px!important;font-weight:600!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+html.cv2 #cPanel .card.sys .sys-h .tx>small.lnks,html.cv2 #cPanel .card.sys .sys-h :is(.bs-sync,.fnv-col,[data-act="toast"]){display:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c) #cPanel .card.sys .sys-h .bs-gear{display:grid!important;place-items:center;flex:none;width:24px!important;height:24px!important;margin:0!important;border-radius:6px!important}
+html.cv2 #cPanel .card.sys .sys-h .bs-gear svg{width:16px;height:16px}
+.v162-sync{order:2!important;flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border:0;border-radius:9999px;font:500 12px/18px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;background:var(--v162-ok-bg);color:var(--v162-ok-t)}
+.v162-sync.warn{background:var(--v162-warn-bg);color:var(--v162-warn-t)}
+.v162-sync.run,.v162-sync.none{background:var(--v2-pick,#24262A);color:var(--text-2,#B4B6BC);cursor:default}
+.v162-sync:focus-visible{outline:2px solid var(--v2-focus,#B4B6BC);outline-offset:1px}
+/* the search bar: 32 high, fully rounded, bg/canvas */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #cPanel .card.sys label.field{height:32px!important;min-height:32px!important;margin:0!important;border-radius:9999px!important;padding:0 6px 0 12px!important;gap:8px!important;box-sizing:border-box}
+/* levels: one pill, five segments, same height as the search bar */
+.v162-lv{display:grid;grid-template-columns:repeat(5,1fr);height:32px;padding:0;margin:0;border-radius:9999px;background:var(--v162-lv-bg)}
+.v162-lv button{height:32px;min-width:0;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--v162-lv-t);font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
+.v162-lv button:hover{color:var(--text,#F5F5F5)}
+.v162-lv button.on{background:var(--v162-lv-on);color:var(--v162-lv-on-t);font-weight:600}
+body.light .v162-lv button.on{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.v162-lv button:focus-visible{outline:2px solid var(--v2-focus,#B4B6BC);outline-offset:-2px}
+html.cv2 #lvSl{display:none!important}
+
+/* ---------- 2 · tools pill, top right of the canvas, level with the card ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) #vCodona #cDock.dock{left:auto!important;right:calc(12px + (1 - var(--v2-open,1)) * 82px)!important;top:12px!important;bottom:auto!important;transform:none!important;
+  flex-direction:row!important;align-items:center!important;width:auto!important;height:40px!important;padding:4px!important;gap:2px!important;border-radius:9999px!important;box-sizing:border-box}
+html.cv2 body:not(#_a):not(#_b) #vCodona #cDock :is(.ai-db,.ai-db+.dv,.st-dc){display:none!important}
+html.cv2 body:not(#_a):not(#_b) #vCodona #cDock :is(.zb,.cx-db){width:32px!important;height:32px!important;border-radius:9999px!important}
+html.cv2 body:not(#_a):not(#_b) #vCodona #cDock .cx-dc{flex-direction:row!important;align-items:center;gap:0!important;order:1}
+html.cv2 body:not(#_a):not(#_b) #vCodona #cDock .cx-dm{width:16px!important;height:32px!important;border-radius:9999px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c) #vCodona #cDock .cx-dm svg{transform:rotate(90deg)!important}
+html.cv2 body:not(#_a):not(#_b) #vCodona #cDock .cx-dc+.dv{order:2;width:1px!important;height:20px!important;margin:0 4px!important}
+html.cv2 #vCodona #cDock [data-arg="out"]{order:3}
+html.cv2 body:not(#_a):not(#_b) #vCodona #cDock .pct{order:4;width:44px!important;padding:0!important;font-size:12px!important;line-height:18px!important;text-align:center}
+html.cv2 #vCodona #cDock [data-arg="in"]{order:5}
+html.cv2 #vCodona #cDock [data-arg="fit"]{order:6}
+html.cv2 body:not(#_a):not(#_b) #vCodona #cDock .cx-dmenu{top:calc(100% + 10px)!important;bottom:auto!important;left:auto!important;right:0!important}
+html.cv2 #pbA .pb-meta{display:none!important}
+
+/* ---------- 3 · collapsed sidebar: notifications + profile pill, 40 high like the tools pill ---------- */
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #rail .nvp-rail .bot{top:calc(var(--v2-crumb-h,50px) + 12px)!important;padding:4px!important;gap:2px!important;height:40px!important;min-height:0!important;max-height:40px!important;align-items:center!important;box-sizing:border-box!important}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #rail .nvp-rail .bot .fnr{width:32px!important;height:32px!important;min-height:0!important;max-height:32px!important;padding:0!important;flex:none!important}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #rail .nvp-rail .bot .fnr.me .cx-av{width:28px!important;height:28px!important;font-size:12px!important}
+
+/* ---------- 4 · fields ---------- */
+/* search bars: bg/canvas in both modes (dark #000, light canvas), fully rounded */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) :is(.field,.search,.tb-s,.lsrch,.pk-search,.ld-q):has(>input:is(#cq,[type=search],[placeholder^="Search" i],[placeholder^="Find" i])){background-color:var(--v162-search)!important;border-radius:9999px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) input:is([type=search],[placeholder^="Search" i],[placeholder^="Find" i]):not(:is(.field,.search,.tb-s,.lsrch,.pk-search,.ld-q)>input){background-color:var(--v162-search)!important;border-radius:9999px!important}
+/* light form inputs (text, select, textarea): bg/raised = white. Search bars and the AI prompt keep their colour. Dark is unchanged. */
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) :is(.field,.fld,.inp,.c2-in,.ap-sel,.bss-sel,.c2-sel,.req,.pfs-l input,select,textarea,input:is([type=text],[type=email],[type=password],[type=url],[type=number],:not([type]))):not(:has(input:is(#cq,[type=search],[placeholder^="Search" i],[placeholder^="Find" i]))):not(:is([placeholder^="Search" i],[placeholder^="Find" i],#cq)):not(:is(.aicmp,.cx-box,#aiChat,#pkInbox) *):not(.aicmp){background-color:#FFFFFF!important}
+html.cv2 body.light :is(.field,.search,.tb-s,.lsrch,.pk-search,.ld-q) :is(input,textarea){background-color:transparent!important}
+/* checkboxes, radios, toggles: fully rounded (DS) */
+html.cv2 :is(.cb,.cx-cb,.ck,.tog,.tb-sw,.sw,input[type=checkbox],input[type=radio]){border-radius:9999px!important}
+
+/* ---------- 5 · nav ---------- */
+html.cv2 #cBody .f5-lc,html.cv2 .row.fnv-i[data-nvp="specs"]{display:none!important}
+
+/* ---------- 6 · the pinned chip in the search bar ---------- */
+html.cv2 #cPanel .sys label.field.fb7-pinned>svg,html.cv2 #cPanel .sys label.field.fb7-pinned>.kbd,html.cv2 #cPanel .sys label.field.fb7-pinned>#cqX{display:none!important}
+html.cv2 #cPanel .sys label.field.fb7-pinned{padding-left:4px!important}
+html.cv2 #cPanel .sys #cqPins{display:flex!important;align-items:center;min-width:0;flex:0 1 auto!important;width:auto!important;max-width:calc(100% - 36px)!important;gap:0!important;margin:0!important}
+html.cv2 #cPanel .sys #cqPins>:not(.cur){display:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c) #cPanel .sys #cqPins .cq-pin.cur{display:inline-flex!important;align-items:center;gap:6px;height:24px;max-width:100%!important;min-width:0;box-sizing:border-box;padding:0 4px 0 8px!important;margin:0!important;border-radius:9999px!important;
+  background:var(--v162-chip)!important;color:var(--text)!important;font:400 14px/20px Inter,system-ui,sans-serif!important;border:0!important}
+body.light #cPanel .sys #cqPins .cq-pin.cur{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#cqPins .cq-pin.cur .v162-ic{flex:none;display:grid;place-items:center;width:16px;height:16px;color:var(--text-2)}
+#cqPins .cq-pin.cur .v162-ic>*{width:16px!important;height:16px!important;display:block;margin:0!important}
+#cqPins .cq-pin.cur .v162-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cqPins .cq-pin.cur .v162-x{flex:none;display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--text-2);cursor:pointer}
+#cqPins .cq-pin.cur .v162-x:hover{background:var(--v2-sel-soft,rgba(255,255,255,.11));color:var(--text)}
+#cqPins .cq-pin.cur .v162-x svg{width:12px;height:12px;display:block}
+html.cv2 body:not(#_a):not(#_b) #cPanel .sys label.field.fb7-pinned input#cq{flex:1 1 0!important;min-width:0!important;width:auto!important}
+</style>
+<script id="fb162js">
+(function(){
+  var H=document.documentElement;
+  if(!window.CODONA_V2 && !H.classList.contains('cv2')) return;
+  if(window.__fb162) return; window.__fb162=1;
+  var $=function(s,r){ return (r||document).querySelector(s); }, $$=function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
+  /* Untitled UI icons exported from Figma (Design System › Untitled UI Icons): settings-01 9712:91086, puzzle-piece-01 9712:90107 */
+  var U={"settings-01": [[2, 2, "M 10 13 C 11.66 13 13 11.66 13 10 C 13 8.34 11.66 7 10 7 C 8.34 7 7 8.34 7 10 C 7 11.66 8.34 13 10 13 Z M 16.73 12.73 C 16.61 13 16.57 13.31 16.62 13.6 C 16.68 13.9 16.82 14.17 17.03 14.38 L 17.08 14.44 C 17.25 14.61 17.38 14.81 17.48 15.03 C 17.57 15.25 17.62 15.48 17.62 15.72 C 17.62 15.96 17.57 16.2 17.48 16.42 C 17.38 16.64 17.25 16.84 17.08 17.01 C 16.91 17.18 16.71 17.31 16.49 17.4 C 16.27 17.5 16.03 17.54 15.8 17.54 C 15.56 17.54 15.32 17.5 15.1 17.4 C 14.88 17.31 14.68 17.18 14.51 17.01 L 14.45 16.95 C 14.24 16.74 13.97 16.6 13.67 16.55 C 13.38 16.5 13.07 16.53 12.8 16.65 C 12.53 16.77 12.3 16.96 12.14 17.21 C 11.98 17.45 11.89 17.73 11.89 18.03 L 11.89 18.18 C 11.89 18.66 11.7 19.13 11.36 19.47 C 11.02 19.81 10.55 20 10.07 20 C 9.59 20 9.13 19.81 8.79 19.47 C 8.45 19.13 8.25 18.66 8.25 18.18 L 8.25 18.1 C 8.25 17.8 8.15 17.51 7.98 17.26 C 7.8 17.02 7.56 16.83 7.27 16.73 C 7 16.61 6.69 16.57 6.4 16.62 C 6.1 16.68 5.83 16.82 5.62 17.03 L 5.56 17.08 C 5.39 17.25 5.19 17.38 4.97 17.48 C 4.75 17.57 4.52 17.62 4.28 17.62 C 4.04 17.62 3.8 17.57 3.58 17.48 C 3.36 17.38 3.16 17.25 2.99 17.08 C 2.82 16.91 2.69 16.71 2.6 16.49 C 2.5 16.27 2.46 16.03 2.46 15.8 C 2.46 15.56 2.5 15.32 2.6 15.1 C 2.69 14.88 2.82 14.68 2.99 14.51 L 3.05 14.45 C 3.26 14.24 3.4 13.97 3.45 13.67 C 3.5 13.38 3.47 13.07 3.35 12.8 C 3.23 12.53 3.04 12.3 2.79 12.14 C 2.55 11.98 2.27 11.89 1.97 11.89 L 1.82 11.89 C 1.34 11.89 0.87 11.7 0.53 11.36 C 0.19 11.02 0 10.55 0 10.07 C 0 9.59 0.19 9.13 0.53 8.79 C 0.87 8.45 1.34 8.25 1.82 8.25 L 1.9 8.25 C 2.2 8.25 2.49 8.15 2.74 7.98 C 2.98 7.8 3.17 7.56 3.27 7.27 C 3.39 7 3.43 6.69 3.38 6.4 C 3.32 6.1 3.18 5.83 2.97 5.62 L 2.92 5.56 C 2.75 5.39 2.62 5.19 2.52 4.97 C 2.43 4.75 2.38 4.52 2.38 4.28 C 2.38 4.04 2.43 3.8 2.52 3.58 C 2.62 3.36 2.75 3.16 2.92 2.99 C 3.09 2.82 3.29 2.69 3.51 2.6 C 3.73 2.5 3.97 2.46 4.2 2.46 C 4.44 2.46 4.68 2.5 4.9 2.6 C 5.12 2.69 5.32 2.82 5.49 2.99 L 5.55 3.05 C 5.76 3.26 6.03 3.4 6.33 3.45 C 6.62 3.5 6.93 3.47 7.2 3.35 L 7.27 3.35 C 7.54 3.23 7.77 3.04 7.93 2.79 C 8.09 2.55 8.18 2.27 8.18 1.97 L 8.18 1.82 C 8.18 1.34 8.37 0.87 8.71 0.53 C 9.06 0.19 9.52 0 10 0 C 10.48 0 10.94 0.19 11.29 0.53 C 11.63 0.87 11.82 1.34 11.82 1.82 L 11.82 1.9 C 11.82 2.19 11.91 2.48 12.07 2.72 C 12.23 2.97 12.46 3.16 12.73 3.27 C 13 3.39 13.31 3.43 13.6 3.38 C 13.9 3.32 14.17 3.18 14.38 2.97 L 14.44 2.92 C 14.61 2.75 14.81 2.62 15.03 2.52 C 15.25 2.43 15.48 2.38 15.72 2.38 C 15.96 2.38 16.2 2.43 16.42 2.52 C 16.64 2.62 16.84 2.75 17.01 2.92 C 17.18 3.09 17.31 3.29 17.4 3.51 C 17.5 3.73 17.54 3.97 17.54 4.2 C 17.54 4.44 17.5 4.68 17.4 4.9 C 17.31 5.12 17.18 5.32 17.01 5.49 L 16.95 5.55 C 16.74 5.76 16.6 6.03 16.55 6.33 C 16.5 6.62 16.53 6.93 16.65 7.2 L 16.65 7.27 C 16.77 7.54 16.96 7.77 17.21 7.93 C 17.45 8.09 17.73 8.18 18.03 8.18 L 18.18 8.18 C 18.66 8.18 19.13 8.37 19.47 8.71 C 19.81 9.06 20 9.52 20 10 C 20 10.48 19.81 10.94 19.47 11.29 C 19.13 11.63 18.66 11.82 18.18 11.82 L 18.1 11.82 C 17.81 11.82 17.52 11.91 17.28 12.07 C 17.03 12.23 16.84 12.46 16.73 12.73 Z"]], "puzzle-piece-01": [[2, 2, "M 5.5 2.5 C 5.5 1.12 6.62 0 8 0 C 9.38 0 10.5 1.12 10.5 2.5 L 10.5 4 L 11.5 4 C 12.9 4 13.6 4 14.15 4.23 C 14.88 4.53 15.47 5.12 15.77 5.85 C 16 6.4 16 7.1 16 8.5 L 17.5 8.5 C 18.88 8.5 20 9.62 20 11 C 20 12.38 18.88 13.5 17.5 13.5 L 16 13.5 L 16 15.2 C 16 16.88 16 17.72 15.67 18.36 C 15.39 18.93 14.93 19.39 14.36 19.67 C 13.72 20 12.88 20 11.2 20 L 10.5 20 L 10.5 18.25 C 10.5 17.01 9.49 16 8.25 16 C 7.01 16 6 17.01 6 18.25 L 6 20 L 4.8 20 C 3.12 20 2.28 20 1.64 19.67 C 1.07 19.39 0.61 18.93 0.33 18.36 C 0 17.72 0 16.88 0 15.2 L 0 13.5 L 1.5 13.5 C 2.88 13.5 4 12.38 4 11 C 4 9.62 2.88 8.5 1.5 8.5 L 0 8.5 C 0 7.1 0 6.4 0.23 5.85 C 0.53 5.12 1.12 4.53 1.85 4.23 C 2.4 4 3.1 4 4.5 4 L 5.5 4 L 5.5 2.5 Z"]]};
+  /* Git logo, drawn in the Untitled UI style (24 grid, stroke 2, round): not in the Untitled UI set */
+  U['git']=[[0,0,'M 10.59 2.59 L 2.59 10.59 C 1.8 11.37 1.8 12.63 2.59 13.41 L 10.59 21.41 C 11.37 22.2 12.63 22.2 13.41 21.41 L 21.41 13.41 C 22.2 12.63 22.2 11.37 21.41 10.59 L 13.41 2.59 C 12.63 1.8 11.37 1.8 10.59 2.59 Z M 7 5.5 L 9.6 8.1 M 10.5 10 L 10.5 14 M 11.6 9.6 L 14 11.2 M 10.5 8 a 1.5 1.5 0 1 0 0.01 0 Z M 10.5 14.5 a 1.5 1.5 0 1 0 0.01 0 Z M 15.5 11 a 1.5 1.5 0 1 0 0.01 0 Z']];
+  function svg(k,z){ var P=U[k]; if(!P) return ''; return '<svg class="uui" data-uui="'+k+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    P.map(function(p){ return '<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>'; }).join('')+'</svg>'; }
+  var XI='<svg class="uui" data-uui="x-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  function setIcon(host,k,z){ if(!host) return; var cur=host.querySelector('svg'); if(cur&&cur.getAttribute('data-uui')===k) return; var h=svg(k,z); if(!h) return; if(cur) cur.outerHTML=h; else host.insertAdjacentHTML('afterbegin',h); }
+
+  /* ---------- 1 · card ---------- */
+  function syncState(){ var t=(($('#rail .nvp-t.on .tipx small')||{}).textContent||'').toLowerCase();
+    if(/out of sync/.test(t)) return 'warn'; if(/syncing/.test(t)) return 'run'; if(/not synced/.test(t)) return 'none'; return 'ok'; }
+  function card(){ var c=$('#cPanel > .card.sys'); if(!c) return; var tx=$('.sys-h .tx',c); if(!tx) return;
+    var ch=$('.v162-sync',tx); if(!ch){ var b=$(':scope > b',tx); if(!b) return; b.insertAdjacentHTML('afterend','<button type="button" class="v162-sync"></button>'); ch=$('.v162-sync',tx); }
+    var k=syncState(), lab, tip;
+    if(k==='warn'){ lab=(($('.cx-newc',tx)||{}).textContent||'').trim()||'New commits'; tip='New commits since the last sync. Sync now'; }
+    else if(k==='run'){ lab='Syncing…'; tip='Sync in progress'; }
+    else if(k==='none'){ lab='Not synced'; tip='Not synced yet'; }
+    else { lab=(($('[data-act="scans"]',tx)||{}).textContent||'').trim()||'Synced'; tip='Up to date. Rescan now'; }
+    if(ch.textContent!==lab) ch.textContent=lab; if(ch.title!==tip){ ch.title=tip; ch.setAttribute('aria-label',lab+'. '+tip); }
+    var cls='v162-sync '+k; if(ch.className!==cls) ch.className=cls;
+    setIcon($('.sys-h .bs-gear',c),'settings-01',16);
+    var g=$('.sys-h .bs-gear',c); if(g&&g.title!=='Business system settings') g.title='Business system settings';
+    var f=$('label.field',c); if(!f) return;
+    var lv=$('.v162-lv',c); if(!lv){ var s='<div class="v162-lv" role="tablist" aria-label="Level">'; for(var i=0;i<5;i++) s+='<button type="button" role="tab" data-v162l="'+i+'">L'+i+'</button>'; s+='</div>'; f.insertAdjacentHTML('afterend',s); lv=$('.v162-lv',c); }
+    else if(lv.previousElementSibling!==f) f.after(lv);
+    var n=level(); $$('button',lv).forEach(function(b,i){ var on=i===n; if(b.classList.contains('on')!==on) b.classList.toggle('on',on); var a=on?'true':'false'; if(b.getAttribute('aria-selected')!==a) b.setAttribute('aria-selected',a); var ti=on?'0':'-1'; if(b.getAttribute('tabindex')!==ti) b.setAttribute('tabindex',ti);
+      var nm=''; try{ nm=LEVELS[i].name; }catch(e){} var t='Level '+i+(nm?' · '+nm:''); if(b.title!==t) b.title=t; }); }
+  function level(){ try{ return canvasLevel(); }catch(e){ try{ return S.level||0; }catch(e2){ return 0; } } }
+  function go(n){ n=Math.max(0,Math.min(4,n)); if(n===level()) return; try{ setLevel(n); }catch(e){ console.error('fb162',e); } setTimeout(tick,0); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.v162-lv [data-v162l]'); if(b){ e.preventDefault(); e.stopPropagation(); go(+b.dataset.v162l); return; }
+    var c=e.target.closest&&e.target.closest('.v162-sync'); if(c){ e.preventDefault(); e.stopPropagation(); var k=syncState(), tx=c.parentNode, t=null;
+      if(k==='warn') t=$('.cx-newc',tx); else if(k==='ok') t=$('#cPanel .sys-h .bs-sync'); if(t) t.click(); return; }
+  },true);
+  document.addEventListener('keydown',function(e){ var b=e.target.closest&&e.target.closest('.v162-lv [data-v162l]'); if(!b) return; var n=+b.dataset.v162l, m=null;
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') m=n+1; else if(e.key==='ArrowLeft'||e.key==='ArrowUp') m=n-1; else if(e.key==='Home') m=0; else if(e.key==='End') m=4; if(m==null) return;
+    e.preventDefault(); go(m); setTimeout(function(){ var t=$('.v162-lv [data-v162l="'+Math.max(0,Math.min(4,m))+'"]'); if(t) t.focus(); },30); },true);
+
+  /* ---------- 5 · nav ---------- */
+  var NAVIC={};   /* menu icon per list name, cached while the menu is on screen (the left detail replaces it once something is open) */
+  function nav(){ $$('#cBody .row.fnv-i').forEach(function(r){ var nm=(($('.nm',r)||{}).textContent||'').trim().toLowerCase(), f=$('.fic',r); if(nm&&f&&f.innerHTML) NAVIC[nm]=f.innerHTML; });
+    var r=$('.row.fnv-i[data-nvp="snap"] .nm'); if(r&&r.textContent!=='Sandboxes') r.textContent='Sandboxes';
+    setIcon($('.row.fnv-i[data-nvp="ctx"] .fic'),'puzzle-piece-01',18);
+    setIcon($('.row.fnv-i[data-nvp="repos"] .fic'),'git',18);
+    ['#pbA','#cCrumb','#cPanel .ld-bar','#cPanel h2'].forEach(function(s){ $$(s).forEach(function(root){ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null), n;
+      while((n=w.nextNode())){ if(/\bSnapshots?\b/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/\bSnapshots\b/g,'Sandboxes').replace(/\bSnapshot\b/g,'Sandbox'); } }); }); }
+
+  /* ---------- 6 · pinned chip ---------- */
+  function pin(){ var cur=$('#cPanel .sys #cqPins .cq-pin.cur'); if(!cur||cur.querySelector('.v162-x')) return;
+    var name=cur.textContent.trim(); var kind=$('#cPanel .sys #cqPins .cq-pin:not(.cur)'), on=null;
+    /* type icon = the menu icon of the list the pinned thing belongs to (first crumb, e.g. Use cases); else the active menu row */
+    var kt=kind?kind.textContent.trim().toLowerCase():''; var htm=NAVIC[kt]||(($('#cBody .row.fnv-i.on .fic')||{}).innerHTML)||'';
+    if(htm){ on=document.createElement('span'); on.innerHTML=htm; }
+    /* the clone is marked .uui so the FB157 icon swap (which looks for any non-uui svg in #cPanel fields) leaves it alone */
+    var ic=''; if(on){ var cl=on; $$('svg',cl).forEach(function(v){ v.classList.add('uui'); if(!v.getAttribute('data-uui')) v.setAttribute('data-uui','v162-kind'); }); ic='<span class="v162-ic">'+cl.innerHTML+'</span>'; }
+    cur.innerHTML=ic+'<span class="v162-t"></span><button type="button" class="v162-x" data-fb7="unpin" aria-label="Clear '+name.replace(/"/g,'&quot;')+'" title="Clear">'+XI+'</button>';
+    cur.querySelector('.v162-t').textContent=name; cur.title=name; }
+
+  function tick(){ try{ card(); }catch(e){ console.error('fb162 card',e); } try{ nav(); }catch(e){} try{ pin(); }catch(e){} }
+  try{ var _rs=renderShell; renderShell=function(){ var r=_rs.apply(this,arguments); tick(); return r; }; }catch(e){}
+  try{ var _sl=setLevel; setLevel=function(){ var r=_sl.apply(this,arguments); setTimeout(tick,0); return r; }; }catch(e){}
+  var pending=false; new MutationObserver(function(){ if(pending) return; pending=true; requestAnimationFrame(function(){ pending=false; tick(); }); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  tick();
+})();
+</script>
 </body>
 </html>
