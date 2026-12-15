@@ -1,0 +1,91 @@
+<style id="fb155">
+/* FB155 · 15 Dec 2026 (Hamza): the business system sidebar (rail) collapses and expands.
+   Expanded: the rail sits on the app shell (white in light, rail black in dark), and the Codona canvas is a card on it:
+     12px from the top and bottom, flush right, 24px radius on the left corners. The breadcrumb bar is the top of that card.
+     The collapse button takes the organization logo's place at the top of the rail (the org is in the avatar menu).
+   Collapsed: no rail; the canvas runs the full width and height with square corners. The expand button sits in the
+     Commerce platform card, next to rescan.
+   The links card (the card under Commerce platform) keeps its own collapse button, now in its own header. */
+
+/* ---------- expanded: shell + rounded canvas ---------- */
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:#06070b!important;background-image:none!important}
+html body.light.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:#fff!important}
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail .nvp-rail{border-right:0!important;background:#06070b!important}
+html body.light.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail .nvp-rail{background:#fff!important}
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{top:calc(12px + var(--f5pb,30px))!important;bottom:12px!important;border-radius:0 0 0 24px;background:var(--canvas)}
+html body.fn-on.fn-cv:not(.f5-off):not(.pb-c):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{top:12px!important;border-radius:24px 0 0 24px}
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #pbA{top:12px!important;border-top-left-radius:24px}
+
+/* ---------- collapsed: no rail, canvas full bleed, square ---------- */
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){--rail:0px!important}
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail{display:none!important}
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{left:var(--wnw,0px)!important;border-radius:0}
+html body.fn-on.fn-cv.f5-off:not(.wn-dock):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{left:0!important}
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #pbA{left:0!important;border-radius:0}
+
+/* ---------- the buttons ---------- */
+/* rail top: collapse (replaces the organization logo) */
+#rail .f5-rc{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;margin:0;padding:0;border:0;border-radius:12px;background:none;color:var(--text-2);cursor:pointer}
+#rail .f5-rc:hover{background:var(--surface);color:var(--text)}
+#rail .f5-rc .tipx{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;font:500 12px/17px var(--font);color:var(--text);opacity:0;pointer-events:none;z-index:60;transition:opacity .12s}
+#rail .f5-rc:hover .tipx,#rail .f5-rc:focus-visible .tipx{opacity:1}
+html body.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail .fb145-org{display:none!important}
+/* Commerce platform card: the old links toggle leaves; the rail's expand button shows here only while the rail is collapsed */
+#cPanel .sys-h .fnv-col{display:none!important}
+#cPanel .sys-h .f5-rx{flex:none;margin-top:-2px}
+html body:not(.f5-off) #cPanel .sys-h .f5-rx{display:none!important}
+/* links card: its own collapse button, at the right of its header row */
+.f5-lc{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-left:auto;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-2);cursor:pointer}
+.f5-lc:hover{background:var(--surface);color:var(--text)}
+#cxItem .ld-bar .f5-lc{margin-right:-4px}
+#cPanel section.card.f5-hc{position:relative}
+#cPanel section.card.f5-hc>.f5-lc{position:absolute;top:10px;right:10px;z-index:3}
+#fnTb .fnv-tb>.f5-lx{margin-bottom:4px}
+@media (prefers-reduced-motion:no-preference){ html body.fn-on.fn-cv #vCodona{transition:top .22s cubic-bezier(.22,1,.36,1),bottom .22s cubic-bezier(.22,1,.36,1),left .22s cubic-bezier(.22,1,.36,1),border-radius .22s} }
+</style>
+<script id="fb155js">
+(function(){
+  if(window.__fb155) return; window.__fb155=1;
+  var $=function(s,r){ return (r||document).querySelector(s); };
+  function st(){ try{ return S; }catch(e){ return null; } }
+  function ic(n,w){ try{ if(window.FNV&&FNV.ic) return FNV.ic(n,w); }catch(e){}
+    return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>'; }
+  var off=false;   /* rail collapsed */
+  function apply(){ document.body.classList.toggle('f5-off',off); }
+  function relayout(){ apply(); try{ renderShell(); }catch(e){}
+    requestAnimationFrame(function(){ window.dispatchEvent(new Event('resize')); setTimeout(function(){ window.dispatchEvent(new Event('resize')); try{ if($('#gxC').style.display!=='none') gC.fit(false); }catch(e){} },240); }); }
+
+  /* rail: collapse button where the organization logo was */
+  function railBtn(){ var r=$('#rail .nvp-rail'); if(!r) return; var b=r.querySelector('.f5-rc');
+    if(!b){ r.insertAdjacentHTML('afterbegin','<button type="button" class="f5-rc" data-f5="off" aria-label="Collapse sidebar">'+ic('colx',20)+'<span class="tipx">Collapse sidebar</span></button>'); }
+    else if(b!==r.firstElementChild) r.prepend(b); }
+  /* Commerce platform card: expand button (only visible while collapsed) */
+  function cpBtn(){ var h=$('#cPanel .sys-h'); if(!h) return; var b=h.querySelector('.f5-rx');
+    if(!b){ h.insertAdjacentHTML('beforeend','<button type="button" class="ib f5-rx" data-f5="on" aria-label="Expand sidebar" title="Expand sidebar">'+ic('colo',18)+'</button>'); }
+    else if(b!==h.lastElementChild) h.appendChild(b); }
+  /* links card: the existing links toggle (data-fnv="col"), moved into the card it collapses */
+  function linksBtn(){ var s=st(), NV=s&&s.nv; if(!NV||!NV.on) return;
+    var fc=!!NV.fc, lab=fc?'Expand links':'Collapse links';
+    document.querySelectorAll('.f5-lc,.f5-lx').forEach(function(b){ if(b.dataset.f5k!==(fc?'x':'c')) b.remove(); });
+    if(fc){ var tb=$('#fnTb .fnv-tb'); if(tb&&!tb.querySelector(':scope > .f5-lx')) tb.insertAdjacentHTML('afterbegin','<button type="button" class="tbb f5-lx" data-fnv="col" data-f5k="x" data-fnt="'+lab+'" aria-label="'+lab+'" title="'+lab+'">'+ic('colo',18)+'</button>');
+      return; }
+    var btn='<button type="button" class="f5-lc" data-fnv="col" data-f5k="c" aria-label="'+lab+'" title="'+lab+'">'+ic('colx',18)+'</button>';
+    /* the detail in the left sidebar: in its Back row */
+    var bar=document.body.classList.contains('ld-on')&&$('#cxItem > section > .ld-bar');
+    if(bar){ if(!bar.querySelector('.f5-lc')) bar.insertAdjacentHTML('beforeend',btn); return; }
+    /* otherwise the first visible card under Commerce platform */
+    var card=null; document.querySelectorAll('#cBody > section.card').forEach(function(c){ if(!card&&c.getClientRects().length&&getComputedStyle(c).display!=='none'&&c.getBoundingClientRect().height>40) card=c; });
+    document.querySelectorAll('#cPanel section.card.f5-hc').forEach(function(c){ if(c!==card){ c.classList.remove('f5-hc'); var x=c.querySelector(':scope > .f5-lc'); if(x) x.remove(); } });
+    if(card&&!card.querySelector(':scope > .f5-lc')){ card.classList.add('f5-hc'); card.insertAdjacentHTML('afterbegin',btn); } }
+
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-f5]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+    off=b.dataset.f5==='off'; relayout(); },true);
+
+  function pbH(){ var pb=$('#pbA'); if(pb&&pb.getClientRects().length){ var h=Math.round(pb.getBoundingClientRect().height); var v=h+'px'; if(document.body.style.getPropertyValue('--f5pb')!==v) document.body.style.setProperty('--f5pb',v); } }
+  function tick(){ apply(); try{ railBtn(); }catch(e){} try{ cpBtn(); }catch(e){} try{ linksBtn(); }catch(e){} try{ pbH(); }catch(e){} }
+  try{ var _rs=renderShell; renderShell=function(){ var r=_rs.apply(this,arguments); tick(); return r; }; }catch(e){ console.error('fb155',e); }
+  try{ var _sd=renderSide; renderSide=function(){ var r=_sd.apply(this,arguments); tick(); return r; }; window.renderSide=renderSide; }catch(e){ console.error('fb155',e); }
+  function boot(){ tick(); setInterval(tick,300); window.addEventListener('resize',tick); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>

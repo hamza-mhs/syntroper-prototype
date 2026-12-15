@@ -159,6 +159,9 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
       var nm=n.querySelector('.nm')||n.querySelector('b')||n; var t=(nm.textContent||'').replace(/\s+/g,' ').trim(); if(!t) continue;
       var g=n.closest('.grp'), gh=g&&g.querySelector('.grp-h,.gh,h4'); var gl=gh?(gh.firstChild&&gh.firstChild.nodeType===3?gh.firstChild.textContent:gh.textContent).replace(/\d+\s*$/,'').trim():'';
       seen[act+'|'+a]=1; out.push({act:act,arg:a,t:t,g:gl}); }
+    /* FB154: the list now opens from the breadcrumb, often when the sidebar list isn't that layer (you came from the Galaxy). Use cases,
+       contexts and connections come from the data, so the list is always complete. */
+    if(s && (s.t==='uc'||s.t==='ctx'||s.t==='int')) out=[];
     if(!out.length && s){ try{
       if(s.t==='uc') UC.forEach(function(u){ out.push({act:'gsel',arg:'uc:'+u.id,t:u.name,g:(CTB[u.ctx]||{}).name||''}); });
       else if(s.t==='ctx') CTX.forEach(function(c){ out.push({act:'gsel',arg:'ctx:'+c.id,t:c.name,g:''}); });

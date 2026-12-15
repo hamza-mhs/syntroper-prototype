@@ -145,11 +145,16 @@ function path0(){ const s=st(); const P=[{t:sysName(),kind:'Business system',go:
   /* packages and contracts keep their own trail (from the search pins) */
   if(s.pk||s.ap){ const pins=document.getElementById('cqPins');
     if(pins) pins.querySelectorAll('.cq-pin').forEach(p=>{ const t=p.textContent.trim(); if(t) P.push(p.tagName==='B'?{t,kind:'Current view'}:{t,kind:'Section',a:attrsOf(p)}); });
+    if(s.ap&&!s.pk&&P.length>=3) P[P.length-2].pick='rg';   /* FB154: contracts, same arrow */
     if(P.length===1) P.push({t:s.pk?'Packages':'Contracts',kind:'Section'}); return fin(P); }
   /* the route: every side you opened, in order, then the current one */
   const H=(s.stack||[]).map((sd,i)=>({sd,i})).concat([{sd:s.side,i:-1}]).filter(x=>x.sd&&x.sd.v!=='home'&&x.sd.v!=='level');
   const keep=H.filter((x,j)=>!sameSlot(x.sd,H[j+1]&&H[j+1].sd)&&!(H[j+1]&&JSON.stringify(H[j+1].sd)===JSON.stringify(x.sd)));
   keep.forEach(x=>{ const L=label(x.sd); if(L) P.push(Object.assign(L,{go:{jump:x.i}})); });
+  /* FB154 · 15 Dec (Hamza): the crumb of the open item's list gets its own arrow. If you came straight from the Galaxy, the list crumb is added. */
+  { const sd0=s.side, LN={chan:1,channel:1,uc:2,api:3,ctx:4,int:5,pt:5,ext:5};
+    if(s.level===0&&sd0&&sd0.v==='item'&&sd0.sel&&LN[sd0.sel.t]!=null){ const n=LN[sd0.sel.t], nm=safe(()=>LAYERS[n].name,null), kd=SELKIND[sd0.sel.t]||'Item';
+      if(nm){ let k=P.length-1; while(k>0&&P[k].kind!==kd) k--; if(k>0){ const pv=P[k-1]; if(pv.kind==='Galaxy layer'&&pv.t===nm) pv.pick=1; else P.splice(k,0,{t:nm,kind:'Galaxy layer',a:{act:'layer',arg:String(n)},pick:1}); } } } }
   /* a use case's diagram on the Galaxy */
   const top=P[P.length-1], sd=s.side;
   if(s.level===0&&s.ucx&&s.ucx.flow&&!/^__/.test(s.ucx.flow)&&sd&&sd.v==='item'&&sd.sel&&sd.sel.t==='uc'&&sd.sel.id===s.ucx.flow)
@@ -198,7 +203,10 @@ let A=null, B=null;
 if(BAR){ A=document.createElement('nav'); A.id='pbA'; A.setAttribute('aria-label','Location'); document.body.appendChild(A); }
 else { B=document.createElement('nav'); B.id='pbB'; B.setAttribute('aria-label','Location'); document.body.appendChild(B); }
 function rootIcon(x){ if(x.org&&safe(()=>SPACES.find(s=>s.cur).square,false)) return `<i style="background:#fff"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#000" stroke-width="2.4"/><rect x="10" y="10" width="4" height="4" fill="#000"/></svg></i>`; return `<i style="background:${x.org?'#3e4352':'var(--accent)'}">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
-function item(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
+/* FB154: a crumb with pick gets a separate arrow button. It carries .ld-tree so the FB150 list popup (search, current item ticked) opens from it. */
+function item(x,i,cls){ const h=item0(x,i,cls); if(!x.pick) return h;
+  return h+`<button type="button" class="${cls} pb-pick ld-tree" ${x.pick==='rg'?'data-ldk="rg"':''} aria-haspopup="listbox" aria-expanded="false" aria-label="All ${X(x.t.toLowerCase())}" title="All ${X(x.t.toLowerCase())}"><span class="pb-dd">${DOWN}</span></button>`; }
+function item0(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
   if(sb) return `<button type="button" class="${cls} ${x.cur?'cur':''}" data-pbsib="${i}" aria-haspopup="menu" aria-expanded="false" title="${X(x.kind)}: switch">${lab}<span class="pb-dd">${DOWN}</span></button>`;
   if(!clickable(x)) return `<span class="${cls} ${x.cur?'cur':''}" ${x.cur?'aria-current="location"':''} title="${X(x.kind)}">${lab}</span>`;
   return `<button type="button" class="${cls}" ${goAttr(x,i)} data-pbgo title="${X(x.kind)}: ${X(x.t)}">${lab}</button>`; }

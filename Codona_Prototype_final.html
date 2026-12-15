@@ -23629,11 +23629,16 @@ function path0(){ const s=st(); const P=[{t:sysName(),kind:'Business system',go:
   /* packages and contracts keep their own trail (from the search pins) */
   if(s.pk||s.ap){ const pins=document.getElementById('cqPins');
     if(pins) pins.querySelectorAll('.cq-pin').forEach(p=>{ const t=p.textContent.trim(); if(t) P.push(p.tagName==='B'?{t,kind:'Current view'}:{t,kind:'Section',a:attrsOf(p)}); });
+    if(s.ap&&!s.pk&&P.length>=3) P[P.length-2].pick='rg';   /* FB154: contracts, same arrow */
     if(P.length===1) P.push({t:s.pk?'Packages':'Contracts',kind:'Section'}); return fin(P); }
   /* the route: every side you opened, in order, then the current one */
   const H=(s.stack||[]).map((sd,i)=>({sd,i})).concat([{sd:s.side,i:-1}]).filter(x=>x.sd&&x.sd.v!=='home'&&x.sd.v!=='level');
   const keep=H.filter((x,j)=>!sameSlot(x.sd,H[j+1]&&H[j+1].sd)&&!(H[j+1]&&JSON.stringify(H[j+1].sd)===JSON.stringify(x.sd)));
   keep.forEach(x=>{ const L=label(x.sd); if(L) P.push(Object.assign(L,{go:{jump:x.i}})); });
+  /* FB154 · 15 Dec (Hamza): the crumb of the open item's list gets its own arrow. If you came straight from the Galaxy, the list crumb is added. */
+  { const sd0=s.side, LN={chan:1,channel:1,uc:2,api:3,ctx:4,int:5,pt:5,ext:5};
+    if(s.level===0&&sd0&&sd0.v==='item'&&sd0.sel&&LN[sd0.sel.t]!=null){ const n=LN[sd0.sel.t], nm=safe(()=>LAYERS[n].name,null), kd=SELKIND[sd0.sel.t]||'Item';
+      if(nm){ let k=P.length-1; while(k>0&&P[k].kind!==kd) k--; if(k>0){ const pv=P[k-1]; if(pv.kind==='Galaxy layer'&&pv.t===nm) pv.pick=1; else P.splice(k,0,{t:nm,kind:'Galaxy layer',a:{act:'layer',arg:String(n)},pick:1}); } } } }
   /* a use case's diagram on the Galaxy */
   const top=P[P.length-1], sd=s.side;
   if(s.level===0&&s.ucx&&s.ucx.flow&&!/^__/.test(s.ucx.flow)&&sd&&sd.v==='item'&&sd.sel&&sd.sel.t==='uc'&&sd.sel.id===s.ucx.flow)
@@ -23682,7 +23687,10 @@ let A=null, B=null;
 if(BAR){ A=document.createElement('nav'); A.id='pbA'; A.setAttribute('aria-label','Location'); document.body.appendChild(A); }
 else { B=document.createElement('nav'); B.id='pbB'; B.setAttribute('aria-label','Location'); document.body.appendChild(B); }
 function rootIcon(x){ if(x.org&&safe(()=>SPACES.find(s=>s.cur).square,false)) return `<i style="background:#fff"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#000" stroke-width="2.4"/><rect x="10" y="10" width="4" height="4" fill="#000"/></svg></i>`; return `<i style="background:${x.org?'#3e4352':'var(--accent)'}">${X(x.t.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</i>`; }
-function item(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
+/* FB154: a crumb with pick gets a separate arrow button. It carries .ld-tree so the FB150 list popup (search, current item ticked) opens from it. */
+function item(x,i,cls){ const h=item0(x,i,cls); if(!x.pick) return h;
+  return h+`<button type="button" class="${cls} pb-pick ld-tree" ${x.pick==='rg'?'data-ldk="rg"':''} aria-haspopup="listbox" aria-expanded="false" aria-label="All ${X(x.t.toLowerCase())}" title="All ${X(x.t.toLowerCase())}"><span class="pb-dd">${DOWN}</span></button>`; }
+function item0(x,i,cls){ const sb=siblings(x); const lab=(x.root?rootIcon(x):'')+`<span>${X(x.t)}</span>`;
   if(sb) return `<button type="button" class="${cls} ${x.cur?'cur':''}" data-pbsib="${i}" aria-haspopup="menu" aria-expanded="false" title="${X(x.kind)}: switch">${lab}<span class="pb-dd">${DOWN}</span></button>`;
   if(!clickable(x)) return `<span class="${cls} ${x.cur?'cur':''}" ${x.cur?'aria-current="location"':''} title="${X(x.kind)}">${lab}</span>`;
   return `<button type="button" class="${cls}" ${goAttr(x,i)} data-pbgo title="${X(x.kind)}: ${X(x.t)}">${lab}</button>`; }
@@ -23811,7 +23819,8 @@ html body .row.fnv-i .count.red{background:rgba(229,72,77,.2)!important;color:#f
 html body .row.fnv-i .fnv-new,html body .row.fnv-i .dot{margin-left:auto}
 html body.light .row.fnv-i .count:not(.red){background:#E3E3E3!important;color:#131620!important}
 html body.light .row.fnv-i .count.red{background:#fee2e2!important;color:#b91c1c!important}
-</style><style id="fb150">
+</style>
+<style id="fb150">
 /* FB150 · 14 Dec 2026 (Hamza)
    1 · Dots everywhere: 2px dots, 16px gap (18px apart). Dark = white 10%, light = black 12%. Replaces the 12/13/32px versions.
    2 · Detail opens in the left sidebar, one level down from the list (no right panel). Back returns to the list.
@@ -23972,6 +23981,9 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
       var nm=n.querySelector('.nm')||n.querySelector('b')||n; var t=(nm.textContent||'').replace(/\s+/g,' ').trim(); if(!t) continue;
       var g=n.closest('.grp'), gh=g&&g.querySelector('.grp-h,.gh,h4'); var gl=gh?(gh.firstChild&&gh.firstChild.nodeType===3?gh.firstChild.textContent:gh.textContent).replace(/\d+\s*$/,'').trim():'';
       seen[act+'|'+a]=1; out.push({act:act,arg:a,t:t,g:gl}); }
+    /* FB154: the list now opens from the breadcrumb, often when the sidebar list isn't that layer (you came from the Galaxy). Use cases,
+       contexts and connections come from the data, so the list is always complete. */
+    if(s && (s.t==='uc'||s.t==='ctx'||s.t==='int')) out=[];
     if(!out.length && s){ try{
       if(s.t==='uc') UC.forEach(function(u){ out.push({act:'gsel',arg:'uc:'+u.id,t:u.name,g:(CTB[u.ctx]||{}).name||''}); });
       else if(s.t==='ctx') CTX.forEach(function(c){ out.push({act:'gsel',arg:'ctx:'+c.id,t:c.name,g:''}); });
@@ -24059,6 +24071,304 @@ body.pk-on .lvsl,body.npscr .lvsl{display:none!important}
 #pkRows .pkv-box button.pkv-ver:hover{background:var(--surface)!important}
 #pkRows .pkv-box .pkv-ver.on,#pkRows .pkv-box .pkv-ver.on:hover{background:var(--selected)!important}
 </style>
+<style id="fb154">
+/* FB154 · 15 Dec 2026 (Hamza, after the 14 Dec review with Arsalan)
+   1 · Left tool column (Miro-style): the bottom dock stands up on the left, 12px after the sidebar. Syntroper on top, then stories and
+       comments, then zoom. The level knob (L0–L4) sits right under it as a second card. Popovers open to the right.
+   2 · Chat: a slim input floats bottom-right. Click it → the chat card grows from there (normal height). "Open in side panel" → the same
+       card runs full height on the right. Both float over the canvas; nothing is pushed or resized.
+   3 · Breadcrumbs: the list icon left the sidebar title. The list crumb ("Use cases") now has its own arrow that opens every item of
+       that kind; the word itself still goes to the list. */
+
+/* ---------- 1 · left tool column ---------- */
+html body #vCodona #cDock.dock{left:var(--f4l,364px)!important;top:var(--f4t,12px)!important;bottom:auto!important;right:auto!important;transform:none!important;
+  flex-direction:column;align-items:center;width:48px;padding:6px 0;gap:2px;border-radius:16px}
+html body #vCodona #cDock .dv{width:24px!important;height:1px!important;margin:4px 0!important;flex:none}
+html body #vCodona #cDock .pct{width:44px;padding:2px 0;font-size:11px;line-height:16px}
+html body #vCodona #cDock .zb,html body #vCodona #cDock .ai-db,html body #vCodona #cDock .cx-db{width:36px;height:36px;border-radius:10px}
+html body #vCodona #cDock .st-dc,html body #vCodona #cDock .cx-dc{flex-direction:column;gap:0}
+/* the comments options arrow: a slim strip under the button, pointing at where its menu opens (right) */
+html body #vCodona #cDock .cx-dm{width:36px;height:14px;border-radius:6px;display:grid;place-items:center}
+html body #vCodona #cDock .cx-dm svg{transform:rotate(90deg)}
+html body #vCodona #cDock .cx-dmenu{bottom:auto!important;top:0!important;right:auto!important;left:calc(100% + 14px)!important}
+html body #vCodona #cDock .stpop{bottom:auto!important;top:-6px!important;left:calc(100% + 14px)!important;transform:none!important;transform-origin:0 0!important}
+html body #vCodona #cDock .lvmenu{bottom:auto!important;top:0!important;left:calc(100% + 14px)!important;transform:none!important}
+/* level knob: second card, right under the dock, same width */
+html body #vCodona .lvsl{left:var(--f4l,364px)!important;right:auto!important;top:var(--f4t2,360px)!important;transform:none!important;width:48px}
+.lvsl .ll{left:7px}
+.lvsl .lr{right:13px}
+.lvsl .ld{right:7px}
+/* the level tabs bar under a diagram no longer has a dock to sit on */
+html body #dgBar{top:auto!important;bottom:16px!important}
+
+/* ---------- 2 · chat ---------- */
+/* overlay: the view keeps its full width when the chat opens */
+html body:not(#_z) #vCodona.ai{right:0!important}
+html body.ai-left:not(#_z) #vCodona.ai{left:var(--rail)!important}
+/* card (default) and side panel share one box; only height and position change, so the switch animates */
+/* FB155 fix: the box is measured against the canvas (under the breadcrumb bar), not the window, so it never slides under the bar */
+html body:not(#_z) #aiChat.aichat{top:auto!important;bottom:calc(var(--f4cb,0px) + 16px)!important;right:calc(var(--f4cr,0px) + 16px)!important;left:auto!important;width:400px!important;
+  height:min(560px,calc(100vh - var(--f4ct,0px) - var(--f4cb,0px) - 32px))!important;border-radius:20px!important;display:flex;flex-direction:column;
+  transform-origin:100% 100%;transition:height .32s cubic-bezier(.22,1,.36,1),bottom .32s cubic-bezier(.22,1,.36,1),right .32s cubic-bezier(.22,1,.36,1)}
+html body.aic-side:not(#_z) #aiChat.aichat{bottom:calc(var(--f4cb,0px) + 12px)!important;right:calc(var(--f4cr,0px) + 12px)!important;height:calc(100vh - var(--f4ct,0px) - var(--f4cb,0px) - 24px)!important}
+#aiChat.f4-in{animation:f4In .26s cubic-bezier(.22,1,.36,1)}
+@keyframes f4In{from{opacity:0;transform:translateY(8px) scale(.97)}}
+/* top-right controls only move aside when the chat runs full height */
+html body.aic-card:not(#_z) #vCodona.ai .topright{right:16px!important}
+html body.aic-side:not(#_z) #vCodona.ai .topright{right:428px!important}
+html body.aic-side:not(#_z) #vCodona.ai #cxItem:not([data-ld]){right:424px!important}
+/* header: chat picker on the left; new chat + more, then side panel, then minimise on the right */
+#aiChat .aih.f4h{height:auto!important;padding:12px 12px 4px!important;border-bottom:0!important;gap:8px!important;position:relative}
+#aiChat .aictx{display:none!important}
+#aiChat .f4-tt{display:inline-flex;align-items:center;gap:6px;max-width:220px;height:32px;padding:0 10px 0 12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);
+  font:600 13px/18px var(--font);color:var(--text);cursor:pointer}
+#aiChat .f4-tt span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aiChat .f4-tt svg{flex:none;color:var(--text-3);transition:transform .3s cubic-bezier(.34,1.45,.5,1)}
+#aiChat .f4-tt[aria-expanded="true"] svg{transform:rotate(180deg)}
+#aiChat .f4-tt:hover{background:var(--surface)}
+#aiChat .f4-sp{flex:1}
+#aiChat .f4-g{display:inline-flex;align-items:center;gap:0;height:32px;padding:0 2px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+#aiChat .f4-b{width:28px;height:28px;padding:0;border:0;border-radius:8px;display:grid;place-items:center;background:transparent;color:var(--text-2);cursor:pointer}
+#aiChat .f4-b:hover{background:var(--surface);color:var(--text)}
+#aiChat .f4-g.one .f4-b{width:28px}
+#aiChat .f4-b.on{color:var(--text)}
+#aiChat .aith{flex:1;min-height:0}
+/* chat picker menu */
+#aiChat .f4-thm{position:absolute;left:12px;top:48px;z-index:6;width:260px;max-height:300px;overflow:auto;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--panel);
+  box-shadow:0 8px 16px 0 rgba(0,0,0,.24)}
+#aiChat .f4-thm small{display:block;padding:4px 8px 6px;font:600 11px/16px var(--font);color:var(--text-3)}
+#aiChat .f4-thm button{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:4px 8px;border:0;border-radius:8px;background:transparent;text-align:left;font:500 13px/18px var(--font);color:var(--text);cursor:pointer}
+#aiChat .f4-thm button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aiChat .f4-thm button small{display:inline;padding:0;font-weight:400;color:var(--text-3)}
+#aiChat .f4-thm button:hover{background:var(--surface)}
+#aiChat .f4-thm button.on{background:var(--surface)}
+body.light #aiChat .f4-tt,body.light #aiChat .f4-g{background:#fff;border-color:#E4E7F0}
+body.light #aiChat .f4-thm{background:#fff;border-color:#E4E7F0;box-shadow:0 8px 16px 0 rgba(6,11,21,.06),0 1px 2px 0 rgba(6,11,21,.08)}
+
+/* the slim input, bottom-right, when the chat is closed */
+.f4bar{position:absolute;right:16px;bottom:16px;z-index:38;width:400px;height:48px;display:flex;align-items:center;gap:10px;padding:0 8px 0 10px;
+  border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 8px 16px 0 rgba(0,0,0,.24);cursor:text;text-align:left;
+  font:400 14px/20px var(--font);color:var(--text-3);transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s}
+.f4bar[hidden]{display:none}
+.f4bar:hover{transform:translateY(-1px)}
+.f4bar:focus-visible{outline:2px solid var(--focus,#8673f2);outline-offset:2px}
+.f4bar .f4s{flex:none;width:28px;height:28px;display:grid;place-items:center;color:var(--text)}
+.f4bar .f4s svg{width:24px;height:24px}
+.f4bar .ph{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f4bar kbd{flex:none;height:20px;min-width:20px;padding:0 5px;border-radius:5px;display:grid;place-items:center;background:var(--surface);font:500 11px/20px var(--font);color:var(--text-3)}
+.f4bar .go{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface-strong);color:var(--text-3)}
+body.light .f4bar{background:#fff;border-color:#E4E7F0;box-shadow:0 8px 16px 0 rgba(6,11,21,.06),0 1px 2px 0 rgba(6,11,21,.08)}
+body.pk-on .f4bar,body.npscr .f4bar,body.cs2 .f4bar{display:none!important}
+@media (prefers-reduced-motion:reduce){#aiChat.aichat{transition:none!important}#aiChat.f4-in{animation:none}.f4bar{transition:none}}
+
+/* ---------- 3 · breadcrumbs: the list arrow ---------- */
+/* the list icon after the title in the sidebar is gone (it lives in the breadcrumb now) */
+#cxItem .det h2 .ld-tree,#cxItem h2 .ld-tree,.rg-detail-heading .ld-tree{display:none!important}
+#pbA .pb-pick,#pbB .pb-pick{display:inline-grid!important;place-items:center;flex:none;width:20px!important;height:22px!important;margin:0 0 0 -4px!important;padding:0!important;top:0!important;
+  border:0;border-radius:5px;background:transparent;color:var(--text-3);cursor:pointer;vertical-align:middle}
+#pbA .pb-pick:hover,#pbA .pb-pick[aria-expanded="true"],#pbB .pb-pick:hover{background:var(--surface);color:var(--text)}
+body.light #pbA .pb-pick:hover,body.light #pbA .pb-pick[aria-expanded="true"]{background:#E3E3E3}
+#pbA .pb-pick .pb-dd svg,#pbB .pb-pick .pb-dd svg{transition:transform .5s cubic-bezier(.34,1.45,.5,1)}
+#pbA .pb-pick[aria-expanded="true"] .pb-dd svg,#pbB .pb-pick[aria-expanded="true"] .pb-dd svg{transform:rotate(-180deg)}
+</style>
+<script id="fb154js">
+(function(){
+  if(window.__fb154) return; window.__fb154=1;
+  var $=function(s,r){ return (r||document).querySelector(s); };
+  function st(){ try{ return S; }catch(e){ return null; } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var SVG=function(d,w){ return '<svg width="'+(w||16)+'" height="'+(w||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; };
+  var IC={
+    down:SVG('<path d="m6 9 6 6 6-6"/>',14),
+    edit:SVG('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+    more:SVG('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'),
+    side:SVG('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>'),
+    float:SVG('<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="12" y="11" width="6" height="6" rx="1.5"/>'),
+    min:SVG('<path d="M5 12h14"/>'),
+    send:SVG('<path d="M12 19V5M6 11l6-6 6 6"/>')
+  };
+
+  /* ================= 1 · the dock stands up on the left ================= */
+  /* order, top to bottom: Syntroper · stories, comments · zoom in, %, zoom out, fit · anything else */
+  try{ var _dk=dockHTML; dockHTML=function(pct,lib){ var h=_dk.apply(this,arguments); if(lib) return h; try{ return reorder(h); }catch(e){ console.error('fb154',e); return h; } }; }catch(e){ console.error('fb154',e); }
+  function reorder(h){ var t=document.createElement('template'); t.innerHTML=h; var kids=[].slice.call(t.content.children);
+    var take=function(f){ for(var i=0;i<kids.length;i++){ if(f(kids[i])){ return kids.splice(i,1)[0]; } } return null; };
+    var is=function(q){ return function(e){ return e.matches(q); }; };
+    var ai=take(is('.ai-db')), sto=take(is('.st-dc')), cm=take(is('.cx-dc'));
+    var zin=take(is('[data-act="zoom"][data-arg="in"]')), pc=take(is('.pct')), zout=take(is('[data-act="zoom"][data-arg="out"]')), fit=take(is('[data-act="zoom"][data-arg="fit"]'));
+    kids=kids.filter(function(e){ return !e.matches('.dv'); });
+    var groups=[[ai],[sto,cm],[zin,pc,zout,fit]].map(function(g){ return g.filter(Boolean); }).filter(function(g){ return g.length; });
+    var out=groups.map(function(g){ return g.map(function(e){ return e.outerHTML; }).join(''); }).join('<span class="dv"></span>');
+    return out+kids.map(function(e){ return e.outerHTML; }).join(''); }
+
+  /* where the column goes: 12px right of the sidebar cards, top-aligned with them */
+  function placeCol(){ var v=$('#vCodona'), d=$('#cDock'); if(!v||!d||v.hidden) return; var vr=v.getBoundingClientRect(); if(!vr.width) return;
+    var R=0, T=null;
+    document.querySelectorAll('#cPanel section, body.ld-on #cxItem > section').forEach(function(c){ if(!c.getClientRects().length) return; var q=c.getBoundingClientRect(); if(q.width<160||q.height<24) return; R=Math.max(R,q.right); if(T==null||q.top<T) T=q.top; });
+    var L=Math.round((R||vr.left)-vr.left+12), Tp=Math.round((T==null?vr.top+12:T)-vr.top);
+    var dh=d.getBoundingClientRect().height||0;
+    set(v,'--f4l',L+'px'); set(v,'--f4t',Tp+'px'); set(v,'--f4t2',Math.round(Tp+dh+8)+'px');
+    /* the chat (position:fixed) sizes itself to the canvas: top = below the breadcrumb bar, bottom/right = the canvas edges */
+    var pb=$('#pbA'), ct=vr.top; if(pb&&!pb.hidden&&pb.getClientRects().length){ var pr=pb.getBoundingClientRect(); if(pr.bottom>ct&&pr.top<vr.top+40) ct=pr.bottom; }
+    var de=document.documentElement; set(de,'--f4ct',Math.round(ct)+'px'); set(de,'--f4cb',Math.max(0,Math.round(innerHeight-vr.bottom))+'px'); set(de,'--f4cr',Math.max(0,Math.round(innerWidth-vr.right))+'px'); }
+  function set(el,k,val){ if(el.style.getPropertyValue(k)!==val) el.style.setProperty(k,val); }
+
+  /* ================= 2 · chat: slim input → card → side panel ================= */
+  var A=st()&&st().ai; if(A){ if(!A.mode) A.mode='card'; A.side='right'; }
+  var thOpen=false, wasOpen=false;
+  function key(){ var s=st(), sd=s&&s.side; try{ return sd&&sd.v==='item'&&sd.sel&&sd.sel.t==='uc'&&UCR[sd.sel.id] ? sd.sel.id : 'general'; }catch(e){ return 'general'; } }
+  function bsName(){ var s=st(); return (s&&s.bs&&s.bs.name)||'Commerce platform'; }
+  function thName(k){ if(k==='general') return bsName(); try{ return UCB[k].name; }catch(e){ return k; } }
+  function header(){ var s=st(), side=s.ai.mode==='side', k=key();
+    return '<button type="button" class="f4-tt" data-f4="thm" aria-haspopup="menu" aria-expanded="'+thOpen+'" title="Switch chat"><span>'+esc(thName(k))+'</span>'+IC.down+'</button>'+
+      '<span class="f4-sp"></span>'+
+      '<span class="f4-g"><button type="button" class="f4-b" data-f4="new" aria-label="New chat" title="New chat">'+IC.edit+'</button><button type="button" class="f4-b" data-f4="more" aria-label="More" title="More">'+IC.more+'</button></span>'+
+      '<span class="f4-g one"><button type="button" class="f4-b'+(side?' on':'')+'" data-f4="mode" aria-pressed="'+side+'" aria-label="'+(side?'Back to floating chat':'Open in side panel')+'" title="'+(side?'Back to floating chat':'Open in side panel')+'">'+(side?IC.float:IC.side)+'</button></span>'+
+      '<span class="f4-g one"><button type="button" class="f4-b" data-act="aiclose" aria-label="Minimise chat" title="Minimise">'+IC.min+'</button></span>'; }
+  function thMenu(){ var s=st(), k=key(), keys=Object.keys(s.ai.th||{}); if(keys.indexOf('general')<0) keys.unshift('general'); if(keys.indexOf(k)<0) keys.push(k);
+    return '<div class="f4-thm" role="menu"><small>Chats</small>'+keys.map(function(x){ var n=(s.ai.th[x]||[]).filter(function(m){ return m.r==='u'; }).length;
+      return '<button type="button" role="menuitemradio" aria-checked="'+(x===k)+'" class="'+(x===k?'on':'')+'" data-f4="th" data-k="'+esc(x)+'"><span>'+esc(thName(x))+'</span><small>'+(x==='general'?'Business system':(n?n+' message'+(n===1?'':'s'):'Use case'))+'</small></button>'; }).join('')+'</div>'; }
+  function decorate(){ var el=$('#aiChat'), s=st(); if(!el||!s) return; var on=!el.hidden;
+    document.body.classList.toggle('aic-card',on&&s.ai.mode!=='side'); document.body.classList.toggle('aic-side',on&&s.ai.mode==='side');
+    if(on&&!wasOpen){ el.classList.remove('f4-in'); void el.offsetWidth; el.classList.add('f4-in'); }
+    wasOpen=on; if(!on){ thOpen=false; return; }
+    var h=el.querySelector('.aih'); if(h){ h.classList.add('f4h'); h.innerHTML=header(); }
+    var old=el.querySelector('.f4-thm'); if(old) old.remove(); if(thOpen&&h) h.insertAdjacentHTML('beforeend',thMenu());
+    var ta=$('#aiDraft'); if(ta&&ta.placeholder!=='Ask anything, or type / for a use case') ta.placeholder='Ask anything, or type / for a use case'; }
+  try{ var _ra=window.renderAI; window.renderAI=function(){ var r=_ra.apply(this,arguments); decorate(); return r; }; }catch(e){ console.error('fb154',e); }
+  /* the chat's own code redraws the header from inside its closure (sending, thinking): put ours back straight away */
+  function watch(){ var el=$('#aiChat'); if(!el||el.__f4) return; el.__f4=1;
+    new MutationObserver(function(){ if(el.hidden||el.querySelector('.aih:not(.f4h)')) decorate(); }).observe(el,{childList:true,attributes:true,attributeFilter:['hidden']}); }
+
+  /* overlay: opening the chat no longer folds the business system sidebar (FB26) */
+  try{ var _r=render, aiWas=!!(A&&A.open); render=function(){ var s=st(), nav=s&&s.nav&&s.nav.open; var r=_r.apply(this,arguments); var ai=!!(s&&s.ai&&s.ai.open);
+      if(ai&&!aiWas&&nav&&s.nav&&!s.nav.open){ s.nav.open=true; try{ renderShell(); }catch(e){} requestAnimationFrame(function(){ window.dispatchEvent(new Event('resize')); }); }
+      aiWas=ai; try{ decorate(); }catch(e){} return r; }; }catch(e){ console.error('fb154',e); }
+
+  /* the slim input */
+  var bar=null;
+  function sIcon(){ var b=$('#cDock .ai-db svg'); return b?b.outerHTML:'<b>S</b>'; }
+  function buildBar(){ var v=$('#vCodona'); if(!v) return null;
+    v.insertAdjacentHTML('beforeend','<button type="button" class="f4bar" id="f4Bar" aria-label="Ask Syntroper" hidden><span class="f4s"></span><span class="ph">Ask Syntroper anything…</span><kbd>/</kbd><span class="go">'+IC.send+'</span></button>');
+    bar=$('#f4Bar'); bar.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); openChat('card'); });
+    bar.addEventListener('keydown',function(e){ if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); var s=st(); s.ai.draft=(s.ai.draft||'')+e.key; openChat('card'); } });
+    return bar; }
+  function openChat(mode){ var s=st(); if(!s) return; s.ai.mode=mode||s.ai.mode||'card'; if(!s.ai.open){ try{ ACT.aitoggle(); }catch(e){ console.error('fb154',e); } } else { try{ renderAI(); }catch(e){} }
+    setTimeout(function(){ var ta=$('#aiDraft'); if(ta){ ta.focus(); var n=ta.value.length; ta.setSelectionRange(n,n); } },0); }
+  function barShown(){ var s=st(), v=$('#vCodona'); if(!s||!v||v.hidden||!v.getClientRects().length||getComputedStyle(v).display==='none') return false;
+    if(s.tab&&s.tab!=='codona') return false; if(s.ai&&s.ai.open) return false; var pg=$('#cPage'); if(pg&&!pg.hidden) return false; if(v.classList.contains('coding')) return false; return true; }
+  function syncBar(){ if(!bar&&!buildBar()) return; var on=barShown(); if(bar.hidden===on) bar.hidden=!on; var ic=bar.querySelector('.f4s'); if(ic&&!ic.firstChild){ var h=sIcon(); if(h!=='<b>S</b>') ic.innerHTML=h; } }
+
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#aiChat [data-f4]'); var s=st();
+    if(!b){ if(thOpen&&!(e.target.closest&&e.target.closest('.f4-thm'))){ thOpen=false; decorate(); } return; }
+    e.preventDefault(); e.stopPropagation(); var a=b.dataset.f4;
+    if(a==='thm'){ thOpen=!thOpen; decorate(); return; }
+    if(a==='th'){ thOpen=false; var k=b.dataset.k; if(k===key()){ decorate(); return; } try{ ACT.aith(k); }catch(err){ console.error('fb154',err); } return; }
+    if(a==='new'){ thOpen=false; try{ delete s.ai.th[key()]; delete s.ai.pend[key()]; }catch(err){} try{ renderAI(true); }catch(err){} return; }
+    if(a==='more'){ try{ toast('More chat options come later in this prototype.','info'); }catch(err){} return; }
+    if(a==='mode'){ s.ai.mode=s.ai.mode==='side'?'card':'side'; thOpen=false; decorate(); return; } },true);
+  /* "/" anywhere on the canvas opens the chat (not while typing somewhere else) */
+  document.addEventListener('keydown',function(e){ if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey) return; var t=e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if(!barShown()) return; e.preventDefault(); var s=st(); s.ai.draft='/'; openChat(); setTimeout(function(){ var ta=$('#aiDraft'); if(ta) ta.dispatchEvent(new Event('input',{bubbles:true})); },10); });
+
+  function tick(){ try{ placeCol(); }catch(e){} try{ syncBar(); }catch(e){} }
+  function boot(){ try{ renderChrome(); }catch(e){} watch(); tick(); setInterval(tick,250); window.addEventListener('resize',tick); document.addEventListener('click',function(){ requestAnimationFrame(tick); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+
+<style id="fb155">
+/* FB155 · 15 Dec 2026 (Hamza): the business system sidebar (rail) collapses and expands.
+   Expanded: the rail sits on the app shell (white in light, rail black in dark), and the Codona canvas is a card on it:
+     12px from the top and bottom, flush right, 24px radius on the left corners. The breadcrumb bar is the top of that card.
+     The collapse button takes the organization logo's place at the top of the rail (the org is in the avatar menu).
+   Collapsed: no rail; the canvas runs the full width and height with square corners. The expand button sits in the
+     Commerce platform card, next to rescan.
+   The links card (the card under Commerce platform) keeps its own collapse button, now in its own header. */
+
+/* ---------- expanded: shell + rounded canvas ---------- */
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:#06070b!important;background-image:none!important}
+html body.light.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:#fff!important}
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail .nvp-rail{border-right:0!important;background:#06070b!important}
+html body.light.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail .nvp-rail{background:#fff!important}
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{top:calc(12px + var(--f5pb,30px))!important;bottom:12px!important;border-radius:0 0 0 24px;background:var(--canvas)}
+html body.fn-on.fn-cv:not(.f5-off):not(.pb-c):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{top:12px!important;border-radius:24px 0 0 24px}
+html body.fn-on.fn-cv:not(.f5-off):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #pbA{top:12px!important;border-top-left-radius:24px}
+
+/* ---------- collapsed: no rail, canvas full bleed, square ---------- */
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){--rail:0px!important}
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail{display:none!important}
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{left:var(--wnw,0px)!important;border-radius:0}
+html body.fn-on.fn-cv.f5-off:not(.wn-dock):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona{left:0!important}
+html body.fn-on.fn-cv.f5-off:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #pbA{left:0!important;border-radius:0}
+
+/* ---------- the buttons ---------- */
+/* rail top: collapse (replaces the organization logo) */
+#rail .f5-rc{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;margin:0;padding:0;border:0;border-radius:12px;background:none;color:var(--text-2);cursor:pointer}
+#rail .f5-rc:hover{background:var(--surface);color:var(--text)}
+#rail .f5-rc .tipx{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;font:500 12px/17px var(--font);color:var(--text);opacity:0;pointer-events:none;z-index:60;transition:opacity .12s}
+#rail .f5-rc:hover .tipx,#rail .f5-rc:focus-visible .tipx{opacity:1}
+html body.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail .fb145-org{display:none!important}
+/* Commerce platform card: the old links toggle leaves; the rail's expand button shows here only while the rail is collapsed */
+#cPanel .sys-h .fnv-col{display:none!important}
+#cPanel .sys-h .f5-rx{flex:none;margin-top:-2px}
+html body:not(.f5-off) #cPanel .sys-h .f5-rx{display:none!important}
+/* links card: its own collapse button, at the right of its header row */
+.f5-lc{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-left:auto;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-2);cursor:pointer}
+.f5-lc:hover{background:var(--surface);color:var(--text)}
+#cxItem .ld-bar .f5-lc{margin-right:-4px}
+#cPanel section.card.f5-hc{position:relative}
+#cPanel section.card.f5-hc>.f5-lc{position:absolute;top:10px;right:10px;z-index:3}
+#fnTb .fnv-tb>.f5-lx{margin-bottom:4px}
+@media (prefers-reduced-motion:no-preference){ html body.fn-on.fn-cv #vCodona{transition:top .22s cubic-bezier(.22,1,.36,1),bottom .22s cubic-bezier(.22,1,.36,1),left .22s cubic-bezier(.22,1,.36,1),border-radius .22s} }
+</style>
+<script id="fb155js">
+(function(){
+  if(window.__fb155) return; window.__fb155=1;
+  var $=function(s,r){ return (r||document).querySelector(s); };
+  function st(){ try{ return S; }catch(e){ return null; } }
+  function ic(n,w){ try{ if(window.FNV&&FNV.ic) return FNV.ic(n,w); }catch(e){}
+    return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>'; }
+  var off=false;   /* rail collapsed */
+  function apply(){ document.body.classList.toggle('f5-off',off); }
+  function relayout(){ apply(); try{ renderShell(); }catch(e){}
+    requestAnimationFrame(function(){ window.dispatchEvent(new Event('resize')); setTimeout(function(){ window.dispatchEvent(new Event('resize')); try{ if($('#gxC').style.display!=='none') gC.fit(false); }catch(e){} },240); }); }
+
+  /* rail: collapse button where the organization logo was */
+  function railBtn(){ var r=$('#rail .nvp-rail'); if(!r) return; var b=r.querySelector('.f5-rc');
+    if(!b){ r.insertAdjacentHTML('afterbegin','<button type="button" class="f5-rc" data-f5="off" aria-label="Collapse sidebar">'+ic('colx',20)+'<span class="tipx">Collapse sidebar</span></button>'); }
+    else if(b!==r.firstElementChild) r.prepend(b); }
+  /* Commerce platform card: expand button (only visible while collapsed) */
+  function cpBtn(){ var h=$('#cPanel .sys-h'); if(!h) return; var b=h.querySelector('.f5-rx');
+    if(!b){ h.insertAdjacentHTML('beforeend','<button type="button" class="ib f5-rx" data-f5="on" aria-label="Expand sidebar" title="Expand sidebar">'+ic('colo',18)+'</button>'); }
+    else if(b!==h.lastElementChild) h.appendChild(b); }
+  /* links card: the existing links toggle (data-fnv="col"), moved into the card it collapses */
+  function linksBtn(){ var s=st(), NV=s&&s.nv; if(!NV||!NV.on) return;
+    var fc=!!NV.fc, lab=fc?'Expand links':'Collapse links';
+    document.querySelectorAll('.f5-lc,.f5-lx').forEach(function(b){ if(b.dataset.f5k!==(fc?'x':'c')) b.remove(); });
+    if(fc){ var tb=$('#fnTb .fnv-tb'); if(tb&&!tb.querySelector(':scope > .f5-lx')) tb.insertAdjacentHTML('afterbegin','<button type="button" class="tbb f5-lx" data-fnv="col" data-f5k="x" data-fnt="'+lab+'" aria-label="'+lab+'" title="'+lab+'">'+ic('colo',18)+'</button>');
+      return; }
+    var btn='<button type="button" class="f5-lc" data-fnv="col" data-f5k="c" aria-label="'+lab+'" title="'+lab+'">'+ic('colx',18)+'</button>';
+    /* the detail in the left sidebar: in its Back row */
+    var bar=document.body.classList.contains('ld-on')&&$('#cxItem > section > .ld-bar');
+    if(bar){ if(!bar.querySelector('.f5-lc')) bar.insertAdjacentHTML('beforeend',btn); return; }
+    /* otherwise the first visible card under Commerce platform */
+    var card=null; document.querySelectorAll('#cBody > section.card').forEach(function(c){ if(!card&&c.getClientRects().length&&getComputedStyle(c).display!=='none'&&c.getBoundingClientRect().height>40) card=c; });
+    document.querySelectorAll('#cPanel section.card.f5-hc').forEach(function(c){ if(c!==card){ c.classList.remove('f5-hc'); var x=c.querySelector(':scope > .f5-lc'); if(x) x.remove(); } });
+    if(card&&!card.querySelector(':scope > .f5-lc')){ card.classList.add('f5-hc'); card.insertAdjacentHTML('afterbegin',btn); } }
+
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-f5]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+    off=b.dataset.f5==='off'; relayout(); },true);
+
+  function pbH(){ var pb=$('#pbA'); if(pb&&pb.getClientRects().length){ var h=Math.round(pb.getBoundingClientRect().height); var v=h+'px'; if(document.body.style.getPropertyValue('--f5pb')!==v) document.body.style.setProperty('--f5pb',v); } }
+  function tick(){ apply(); try{ railBtn(); }catch(e){} try{ cpBtn(); }catch(e){} try{ linksBtn(); }catch(e){} try{ pbH(); }catch(e){} }
+  try{ var _rs=renderShell; renderShell=function(){ var r=_rs.apply(this,arguments); tick(); return r; }; }catch(e){ console.error('fb155',e); }
+  try{ var _sd=renderSide; renderSide=function(){ var r=_sd.apply(this,arguments); tick(); return r; }; window.renderSide=renderSide; }catch(e){ console.error('fb155',e); }
+  function boot(){ tick(); setInterval(tick,300); window.addEventListener('resize',tick); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+
 <style id="flat-light">
 /* ===== Codona · Light flat — Hamza 13 Dec 2026 (generated by source/build_flat_light.py) ===== */
 html body.light{
@@ -24532,6 +24842,11 @@ html body.light:not(#_z):not(#_y):not(#_x) #pbB{border-color:var(--pb-line)!impo
 html body.light:not(#_z):not(#_y):not(#_x) .ld-pop{border-color:transparent!important}
 html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{border-color:transparent!important}
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) #aiChat .f4-tt{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) #aiChat .f4-g{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) #aiChat .f4-thm{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) #aiChat .f4-tt,html body.light:not(#_z):not(#_y):not(#_x) #aiChat .f4-g{border-color:transparent!important}
+html body.light:not(#_z):not(#_y):not(#_x) .f4bar{border-color:transparent!important}
 /* selection bars drawn as ::before follow the Figma frame too: 2px #624ED5 */
 html body.light:not(#_z):not(#_y):not(#_x) .row.on::before, html body.light:not(#_z):not(#_y):not(#_x) .pkv.open::before, html body.light:not(#_z):not(#_y):not(#_x) .pkv .pkv-ver.on::before{width:2px!important;background:#624ED5!important}
 /* kept: indicator bars, selection rings, outlines on unfilled elements */
@@ -24944,6 +25259,8 @@ html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important}
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl .ld{box-shadow:0 0 0 3px rgba(98,78,213,.32)!important}
 html body.light:not(#_z):not(#_y):not(#_x) #pkRows .pkv .pkv-vs{box-shadow:none!important}
+html body.light:not(#_z):not(#_y):not(#_x) #aiChat .f4-thm{box-shadow:none!important}
+html body.light:not(#_z):not(#_y):not(#_x) .f4bar{box-shadow:none!important}
 /* FB150 level switcher + tree popup: floating, so they get the one subtle shadow */
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl, html body.light:not(#_z):not(#_y):not(#_x) .ld-pop, html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important;border-color:transparent!important}
 /* sidebar last, so nothing above can take its stroke away */
