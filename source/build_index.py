@@ -7,7 +7,8 @@ index = here.parent / 'index.html'
 pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.html',
          'jrlayer': 'journeys_layer.html', 'decisions': 'Decisions.html',
          'pb': 'fb144_breadcrumb_options.patch.html', 'es': 'Syntroper_Org_Empty_States.html',
-         'flat': 'flat_light.patch.html', 'dash': 'Codona_Dashboard.html'}
+         'flat': 'flat_light.patch.html', 'dash': 'Codona_Dashboard.html',
+         'onboarding': '../Syntroper_Onboarding_Journey.html'}  # FB159
 s = index.read_text()
 for key, fn in pages.items():
     doc = (here / fn).read_text()

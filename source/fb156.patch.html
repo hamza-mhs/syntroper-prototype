@@ -7,28 +7,29 @@
 
 /* ================= 1 · tokens ================= */
 html.cv2 body:not(.light){
-  --v2-frame:#141414;          /* app shell + business system sidebar */
-  --v2-canvas:#000000;         /* canvas + breadcrumb bar */
-  --v2-float:#141414;          /* floating cards, dock, menus */
-  --v2-node:#141414;           /* diagram cards */
-  --v2-input:#1c1c1c;          /* search fields, inputs */
-  --v2-pick:#1c1c1c;           /* selected rows, strong surface */
-  --v2-hover:#202020;
-  --v2-strong-h:#414141;
-  --v2-border:#292929;
-  --v2-border-strong:#393939;
-  --v2-text:#fafafa;
-  --v2-text-2:#b5b5b5;
-  --v2-text-3:#929292;
-  --v2-on:#fafafa;             /* primary buttons, selected tabs, counts: white … */
-  --v2-on-hover:#dddddd;
-  --v2-on-ink:#090909;         /* … with near-black text */
+  /* FB159 · 15 Dec 2026: Black Graphite = the Figma dark ramp (color/gray, Mapped Dark). Values are the Figma hexes. */
+  --v2-frame:#131417;          /* gray/950 · app shell + business system sidebar */
+  --v2-canvas:#000000;         /* gray/975 · canvas + breadcrumb bar */
+  --v2-float:#131417;          /* gray/950 · floating cards, dock, menus */
+  --v2-node:#131417;           /* gray/950 · diagram cards */
+  --v2-input:#202226;          /* gray/900 · search fields, inputs, raised */
+  --v2-pick:#24262A;           /* gray/850 · selected rows, strong surface */
+  --v2-hover:#24262A;          /* gray/850 */
+  --v2-strong-h:#41444C;       /* gray/650 */
+  --v2-border:#2B2D33;         /* gray/800 · border/default */
+  --v2-border-strong:#41444C;  /* gray/650 · border/strong */
+  --v2-text:#F5F5F5;           /* gray/50 · text/primary */
+  --v2-text-2:#B4B6BC;         /* gray/300 · text/secondary */
+  --v2-text-3:#92959D;         /* gray/400 · text/tertiary */
+  --v2-on:#FFFFFF;             /* bg/primary-action (gray/0): primary buttons, selected tabs, counts … */
+  --v2-on-hover:#E4E4E7;       /* bg/primary-action-hover (gray/100) */
+  --v2-on-ink:#000000;         /* text/on-primary-action (gray/975) */
   --v2-on-sub:rgba(255,255,255,.19);
   --v2-sel-soft:rgba(255,255,255,.11);
   --v2-hl-soft:rgba(255,255,255,.25);
   --v2-hl-mid:rgba(255,255,255,.5);
-  --v2-rel:#555555;
-  --v2-focus:#aaaaaa;
+  --v2-rel:#50535B;            /* gray/600 */
+  --v2-focus:#B4B6BC;          /* border/focus (gray/300) */
   --v2-shadow:0 8px 20px rgba(0,0,0,.33);
   --v2-dot:rgba(255,255,255,.12);   /* canvas dots: 2px, 32px apart (FB157), white 12% */
   --v2-dot-size:1px;                /* radius → 2px dot */

@@ -3,7 +3,7 @@
    1 top bar = the canvas colour, no dots · 2 account card when the sidebar is collapsed · 3 menu: counts on the right,
    no folding headings, rounded hover/active rows (Linear style) · 4 light mode = the same shell with Light mode v3 colours
    · 5 (html.uui only) every shell icon from the Untitled UI pack. The dock + levels centring is in fb154 (placeCol). */
-html.cv2 body:not(.light){--v2-nav-h:rgba(255,255,255,.05);--v2-nav-on:rgba(255,255,255,.08)}
+html.cv2 body:not(.light){--v2-nav-h:#202226;--v2-nav-on:#24262A}   /* FB159: Figma gray/900 hover, gray/850 selected */
 html.cv2 body.light{--v2-nav-h:rgba(0,0,0,.04);--v2-nav-on:rgba(0,0,0,.06)}
 
 /* ---------- 1 · breadcrumb bar: solid canvas, the dots stop at the canvas ---------- */
@@ -89,11 +89,11 @@ html.uui svg.uui{display:block;flex:none}
         return '<path transform="'+t+'" d="'+p[1]+'" stroke-width="'+p[2]+'" stroke-linecap="'+CAP[p[3]]+'" stroke-linejoin="'+JN[p[4]]+'"/>'; }).join('')+'</svg>';
     return '<svg class="uui" data-uui="'+k+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
     P.map(function(p){ return '<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>'; }).join('')+'</svg>'; }
-  var NAV={qs:'message-question-circle',specs:'clipboard',galaxy:'atom-01',stories:'play-square',ch:'monitor-01',uc:'target-04',ctx:'hexagon-01',ctr:'brackets',
+  var NAV={qs:'message-question-circle',specs:'clipboard',galaxy:'atom-01',stories:'play-square',ch:'monitor-01',ctx:'hexagon-01',ctr:'brackets',
     cons:'log-in-04',int:'link-03',repos:'git-branch-01',pkgs:'package',cicd:'refresh-cw-05',work:'cloud-01',snap:'camera-01',events:'stars-02',apis:'brackets'};
   /* by label (aria-label / title), for the rail, the Square card, the dock and the level slider */
   var LBL=[[/notification/i,'bell-01'],[/collapse|expand (business|navigation)/i,'layout-left'],[/add business/i,'plus'],[/review guide/i,'edit-05'],[/find a business|search/i,'search-sm'],
-    [/sync|refresh/i,'refresh-cw-01'],[/deeper/i,'plus'],[/level out/i,'minus'],[/zoom in/i,'zoom-in'],[/zoom out/i,'zoom-out'],[/fit/i,'maximize-01'],[/comment/i,'message-text-square-01'],
+    [/sync|refresh/i,'refresh-cw-01'],[/deeper/i,'plus'],[/level out/i,'minus'],[/zoom in/i,'zoom-in'],[/zoom out/i,'zoom-out'],[/fit/i,'maximize-01'],
     [/stor/i,'play-square'],[/filter/i,'filter-lines'],[/go back|^back/i,'arrow-left'],[/close/i,'x-close'],[/more|menu|options/i,'chevron-right']];
   var MENU={org:'building-07',apps:'grid-01',me:'user-01',theme:'moon-01',toast:'log-out-01'};
   var done=0, left=[];
@@ -107,12 +107,14 @@ html.uui svg.uui{display:block;flex:none}
       if(!b.querySelector('svg:not(.uui)')) return; if(b.closest('.row.fnv-i')) return;
       var l=(b.getAttribute('aria-label')||'')+' '+(b.getAttribute('title')||'')+' '+(b.dataset.fnt||'');
       if(b.closest('.ai-db')) return;  /* the Syntroper logo */
-      var hit=b.classList.contains('cx-dm')?'chevron-right':b.closest('.cx-dc')?'message-text-square-01':b.closest('.st-dc')?'play-square':null;
+      /* FB159: comments keep the original Codona comment icon, use cases keep the oval (Hamza, 15 Dec) */
+      if(b.closest('.cx-dc')||/comment/i.test(l)) return;
+      var hit=b.classList.contains('cx-dm')?'chevron-right':b.closest('.st-dc')?'play-square':null;
       if(!hit) LBL.some(function(x){ if(x[0].test(l)){ hit=x[1]; return true; } return false; });
       if(hit) put(b,hit); else left.push(l.trim()||b.className); });
     $$('.fnr-menu > button').forEach(function(b){ var k=b.dataset.nvp||b.dataset.fnv||b.dataset.act; if(MENU[k]) put(b,MENU[k],18); });
     audit(); }
-  var shut=false;
+  var shut=!/[?&]audit/.test(location.search);   /* FB159: the icon audit badge only shows with ?audit */
   function audit(){ if(shut) return; var a=$('#uuiAudit'); if(!a){ a=document.createElement('div'); a.id='uuiAudit'; a.setAttribute('role','status'); document.body.appendChild(a);
       a.addEventListener('click',function(e){ if(e.target.closest('button')){ shut=true; a.remove(); } }); }
     var n=$$('svg.uui').length, keys={}; $$('svg.uui').forEach(function(s){ keys[s.dataset.uui]=1; });

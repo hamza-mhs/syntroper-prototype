@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onboarding journey · Syntroper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- FB159 · 15 Dec 2026 (Hamza): one onboarding journey. Sign up / log in → workspace setup (Syntroper Onboarding V4) with the
+     Galaxies V2 animations on the right → "Open Galaxy" opens Codona V2. Built by source/build_onboarding.py; edit
+     source/onboarding_journey.src.html, never the built file.
+     Design system (Syntroper - Product, Figma): Mapped Dark tokens on the Black Graphite gray ramp, Inter text styles
+     (12/18 · 14/22 · 16/24 · 18/26 · 24/32 · 32/40), JetBrains Mono code styles, Button = pill, 32px/12 semibold and
+     button-large 38px/14 semibold, bg/primary-action white with black text, Untitled UI icons. -->
+<style>
+:root{
+  /* Mapped · Dark → color/gray (Black Graphite). Hexes = the Figma values. */
+  --canvas:#000000;          /* bg/canvas · gray/975 */
+  --body:#131417;            /* bg/body + bg/surface · gray/950 */
+  --raised:#202226;          /* bg/raised + bg/input · gray/900 */
+  --hover:#24262A;           /* bg/hover + bg/selected · gray/850 */
+  --pressed:#2B2D33;         /* bg/pressed + bg/tooltip · gray/800 */
+  --border-subtle:#24262A;   /* border/subtle · gray/850 */
+  --border:#2B2D33;          /* border/default · gray/800 */
+  --border-strong:#41444C;   /* border/strong · gray/650 */
+  --focus:#B4B6BC;           /* border/focus · gray/300 */
+  --text:#F5F5F5;            /* text/primary · gray/50 */
+  --text-2:#B4B6BC;          /* text/secondary · gray/300 */
+  --text-3:#92959D;          /* text/tertiary + placeholder · gray/400 */
+  --text-dis:#686B73;        /* text/disabled · gray/500 */
+  --icon:#E4E4E7;            /* icon/primary · gray/100 */
+  --pa:#FFFFFF;              /* bg/primary-action · gray/0 */
+  --pa-h:#E4E4E7;            /* bg/primary-action-hover · gray/100 */
+  --pa-p:#B4B6BC;            /* bg/primary-action-pressed · gray/300 */
+  --on-pa:#000000;           /* text/on-primary-action · gray/975 */
+  --success:#34C759;  --success-text:#B3EFBD;  --success-sub:rgba(52,199,89,.16);   /* bg/success, text/success, bg/success-subtle */
+  --danger:#EA4D44;   --danger-text:#FFAFA3;                                         /* bg/danger, text/danger */
+  --overlay:rgba(0,0,0,.64);                                                         /* bg/overlay */
+  --shadow:0 8px 20px rgba(0,0,0,.33);
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--body);color:var(--text);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+svg{display:block;flex:none}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* ---------- layout: form column on the body colour, art on the canvas ---------- */
+#app{display:grid;grid-template-columns:minmax(440px,44%) 1fr;min-height:100%;height:100%}
+#left{display:grid;grid-template-rows:72px 1fr 64px;min-height:0;overflow:auto}
+#left header,#left footer,#main{width:min(88%,400px);margin:0 auto}
+#left header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#left footer{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text-3);font:400 12px/18px var(--font)}
+#left footer .row{gap:6px}
+#main{align-self:center;padding:24px 0}
+#right{position:relative;background:var(--canvas);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#right canvas{display:block}
+#art{position:absolute;inset:0;width:100%;height:100%}
+#scanGalaxy{position:relative;width:min(80%,72vh,760px);aspect-ratio:1;height:auto}
+#cap{position:absolute;left:0;right:0;bottom:40px;text-align:center;padding:0 10%;pointer-events:none}
+#cap h2{margin:0 0 4px;font:600 18px/26px var(--font);color:var(--text)}
+#cap p{margin:0;font:400 14px/22px var(--font);color:var(--text-2)}
+#right .fade{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(transparent,var(--canvas));pointer-events:none}
+@media(max-width:900px){#app{grid-template-columns:100%}#right{display:none}}
+
+.brand{display:flex;align-items:center;gap:10px;font:600 18px/26px var(--font);letter-spacing:-.02em}
+.brand svg{width:22px;height:25px}
+.row{display:flex;align-items:center;gap:12px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* ---------- type (Arcus DS text styles) ---------- */
+.eyebrow{display:flex;align-items:center;gap:8px;font:400 12px/18px var(--mono);color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}
+h1{margin:8px 0 8px;font:600 32px/40px var(--font);letter-spacing:-.02em}
+h1:focus{outline:none}
+.lead{margin:0 0 24px;color:var(--text-2);font:400 14px/22px var(--font)}
+.sub{color:var(--text-3);font:400 12px/18px var(--font)}
+.muted{color:var(--text-2)}
+b{font-weight:500}
+a,.link{color:var(--text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border-strong);cursor:pointer;background:none;border:0;padding:0;font:500 14px/22px var(--font)}
+a:hover,.link:hover{text-decoration-color:var(--text)}
+
+/* ---------- buttons (Button · button-large · Button/Social): pills, radius 9999 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:9999px;font:600 12px/18px var(--font);cursor:pointer;background:transparent;color:var(--text);transition:background-color .12s,color .12s;white-space:nowrap}
+.btn.lg{height:38px;padding:0 14px;font:600 14px/22px var(--font);gap:8px}
+.btn.block{width:100%}
+.btn.primary{background:var(--pa);color:var(--on-pa)}
+.btn.primary:hover:not(:disabled){background:var(--pa-h)}
+.btn.primary:active:not(:disabled){background:var(--pa-p)}
+.btn.secondary{background:var(--raised);color:var(--text)}
+.btn.secondary:hover:not(:disabled){background:var(--hover)}
+.btn.secondary:active:not(:disabled){background:var(--pressed)}
+.btn.ghost{color:var(--text-2)}
+.btn.ghost:hover:not(:disabled){background:var(--hover);color:var(--text)}
+.btn.icon{width:32px;padding:0}
+.btn:disabled{cursor:default;background:var(--raised);color:var(--text-dis)}
+.btn.ghost:disabled{background:none}
+.btn:focus-visible,.field:focus-within,.pick:focus-visible,.check input:focus-visible+i,.otp input:focus{outline:none;box-shadow:0 0 0 2px var(--body),0 0 0 4px var(--focus)}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.social .btn{background:var(--raised)}
+.social .btn:hover{background:var(--hover)}
+.or{display:flex;align-items:center;gap:12px;margin:20px 0 4px;color:var(--text-3);font:400 12px/18px var(--font)}
+.or:before,.or:after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ---------- inputs: no stroke, raised fill ---------- */
+label.f{display:block;margin-top:16px;font:500 14px/22px var(--font);color:var(--text)}
+.field{display:flex;align-items:center;gap:8px;height:40px;margin-top:6px;padding:0 12px;border-radius:10px;background:var(--raised);color:var(--text-3)}
+.field input,.field select{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:var(--text);font:400 14px/22px var(--font)}
+.field select{appearance:none;cursor:pointer}
+.field input::placeholder{color:var(--text-3)}
+.field .suffix{color:var(--text-3);font:400 14px/22px var(--font)}
+.field .btn.icon{width:28px;height:28px;margin-right:-6px;color:var(--text-3)}
+.err{min-height:18px;margin-top:6px;color:var(--danger-text);font:400 12px/18px var(--font)}
+.check{position:relative;display:flex;align-items:flex-start;gap:10px;margin-top:16px;color:var(--text-2);font:400 12px/18px var(--font);cursor:pointer}
+.check input{position:absolute;opacity:0;width:16px;height:16px;margin:0}
+.check i{flex:none;width:16px;height:16px;margin-top:1px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--border-strong);display:grid;place-items:center;color:var(--on-pa)}
+.check input:checked+i{background:var(--pa);box-shadow:none}
+.check input:not(:checked)+i svg{visibility:hidden}
+.otp{display:flex;gap:8px;margin-top:8px}
+.otp input{width:100%;height:48px;border:0;border-radius:10px;background:var(--raised);text-align:center;font:500 20px/28px var(--mono);color:var(--text)}
+
+/* ---------- tiles, lists ---------- */
+.tile{background:var(--raised);border-radius:12px;padding:16px;margin:12px 0}
+.tile .line+.line{margin-top:12px;padding-top:12px;box-shadow:0 -1px 0 var(--border)}
+.note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;color:var(--text-3);font:400 12px/18px var(--font)}
+.note svg{margin-top:1px}
+.logo{width:56px;height:56px;border-radius:14px;background:var(--raised);display:grid;place-items:center;font:600 18px/26px var(--font);overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pick{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:0;border-radius:12px;background:var(--raised);cursor:pointer;text-align:left;font:500 14px/22px var(--font);color:var(--text)}
+.pick:hover{background:var(--hover)}
+.pick.on{background:var(--hover);box-shadow:inset 0 0 0 1px var(--text)}
+.list{max-height:216px;overflow:auto;margin-top:8px;border-radius:12px;background:var(--raised)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 14px;font:400 14px/22px var(--font)}
+.item+.item{box-shadow:0 -1px 0 var(--border)}
+.item .sub{margin-left:auto}
+.item.check{margin:0;color:var(--text)}
+.inv{display:flex;align-items:center;gap:10px;padding:10px 0;box-shadow:0 1px 0 var(--border)}
+.inv b{flex:1;min-width:0;overflow-wrap:anywhere}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 12px/18px var(--font);background:#402d53;color:#efdcff;flex:none}  /* avatar colours are kept (rule: avatars keep their own colours) */
+.ws{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:12px;background:var(--raised);cursor:pointer;text-align:left;color:var(--text)}
+.ws:hover{background:var(--hover)}
+.ws .sq{width:36px;height:36px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
+.ws+.ws{margin-top:8px}
+.good{color:var(--success-text)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:9999px;background:var(--raised);color:var(--text-2);font:500 12px/18px var(--font)}
+.chip.ok{background:var(--success-sub);color:var(--success-text)}
+.actions{display:flex;align-items:center;gap:8px;margin-top:24px}
+.actions .grow{flex:1}
+
+/* ---------- step dots (setup) ---------- */
+#steps{display:flex;align-items:center;gap:0}
+#steps button{width:18px;height:32px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;transition:width .24s}
+#steps button:before{content:'';width:8px;height:8px;border-radius:9999px;background:var(--border-strong);transition:width .24s,background .24s}
+#steps button.done:before{background:var(--text-3)}
+#steps button.skip:before{background:repeating-linear-gradient(90deg,var(--text-3) 0 2px,transparent 2px 4px)}
+#steps button.current{width:34px}
+#steps button.current:before{width:24px;background:var(--text)}
+#steps button:disabled{cursor:default}
+
+/* ---------- scan ---------- */
+#pct{font:600 32px/40px var(--font);letter-spacing:-.02em;margin-top:8px}
+#meter{height:4px;border-radius:9999px;background:var(--raised);overflow:hidden;margin:12px 0 16px}
+#fill{height:100%;width:0;background:var(--text);transition:width .14s linear}
+.phase{width:20px;height:20px;display:grid;place-items:center;color:var(--text-3)}
+.phase.good{color:var(--success)}
+
+/* ---------- dialog ---------- */
+dialog{width:min(92vw,420px);border:0;border-radius:16px;padding:24px;background:var(--body);color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--border-subtle)}
+dialog::backdrop{background:var(--overlay)}
+dialog h2{margin:8px 0;font:600 18px/26px var(--font)}
+dialog p{margin:0;color:var(--text-2)}
+dialog .actions{justify-content:flex-end}
+
+/* ---------- open-galaxy hand-off ---------- */
+#handoff{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--canvas);opacity:0;pointer-events:none;transition:opacity .35s}
+#handoff.on{opacity:1;pointer-events:auto}
+#handoff div{text-align:center}
+#handoff p{margin:12px 0 0;color:var(--text-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="left">
+    <header>
+      <div class="brand"><svg viewBox="0 0 112 128" aria-hidden="true"><path d="M108.98 29.6C110.91 30.71 112.09 32.77 112.09 34.99V92.52C112.09 94.74 110.91 96.8 108.98 97.91L59.16 126.68C57.23 127.79 54.86 127.79 52.94 126.68L3.11 97.91C1.19 96.8 0 94.74 0 92.52V34.99C0 32.77 1.19 30.71 3.11 29.6L52.94 .83C54.86 -.28 57.23 -.28 59.16 .83Z" fill="#624ED5"/><path d="M59.16 24.07C57.23 22.95 54.86 22.95 52.94 24.07L23.23 41.22C21.31 42.33 20.12 44.38 20.12 46.6V48.52C20.12 50 20.91 51.37 22.19 52.11L67.12 78.05C68.5 78.85 68.5 80.84 67.12 81.64L58.82 86.43C58.18 86.8 57.39 86.8 56.75 86.43L26.34 68.88C23.58 67.28 20.12 69.28 20.12 72.47V80.9C20.12 83.13 21.31 85.18 23.23 86.29L52.94 103.44C54.86 104.56 57.23 104.56 59.16 103.44L88.86 86.29C90.79 85.18 91.98 83.13 91.98 80.9V77.07C91.98 75.59 91.18 74.22 89.9 73.48L47.73 49.13C46.35 48.33 46.35 46.34 47.73 45.54L56.03 40.75C56.67 40.38 57.46 40.38 58.1 40.75L85.75 56.71C88.52 58.31 91.98 56.31 91.98 53.12V46.6C91.98 44.38 90.79 42.33 88.86 41.22Z" fill="#fff"/></svg>Syntroper</div>
+      <nav id="steps" aria-label="Setup progress"></nav>
+      <button class="btn ghost" type="button" id="demo"></button>
+    </header>
+    <main id="main" aria-live="polite"></main>
+    <footer><div class="row" id="status"></div><button class="btn ghost" type="button" id="restart"></button></footer>
+  </section>
+  <aside id="right" aria-hidden="true">
+    <canvas id="art"></canvas>
+    <canvas id="scanGalaxy" hidden></canvas>
+    <div class="fade"></div>
+    <div id="cap"><h2></h2><p></p></div>
+  </aside>
+</div>
+<dialog id="dlg"></dialog>
+<div id="handoff" aria-live="assertive"><div><svg class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin:auto"><path transform="translate(2 2)" d="M 10 0 L 10 4 M 10 16 L 10 20 M 4 10 L 0 10 M 20 10 L 16 10 M 17.08 17.08 L 14.25 14.25 M 17.08 3 L 14.25 5.83 M 2.92 17.08 L 5.75 14.25 M 2.92 3 L 5.75 5.83"/></svg><p>Opening Commerce platform…</p></div></div>
+<script>/*@ICONS@*/</script>
+<script>/*@ANIM@*/</script>
+<script>/*@SCAN@*/</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+/* Untitled UI icon */
+function I(k,n=16,cls=''){ const P=(window.ONB_ICONS||{})[k]; if(!P) return '';
+  return '<svg class="'+cls+(k==='loading-02'?' spin':'')+'" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P.map(p=>'<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>').join('')+'</svg>'; }
+/* brand logos keep their own colours */
+const LOGO={
+ google:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.29a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.29 6.6l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/></svg>',
+ github:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>',
+ aws:'<svg width="40" height="24" viewBox="0 0 54 32" aria-hidden="true"><text x="4" y="19" font-size="23" font-family="Arial" font-weight="700" fill="#fff">aws</text><path d="M3 23Q24 35 48 22" stroke="#FF9900" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ azure:'<svg width="26" height="24" viewBox="0 0 32 32" aria-hidden="true"><path fill="#3FA9FF" d="M10 3h12l9 26H19l-4-6H9l-2 6H0Z"/><path d="M16 9l5 14H10Z" fill="#131417"/></svg>',
+ square:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#000"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.5" fill="#fff"/></svg>'
+};
+
+/* ---------- state ---------- */
+const NAMES=['Organization','Invite','GitHub','Cloud','Review','Scan','Explore'];
+const REPOS=['checkout-api','storefront','orders-service','payment-worker','inventory','shipping-rates','customer-api','pricing-engine'];
+const CLOUDS={AWS:['Production · us-east-1','Staging · us-west-2','Development · eu-west-1'],Azure:['Production · East US','Staging · West Europe','Development · Central US']};
+const S={view:'signup',step:0,name:'Hamza Mamba',email:'hamza@syntroper.com',pw:'',terms:false,showPw:false,
+  org:'Square',slug:'square',custom:false,logo:'',invites:[],git:false,provider:'AWS',linked:false,repos:new Set(),accts:new Set(),
+  busy:false,progress:0,paused:false,timer:0,complete:false};
+const count=()=>S.repos.size+S.accts.size, sample=()=>!count(), plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+
+/* ---------- art: Galaxies V2 views per screen, the V4 radial during the scan ---------- */
+const anim=window.ONB_ANIM?window.ONB_ANIM($('#art')):null;
+const ART={signup:[0,'See your whole business system','Syntroper maps code, cloud and teams into one living Galaxy.'],
+  login:[0,'Welcome back','Your Galaxy picks up where your team left it.'],
+  verify:[7,'Signals, not noise','We only read what helps explain how your system fits together.'],
+  workspace:[1,'Your workspaces','Each workspace is one organization and its business systems.'],
+  s0:[8,'Your system starts here','Your organization brings code, cloud resources and teams into one workspace.'],
+  s1:[2,'Bring your team together','Invite teammates to explore the system with you.'],
+  s2:[4,'From code to services','See which repositories power each part of your business system.'],
+  s3:[5,'Infrastructure in context','Trace services to the cloud resources they use.'],
+  s4:[6,'One connected view','Check your sources before Syntroper maps their dependencies.'],
+  s5:[-1,'Building your Galaxy','Syntroper groups related services and traces the links between them.'],
+  s6:[0,'Commerce platform','Start with a business capability, then follow it down to the code.']};
+function art(){ const key=S.view==='setup'?'s'+S.step:S.view, a=ART[key]; const scan=a[0]<0;
+  $('#art').hidden=scan; $('#scanGalaxy').hidden=!scan;
+  if(anim){ if(scan) anim.stop(); else anim.play(a[0]); }
+  if(scan&&window.scanGalaxy) scanGalaxy(S.progress);
+  $('#cap h2').textContent=a[1]; $('#cap p').textContent=a[2]; }
+addEventListener('resize',()=>{ if(S.view==='setup'&&S.step===5&&window.scanGalaxy) scanGalaxy(S.progress); });
+
+/* ---------- small builders ---------- */
+const B=(label,act,cls='secondary',extra='')=>'<button type="button" class="btn '+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
+const field=(id,label,type,val,ph,icon,extra='',suffix='')=>'<label class="f" for="'+id+'">'+label+'<div class="field">'+(icon?I(icon,16):'')+'<input id="'+id+'" type="'+type+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'" '+extra+'>'+suffix+'</div></label>';
+const tick='<i>'+I('check',12)+'</i>';
+function head(eyebrow,title,lead){ return (eyebrow?'<div class="eyebrow">'+eyebrow+'</div>':'')+'<h1 tabindex="-1">'+title+'</h1><p class="lead">'+lead+'</p>'; }
+
+/* ---------- auth ---------- */
+function authView(){
+  const up=S.view==='signup';
+  let h=head('',up?'Create your account':'Log in to Syntroper',up?'Map your business system in minutes. No credit card needed.':'Welcome back. Pick up where your team left off.');
+  h+='<div class="social">'+B(LOGO.google+'Google','social','secondary lg')+B(LOGO.github+'GitHub','social','secondary lg')+'</div><div class="or">or continue with email</div>';
+  h+='<form id="f" novalidate>';
+  if(up) h+=field('name','Full name','text',S.name,'Your name','user-01','autocomplete="name" required');
+  h+=field('email','Work email','email',S.email,'you@company.com','mail-01','autocomplete="email" required');
+  h+=field('pw','Password',S.showPw?'text':'password',S.pw,up?'At least 8 characters':'Your password','lock-01','autocomplete="'+(up?'new-password':'current-password')+'" required',
+    B(I(S.showPw?'eye-off':'eye',16),'eye','ghost icon','aria-label="'+(S.showPw?'Hide':'Show')+' password"'));
+  if(!up) h+='<div style="text-align:right;margin-top:8px">'+B('Forgot password?','forgot','ghost')+'</div>';
+  if(up) h+='<label class="check"><input type="checkbox" id="terms" '+(S.terms?'checked':'')+'>'+tick+'<span>I agree to the <a href="#" onclick="return false">Terms of Service</a> and <a href="#" onclick="return false">Privacy Policy</a>.</span></label>';
+  h+='<div class="err" id="err" role="alert"></div>';
+  h+='<div class="actions" style="margin-top:12px"><button class="btn primary lg block" type="submit">'+(up?'Create account':'Log in')+I('arrow-right',16)+'</button></div></form>';
+  h+='<p class="sub" style="text-align:center;margin:20px 0 0">'+(up?'Already have an account? ':'New to Syntroper? ')+'<button class="link" type="button" data-act="'+(up?'tologin':'tosignup')+'" style="font-size:12px;line-height:18px">'+(up?'Log in':'Create an account')+'</button></p>';
+  return h; }
+function verifyView(){
+  let h=head('Verify email','Check your email','We sent a 6-digit code to <b style="color:var(--text)">'+esc(S.email)+'</b>. Enter it below to confirm it’s you.');
+  h+='<form id="f" novalidate><div class="otp">'+[0,1,2,3,4,5].map(i=>'<input inputmode="numeric" maxlength="1" aria-label="Digit '+(i+1)+'" data-i="'+i+'">').join('')+'</div>';
+  h+='<div class="err" id="err" role="alert"></div><div class="actions" style="margin-top:12px">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
+  h+='<div class="note">'+I('info-circle',14)+'<span>Demo: any 6 digits work. '+'<button class="link" type="button" data-act="democode" style="font-size:12px;line-height:18px">Fill a demo code</button> · <button class="link" type="button" data-act="resend" style="font-size:12px;line-height:18px">Resend code</button></span></div>';
+  return h; }
+function workspaceView(){
+  let h=head('Signed in as '+esc(S.email),'Choose a workspace','Open the workspace you work in, or create a new one for another organization.');
+  h+='<button class="ws" type="button" data-act="open"><span class="sq">'+LOGO.square+'</span><span style="flex:1;min-width:0"><b>Square</b><span class="sub" style="display:block">square.syntroper.ai · Commerce platform · 3 members</span></span>'+I('arrow-right',16)+'</button>';
+  h+='<button class="ws" type="button" data-act="newws"><span class="sq" style="background:var(--hover);color:var(--text)">'+I('plus',18)+'</span><span style="flex:1"><b>Create a new workspace</b><span class="sub" style="display:block">Set up an organization and connect your sources</span></span>'+I('arrow-right',16)+'</button>';
+  h+='<div class="actions">'+B(I('arrow-left',16)+'Use another account','tologin','ghost lg')+'</div>';
+  return h; }
+
+/* ---------- setup (Onboarding V4) ---------- */
+function setupView(){
+  const st=S.step, g=st===2, connected=g?S.git:S.linked, src=g?'GitHub':S.provider;
+  const titles=['Set up your organization','Invite teammates','Connect GitHub','Connect your cloud','Review your resources','Mapping your system','Your Galaxy is ready'];
+  const leads=['Choose a name and address for the workspace your team will share.','Choose a role for each teammate. You can also invite people later from Settings.',
+    S.git?'Choose which repositories to include in your first scan.':'Import your repositories to see how services and dependencies fit together.',
+    S.linked?'Select the environments you want to include.':'Link your workloads to the infrastructure they run on.',
+    sample()?'You skipped both sources. Try the Commerce platform sample to see how discovery works.':'Confirm what Syntroper will read for this demo scan.',
+    sample()?'Preparing the sample Commerce platform.':'Tracing dependencies across your selected sources.',
+    'Explore the sample Commerce platform to see how business capabilities connect to code.'];
+  let h=head('Step '+(st+1)+' of 7 · '+NAMES[st]+(st===1||g||st===3?' · Optional':''),titles[st],leads[st]);
+  let next='Continue', back=st>0?B(I('arrow-left',16)+'Back','back','ghost lg'):B(I('arrow-left',16)+'Back','entry','ghost lg'), disabled=false, extra='';
+  if(st===0){
+    h+='<div class="row"><div class="logo" id="logo"></div><div><input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">'+B(I('upload-01',16)+'Upload logo','upload','secondary')+(S.logo?' '+B('Remove','rmlogo','ghost'):'')+'<div class="sub" style="margin-top:6px">Optional · PNG, JPG or WebP up to 2 MB</div></div></div>';
+    h+=field('org','Organization name','text',S.org,'Acme','building-07','maxlength="60" required');
+    h+=field('slug','Workspace URL','text',S.slug,'acme','globe-01','maxlength="48" required','<span class="suffix">.syntroper.ai</span>');
+    h+=field('cemail','Contact email','email',S.email,'you@company.com','mail-01','required');
+    h+='<div class="err" id="err" role="alert"></div>';
+  }
+  if(st===1){
+    h+=field('mate','Work email','email','','teammate@company.com','mail-01');
+    h+='<label class="f" for="role">Role<div class="field">'+I('users-plus',16)+'<select id="role"><option>Member</option><option>Admin</option><option>Viewer</option></select></div></label>';
+    h+='<div class="err" id="err" role="alert"></div>'+B(I('plus',16)+'Invite teammate','invite','secondary lg block')+'<div class="sub" style="margin-top:8px">Demo only · No emails will be sent.</div>';
+    h+='<div id="invlist" style="margin-top:8px">'+S.invites.map((v,i)=>'<div class="inv"><span class="avatar" style="width:28px;height:28px">'+esc(v.email.slice(0,2).toUpperCase())+'</span><b>'+esc(v.email)+'</b><span class="sub">'+v.role+'</span>'+B(I('x-close',16),'uninvite','ghost icon','data-i="'+i+'" aria-label="Remove invitation"')+'</div>').join('')+'</div>';
+    next=S.invites.length?'Continue':'Skip for now';
+  }
+  if(g||st===3){
+    if(S.busy){ h+='<div class="tile row">'+I('loading-02',18)+' Fetching '+(g?'repositories':S.provider==='AWS'?'accounts':'subscriptions')+'…</div>'; next='Connecting…'; disabled=true; }
+    else if(!connected){
+      h+=g?'<div class="tile row"><span style="color:var(--text)">'+LOGO.github.replace('width="16" height="16"','width="28" height="28"')+'</span><div><b>GitHub App</b><div class="sub">Organization repositories</div></div></div>'
+          :'<div class="pair">'+['AWS','Azure'].map(p=>'<button type="button" class="pick'+(S.provider===p?' on':'')+'" data-act="cloud" data-p="'+p+'" aria-pressed="'+(S.provider===p)+'">'+(p==='AWS'?LOGO.aws:LOGO.azure)+(p==='AWS'?'Amazon Web Services':'Microsoft Azure')+'</button>').join('')+'</div>';
+      h+='<div class="note">'+I('lock-01',14)+'<span>'+(g?'Read-only demo. You choose which repositories to scan.':'Read-only demo. No access keys or passwords needed.')+'</span></div>';
+      next='Connect '+src;
+    } else {
+      const arr=g?REPOS:CLOUDS[S.provider], set=g?S.repos:S.accts;
+      h+='<div class="tile"><div class="line"><div class="row">'+(g?LOGO.github.replace('width="16" height="16"','width="22" height="22"'):I('cloud-01',22))+'<div><b>'+esc(g?S.slug:S.provider)+'</b><div class="sub good">Connected · Demo</div></div></div>'+B('Disconnect','disconnect','ghost')+'</div></div>';
+      h+='<div class="line"><b>'+(g?'Repositories':S.provider==='AWS'?'AWS accounts':'Subscriptions')+'</b><span class="sub" id="total">'+set.size+' of '+arr.length+'</span></div>';
+      if(g) h+='<div class="field">'+I('search-sm',16)+'<input id="q" type="search" placeholder="Search repositories" aria-label="Search repositories"></div>';
+      h+='<div class="row" style="gap:4px;margin-top:8px">'+B('Select all','all','ghost')+B('Clear','none','ghost')+'</div>';
+      h+='<div class="list">'+arr.map((v,i)=>'<label class="item check"><input type="checkbox" data-pick="'+i+'" '+(set.has(v)?'checked':'')+'>'+tick+'<span>'+esc(v)+'</span>'+(g?'<span class="sub">main</span>':'')+'</label>').join('')+'<div id="empty" class="item sub" hidden>No repositories found.</div></div>';
+      disabled=!set.size;
+    }
+    if(!S.busy) extra='<div style="text-align:center;margin-top:8px">'+B('Skip for now','skip','ghost')+'</div>';
+  }
+  if(st===4){
+    const rows=[[0,'building-07','Organization',S.org],[2,'git-branch-01','GitHub',S.git?plural(S.repos.size,'repository','repositories'):'Skipped'],[3,'cloud-01','Cloud',S.linked?S.provider+' · '+plural(S.accts.size,'environment'):'Skipped'],[1,'users-plus','Team',S.invites.length?plural(S.invites.length,'invitation'):'Just you']];
+    h+='<div class="tile">'+rows.map(r=>'<div class="line"><div class="row">'+I(r[1],18)+'<div style="overflow-wrap:anywhere"><b>'+r[2]+'</b><div class="sub">'+esc(r[3])+'</div></div></div>'+B('Edit','goto','ghost','data-s="'+r[0]+'"')+'</div>').join('')+'</div>';
+    if(!sample()) h+='<details class="tile"><summary style="cursor:pointer">Included sources ('+count()+')</summary>'+[...S.repos,...S.accts].map(v=>'<div class="sub" style="margin-top:6px">'+esc(v)+'</div>').join('')+'</details>';
+    h+='<div class="note">'+I('scan',14)+'<span>This simulated scan uses sample metadata. The Galaxy opens with a fixed example system.</span></div>';
+    next=sample()?'Scan sample system':'Start scan';
+  }
+  if(st===5){
+    const ph=[S.git?'Read '+plural(S.repos.size,'repository manifest'):sample()?'Read sample repositories':'Read deployment metadata',S.linked?'Index '+S.provider+' resources':sample()?'Index sample cloud resources':'Index service definitions','Trace service dependencies','Build the Galaxy'];
+    h+='<div id="pct">'+S.progress+'%</div><div id="meter"><div id="fill" style="width:'+S.progress+'%"></div></div>'+ph.map(v=>'<div class="item" style="padding:8px 0;box-shadow:none"><div class="phase"></div>'+v+'</div>').join('');
+    back=B('Cancel scan','cancel','ghost lg');
+  }
+  if(st===6){
+    h+='<div class="tile row"><span class="avatar" style="background:#624ED5;color:#fff">CP</span><div style="flex:1"><b>Commerce platform</b><div class="sub">'+esc(S.org||'Square')+' · 3 repositories · 217 packages</div></div><span class="chip ok">'+I('check',12)+'Ready</span></div>';
+    h+='<div class="note">'+I('check-circle',14)+'<span>Demo scan complete · '+(sample()?'Sample data':plural(count(),'source')+' selected')+'</span></div>';
+    next='Open Galaxy'; back=B('Review setup','goto','ghost lg','data-s="4"');
+  }
+  const primary=st===5?'<button type="button" class="btn secondary lg" data-act="pause">'+(S.paused?'Resume scan':'Pause scan')+'</button>':'<button id="next" type="submit" class="btn primary lg" '+(disabled?'disabled':'')+'>'+next+I(st===6?'arrow-up-right':'arrow-right',16)+'</button>';
+  return '<form id="f" novalidate>'+h+'<div class="actions">'+back+'<span class="grow"></span>'+primary+'</div>'+extra+'</form>'; }
+
+/* ---------- render ---------- */
+function render(focus=true){
+  const setup=S.view==='setup';
+  $('#main').innerHTML=S.view==='verify'?verifyView():S.view==='workspace'?workspaceView():setup?setupView():authView();
+  $('#steps').innerHTML=setup?NAMES.map((n,i)=>{ const done=i<S.step, skip=done&&((i===1&&!S.invites.length)||(i===2&&!S.git)||(i===3&&!S.linked));
+    return '<button type="button" class="'+(skip?'skip':done?'done':i===S.step?'current':'')+'" '+(done&&i<5?'data-act="goto" data-s="'+i+'"':'disabled')+' title="'+n+(skip?' · Skipped':'')+'" aria-label="Step '+(i+1)+' of 7, '+n+(skip?', skipped':'')+'"'+(i===S.step?' aria-current="step"':'')+'></button>'; }).join(''):'';
+  $('#demo').innerHTML=I('info-circle',16)+'Demo';
+  $('#status').innerHTML=I('lock-01',14)+'Local demo · No live connections';
+  $('#restart').innerHTML=I('refresh-cw-01',14)+'Restart';
+  if(setup&&S.step===0) paintLogo();
+  if(setup&&S.step===5) paintScan();
+  art();
+  if(focus){ const h=$('#main h1'); if(h) h.focus({preventScroll:true}); }
+  if(S.view==='verify'){ const o=$('.otp input'); if(o) o.focus(); }
+}
+function paintLogo(){ const l=$('#logo'); if(!l) return; if(S.logo) l.innerHTML='<img alt="Organization logo" src="'+S.logo+'">'; else l.textContent=(S.org.trim().slice(0,2).toUpperCase()||'+'); }
+function err(t){ const e=$('#err'); if(e) e.textContent=t||''; }
+const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
+/* ---------- flow ---------- */
+function to(view,step){ if(view==='setup'&&S.view!=='setup') S.entry=S.view;   /* where step 1's Back goes: verify, workspace or sign up */
+  clearTimeout(S.timer); S.busy=false; S.paused=false; S.view=view; if(step!=null){ S.step=step; if(step===5) S.progress=0; if(step<5) S.complete=false; }
+  render(); if(view==='setup'&&S.step===5) scanTick(); window.scrollTo(0,0); }
+function submit(){
+  if(S.view==='signup'||S.view==='login'){
+    const up=S.view==='signup', em=$('#email').value, pw=$('#pw').value; if(up) S.name=$('#name').value; S.email=em; S.pw=pw;
+    if(up&&!S.name.trim()) return err('Enter your name.');
+    if(!okEmail(em)) return err('Enter a valid work email.');
+    if(pw.length<(up?8:1)) return err(up?'Use at least 8 characters for your password.':'Enter your password.');
+    if(up&&!$('#terms').checked) return err('Accept the terms to create your account.');
+    return up?to('verify'):to('workspace'); }
+  if(S.view==='verify'){ const code=$$('.otp input').map(x=>x.value).join(''); if(!/^\d{6}$/.test(code)) return err('Enter the 6-digit code.'); return to('setup',0); }
+  if(S.view!=='setup') return;
+  const st=S.step;
+  if(st===0){ S.org=$('#org').value; S.slug=$('#slug').value; S.email=$('#cemail').value;
+    if(!S.org.trim()) return err('Enter your organization name.');
+    if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(S.slug)) return err('Use lowercase letters, numbers and single hyphens in the URL.');
+    if(!okEmail(S.email)) return err('Enter a valid contact email.'); }
+  if(st===1&&$('#mate').value.trim()) return invite();
+  if(S.busy||st===5) return;
+  if(st===2&&!S.git) return connect(true);
+  if(st===3&&!S.linked) return connect(false);
+  if(st===6) return openGalaxy();
+  to('setup',st+1);
+}
+function invite(){ const f=$('#mate'), a=f.value.trim().toLowerCase();
+  if(!okEmail(a)) { err('Enter a valid email address.'); return f.focus(); }
+  if(a===S.email.trim().toLowerCase()||S.invites.some(v=>v.email===a)) return err('This person is already on the team or invited.');
+  S.invites.push({email:a,role:$('#role').value}); render(false); $('#mate').focus(); }
+function connect(isGit){ const name=isGit?'GitHub':S.provider;
+  modal('Connect '+name+'?',isGit?'Preview access to repository names, branches, dependency files and source code for the selected organization.':'Preview read-only access to resource names, regions, tags and deployment relationships. No cloud credentials are required.','Allow demo access',()=>{
+    S.busy=true; render(false); S.timer=setTimeout(()=>{ S.busy=false; if(isGit){ S.git=true; S.repos=new Set(REPOS); } else { S.linked=true; S.accts=new Set(CLOUDS[S.provider]); } render(false); },850); }); }
+function scanTick(){ if(S.paused||S.view!=='setup'||S.step!==5) return;
+  S.progress=Math.min(100,S.progress+2); paintScan();
+  if(S.progress===100){ S.complete=true; S.timer=setTimeout(()=>to('setup',6),650); } else S.timer=setTimeout(scanTick,140); }
+function paintScan(){ if(window.scanGalaxy) scanGalaxy(S.progress); const p=$('#pct'); if(!p) return; p.textContent=S.progress+'%'; $('#fill').style.width=S.progress+'%';
+  $$('.phase').forEach((x,i)=>{ const done=S.progress>=(i+1)*25, run=!done&&S.progress>=i*25; x.innerHTML=done?I('check',16):run?I('loading-02',16):I('minus',16); x.classList.toggle('good',done); }); }
+function modal(title,body,label,fn){ const d=$('#dlg');
+  d.innerHTML='<div class="eyebrow">Syntroper · Demo</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"><button type="button" class="btn ghost lg" data-close>Cancel</button><button type="button" class="btn primary lg" id="accept">'+label+'</button></div>';
+  d.querySelector('[data-close]').onclick=()=>d.close(); $('#accept').onclick=()=>{ d.close(); fn(); }; d.showModal(); }
+/* the hand-off: inside the prototype hub (index.html) switch to the Codona V2 tab, on its own open Codona_V2.html */
+function openGalaxy(){ $('#handoff').classList.add('on'); if(anim) anim.stop();
+  setTimeout(()=>{ try{ if(window.parent!==window&&window.parent.document.getElementById('tabs')){ window.parent.location.hash='#codona-v2'; setTimeout(()=>{ $('#handoff').classList.remove('on'); render(false); },900); return; } }catch(e){}
+    location.href='Codona_V2.html#/codona'; },650); }
+
+/* ---------- events ---------- */
+document.addEventListener('submit',e=>{ e.preventDefault(); submit(); });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
+  if(a==='social') return S.view==='signup'?to('setup',0):to('workspace');
+  if(a==='tologin') return to('login'); if(a==='tosignup') return to('signup'); if(a==='entry') return to(S.entry||'signup');
+  if(a==='eye'){ S.email=$('#email').value; S.pw=$('#pw').value; if($('#name')) S.name=$('#name').value; if($('#terms')) S.terms=$('#terms').checked; S.showPw=!S.showPw; render(false); return $('#pw').focus(); }
+  if(a==='forgot') return modal('Reset your password','We’ll email a reset link to '+esc($('#email').value||S.email)+'. In this demo no email is sent.','Send reset link',()=>{});
+  if(a==='democode'){ $$('.otp input').forEach((x,i)=>x.value='204816'[i]); return $('#f button[type=submit]').focus(); }
+  if(a==='resend') return modal('Code sent again','A new 6-digit code is on its way to '+esc(S.email)+'. Any 6 digits work in this demo.','Got it',()=>{});
+  if(a==='open') return openGalaxy(); if(a==='newws') return to('setup',0);
+  if(a==='back') return to('setup',S.step-1); if(a==='goto') return to('setup',+b.dataset.s);
+  if(a==='upload') return $('#file').click(); if(a==='rmlogo'){ S.logo=''; return render(false); }
+  if(a==='invite') return invite(); if(a==='uninvite'){ S.invites.splice(+b.dataset.i,1); return render(false); }
+  if(a==='cloud'){ if(S.provider!==b.dataset.p){ S.provider=b.dataset.p; S.linked=false; S.accts.clear(); render(false); } return; }
+  if(a==='disconnect'){ if(S.step===2){ S.git=false; S.repos.clear(); } else { S.linked=false; S.accts.clear(); } return render(false); }
+  if(a==='skip'){ if(S.step===2){ S.git=false; S.repos.clear(); } else { S.linked=false; S.accts.clear(); } return to('setup',S.step+1); }
+  if(a==='all'||a==='none'){ $$('[data-pick]').forEach(x=>{ if(!x.closest('label').hidden&&x.checked!==(a==='all')){ x.checked=a==='all'; pick(x); } }); return; }
+  if(a==='cancel') return to('setup',4);
+  if(a==='pause'){ S.paused=!S.paused; clearTimeout(S.timer); b.textContent=S.paused?'Resume scan':'Pause scan'; if(!S.paused) scanTick(); return; }
+});
+function pick(x){ const g=S.step===2, arr=g?REPOS:CLOUDS[S.provider], set=g?S.repos:S.accts, v=arr[+x.dataset.pick]; set[x.checked?'add':'delete'](v);
+  $('#total').textContent=set.size+' of '+arr.length; $('#next').disabled=!set.size; }
+document.addEventListener('change',e=>{ const t=e.target;
+  if(t.dataset.pick!=null) return pick(t);
+  if(t.id==='file'){ const f=t.files[0]; if(!f) return; if(f.size>2097152||!['image/png','image/jpeg','image/webp'].includes(f.type)) return err('Choose a PNG, JPG or WebP file under 2 MB.');
+    const r=new FileReader(); r.onload=()=>{ S.logo=r.result; render(false); }; r.readAsDataURL(f); }
+  if(t.id==='terms') S.terms=t.checked; });
+document.addEventListener('input',e=>{ const t=e.target;
+  if(t.id==='org'){ S.org=t.value; paintLogo(); if(!S.custom){ S.slug=t.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48).replace(/^-|-$/g,''); $('#slug').value=S.slug; } }
+  if(t.id==='slug'){ S.custom=true; S.slug=t.value; }
+  if(t.id==='q'){ let n=0; $$('.list label').forEach(l=>{ l.hidden=!l.textContent.toLowerCase().includes(t.value.toLowerCase()); if(!l.hidden) n++; }); $('#empty').hidden=!!n; }
+  if(t.closest&&t.closest('.otp')){ t.value=t.value.replace(/\D/g,'').slice(-1); if(t.value){ const nx=t.nextElementSibling; if(nx) nx.focus(); } }
+  if(t.id!=='mate') err(''); });
+document.addEventListener('keydown',e=>{ const t=e.target;
+  if(t.closest&&t.closest('.otp')&&e.key==='Backspace'&&!t.value){ const pv=t.previousElementSibling; if(pv){ pv.focus(); pv.value=''; } } });
+document.addEventListener('paste',e=>{ const t=e.target; if(!(t.closest&&t.closest('.otp'))) return; const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6); if(!d) return; e.preventDefault(); $$('.otp input').forEach((x,i)=>x.value=d[i]||''); });
+$('#demo').onclick=()=>modal('Explore safely','This prototype uses sample repositories and cloud accounts. No credentials are needed and nothing leaves this tab.','Got it',()=>{});
+$('#restart').onclick=()=>modal('Restart the journey?','Your account details, invitations and source selections will be cleared.','Restart',()=>location.reload());
+render(false);
+})();
+</script>
+</body>
+</html>

@@ -9,8 +9,7 @@ s = re.sub(r'<script id="fb157icons">.*?</script>\n?', '', s, flags=re.S)
 s = re.sub(r'<script id="fb158icons">.*?</script>\n?', '', s, flags=re.S)
 s = re.sub(r'<style id="fb157">.*?<script id="fb157js">.*?</script>\n?', '', s, flags=re.S)
 icons = '<script id="fb157icons">' + (here / 'fb157_uui_icons.js').read_text(encoding='utf-8') + '</script>\n'
-# FB158: Hugeicons Stroke Rounded set for the html.hgi tab
-icons += '<script id="fb158icons">' + (here / 'fb158_hgi_icons.js').read_text(encoding='utf-8') + '</script>\n'
+# FB159: Hugeicons tab removed; fb158_hgi_icons.js kept in source/ but no longer injected
 patch = (here / 'fb157.patch.html').read_text(encoding='utf-8')
 j = s.rfind('</body>')
 s = s[:j] + icons + patch + '\n' + s[j:]
