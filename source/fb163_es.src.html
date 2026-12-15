@@ -1,0 +1,486 @@
+<style id="fb163es">
+/* FB163 · Codona V2 empty states · 15 Dec 2026 (Hamza). Loaded on top of the full Codona V2 (rail collapse, rounded canvas,
+   light/dark all real) with window.V2_ES = 'guided' | 'cards'.
+   guided : setup checklist cards on the left (in place of the sidebar), "Build your first Galaxy" in the middle
+   cards  : the V2 sidebar with everything that needs a source locked, "Finish setting up Square" + three cards in the middle.
+            Code done → Galaxy (cloud stays locked). Cloud done first → Workloads (code stays locked).
+   both   : steps still open after that float top right as small progress cards; a test-only switch (top right corner)
+            turns on a walkthrough overlay, with or without pictures.
+   Built by build_v2.py into fb163_es.patch.html (icons injected from onb_uui_icons.js + fb157_uui_icons.js). */
+body.es-on{--es-float:var(--v2-float,#131417);--es-in:var(--v2-input,#202226);--es-pick:var(--v2-pick,#24262A);--es-bd:#2B2D33;--es-bd2:#41444C;
+  --es-t:var(--v2-text,#F5F5F5);--es-t2:var(--v2-text-2,#B4B6BC);--es-t3:var(--v2-text-3,#92959D);--es-pri:#FFFFFF;--es-pri-h:#E4E4E7;--es-pri-t:#000000;
+  --es-ok:#34C759;--es-ok-sub:rgba(52,199,89,.16);--es-ok-t:#B3EFBD;--es-sh:var(--v2-shadow,0 8px 20px rgba(0,0,0,.33));--es-ov:rgba(0,0,0,.64);
+  --es-g:rgba(255,255,255,.06);--es-side:#0E0F11;--es-edge:#50535B;--es-top:#1D1F23;--es-hi:#92959D;--es-ic:#F5F5F5;--es-link:#50535B;
+  --es-ease:cubic-bezier(.22,1,.36,1);--es-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.es-on.light{--es-bd:#E4E7F0;--es-bd2:#D4D4D8;--es-t:#141414;--es-t2:#52525B;--es-t3:#71717A;--es-pri:#141414;--es-pri-h:#2B2B2B;--es-pri-t:#FFFFFF;
+  --es-ok-t:#00400B;--es-sh:var(--v163-card-sh,0 1px 3px rgba(0,0,0,.08));--es-ov:rgba(6,11,21,.40);
+  --es-g:rgba(0,0,0,.06);--es-side:#E4E4E7;--es-edge:#A1A1AA;--es-top:#FFFFFF;--es-hi:#71717A;--es-ic:#141414;--es-link:#C4C4CC}
+.es-ic{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- one business system on the rail; its tile carries the setup ring ---------- */
+body.es-on #rail .nvp-t[data-nvp="open"]:not(.on){display:none!important}
+body.es-on.es-nocode #rail .nvp-t.on .bdg{display:none!important}
+body.es-on.es-todo:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #rail .nvp-t.on :is(.nvp-av,.nv-av){box-shadow:none!important}
+#rail .nvp-t .es-ring{position:absolute;left:50%;top:50%;width:50px;height:50px;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
+#rail .nvp-t .es-ring circle{fill:none;stroke-width:2.5}
+#rail .nvp-t .es-ring .bg{stroke:var(--es-bd)}
+#rail .nvp-t .es-ring .fg{stroke:var(--es-t);stroke-linecap:round;transition:stroke-dashoffset .6s var(--es-ease)}
+
+/* ---------- empty canvas: nothing to zoom, comment on or ask about yet ---------- */
+body.es-on.es-empty #vCodona :is(#gxC,#cDock,#f4Bar,#cxBar,#cStatus,#cPlay,#cTop){display:none!important}
+body.es-on.es-empty #aiChat{display:none!important}
+body.es-on.es-guided.es-empty #vCodona #cPanel{display:none!important}
+
+/* ---------- business system card while nothing is synced ---------- */
+body.es-on.es-nocode #cPanel .card.sys .v162-sync{display:none!important}
+.es-chip{order:2;flex:none;display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:9999px;background:var(--es-pick);color:var(--es-t2);font:500 12px/18px var(--es-font);white-space:nowrap}
+.es-chip i{width:6px;height:6px;border-radius:50%;background:var(--es-t3)}
+body.es-on.es-nocode:not(.wl-on):not(.wl-ret) #cPanel .card.sys label.field{opacity:.5;pointer-events:none}
+body.es-on.es-nocode:not(.wl-on):not(.wl-ret) #cPanel .card.sys .bs-gear{opacity:.5;pointer-events:none}
+
+/* ---------- locked menu rows: dimmed, lock on the right, count hidden ---------- */
+:is(.row.fnv-i,.tbb).es-lock{cursor:not-allowed!important}
+.row.fnv-i.es-lock .nm{color:var(--es-t3)!important}
+:is(.row.fnv-i,.tbb).es-lock .fic,.tbb.es-lock>svg{opacity:.45}
+.row.fnv-i.es-lock:hover{background:transparent!important}
+.row.fnv-i.es-lock :is(.count,.fnv-new,.dot){display:none!important}
+.row.fnv-i .es-lk{margin-left:auto;flex:none;display:grid;place-items:center;width:16px;height:16px;color:var(--es-t3)}
+.row.fnv-i .es-lk svg{width:16px;height:16px}
+.row.fnv-i.es-lock:hover .es-lk{color:var(--es-t)}
+
+/* ---------- shared: buttons (DS Button, 32px pill, semibold 12) ---------- */
+.es-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 14px;border:0;border-radius:9999px;font:600 12px/18px var(--es-font);cursor:pointer;white-space:nowrap;background:transparent;color:var(--es-t);transition:background-color .15s,box-shadow .15s,opacity .15s}
+.es-btn.pri{background:var(--es-pri);color:var(--es-pri-t)}
+.es-btn.pri:hover:not(:disabled){background:var(--es-pri-h)}
+.es-btn.sec{box-shadow:inset 0 0 0 1px var(--es-bd2)}
+.es-btn.sec:hover:not(:disabled){background:var(--es-pick)}
+.es-btn.es-gh:hover:not(:disabled){background:var(--es-pick)}
+.es-btn.es-lg{height:38px;padding:0 18px;font-size:14px;line-height:20px}
+.es-btn.blk{width:100%}
+.es-btn:disabled{cursor:default;opacity:.5}
+.es-btn:focus-visible{outline:2px solid var(--es-t2);outline-offset:2px}
+.es-btn svg{width:16px;height:16px}
+.es-btn .es-sp{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:esrt .7s linear infinite}
+@keyframes esrt{to{transform:rotate(360deg)}}
+.es-pill{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;background:var(--es-pick);color:var(--es-t2);font:500 12px/18px var(--es-font);white-space:nowrap}
+.es-pill.ok{background:var(--es-ok-sub);color:var(--es-ok-t)}
+.es-pill svg{width:12px;height:12px}
+.es-num{font:500 12px/18px "JetBrains Mono",ui-monospace,monospace;color:var(--es-t3)}
+.es-art{display:block;width:100%;height:auto;overflow:visible}
+.es-art .gl{stroke:var(--es-g);fill:none}
+.es-art .lk{stroke:var(--es-link);fill:none}
+.es-art .sd{fill:var(--es-side);stroke:var(--es-edge)}
+.es-art .tp{fill:var(--es-top);stroke:var(--es-hi)}
+.es-art .in{fill:none;stroke:var(--es-edge);opacity:.7}
+.es-art .ig{color:var(--es-ic)}
+.es-art g.on .tp{stroke:var(--es-t)}
+
+/* ---------- the canvas area right of the sidebar ---------- */
+#esView{position:absolute;left:364px;right:0;top:0;bottom:0;z-index:15;display:none;overflow:auto;scrollbar-width:none}
+#esView::-webkit-scrollbar{display:none}
+body.es-on.es-empty #esView{display:flex}
+#esView>.es-in{margin:auto;padding:40px 32px 56px;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--es-t);font-family:var(--es-font)}
+#esView h1{margin:0;font:600 32px/40px var(--es-font);letter-spacing:-.02em;color:var(--es-t)}
+#esView .es-lead{margin:8px auto 0;max-width:440px;font:400 14px/22px var(--es-font);color:var(--es-t2)}
+#esView .es-in{animation:esIn .4s var(--es-ease) both}
+@keyframes esIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* guided hero */
+.es-hero .es-art{width:min(560px,100%);max-height:46vh;margin:0 auto 8px}
+.es-hero .es-row{display:flex;gap:8px;justify-content:center;margin-top:24px}
+.es-scan{width:min(360px,100%);margin:24px auto 0;text-align:left}
+.es-scan .es-pc{font:600 24px/32px var(--es-font);color:var(--es-t)}
+.es-meter{height:4px;border-radius:9999px;background:var(--es-pick);overflow:hidden}
+.es-meter>i{display:block;height:100%;width:0;border-radius:inherit;background:var(--es-t);transition:width .3s ease}
+.es-scan .es-meter{margin:8px 0 12px}
+.es-ph{display:flex;align-items:center;gap:8px;padding:4px 0;font:400 14px/22px var(--es-font);color:var(--es-t3)}
+.es-ph.on{color:var(--es-t)}.es-ph.ok{color:var(--es-t2)}
+.es-ph b{width:16px;height:16px;display:grid;place-items:center}
+.es-ph b svg{width:16px;height:16px}
+/* cards */
+.es-cards-v .es-meter{width:200px;margin:20px auto 0}
+.es-cards{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:12px;margin:32px auto 0;justify-content:center;text-align:left;width:max-content;max-width:100%}
+.es-gc{display:flex;flex-direction:column;padding:20px;border-radius:24px;background:var(--es-float);box-shadow:var(--es-sh);transition:box-shadow .3s,transform .3s var(--es-ease)}
+.es-gc .es-top{display:flex;align-items:center;justify-content:space-between}
+.es-gc .es-art{height:150px;margin:8px 0 12px}
+.es-gc h2{margin:0;font:600 18px/26px var(--es-font);letter-spacing:-.01em;color:var(--es-t)}
+.es-gc p{flex:1;margin:6px 0 20px;font:400 14px/22px var(--es-font);color:var(--es-t2)}
+.es-gc.pulse{animation:esPulse 1.1s ease 1}
+@keyframes esPulse{0%,100%{transform:none}30%{transform:translateY(-4px)}}
+@media (max-width:1280px){.es-cards{grid-template-columns:minmax(0,420px)}}
+
+/* ---------- guided: the setup checklist column (sits where the sidebar is) ---------- */
+#esL{position:absolute;left:12px;top:12px;bottom:12px;width:340px;z-index:20;display:none;flex-direction:column;gap:12px;overflow:auto;scrollbar-width:none;font-family:var(--es-font);color:var(--es-t)}
+#esL::-webkit-scrollbar{display:none}
+body.es-on.es-guided.es-empty #esL{display:flex}
+.es-card{flex:none;border-radius:24px;background:var(--es-float);box-shadow:var(--es-sh);padding:16px}
+.es-acc-h{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.es-acc-h:focus-visible{outline:2px solid var(--es-t2);outline-offset:4px;border-radius:12px}
+.es-acc-h .tx{flex:1;min-width:0}
+.es-acc-h b{display:block;font:600 14px/20px var(--es-font)}
+.es-acc-h small{display:block;font:400 12px/18px var(--es-font);color:var(--es-t3)}
+.es-acc-h .es-chv{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;color:var(--es-t2);transition:transform .3s var(--es-ease)}
+.es-acc-h:hover .es-chv{background:var(--es-pick)}
+.es-card.shut .es-acc-h .es-chv{transform:rotate(-180deg)}
+.es-rg{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--es-t2)}
+.es-rg svg.r{position:absolute;inset:0;width:40px;height:40px}
+.es-rg svg.r circle{fill:none;stroke-width:2.5}
+.es-rg svg.r .bg{stroke:var(--es-pick)}
+.es-rg svg.r .fg{stroke:var(--es-t);stroke-linecap:round;transition:stroke-dashoffset .5s var(--es-ease)}
+.es-rg>svg.es-ic{width:18px;height:18px}
+.es-acc-b{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s var(--es-ease),opacity .25s ease}
+.es-card.shut .es-acc-b{grid-template-rows:0fr;opacity:0}
+.es-acc-b>div{min-height:0;overflow:hidden}
+.es-steps{list-style:none;margin:16px 0 16px;padding:0}
+.es-st{position:relative;display:flex;gap:12px;width:100%;padding:8px 0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;border-radius:12px}
+.es-st:not(:last-child)::after{content:"";position:absolute;left:13px;top:38px;bottom:-6px;width:1px;background:var(--es-bd)}
+.es-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--es-font);color:var(--es-t3);background:var(--es-float);box-shadow:inset 0 0 0 1px var(--es-bd2)}
+.es-st .n svg{width:14px;height:14px}
+.es-st.cur .n{background:var(--es-pri);color:var(--es-pri-t);box-shadow:none}
+.es-st.ok .n{background:var(--es-ok-sub);color:var(--es-ok);box-shadow:none}
+.es-st .s{min-width:0;padding-top:3px}
+.es-st .s b{display:block;font:500 14px/20px var(--es-font);color:var(--es-t)}
+.es-st.ok .s b{color:var(--es-t2)}
+.es-st .s small{display:block;font:400 12px/18px var(--es-font);color:var(--es-t3)}
+.es-st:hover .s b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--es-bd2)}
+.es-st:focus-visible{outline:2px solid var(--es-t2);outline-offset:2px}
+
+/* ---------- steps still open, floating top right of the canvas ---------- */
+#esFloat{position:fixed;right:24px;top:calc(var(--v2-crumb-h,50px) + 64px);z-index:60;width:300px;display:none;flex-direction:column;gap:8px;font-family:var(--es-font);color:var(--es-t)}
+body.es-on.es-float #esFloat{display:flex;animation:esIn .4s var(--es-ease) both}
+#esFloat .es-fh{display:flex;align-items:center;gap:8px;height:40px;padding:4px 4px 4px 12px;border-radius:9999px;background:var(--es-float);box-shadow:var(--es-sh);align-self:flex-end}
+#esFloat .es-fh b{font:600 12px/18px var(--es-font)}
+#esFloat .es-fh .es-btn{width:32px;padding:0}
+#esFloat .es-fh .es-chv{transition:transform .3s var(--es-ease)}
+#esFloat.shut .es-fh .es-chv{transform:rotate(-180deg)}
+#esFloat .es-fl{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s var(--es-ease),opacity .25s ease}
+#esFloat.shut .es-fl{grid-template-rows:0fr;opacity:0}
+#esFloat .es-fl>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:2px 2px 12px}
+.es-fc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:var(--es-float);box-shadow:var(--es-sh)}
+.es-fc .tx{flex:1;min-width:0}
+.es-fc b{display:block;font:600 14px/20px var(--es-font)}
+.es-fc small{display:block;font:400 12px/18px var(--es-font);color:var(--es-t3)}
+
+/* ---------- dialog ---------- */
+#esDlg{position:fixed;inset:0;z-index:2147482500;display:none;place-items:center;background:var(--es-ov);font-family:var(--es-font);color:var(--es-t)}
+#esDlg.on{display:grid;animation:esFade .2s ease both}
+@keyframes esFade{from{opacity:0}to{opacity:1}}
+#esDlg .es-dp{width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:24px;border-radius:24px;background:var(--es-float);box-shadow:0 24px 48px rgba(0,0,0,.32);animation:esIn .3s var(--es-ease) both;text-align:left}
+#esDlg h3{margin:0;font:600 20px/28px var(--es-font)}
+#esDlg p{margin:6px 0 0;font:400 14px/22px var(--es-font);color:var(--es-t2)}
+#esDlg .es-da{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+#esDlg .es-da .es-grow{flex:1}
+.es-tile{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px;border-radius:16px;background:var(--es-in)}
+.es-tile b{display:block;font:500 14px/20px var(--es-font)}
+.es-tile small{display:block;font:400 12px/18px var(--es-font);color:var(--es-t3)}
+.es-note{display:flex;align-items:center;gap:8px;margin-top:12px;font:400 12px/18px var(--es-font);color:var(--es-t3)}
+.es-note svg{width:14px;height:14px}
+.es-list{margin-top:16px;max-height:260px;overflow:auto;border-radius:16px;box-shadow:inset 0 0 0 1px var(--es-bd)}
+.es-ck{display:flex;align-items:center;gap:10px;padding:8px 12px;font:400 14px/22px var(--es-font);cursor:pointer}
+.es-ck+.es-ck{box-shadow:0 -1px 0 var(--es-bd)}
+.es-ck input{appearance:none;-webkit-appearance:none;margin:0;width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--es-bd2);display:grid;place-items:center;cursor:pointer;flex:none}
+.es-ck input:checked{background:var(--es-pri);box-shadow:none}
+.es-ck input:checked::after{content:"";width:8px;height:5px;border:2px solid var(--es-pri-t);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.es-ck input:focus-visible{outline:2px solid var(--es-t2);outline-offset:2px}
+.es-ck .m{margin-left:auto;font-size:12px;color:var(--es-t3)}
+.es-pk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.es-pk button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:0;border-radius:16px;background:var(--es-in);color:var(--es-t);font:500 14px/20px var(--es-font);cursor:pointer;text-align:left;box-shadow:inset 0 0 0 1px transparent}
+.es-pk button.on{box-shadow:inset 0 0 0 2px var(--es-t)}
+.es-fd{display:block;margin-top:16px;font:500 14px/22px var(--es-font)}
+.es-fd input,.es-fd select{display:block;width:100%;box-sizing:border-box;height:32px;margin-top:6px;padding:0 12px;border:0;border-radius:8px;background:var(--es-in);color:var(--es-t);font:400 14px/20px var(--es-font);box-shadow:inset 0 0 0 1px var(--es-bd);outline:none}
+.es-fd input:focus,.es-fd select:focus{box-shadow:inset 0 0 0 1px var(--es-t2)}
+.es-err{min-height:18px;margin-top:8px;font:400 12px/18px var(--es-font);color:#FFAFA3}
+body.light .es-err{color:#B42318}
+
+/* ---------- test switch (prototype only, not product UI) ---------- */
+#esTest{position:fixed;top:8px;right:12px;z-index:2147483000;display:flex;align-items:center;gap:10px;height:32px;padding:0 6px 0 10px;border-radius:9999px;background:var(--es-float);box-shadow:inset 0 0 0 1px var(--es-bd2);outline:1px dashed #FFCC4D;outline-offset:2px;font:500 12px/18px var(--es-font);color:var(--es-t2)}
+#esTest .tg{font:600 10px/16px var(--es-font);letter-spacing:.06em;color:#FFCC4D}
+body.light #esTest .tg{color:#8A6100}
+body.light #esTest{outline-color:#D9A400}
+#esTest label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+#esTest label.off{opacity:.45;pointer-events:none}
+#esTest input{appearance:none;-webkit-appearance:none;margin:0;width:28px;height:16px;border-radius:9999px;background:var(--es-bd2);position:relative;cursor:pointer;transition:background .15s}
+#esTest input::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+#esTest input:checked{background:var(--es-pri)}
+#esTest input:checked::after{left:14px;background:var(--es-pri-t)}
+#esTest button{height:24px;padding:0 10px;border:0;border-radius:9999px;background:var(--es-pick);color:var(--es-t);font:500 12px/18px var(--es-font);cursor:pointer}
+
+/* ---------- walkthrough overlay ---------- */
+#esTour{position:fixed;inset:0;z-index:2147482800;display:none;font-family:var(--es-font)}
+#esTour.on{display:block}
+#esTour .dim{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:opacity .2s}
+body.light #esTour .dim{background:rgba(6,11,21,.32)}
+#esTour .ring{position:absolute;border-radius:16px;box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(255,255,255,.18);pointer-events:none;transition:left .35s var(--es-ease),top .35s var(--es-ease),width .35s var(--es-ease),height .35s var(--es-ease)}
+body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.12)}
+#esTour .pop{position:absolute;width:320px;border-radius:20px;background:var(--es-float);color:var(--es-t);box-shadow:0 24px 48px rgba(0,0,0,.35);overflow:hidden;transition:left .35s var(--es-ease),top .35s var(--es-ease)}
+#esTour .pop .es-im{height:132px;display:grid;place-items:center;background:var(--es-in);padding:12px 24px}
+#esTour .pop .es-im .es-art{height:108px;width:auto;max-width:100%}
+#esTour .pop .es-tb{padding:16px}
+#esTour .pop .es-k{font:500 12px/18px var(--es-font);color:var(--es-t3)}
+#esTour .pop h4{margin:4px 0 0;font:600 16px/24px var(--es-font)}
+#esTour .pop p{margin:4px 0 0;font:400 14px/22px var(--es-font);color:var(--es-t2)}
+#esTour .pop .es-ft{display:flex;align-items:center;gap:8px;margin-top:16px}
+#esTour .pop .es-ft .es-grow{flex:1}
+#esTour .pop .es-dots{display:flex;gap:4px}
+#esTour .pop .es-dots i{width:6px;height:6px;border-radius:50%;background:var(--es-bd2)}
+#esTour .pop .es-dots i.on{background:var(--es-t);width:14px;border-radius:9999px}
+#esTour .pop .es-pin{animation:esIn .3s var(--es-ease) both}
+@media (prefers-reduced-motion:reduce){#esTour *,#esView *,#esL *,#esFloat *{animation:none!important;transition:none!important}}
+
+/* toast */
+#esToast{position:fixed;left:50%;bottom:24px;z-index:2147482900;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:8px 16px;border-radius:9999px;background:var(--es-float);color:var(--es-t);box-shadow:var(--es-sh);font:500 13px/20px var(--es-font);transition:opacity .2s,transform .25s var(--es-ease)}
+#esToast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<script id="fb163esjs">
+/*@ESICONS@*/
+(function(){
+  var MODE=window.V2_ES; if(MODE!=='guided'&&MODE!=='cards') return;
+  if(window.__fb163es) return; window.__fb163es=1;
+  var B=document.body, $=function(s,r){ return (r||document).querySelector(s); }, $$=function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
+  function st(){ try{ return S; }catch(e){ return null; } }
+  var esc=function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); };
+  var ICN=window.ES_IC||{};
+  function I(k,z,cls){ var P=ICN[k]; if(!P) return ''; z=z||16; return '<svg class="es-ic '+(cls||'')+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" aria-hidden="true">'+P.map(function(p){ return '<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>'; }).join('')+'</svg>'; }
+  var GH='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>';
+  var AWS='<svg width="40" height="24" viewBox="0 0 54 32" aria-hidden="true"><text x="4" y="19" font-size="23" font-family="Arial" font-weight="700" fill="currentColor">aws</text><path d="M3 23Q24 35 48 22" stroke="#FF9900" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  var AZ='<svg width="26" height="24" viewBox="0 0 32 32" aria-hidden="true"><path fill="#3FA9FF" d="M10 3h12l9 26H19l-4-6H9l-2 6H0Z"/><path d="M16 9l5 14H10Z" fill="var(--es-in)"/></svg>';
+
+  /* ---------- state ---------- */
+  var REPOS=['checkout-api','storefront','orders-service','payment-worker','inventory','shipping-rates','customer-api','pricing-engine'];
+  var CLOUDS={AWS:['Production · us-east-1','Staging · us-west-2','Development · eu-west-1'],Azure:['Production · East US','Staging · West Europe','Development · Central US']};
+  function fresh(){ return {gh:false,repos:[],scan:-1,code:false,cloud:'',accts:[],team:'',invite:'',fold:[false,false],fshut:false,walk:false,img:true}; }
+  var E=fresh();
+  var codeOK=function(){ return E.code; }, cloudOK=function(){ return !!E.cloud; }, teamOK=function(){ return !!E.team&&!!E.invite; };
+  function doneN(){ return 1+(E.gh?1:0)+(E.repos.length?1:0)+(E.code?1:0)+(E.cloud?1:0)+(E.team?1:0)+(E.invite?1:0); }   /* of 7; "Organization created" is done */
+  var TOTAL=7;
+  /* the Galaxy is the setup page until there is code; cloud-only lands on Workloads, and Galaxy still shows the setup */
+  function empty(){ return !codeOK(); }
+  function onGalaxy(){ var v=$('#vCodona'); return !!v&&!v.hidden&&v.getClientRects().length>0; }
+
+  /* ---------- isometric art (redrawn from the empty-state reference, themed by CSS classes) ---------- */
+  function rrect(x,y,w,h,r){ return 'M'+(x+r)+' '+y+'H'+(x+w-r)+'Q'+(x+w)+' '+y+' '+(x+w)+' '+(y+r)+'V'+(y+h-r)+'Q'+(x+w)+' '+(y+h)+' '+(x+w-r)+' '+(y+h)+'H'+(x+r)+'Q'+x+' '+(y+h)+' '+x+' '+(y+h-r)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'Z'; }
+  function tile(x,y,r,ic,on){ var h=r*.54, d='M0 '+(-h)+'L'+r+' 0 0 '+h+' '+(-r)+' 0Z', P=ICN[ic]||[];
+    var icon='<g class="ig" transform="matrix(.92 -.48 .92 .48 '+(-r*.36)+' 0) scale('+(r/40)+')"><g transform="translate(-12 -12)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P.map(function(p){ return '<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>'; }).join('')+'</g></g>';
+    return '<g class="'+(on?'on':'')+'" transform="translate('+x+' '+y+')"><path class="sd" d="M-'+r+' 0v10L0 '+(h+10)+' '+r+' 10V0"/><path class="sd" d="M0 '+h+'v10"/><path class="tp" d="'+d+'"/><g transform="scale(.84)"><path class="in" d="'+d+'"/></g>'+icon+'</g>'; }
+  function art(kind,lit){ lit=lit||{}; var g='';
+    for(var i=-5;i<=5;i++) [-1,1].forEach(function(j){ g+='<path class="gl" d="M0 '+(90+32*i-81*j)+'l300 '+162*j+'"/>'; });
+    if(kind==='hero'||kind==='code'){ g+='<path class="lk" d="M38 84L150 144 262 84M38 84L150 24 262 84M38 84H262"/>';
+      g+=tile(150,32,33,'cloud-01',lit.cloud)+tile(50,84,37,'brackets',lit.code)+tile(250,84,37,'users-plus',lit.team)+tile(150,120,56,'layers-three-01')+tile(150,90,56,'layers-three-01',lit.code); }
+    else if(kind==='cloud'){ g+='<path class="lk" d="M70 114L150 71 230 114M150 71V151"/>'+tile(70,114,33,'brackets')+tile(230,114,33,'server-01')+tile(150,144,29,'database-01')+tile(150,58,66,'cloud-01',lit.cloud); }
+    else if(kind==='lock'){ g+='<path class="lk" d="M76 99L150 58 224 99 150 140Z"/>'+tile(76,99,38,'brackets')+tile(224,99,38,'cloud-01')+tile(150,140,38,'git-branch-01')+tile(150,62,52,'lock-01',true); }
+    else if(kind==='ring'){ g+='<circle cx="150" cy="90" r="64" class="lk" stroke-width="3"/><path d="M150 26a64 64 0 0 1 60 42" stroke="var(--es-t)" stroke-width="3" fill="none" stroke-linecap="round"/>'+tile(150,98,40,'layers-three-01',true); }
+    else g+='<path class="lk" d="M76 99L150 58 224 99 150 140Z"/>'+tile(150,49,42,'users-plus',lit.team)+tile(76,99,42,'users-plus',lit.team)+tile(224,99,42,'users-plus',lit.team)+tile(150,133,42,'layers-three-01');
+    return '<svg class="es-art" viewBox="0 0 300 180" aria-hidden="true">'+g+'</svg>'; }
+  function ring(frac,ic){ var C=2*Math.PI*17; return '<span class="es-rg"><svg class="r" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" cx="20" cy="20" r="17" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-frac)).toFixed(1)+'" transform="rotate(-90 20 20)"/></svg>'+I(ic,18)+'</span>'; }
+
+  /* ---------- DOM roots ---------- */
+  function roots(){ var v=$('#vCodona'); if(!v) return false;
+    if(!$('#esView')){ v.insertAdjacentHTML('beforeend','<section id="esView" aria-label="Set up Square"></section>'); }
+    if(MODE==='guided'&&!$('#esL')) v.insertAdjacentHTML('beforeend','<aside id="esL" aria-label="Setup checklist"></aside>');
+    if(!$('#esFloat')) B.insertAdjacentHTML('beforeend','<aside id="esFloat" aria-label="Setup still open"></aside>');
+    if(!$('#esDlg')) B.insertAdjacentHTML('beforeend','<div id="esDlg" role="dialog" aria-modal="true"></div>');
+    if(!$('#esToast')) B.insertAdjacentHTML('beforeend','<div id="esToast" role="status" aria-live="polite"></div>');
+    if(!$('#esTour')) B.insertAdjacentHTML('beforeend','<div id="esTour" aria-live="polite"><div class="dim"></div><div class="ring"></div><div class="pop" role="dialog" aria-label="Walkthrough"></div></div>');
+    if(!$('#esTest')) B.insertAdjacentHTML('beforeend','<div id="esTest" aria-label="Prototype test controls"><span class="tg">TEST</span><label><input type="checkbox" id="esWalk"> Walkthrough</label><label id="esImgL"><input type="checkbox" id="esImg" checked> Images</label><button type="button" data-es="reset">Reset</button></div>');
+    return true; }
+  function toast(t){ var el=$('#esToast'); if(!el) return; el.textContent=t; el.classList.add('on'); clearTimeout(toast.k); toast.k=setTimeout(function(){ el.classList.remove('on'); },2400); }
+
+  /* ---------- views ---------- */
+  var scanning=false;
+  function nextG(){ return !E.gh?'gh':!E.repos.length?'repos':'scan'; }
+  var LABEL={gh:'Connect GitHub',repos:'Select repositories',scan:'Run first scan',cloud:'Connect cloud',team:'Create a team',invite:'Invite teammates'};
+  function heroHTML(){ var k=nextG();
+    if(scanning){ var ph=['Read '+E.repos.length+' repositories','Trace service dependencies','Build the Galaxy'], p=Math.max(0,E.scan);
+      return '<div class="es-in es-hero">'+art('hero',{code:true})+'<h1>Mapping your system</h1><p class="es-lead">Tracing dependencies across your repositories. This takes a moment.</p>'+
+        '<div class="es-scan"><div class="es-pc" id="esPc">'+Math.floor(p)+'%</div><div class="es-meter"><i id="esBar" style="width:'+p+'%"></i></div>'+ph.map(function(t,i){ var a=p>=(i+1)*33.3?'ok':p>=i*33.3?'on':''; return '<div class="es-ph '+a+'" data-i="'+i+'"><b>'+(a==='ok'?I('check',16):a==='on'?'<span class="es-sp" style="width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:esrt .7s linear infinite"></span>':'')+'</b>'+esc(t)+'</div>'; }).join('')+'</div></div>'; }
+    var T={gh:['Build your first Galaxy','Map your repositories and see how services connect. You can add cloud accounts and teammates later.'],
+           repos:['Choose your repositories','GitHub is connected. Pick the repositories that run one part of the business.'],
+           scan:['Ready to map your code',E.repos.length+' repositories selected. Start a scan to see how they fit together.']}[k];
+    var cta='<button type="button" class="es-btn pri es-lg" data-es="'+k+'">'+(k==='gh'?GH:'')+LABEL[k]+'</button>';
+    return '<div class="es-in es-hero">'+art('hero',{code:E.gh,cloud:cloudOK()})+'<h1>'+T[0]+'</h1><p class="es-lead">'+esc(T[1])+'</p><div class="es-row">'+cta+'</div></div>'; }
+  function cardsHTML(){ var n=doneN();
+    var C=[['code','01','Map your code','Connect GitHub, choose repositories and run your first scan.',codeOK(),'Start here','code'],
+           ['cloud','02','Add cloud resources',cloudOK()?E.cloud+' is connected · '+E.accts.length+' environments.':'Connect AWS or Azure to see where your services run.',cloudOK(),'Optional','cloud'],
+           ['team','03','Bring your team in',teamOK()?'Invitation sent to '+E.invite+'.':E.team?'Invite people to '+E.team+'.':'Create a team and invite people to explore your Galaxy.',teamOK(),'Optional','team']];
+    return '<div class="es-in es-cards-v"><h1>Finish setting up Square</h1><p class="es-lead">'+n+' of '+TOTAL+' steps complete · Only the code setup is needed for your first Galaxy.</p><div class="es-meter"><i style="width:'+(n/TOTAL*100)+'%"></i></div>'+
+      '<div class="es-cards">'+C.map(function(c,i){ var lit={}; lit[c[6]]=c[4];
+        var act=c[4]?'<button type="button" class="es-btn sec blk" disabled>'+I('check',16)+'Done</button>':
+          '<button type="button" class="es-btn '+(i===0?'pri':'sec')+' blk" data-es="'+(c[0]==='code'?'gh':c[0]==='team'&&E.team?'invite':c[0])+'">'+(c[0]==='code'?GH:'')+(c[0]==='code'?'Connect GitHub':c[0]==='cloud'?'Connect cloud':E.team?'Invite teammates':'Create team')+'</button>';
+        return '<section class="es-gc" id="esgc-'+c[0]+'"><div class="es-top"><span class="es-num">'+c[1]+'</span><span class="es-pill '+(c[4]?'ok':'')+'">'+(c[4]?I('check',12)+'Complete':c[5])+'</span></div>'+art(c[6],lit)+'<h2>'+c[2]+'</h2><p>'+esc(c[3])+'</p>'+act+'</section>'; }).join('')+'</div></div>'; }
+  function guideHTML(){ var k=nextG();
+    var A=[['gh','Connect GitHub',E.gh?'square-dev connected':'Give read access to your code',E.gh],['repos','Select repositories',E.repos.length?E.repos.length+' selected':'Choose what belongs in this system',!!E.repos.length],
+           ['cloud','Connect cloud',E.cloud?E.cloud+' · '+E.accts.length+' environments':'Optional · AWS or Azure',cloudOK()],['scan','Run first scan',E.code?'Galaxy ready':'Map services and dependencies',E.code]];
+    var O=[['org','Organization created','Square',true],['team','Create a team',E.team||'Group people by ownership',!!E.team],['invite','Invite teammates',E.invite||'Choose a role and send an invite',!!E.invite]];
+    var tk=!E.team?'team':'invite';
+    function card(i,rows,title,sub,ic,cur,cta,cls){ var n=rows.filter(function(r){ return r[3]; }).length;
+      return '<section class="es-card'+(E.fold[i]?' shut':'')+'" data-i="'+i+'"><button type="button" class="es-acc-h" data-es="fold" data-i="'+i+'" aria-expanded="'+!E.fold[i]+'">'+ring(n/rows.length,ic)+
+        '<span class="tx"><b>'+title+'</b><small>'+n+' of '+rows.length+' complete'+sub+'</small></span><span class="es-chv">'+I('chevron-down',16)+'</span></button>'+
+        '<div class="es-acc-b"><div><ol class="es-steps">'+rows.map(function(r,j){ var c=r[3]?'ok':r[0]===cur?'cur':'';
+          return '<li><button type="button" class="es-st '+c+'" data-es="'+r[0]+'"><span class="n">'+(r[3]?I('check',14):j+1)+'</span><span class="s"><b>'+r[1]+'</b><small>'+esc(r[2])+'</small></span></button></li>'; }).join('')+'</ol>'+
+        (cta?'<button type="button" class="es-btn '+cls+' blk" data-es="'+cur+'">'+(cur==='gh'?GH:'')+LABEL[cur]+'</button>':'')+'</div></div></section>'; }
+    return card(0,A,'Your first business system','','layers-three-01',k,true,'pri')+card(1,O,'Organization setup',' · Optional','users-plus',tk,!teamOK(),'sec'); }
+  function floatHTML(){ var R=[];
+    if(!codeOK()) R.push(['gh','Map your code','Unlocks Galaxy, use cases and contracts',(E.gh?1:0)+(E.repos.length?1:0),3,'git-branch-01','Connect']);
+    if(!cloudOK()) R.push(['cloud','Add cloud resources','See where your services run',0,1,'cloud-01','Connect']);
+    if(!teamOK()) R.push([E.team?'invite':'team','Bring your team in',E.team?'Invite people to '+E.team:'Create a team and invite people',E.team?1:0,2,'users-plus',E.team?'Invite':'Create']);
+    if(!R.length) return '';
+    return '<div class="es-fh"><b>Finish setup · '+R.length+' left</b><button type="button" class="es-btn es-gh" data-es="fshut" aria-expanded="'+!E.fshut+'" aria-label="'+(E.fshut?'Show':'Hide')+' setup steps" title="'+(E.fshut?'Show':'Hide')+'"><span class="es-chv">'+I('chevron-down',16)+'</span></button></div>'+
+      '<div class="es-fl"><div>'+R.map(function(r){ return '<div class="es-fc">'+ring(r[3]/r[4],r[5])+'<span class="tx"><b>'+r[1]+'</b><small>'+esc(r[2])+'</small></span><button type="button" class="es-btn sec" data-es="'+r[0]+'">'+r[6]+'</button></div>'; }).join('')+'</div></div>'; }
+
+  var lastV='', lastL='', lastF='';
+  function paint(){ if(!roots()) return;
+    var em=empty(); B.classList.add('es-on','es-'+MODE); B.classList.toggle('es-empty',em); B.classList.toggle('es-nocode',!codeOK());
+    var todo=doneN()<TOTAL; B.classList.toggle('es-todo',todo);
+    var v=em?(MODE==='guided'?heroHTML():cardsHTML()):''; if(v!==lastV&&!(scanning&&$('#esPc'))){ $('#esView').innerHTML=v; lastV=v; }
+    if(MODE==='guided'){ var l=em?guideHTML():''; if(l!==lastL){ morph($('#esL'),l); lastL=l; } }
+    var f=(codeOK()||cloudOK())&&!(em&&onGalaxy())?floatHTML():''; var fl=$('#esFloat'); if(f!==lastF){ fl.innerHTML=f; lastF=f; } fl.classList.toggle('shut',!!E.fshut); B.classList.toggle('es-float',!!f);
+    decorate(); }
+  /* the checklist cards keep their elements when only their contents change, so fold/unfold animates */
+  function morph(host,html){ if(!host) return; var t=document.createElement('div'); t.innerHTML=html; var old=$$(':scope > .es-card',host), nw=$$(':scope > .es-card',t);
+    if(old.length!==nw.length){ host.innerHTML=html; return; }
+    nw.forEach(function(n,i){ var o=old[i]; o.className=n.className; o.innerHTML=n.innerHTML; }); }
+
+  /* ---------- the real Codona around it: sync chip, locked menu rows, rail ring ---------- */
+  var CODE_K=['qs','galaxy','stories','ch','uc','ctx','ctr','cons','int','repos','pkgs','cicd'], CLOUD_K=['work','snap'];
+  function keyOf(el){ return el.getAttribute('data-nvp')||el.getAttribute('data-fnv')||''; }
+  function lockedK(k){ if(CODE_K.indexOf(k)>=0) return !codeOK()&&k!=='galaxy'; if(CLOUD_K.indexOf(k)>=0) return !cloudOK(); return false; }
+  function needOf(k){ return CLOUD_K.indexOf(k)>=0?'cloud':'code'; }
+  var LK=null;
+  function decorate(){ if(!LK) LK=I('lock-01',16);
+    $$('#cPanel .row.fnv-i, #cPanel .tbb, #fnav .row.fnv-i').forEach(function(r){ var k=keyOf(r); if(!k) return; var on=lockedK(k);
+      if(r.classList.contains('es-lock')!==on) r.classList.toggle('es-lock',on);
+      var lk=r.querySelector(':scope > .es-lk'); if(on&&!lk&&r.classList.contains('row')){ r.insertAdjacentHTML('beforeend','<span class="es-lk" aria-hidden="true">'+LK+'</span>'); }
+      else if(!on&&lk) lk.remove();
+      var t=on?(needOf(k)==='cloud'?'Connect a cloud account to open this':'Connect GitHub to open this'):''; if(on){ if(r.title!==t) r.title=t; if(r.getAttribute('aria-disabled')!=='true') r.setAttribute('aria-disabled','true'); }
+      else if(r.getAttribute('aria-disabled')==='true'){ r.removeAttribute('aria-disabled'); if(/to open this$/.test(r.title)) r.title=''; } });
+    var wl=B.classList.contains('wl-on')||B.classList.contains('wl-ret'); var tx=$('#cPanel > .card.sys .sys-h .tx'); if(tx){ var ch=tx.querySelector('.es-chip');
+      if(wl){ if(ch) ch.remove(); }
+      else if(!codeOK()&&!ch){ var b=tx.querySelector(':scope > b'); if(b) b.insertAdjacentHTML('afterend','<span class="es-chip"><i></i>Not synced</span>'); }
+      else if(codeOK()&&ch) ch.remove(); }
+    var q=$('#cPanel #cq'); if(q&&!wl){ var ph=codeOK()?null:'Search opens after the first sync'; if(ph&&q.placeholder!==ph){ q.dataset.esPh=q.placeholder; q.placeholder=ph; } }
+    var tile=$('#rail .nvp-t.on'); if(tile){ var rg=tile.querySelector('.es-ring'), fr=doneN()/TOTAL, C=2*Math.PI*23;
+      if(doneN()>=TOTAL){ if(rg) rg.remove(); }
+      else { if(!rg){ tile.insertAdjacentHTML('beforeend','<svg class="es-ring" viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="23"/><circle class="fg" cx="25" cy="25" r="23" stroke-dasharray="'+C.toFixed(1)+'" transform="rotate(-90 25 25)"/></svg>'); rg=tile.querySelector('.es-ring'); }
+        var off=(C*(1-fr)).toFixed(1), fg=rg.querySelector('.fg'); if(fg.getAttribute('stroke-dashoffset')!==off) fg.setAttribute('stroke-dashoffset',off); } } }
+
+  /* ---------- dialog ---------- */
+  var dlgDone=null;
+  function dlg(html){ var d=$('#esDlg'); d.innerHTML='<div class="es-dp">'+html+'</div>'; d.classList.add('on'); setTimeout(function(){ var f=d.querySelector('input:not([type=checkbox]),.es-btn.pri'); if(f) f.focus(); },30); }
+  function close(){ var d=$('#esDlg'); d.classList.remove('on'); d.innerHTML=''; }
+  function acts(prim,act,extra){ return '<div class="es-da">'+(extra||'')+'<span class="es-grow"></span><button type="button" class="es-btn sec" data-es="close">Cancel</button><button type="button" class="es-btn pri" data-es="'+act+'">'+prim+'</button></div>'; }
+  function busy(btn,label){ btn.disabled=true; btn.innerHTML='<span class="es-sp"></span>'+label; }
+  function ghDlg(){ dlg('<h3>Connect GitHub</h3><p>Install the Syntroper GitHub App on your organization.</p><div class="es-tile"><span style="color:var(--es-t)">'+GH.replace('width="16" height="16"','width="28" height="28"')+'</span><span><b>GitHub App</b><small>square-dev · organization repositories</small></span></div><div class="es-note">'+I('lock-01',14)+'Read-only access. You choose which repositories to scan.</div>'+acts('Authorize GitHub','ghgo')); }
+  function reposDlg(after){ dlg('<h3>Select repositories</h3><p>Pick the repositories that belong to Square.</p><div class="es-list">'+REPOS.map(function(r){ return '<label class="es-ck"><input type="checkbox" value="'+r+'" '+(E.repos.indexOf(r)>=0||!E.repos.length?'checked':'')+'>'+r+'<span class="m">main</span></label>'; }).join('')+'</div><div class="es-err" id="esErr"></div>'+
+      acts(after==='scan'?'Start first scan':'Save selection','repogo','<button type="button" class="es-btn es-gh" data-es="allr">Select all</button>')); $('#esDlg').dataset.after=after||''; }
+  function scanDlg(){ dlg('<h3>Mapping your system</h3><p>Reading '+E.repos.length+' repositories and tracing their dependencies.</p><div class="es-scan" style="width:100%;margin-top:16px"><div class="es-pc" id="esPc2">0%</div><div class="es-meter" style="margin:8px 0 0"><i id="esBar2"></i></div></div><div class="es-da"><span class="es-grow"></span><button type="button" class="es-btn sec" data-es="close">Run in background</button></div>');
+    runScan(function(p){ var a=$('#esPc2'), b=$('#esBar2'); if(a) a.textContent=Math.floor(p)+'%'; if(b) b.style.width=p+'%'; },function(){ close(); finishCode(); }); }
+  var provider='AWS';
+  function cloudDlg(){ dlg('<h3>Connect your cloud</h3><p>Link your workloads to the infrastructure they run on.</p><div class="es-pk">'+['AWS','Azure'].map(function(p){ return '<button type="button" data-es="prov" data-p="'+p+'" class="'+(provider===p?'on':'')+'" aria-pressed="'+(provider===p)+'">'+(p==='AWS'?AWS:AZ)+(p==='AWS'?'Amazon Web Services':'Microsoft Azure')+'</button>'; }).join('')+'</div>'+
+      '<div class="es-list">'+CLOUDS[provider].map(function(a){ return '<label class="es-ck"><input type="checkbox" value="'+esc(a)+'" checked>'+esc(a)+'</label>'; }).join('')+'</div><div class="es-note">'+I('lock-01',14)+'Read-only access to resource names, regions and tags.</div><div class="es-err" id="esErr"></div>'+acts('Connect '+provider,'cloudgo')); }
+  function teamDlg(){ dlg('<h3>Create a team</h3><p>Group people by the code they own.</p><label class="es-fd">Team name<input id="esTeam" maxlength="40" placeholder="Checkout" value="'+esc(E.team)+'"></label><div class="es-err" id="esErr"></div>'+acts('Create team','teamgo')); }
+  function inviteDlg(){ dlg('<h3>Invite teammates to '+esc(E.team)+'</h3><p>They get an email with a link to Square.</p><label class="es-fd">Work email<input id="esMail" type="email" placeholder="teammate@company.com"></label><label class="es-fd">Role<select id="esRole"><option>Member</option><option>Admin</option><option>Viewer</option></select></label><div class="es-err" id="esErr"></div>'+acts('Send invite','invitego')); }
+
+  var scanT=0;
+  function runScan(step,done){ clearInterval(scanT); E.scan=0; scanT=setInterval(function(){ E.scan=Math.min(100,E.scan+2.5); step(E.scan); if(E.scan>=100){ clearInterval(scanT); setTimeout(done,250); } },60); }
+  function heroScan(){ scanning=true; E.scan=0; lastV=''; paint();
+    runScan(function(p){ var a=$('#esPc'), b=$('#esBar'); if(a) a.textContent=Math.floor(p)+'%'; if(b) b.style.width=p+'%';
+      $$('#esView .es-ph').forEach(function(el){ var i=+el.dataset.i, c=p>=(i+1)*33.3?'ok':p>=i*33.3?'on':''; if(!el.classList.contains(c||'x')){ el.className='es-ph '+c; el.querySelector('b').innerHTML=c==='ok'?I('check',16):c==='on'?'<span style="display:block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:esrt .7s linear infinite"></span>':''; } }); },
+      function(){ scanning=false; finishCode(); }); }
+
+  /* ---------- outcomes ---------- */
+  var bypass=false;
+  function go(k){ var r=$('#cPanel .row.fnv-i[data-nvp="'+k+'"], #cPanel .row.fnv-i[data-fnv="'+k+'"]'); if(!r) return false; bypass=true; try{ r.click(); }finally{ bypass=false; } return true; }
+  function refit(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); try{ gC.fit(false); }catch(e){} },60); }
+  function finishCode(){ E.code=true; lastV=''; paint();
+    try{ ACT.home(); }catch(e){ go('galaxy'); } refit(); setTimeout(paint,80);
+    toast('Galaxy drawn · '+E.repos.length+' repositories'+(cloudOK()?'':' · cloud is still locked')); }
+  function finishCloud(){ var first=!codeOK(); paint();
+    if(MODE==='cards'&&first){ setTimeout(function(){ if(!go('work')) toast('Workloads'); paint(); },60); toast(E.cloud+' connected · code stays locked until GitHub is connected'); }
+    else toast(E.cloud+' connected'); }
+
+  /* ---------- clicks ---------- */
+  /* locked rows: no navigation; point at the card that opens them. On window, capture: the menu's own handlers sit on document, capture */
+  window.addEventListener('click',function(e){ var t=e.target;
+    var r=t.closest&&t.closest('#cPanel .row.fnv-i.es-lock, #cPanel .tbb.es-lock, #fnav .row.fnv-i.es-lock');
+    if(!r||bypass) return; e.preventDefault(); e.stopPropagation(); var need=needOf(keyOf(r)), nm=((r.querySelector('.nm')||{}).textContent||r.getAttribute('aria-label')||'This').trim();
+    toast(nm+' opens after you '+(need==='cloud'?'connect a cloud account':'connect GitHub'));
+    var c=$('#esgc-'+(need==='cloud'?'cloud':'code')); if(c){ c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); } },true);
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var b=t.closest&&t.closest('[data-es]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var a=b.dataset.es;
+    if(a==='fold'){ var i=+b.dataset.i; E.fold[i]=!E.fold[i]; paint(); return; }
+    if(a==='fshut'){ E.fshut=!E.fshut; lastF=''; paint(); return; }
+    if(a==='close'){ close(); return; }
+    if(a==='reset'){ clearInterval(scanT); scanning=false; var w=E.walk,im=E.img; E=fresh(); E.img=im; close(); lastV=lastL=lastF=''; try{ ACT.home(); }catch(err){} paint(); refit(); if(w) tour(0); return; }
+    if(a==='org'){ toast('Square is your organization and business system'); return; }
+    if(a==='gh'){ if(E.gh&&MODE==='guided'){ reposDlg(); return; } ghDlg(); return; }
+    if(a==='repos'){ if(!E.gh){ ghDlg(); return; } reposDlg(); return; }
+    if(a==='scan'){ if(scanning) return; if(!E.gh){ ghDlg(); return; } if(!E.repos.length){ reposDlg('scan'); return; } if(E.code){ toast('The Galaxy is ready'); return; } heroScan(); return; }
+    if(a==='ghgo'){ busy(b,'Authorizing…'); setTimeout(function(){ E.gh=true; paint(); if(MODE==='cards'||!empty()) reposDlg('scan'); else { close(); toast('GitHub connected · square-dev'); } },900); return; }
+    if(a==='allr'){ $$('#esDlg .es-ck input').forEach(function(x){ x.checked=true; }); return; }
+    if(a==='repogo'){ var picked=$$('#esDlg .es-ck input:checked').map(function(x){ return x.value; }); if(!picked.length){ $('#esErr').textContent='Pick at least one repository.'; return; }
+      E.repos=picked; var after=$('#esDlg').dataset.after; paint();
+      if(MODE==='cards'||!empty()){ scanDlg(); return; } close(); if(after==='scan'){ heroScan(); return; } toast(picked.length+' repositories selected'); return; }
+    if(a==='cloud'){ cloudDlg(); return; }
+    if(a==='prov'){ provider=b.dataset.p; cloudDlg(); return; }
+    if(a==='cloudgo'){ var ac=$$('#esDlg .es-ck input:checked').map(function(x){ return x.value; }); if(!ac.length){ $('#esErr').textContent='Pick at least one environment.'; return; }
+      busy(b,'Connecting…'); setTimeout(function(){ E.cloud=provider; E.accts=ac; close(); finishCloud(); },900); return; }
+    if(a==='team'){ if(E.team){ inviteDlg(); return; } teamDlg(); return; }
+    if(a==='teamgo'){ var v=($('#esTeam').value||'').trim(); if(!v){ $('#esErr').textContent='Enter a team name.'; return; } E.team=v; paint(); inviteDlg(); return; }
+    if(a==='invite'){ if(!E.team){ teamDlg(); return; } inviteDlg(); return; }
+    if(a==='invitego'){ var m=($('#esMail').value||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ $('#esErr').textContent='Enter a valid email address.'; return; } E.invite=m; close(); paint(); toast('Invitation sent to '+m); return; }
+    if(a==='tnext'){ tour(tIx+1); return; } if(a==='tback'){ tour(tIx-1); return; } if(a==='tend'){ endTour(); return; }
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if($('#esDlg.on')){ close(); e.stopPropagation(); } else if($('#esTour.on')){ endTour(); e.stopPropagation(); } }
+    if(e.key==='Enter'&&$('#esDlg.on')&&e.target.matches&&e.target.matches('#esDlg input')){ e.preventDefault(); var p=$('#esDlg .es-btn.pri'); if(p) p.click(); } },true);
+  document.addEventListener('change',function(e){ if(e.target.id==='esWalk'){ E.walk=e.target.checked; if(E.walk) tour(0); else endTour(); syncTest(); }
+    if(e.target.id==='esImg'){ E.img=e.target.checked; if(E.walk) tour(tIx); } });
+  function syncTest(){ var w=$('#esWalk'), i=$('#esImg'), l=$('#esImgL'); if(w) w.checked=!!E.walk; if(i) i.checked=!!E.img; if(l) l.classList.toggle('off',!E.walk); }
+
+  /* ---------- walkthrough (test layer) ---------- */
+  var STEPS={
+    guided:[
+      {s:'#esL .es-card[data-i="0"]',art:'code',t:'Your setup checklist',p:'Every step you finish ticks off here. Fold a card away when you do not need it.'},
+      {s:'#esView .es-hero .es-btn.pri',art:'hero',t:'Start with your code',p:'Connect GitHub and pick repositories. Syntroper reads them and draws the Galaxy.',pad:8,r:9999},
+      {s:'#esL .es-card[data-i="1"]',art:'team',t:'Bring your team in later',p:'Teams are optional. Invite people whenever you are ready, before or after the first scan.'},
+      {s:'#rail .nvp-t.on',art:'ring',t:'Progress stays on the rail',p:'The ring around Square fills as you finish setup, so you can leave and come back.',pad:6,r:16},
+      {s:'#v2Hide',art:'hero',t:'Make room',p:'Collapse the business systems rail to give the canvas the full width.',pad:4,r:12}],
+    cards:[
+      {s:'#esView .es-cards',art:'hero',t:'Three ways to fill Square',p:'Code draws the Galaxy. Cloud shows where it runs. Your team brings the owners in.',pad:10,r:28},
+      {s:'#esgc-code',art:'code',t:'Code comes first',p:'Connect GitHub, choose repositories and run the first scan. You land on the Galaxy.'},
+      {s:'#esgc-cloud',art:'cloud',t:'Or start with the cloud',p:'Connect AWS or Azure first and you land on Workloads. The code pages stay locked until GitHub is connected.'},
+      {s:'#cPanel > section:not(.sys)',art:'lock',t:'Locked until connected',p:'Pages with a lock open once their source is connected. Click one to see which step opens it.'},
+      {s:'#rail .nvp-t.on',art:'ring',t:'Progress stays on the rail',p:'The ring around Square fills as you finish setup. Steps still open float top right later.',pad:6,r:16}]
+  }[MODE];
+  var tIx=0;
+  function holeMask(x,y,w,h,r){ var W=innerWidth,H=innerHeight; r=Math.min(r,w/2,h/2);
+    var d='M0 0H'+W+'V'+H+'H0Z'+rrect(x,y,w,h,r);
+    var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+W+"' height='"+H+"' viewBox='0 0 "+W+" "+H+"'><path fill='black' fill-rule='evenodd' d='"+d+"'/></svg>";
+    return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'; }
+  function tour(i){ if(!STEPS.length) return; tIx=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[tIx], el=$(s.s);
+    if(!el||!el.getClientRects().length){ /* target not on screen (e.g. after setup): skip forward, or end */ for(var j=tIx+1;j<STEPS.length;j++){ var x=$(STEPS[j].s); if(x&&x.getClientRects().length){ return tour(j); } } return endTour(); }
+    E.walk=true; syncTest(); var T=$('#esTour'); T.classList.add('on'); place();
+    var last=tIx===STEPS.length-1;
+    T.querySelector('.pop').innerHTML='<div class="es-pin">'+(E.img?'<div class="es-im">'+art(s.art,{code:true,cloud:s.art==='cloud',team:s.art==='team'})+'</div>':'')+'<div class="es-tb"><div class="es-k">'+(tIx+1)+' of '+STEPS.length+'</div><h4>'+s.t+'</h4><p>'+s.p+'</p><div class="es-ft">'+
+      '<div class="es-dots">'+STEPS.map(function(_,k){ return '<i class="'+(k===tIx?'on':'')+'"></i>'; }).join('')+'</div><span class="es-grow"></span>'+
+      (last?'':'<button type="button" class="es-btn es-gh" data-es="tend">Skip</button>')+(tIx?'<button type="button" class="es-btn sec" data-es="tback">Back</button>':'')+
+      '<button type="button" class="es-btn pri" data-es="'+(last?'tend':'tnext')+'">'+(last?'Got it':'Next')+'</button></div></div></div>';
+    place(); var n=T.querySelector('.es-btn.pri'); if(n) n.focus({preventScroll:true}); }
+  function place(){ var T=$('#esTour'); if(!T||!T.classList.contains('on')) return; var s=STEPS[tIx], el=$(s.s); if(!el) return;
+    var q=el.getBoundingClientRect(), pad=s.pad!=null?s.pad:8, rad=s.r!=null?s.r:28;
+    var x=Math.max(4,q.left-pad), y=Math.max(4,q.top-pad), w=Math.min(innerWidth-8,q.width+pad*2), h=Math.min(innerHeight-8,q.height+pad*2);
+    var m=holeMask(x,y,w,h,rad), dim=T.querySelector('.dim'); dim.style.webkitMaskImage=m; dim.style.maskImage=m;
+    var rg=T.querySelector('.ring'); rg.style.left=x+'px'; rg.style.top=y+'px'; rg.style.width=w+'px'; rg.style.height=h+'px'; rg.style.borderRadius=Math.min(rad,w/2,h/2)+'px';
+    var p=T.querySelector('.pop'), pw=320, ph=p.offsetHeight||260, gap=16, px, py;
+    if(x+w+gap+pw<innerWidth-12){ px=x+w+gap; py=y; } else if(x-gap-pw>12){ px=x-gap-pw; py=y; } else { px=x+w/2-pw/2; py=y+h+gap; if(py+ph>innerHeight-12) py=y-gap-ph; }
+    px=Math.max(12,Math.min(innerWidth-pw-12,px)); py=Math.max(12,Math.min(innerHeight-ph-12,py)); p.style.left=px+'px'; p.style.top=py+'px'; }
+  function endTour(){ var T=$('#esTour'); if(T) T.classList.remove('on'); E.walk=false; syncTest(); }
+  addEventListener('resize',function(){ place(); });
+
+  /* ---------- keep in step with the prototype's own redraws ---------- */
+  var pending=false; function soon(){ if(pending) return; pending=true; requestAnimationFrame(function(){ pending=false; try{ paint(); }catch(e){ console.error('fb163es',e); } if($('#esTour.on')) place(); }); }
+  try{ var _rs=renderShell; renderShell=function(){ var r=_rs.apply(this,arguments); try{ decorate(); }catch(e){} return r; }; }catch(e){}
+  function boot(){ paint(); syncTest(); new MutationObserver(function(m){ if(m.every(function(x){ var n=x.target; return n.closest&&n.closest('#esView,#esL,#esFloat,#esDlg,#esTour,#esToast,#esTest'); })) return; soon(); }).observe(B,{childList:true,subtree:true});
+    document.addEventListener('transitionend',function(e){ if(e.propertyName==='--v2-open'||e.target===B) place(); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else setTimeout(boot,0);
+})();
+</script>

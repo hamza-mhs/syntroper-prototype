@@ -27,5 +27,44 @@ FB162 = (here / 'fb162.patch.html').read_text(encoding='utf-8')
 if 'id="fb162"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB162 + src[i:]
+# FB163 (15 Dec, Hamza): chat focus line, comments arrow + menu motion, levels bar only for a selected use case, card spacing,
+# light shadows on the active level + chat, black active-org ring in light, one dot grid at L1-L4
+FB163 = (here / 'fb163.patch.html').read_text(encoding='utf-8')
+if 'id="fb163"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB163 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
+
+# FB163 (15 Dec, Hamza): Codona V2 empty states = Codona V2 + fb163_es (window.V2_ES='guided'|'cards'), one file each.
+# The layer's Untitled UI icons are copied out of the two exported icon sets (never hand-drawn).
+import ast, json
+def _icons(names):
+    out = {}
+    for fn in ('onb_uui_icons.js', 'fb157_uui_icons.js'):
+        t = (here / fn).read_text(encoding='utf-8')
+        for n in names:
+            if n in out: continue
+            for q in ("'%s':" % n, '"%s":' % n):
+                k = t.find(q)
+                if k < 0: continue
+                i = t.find('[', k); d = 0
+                for j in range(i, len(t)):
+                    if t[j] == '[': d += 1
+                    elif t[j] == ']':
+                        d -= 1
+                        if d == 0: break
+                out[n] = ast.literal_eval(t[i:j+1]); break
+    miss = [n for n in names if n not in out]; assert not miss, miss
+    return out
+ES_NAMES = ['lock-01','check','chevron-down','layers-three-01','users-plus','cloud-01','git-branch-01','brackets','server-01','database-01','x-close']
+es = (here / 'fb163_es.src.html').read_text(encoding='utf-8')
+assert es.count('/*@ESICONS@*/') == 1
+es = es.replace('/*@ESICONS@*/', 'window.ES_IC=' + json.dumps(_icons(ES_NAMES), separators=(',', ':')) + ';')
+assert '</script' not in es.split('<script id="fb163esjs">', 1)[1].rsplit('</script>', 1)[0].lower()
+(here / 'fb163_es.patch.html').write_text(es, encoding='utf-8')
+for mode, fn, title in (('guided', 'Codona_V2_Empty_Guided.html', 'Codona V2 · Empty · Guided'), ('cards', 'Codona_V2_Empty_Cards.html', 'Codona V2 · Empty · Cards')):
+    d = src.replace('<head>', '<head><script>window.V2_ES="%s";</script>' % mode, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)
+    i = d.rfind('</body>'); d = d[:i] + es + d[i:]
+    (here.parent / fn).write_text(d, encoding='utf-8')
+print('Codona_V2_Empty_Guided.html + Codona_V2_Empty_Cards.html written')

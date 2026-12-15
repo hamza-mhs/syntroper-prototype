@@ -21,7 +21,7 @@ function text(s,x,y,size,a=1,align='left',weight=400,face='Arial'){
 const ticks=Array.from({length:360},(_,i)=>({length:random()<.59?0:range(12,149),r:range(59,202),branch:random(),size:range(.7,2.4),delay:random()*.65}))
 const words='auth.session orders.stream checkout.worker inventory.sync gateway.router payments.capture catalog.index dispatch.queue storage.replica users.profile billing.events search.documents'.split(' ')
 function radial(t){
- let wide=true,k=Math.min(width/(wide?1090:428),height/(wide?1030:800))
+ let wide=true,k=Math.min(width/(wide?960:428),height/(wide?960:800))
  ctx.translate(width*(wide?.5:1.11),height*(wide?.5:.59))
  ctx.scale(k,k)
  let sweep=clamp(t/6.8)*TAU

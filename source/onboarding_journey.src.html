@@ -72,7 +72,7 @@ svg{display:block;flex:none}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 
 /* ---------- layout: form column on the body colour, art on the canvas ---------- */
-#app{display:grid;grid-template-columns:minmax(440px,44%) 1fr;min-height:100%;height:100%}
+#app{display:grid;grid-template-columns:minmax(440px,1fr) 1fr;/* FB163: equal halves */min-height:100%;height:100%}
 #left{display:grid;grid-template-rows:72px 1fr 72px;min-height:0;overflow:auto;background:var(--body)}
 #left header,#left footer,#main{width:min(88%,400px);margin:0 auto}
 #left header{display:flex;align-items:center;gap:12px}
@@ -81,7 +81,7 @@ svg{display:block;flex:none}
 #right{position:relative;background:var(--canvas);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #right canvas{display:block}
 #art{position:absolute;inset:0;width:100%;height:100%}
-#scanGalaxy{position:relative;width:min(80%,72vh,760px);aspect-ratio:1;height:auto}
+#scanGalaxy{position:relative;width:min(100%,100vh,1200px);/* FB163: bigger while scanning */aspect-ratio:1;height:auto}
 /* scan only: the Codona V2 canvas dot grid (2px dots, 32px gap, 12% white / black) */
 #right.scan{background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.01px);background-size:32px 32px;background-position:center}
 @media(max-width:900px){#app{grid-template-columns:100%}#right{display:none}}
@@ -150,6 +150,10 @@ label.f{display:block;margin-top:16px;font:500 14px/22px var(--font);color:var(-
 /* ---------- tiles, lists ---------- */
 .tile{background:var(--raised);border-radius:12px;padding:16px;margin:12px 0}
 .tile .line+.line{margin-top:12px;padding-top:12px;box-shadow:0 -1px 0 var(--border)}
+/* FB163: the review step is a plain list, no card */
+.tile.flat{background:none;border-radius:0;padding:0}
+.tile.flat .line{padding:4px 0}
+details.tile.flat{margin-top:20px}
 .note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;color:var(--text-3);font:400 12px/18px var(--font)}
 .note svg{margin-top:2px}
 .logo{width:56px;height:56px;border-radius:12px;background:var(--raised);display:grid;place-items:center;font:600 18px/26px var(--font);overflow:hidden;flex:none}
@@ -308,7 +312,7 @@ function setupView(){
     'Tracing dependencies across your sources.',
     'Start with a business capability, then follow it down to the code.'];
   let h=head(titles[st],leads[st]);
-  let next='Continue', back=st>0?B(I('arrow-left',16)+'Back','back','ghost lg'):B(I('arrow-left',16)+'Back','entry','ghost lg'), disabled=false, extra='';
+  let next='Continue', back=st>0?B(I('arrow-left',16)+'Back','back','ghost lg'):B(I('arrow-left',16)+'Back','entry','ghost lg'), disabled=false, extra='', skipB='';
   if(st===0){
     h+='<div class="row"><div class="logo" id="logo"></div><div><input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">'+B(I('upload-01',16)+'Upload logo','upload','secondary')+(S.logo?' '+B('Remove','rmlogo','ghost'):'')+'<div class="sub" style="margin-top:6px">Optional · PNG, JPG or WebP up to 2 MB</div></div></div>';
     h+=field('org','Organization name','text',S.org,'Acme','building-07','maxlength="60" required');
@@ -321,7 +325,7 @@ function setupView(){
     h+='<label class="f" for="role">Role<div class="field">'+I('users-plus',16)+'<select id="role"><option>Member</option><option>Admin</option><option>Viewer</option></select></div></label>';
     h+='<div class="err" id="err" role="alert"></div>'+B(I('plus',16)+'Invite teammate','invite','secondary lg block');
     h+='<div id="invlist" style="margin-top:8px">'+S.invites.map((v,i)=>'<div class="inv"><span class="avatar">'+esc(v.email.slice(0,2).toUpperCase())+'</span><b>'+esc(v.email)+'</b><span class="sub">'+v.role+'</span>'+B(I('x-close',16),'uninvite','ghost icon','data-i="'+i+'" aria-label="Remove invitation"')+'</div>').join('')+'</div>';
-    next=S.invites.length?'Continue':'Skip for now';
+    next='Continue'; skipB=B('Skip for now','skip','secondary lg');   /* FB163 */
   }
   if(g||st===3){
     if(S.busy){ h+='<div class="tile row">'+I('loading-02',18)+' Fetching '+(g?'repositories':S.provider==='AWS'?'accounts':'subscriptions')+'…</div>'; next='Connecting…'; disabled=true; }
@@ -339,12 +343,12 @@ function setupView(){
       h+='<div class="list">'+arr.map((v,i)=>'<label class="item check"><input type="checkbox" data-pick="'+i+'" '+(set.has(v)?'checked':'')+'>'+tick+'<span>'+esc(v)+'</span>'+(g?'<span class="sub">main</span>':'')+'</label>').join('')+'<div id="empty" class="item sub" hidden>No repositories found.</div></div>';
       disabled=!set.size;
     }
-    if(!S.busy) extra='<div style="text-align:center;margin-top:8px">'+B('Skip for now','skip','ghost')+'</div>';
+    if(!S.busy) skipB=B('Skip for now','skip','secondary lg');   /* FB163: outlined, left of the primary */
   }
   if(st===4){
     const rows=[[0,'building-07','Organization',S.org],[2,'git-branch-01','GitHub',S.git?plural(S.repos.size,'repository','repositories'):'Skipped'],[3,'cloud-01','Cloud',S.linked?S.provider+' · '+plural(S.accts.size,'environment'):'Skipped'],[1,'users-plus','Team',S.invites.length?plural(S.invites.length,'invitation'):'Just you']];
-    h+='<div class="tile">'+rows.map(r=>'<div class="line"><div class="row">'+I(r[1],18)+'<div style="overflow-wrap:anywhere"><b>'+r[2]+'</b><div class="sub">'+esc(r[3])+'</div></div></div>'+B('Edit','goto','ghost','data-s="'+r[0]+'"')+'</div>').join('')+'</div>';
-    if(!sample()) h+='<details class="tile"><summary style="cursor:pointer">Included sources ('+count()+')</summary>'+[...S.repos,...S.accts].map(v=>'<div class="sub" style="margin-top:6px">'+esc(v)+'</div>').join('')+'</details>';
+    h+='<div class="tile flat">'+rows.map(r=>'<div class="line"><div class="row">'+I(r[1],18)+'<div style="overflow-wrap:anywhere"><b>'+r[2]+'</b><div class="sub">'+esc(r[3])+'</div></div></div>'+B('Edit','goto','ghost','data-s="'+r[0]+'"')+'</div>').join('')+'</div>';
+    if(!sample()) h+='<details class="tile flat"><summary style="cursor:pointer">Included sources ('+count()+')</summary>'+[...S.repos,...S.accts].map(v=>'<div class="sub" style="margin-top:6px">'+esc(v)+'</div>').join('')+'</details>';
     next='Start scan';
   }
   if(st===5){
@@ -357,7 +361,7 @@ function setupView(){
     next='Open Galaxy'; back=B('Review setup','goto','ghost lg','data-s="4"');
   }
   const primary=st===5?'<button type="button" class="btn secondary lg" data-act="pause">'+(S.paused?'Resume scan':'Pause scan')+'</button>':'<button id="next" type="submit" class="btn primary lg" '+(disabled?'disabled':'')+'>'+next+I(st===6?'arrow-up-right':'arrow-right',16)+'</button>';
-  return '<form id="f" novalidate>'+h+'<div class="actions">'+back+'<span class="grow"></span>'+primary+'</div>'+extra+'</form>'; }
+  return '<form id="f" novalidate>'+h+'<div class="actions">'+back+'<span class="grow"></span>'+skipB+primary+'</div>'+extra+'</form>'; }
 
 /* ---------- render ---------- */
 function render(focus=true){
@@ -443,7 +447,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); i
   if(a==='invite') return invite(); if(a==='uninvite'){ S.invites.splice(+b.dataset.i,1); return render(false); }
   if(a==='cloud'){ if(S.provider!==b.dataset.p){ S.provider=b.dataset.p; S.linked=false; S.accts.clear(); render(false); } return; }
   if(a==='disconnect'){ if(S.step===2){ S.git=false; S.repos.clear(); } else { S.linked=false; S.accts.clear(); } return render(false); }
-  if(a==='skip'){ if(S.step===2){ S.git=false; S.repos.clear(); } else { S.linked=false; S.accts.clear(); } return to('setup',S.step+1); }
+  if(a==='skip'){ if(S.step===1){ S.invites=[]; } else if(S.step===2){ S.git=false; S.repos.clear(); } else { S.linked=false; S.accts.clear(); } return to('setup',S.step+1); }
   if(a==='all'||a==='none'){ $$('[data-pick]').forEach(x=>{ if(!x.closest('label').hidden&&x.checked!==(a==='all')){ x.checked=a==='all'; pick(x); } }); return; }
   if(a==='cancel') return to('setup',4);
   if(a==='pause'){ S.paused=!S.paused; clearTimeout(S.timer); cancelAnimationFrame(S.raf); b.textContent=S.paused?'Resume scan':'Pause scan'; if(!S.paused) scanTick(); return; }

@@ -10,11 +10,19 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'flat': 'flat_light.patch.html', 'dash': 'Codona_Dashboard.html',
          'onboarding': '../Syntroper_Onboarding_Journey.html',  # FB159
          'fb161': 'fb161_buttons.patch.html',
-         'fb162': 'fb162.patch.html'}  # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
+         'fb162': 'fb162.patch.html',
+         'fb163': 'fb163.patch.html',
+         'fb163es': 'fb163_es.patch.html'}  # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
     k = s.find('<script type="application/json" id="src-fb161">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
     s = s[:e] + '\n<script type="application/json" id="src-fb162">""</script>' + s[e:]
+if 'id="src-fb163"' not in s:  # FB163: create the block once, right after src-fb162
+    k = s.find('<script type="application/json" id="src-fb162">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb163">""</script>' + s[e:]
+if 'id="src-fb163es"' not in s:  # FB163: empty-state layer, right after src-fb163
+    k = s.find('<script type="application/json" id="src-fb163">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb163es">""</script>' + s[e:]
 for key, fn in pages.items():
     doc = (here / fn).read_text()
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'

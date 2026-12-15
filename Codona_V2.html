@@ -25915,5 +25915,90 @@ html.cv2 body:not(#_a):not(#_b) #cPanel .sys label.field.fb7-pinned input#cq{fle
   tick();
 })();
 </script>
+<style id="fb163">
+/* FB163 · 15 Dec 2026 (Hamza). Codona V2 only (html.cv2).
+   1 chat: no focus underline inside the composers (the V2 input focus rule drew a 2px line under the textarea)
+   2 comments: the options arrow points down, turns up when the menu is open; the menu drops in and out smoothly
+   3 levels bar: only when a use case is selected (or you are in L1–L4); the card grows/shrinks to show it.
+     Card spacing: heading → search 8px, search → levels 16px
+   4 light: active level segment + Syntroper chat (slim bar and open card) get the card shadow
+   5 light: the active business system in the rail gets a black ring (white in dark)
+   6 L1–L4: one dot grid, same as L0 (the level world laid a second grid over the stage's, so dots looked brighter) */
+html.cv2{--v163-card-sh:inset 0 0 0 1px #F9F9F9,0px 2px 4px -1px rgba(37,37,37,.055),0px 12px 28px -9px rgba(37,37,37,.104);--v163-ease:cubic-bezier(.22,1,.36,1)}
+
+/* ---------- 1 · chat composers: no focus underline ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.aicmp,.cx-box,.rcmp,.f4bar) :is(textarea,input):is(:focus,:focus-visible){box-shadow:none!important;outline:none!important;border-bottom-color:transparent!important}
+
+/* ---------- 2 · comments options arrow + menu ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona #cDock .cx-dm svg{transform:none!important;transition:transform .22s var(--v163-ease)}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona #cDock .cx-dm.on svg{transform:rotate(180deg)!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona #cDock .cx-dm.v163-up svg{animation:v163up .22s var(--v163-ease)}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona #cDock .cx-dm.v163-down svg{animation:v163down .22s var(--v163-ease)}
+@keyframes v163up{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+@keyframes v163down{from{transform:rotate(180deg)}to{transform:rotate(0)}}
+html.cv2 #vCodona #cDock .cx-dmenu{transform-origin:top right}
+html.cv2 #vCodona #cDock .cx-dmenu.v163-in{animation:v163menu .2s var(--v163-ease) both}
+@keyframes v163menu{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.cv2 #vCodona #cDock :is(.cx-dmenu.v163-in,.cx-dm svg){animation:none!important;transition:none!important}}
+
+/* ---------- 3 · business system card: spacing + levels bar on demand ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #cPanel>.card.sys{gap:0!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #cPanel .card.sys label.field{margin-top:8px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #cPanel .card.sys .v162-lv{height:0;margin-top:0;opacity:0;overflow:hidden;visibility:hidden;transform:translateY(-4px);
+  transition:height .32s var(--v163-ease),margin-top .32s var(--v163-ease),opacity .18s ease,transform .32s var(--v163-ease),visibility 0s linear .32s}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #cPanel .card.sys.v163-lv-on .v162-lv{height:32px;margin-top:16px;opacity:1;visibility:visible;transform:none;
+  transition:height .32s var(--v163-ease),margin-top .32s var(--v163-ease),opacity .22s ease .1s,transform .32s var(--v163-ease),visibility 0s}
+@media (prefers-reduced-motion:reduce){html.cv2 #cPanel .card.sys .v162-lv{transition:none!important}}
+
+/* ---------- 4 · light: card shadow on the active level + the Syntroper chat ---------- */
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .v162-lv button.on{box-shadow:var(--v163-card-sh)!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(#f4Bar.f4bar,#aiChat.aichat){box-shadow:var(--v163-card-sh)!important}
+
+/* ---------- 5 · light: active business system ring = black ---------- */
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #rail .nvp-t.on :is(.nvp-av,.nv-av){box-shadow:0 0 0 2px var(--v2-frame,#EEEEEE),0 0 0 4px #141414!important}
+
+/* ---------- 6 · L1–L4: the level world is transparent, the stage below draws the one dot grid ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona #cStage>#wStage.wstage{background-image:none!important;background-color:transparent!important}
+</style>
+<script id="fb163js">
+(function(){
+  var H=document.documentElement;
+  if(!window.CODONA_V2 && !H.classList.contains('cv2')) return;
+  if(window.__fb163) return; window.__fb163=1;
+  var $=function(s,r){ return (r||document).querySelector(s); };
+  function st(){ try{ return S; }catch(e){ return null; } }
+  var RM=function(){ return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  /* ---------- 2 · comments arrow ---------- */
+  var DOWN='<svg class="uui" data-uui="chevron-down" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var lastOpen=null, closing=false, quiet=false;
+  function arrow(){ var s=st(); if(!s||!s.cx) return; var dm=$('#cDock .cx-dm'); if(!dm) return;
+    var sv=dm.querySelector('svg'); if(!sv||sv.getAttribute('data-uui')!=='chevron-down'){ if(sv) sv.outerHTML=DOWN; else dm.insertAdjacentHTML('afterbegin',DOWN); }
+    var open=!!s.cx.dmenu;
+    if(lastOpen!==null&&open!==lastOpen&&!dm.__v163){ dm.__v163=1; if(!quiet) dm.classList.add(open?'v163-up':'v163-down'); quiet=false;
+      var m=$('#cDock .cx-dmenu'); if(open&&m) m.classList.add('v163-in'); }
+    lastOpen=open; }
+  /* closing from the arrow: fade the menu out first, then let the prototype close it */
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#cDock .cx-dm'); if(!b||closing) return; var s=st(), m=$('#cDock .cx-dmenu');
+    if(!s||!s.cx||!s.cx.dmenu||!m||RM()) return; e.preventDefault(); e.stopPropagation(); closing=true;
+    var sv=b.querySelector('svg'); if(sv) sv.style.transform='rotate(0deg)';
+    var a=m.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px) scale(.98)'}],{duration:150,easing:'ease-in',fill:'forwards'});
+    a.onfinish=function(){ closing=false; quiet=true; try{ ACT.cmdmenu(); }catch(err){ s.cx.dmenu=false; try{ renderChrome(); }catch(e2){} } }; },true);
+
+  /* ---------- 3 · levels bar only for a selected use case (or inside L1–L4) ---------- */
+  function ucSelected(){ var s=st(); if(!s||!s.side) return false; if(s.side.v==='level') return true;
+    return s.side.v==='item'&&!!s.side.sel&&s.side.sel.t==='uc'; }
+  function levels(){ var c=$('#cPanel > .card.sys'); if(!c) return; var on=ucSelected(); if(c.classList.contains('v163-lv-on')!==on) c.classList.toggle('v163-lv-on',on);
+    var lv=c.querySelector('.v162-lv'); if(lv){ var h=on?'false':'true'; if(lv.getAttribute('aria-hidden')!==h){ lv.setAttribute('aria-hidden',h); lv.inert=!on; } } }
+
+  function tick(){ try{ arrow(); }catch(e){ console.error('fb163 arrow',e); } try{ levels(); }catch(e){ console.error('fb163 levels',e); } }
+  /* run inside the same task as the redraw so nothing paints in between */
+  try{ var _rc=renderChrome; renderChrome=function(){ var r=_rc.apply(this,arguments); tick(); return r; }; }catch(e){}
+  try{ var _rs=renderShell; renderShell=function(){ var r=_rs.apply(this,arguments); tick(); return r; }; }catch(e){}
+  try{ var _r=render; render=function(){ var r=_r.apply(this,arguments); tick(); return r; }; }catch(e){}
+  var pending=false; new MutationObserver(function(){ if(pending) return; pending=true; requestAnimationFrame(function(){ pending=false; tick(); }); }).observe(document.body,{childList:true,subtree:true});
+  tick();
+})();
+</script>
 </body>
 </html>
