@@ -14,7 +14,10 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'fb163': 'fb163.patch.html',
          'fb163es': 'fb163_es.patch.html',
          'fb164': 'fb164_dots.patch.html',
-         'fb165': 'fb165.patch.html'}  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
+         'fb165': 'fb165.patch.html',
+         'fb166': 'fb166.patch.html',
+         'fb167': 'fb167.patch.html',
+         'fb168': 'fb168.patch.html'}  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
   # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
@@ -40,6 +43,27 @@ if 'FB165 loader' not in s:  # FB165: V2 tabs only, after FB163
     a = "  if(t.es2){ const tag='scr'+'ipt';"
     assert s.count(a) == 1
     s = s.replace(a, "  if(t.v2){ const L6=JSON.parse(document.getElementById('src-fb165').textContent); const jg=doc.lastIndexOf('</bo'+'dy>'); doc=jg>0?doc.slice(0,jg)+L6+doc.slice(jg):doc+L6; }   /* FB165 loader: dots 16%, levels bar, smooth card */\n" + a, 1)
+if 'id="src-fb166"' not in s:  # FB166: right after src-fb165
+    k = s.find('<script type="application/json" id="src-fb165">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb166">""</script>' + s[e:]
+if 'FB166 loader' not in s:  # FB166: V2 tabs only, after FB165
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const L7=JSON.parse(document.getElementById('src-fb166').textContent); const jh=doc.lastIndexOf('</bo'+'dy>'); doc=jh>0?doc.slice(0,jh)+L7+doc.slice(jh):doc+L7; }   /* FB166 loader: sidebar row padding */\n" + a, 1)
+if 'id="src-fb167"' not in s:  # FB167: right after src-fb166
+    k = s.find('<script type="application/json" id="src-fb166">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb167">""</script>' + s[e:]
+if 'FB167 loader' not in s:  # FB167: V2 tabs only, after FB166
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const L8=JSON.parse(document.getElementById('src-fb167').textContent); const ji=doc.lastIndexOf('</bo'+'dy>'); doc=ji>0?doc.slice(0,ji)+L8+doc.slice(ji):doc+L8; }   /* FB167 loader: breadcrumb switchers */\n" + a, 1)
+if 'id="src-fb168"' not in s:  # FB168: right after src-fb167
+    k = s.find('<script type="application/json" id="src-fb167">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb168">""</script>' + s[e:]
+if 'FB168 loader' not in s:  # FB168: V2 tabs only, after FB167
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const L9=JSON.parse(document.getElementById('src-fb168').textContent); const jk=doc.lastIndexOf('</bo'+'dy>'); doc=jk>0?doc.slice(0,jk)+L9+doc.slice(jk):doc+L9; }   /* FB168 loader: contextual search bar */\n" + a, 1)
 for key, fn in pages.items():
     doc = (here / fn).read_text()
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'

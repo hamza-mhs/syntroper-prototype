@@ -43,6 +43,22 @@ FB165 = (here / 'fb165.patch.html').read_text(encoding='utf-8')
 if 'id="fb165"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB165 + src[i:]
+# FB166 (15 Dec, Hamza): sidebar rows 4px from the card, 12px inside on the left; headings line up with the icons
+FB166 = (here / 'fb166.patch.html').read_text(encoding='utf-8')
+if 'id="fb166"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB166 + src[i:]
+# FB167 (15 Dec, Hamza): breadcrumb switchers (layer ▾ = all layers with icons, item ▾ = all items of the layer), no "/" hint or
+# underline in search bars, selected jump-to row = raised colour without a stroke, roomier rows
+FB167 = (here / 'fb167.patch.html').read_text(encoding='utf-8')
+if 'id="fb167"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB167 + src[i:]
+# FB168 (15 Dec, Hamza): contextual search keeps the search icon, no placeholder, caret right after the chip
+FB168 = (here / 'fb168.patch.html').read_text(encoding='utf-8')
+if 'id="fb168"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB168 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
 

@@ -1,0 +1,11 @@
+<!-- FB166 (15 Dec 2026, Hamza): V2 left sidebar rows: less outside inset, more inside left padding (Linear-style) -->
+<style id="fb166">
+/* rows were inset 8px from the card with 6px inside; now 4px outside, 12px inside on the left (icon 16px from the card edge),
+   8px inside on the right so counts stay close to the edge */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .row.fnv-i{width:calc(100% - 8px)!important;margin:1px 4px!important;padding:6px 8px 6px 12px!important}
+/* sub-items keep their indent relative to the new start */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .row.fnv-i.ind{padding-left:28px!important}
+/* group headings line up with the row icons */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .fnv-sec{padding-left:16px!important;padding-right:12px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .fnv-sub{padding-left:16px!important}
+</style>

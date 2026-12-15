@@ -1,0 +1,112 @@
+<!-- FB167 (15 Dec 2026, Hamza): breadcrumb switchers (layer ▾ = every layer in the navigation, item ▾ = every item of that layer),
+     no "/" key hint or focus underline in search bars, selected list row = raised colour without a stroke, roomier rows -->
+<style id="fb167">
+/* ---------- 1 · search bars: no "/" hint, no underline ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) :is(#cPanel,#fnav,#cBody) :is(label.field,.search) .kbd{display:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) :is(.field,.search,.pk-search,.ld-q,.tb-s,.v167-menu) :is(input,[role=searchbox]),
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) :is(.field,.search,.pk-search,.ld-q,.tb-s,.v167-menu) :is(input,[role=searchbox]):is(:focus,:focus-visible){box-shadow:none!important;border-bottom:0!important;outline:none!important;text-decoration:none!important}
+
+/* ---------- 2 · jump-to list (breadcrumb item ▾): selected = raised colour, no stroke; more room left and right ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .ld-pop .ld-i{padding:6px 12px!important;min-height:32px!important;border-radius:8px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .ld-pop .ld-i:hover,
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .ld-pop .ld-i.kb{background:var(--v2-hover)!important;box-shadow:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .ld-pop .ld-i.on{background:var(--v2-input)!important;box-shadow:none!important;border:0!important;outline:0!important;font-weight:600}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .ld-pop .ld-q{padding:0 12px!important}
+
+/* ---------- 3 · breadcrumb arrows ---------- */
+html.cv2 #pbA .v167-dd{display:inline-grid;place-items:center;flex:none;width:20px;height:22px;margin:0 0 0 -4px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--text-3);cursor:pointer;vertical-align:middle}
+html.cv2 #pbA .v167-dd:hover,html.cv2 #pbA .v167-dd[aria-expanded="true"]{background:var(--v2-input);color:var(--text)}
+html.cv2 #pbA .v167-dd svg{width:14px;height:14px;transition:transform .18s cubic-bezier(.22,1,.36,1)}
+html.cv2 #pbA .v167-dd[aria-expanded="true"] svg,html.cv2 #pbA .pb-pick[aria-expanded="true"] .pb-dd svg{transform:rotate(180deg)}
+
+/* ---------- 4 · layer switcher menu ---------- */
+.v167-menu{position:fixed;z-index:9001;width:248px;max-height:min(460px,calc(100vh - 80px));overflow:auto;display:flex;flex-direction:column;gap:1px;padding:6px;border:1px solid var(--v2-border,var(--border));border-radius:12px;
+  background:var(--v2-float,var(--panel));box-shadow:var(--v2-shadow,0 8px 24px rgba(0,0,0,.4));scrollbar-width:none;transform-origin:top left;animation:v167in .16s cubic-bezier(.22,1,.36,1)}
+.v167-menu[hidden]{display:none}
+@keyframes v167in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.v167-menu{animation:none}}
+.v167-menu .v167-h{padding:8px 12px 4px;font:600 12px/16px Inter,system-ui,sans-serif;color:var(--v2-text-3,var(--text-3))}
+.v167-menu .v167-h:first-child{padding-top:4px}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .v167-menu .row.fnv-i{display:flex!important;align-items:center;gap:10px;width:100%!important;margin:0!important;padding:6px 12px!important;min-height:32px!important;
+  border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--v2-text,var(--text));font:500 13px/18px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .v167-menu .row.fnv-i:hover,
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .v167-menu .row.fnv-i.kb{background:var(--v2-hover)!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .v167-menu .row.fnv-i.on{background:var(--v2-input)!important;font-weight:600}
+.v167-menu .row.fnv-i .fic{flex:none;display:grid;place-items:center;width:18px;height:18px;color:var(--v2-text-2,var(--text-2))}
+.v167-menu .row.fnv-i .fic svg{width:18px;height:18px}
+.v167-menu .row.fnv-i .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v167-menu .row.fnv-i .ck{flex:none;display:grid;place-items:center;color:var(--v2-text-2,var(--text-2))}
+</style>
+<script id="fb167js">
+/* FB167 · breadcrumb switchers
+   Layer crumb (e.g. "Use cases") gets ▾ → every layer in the navigation, with the navigation's own icons. The rows are real
+   navigation rows (.row.fnv-i + data-nvp / data-fnv), so the app's own click handler opens the layer and FB157 swaps in the
+   Untitled UI icons. Item crumb (e.g. "Complete Checkout") gets ▾ → the existing jump-to list of every item in that layer
+   (FB150 popup: search, current item marked). FB154 used to put that list arrow on the layer crumb; it moves to the item. */
+(function(){
+  if(window.__fb167) return; window.__fb167=1;
+  const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+  const norm=t=>String(t||'').replace(/\s+/g,' ').trim().toLowerCase();
+  const DOWN0='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const CK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  /* the navigation, as groups of {label, attrs, icon}, read from the app's own toolbar markup */
+  function layers(){ let h=''; try{ h=window.FNV&&FNV.toolbar?FNV.toolbar():''; }catch(e){} if(!h) return [];
+    const d=document.createElement('div'); d.innerHTML=h; const G=[]; let g=[];
+    const body=d.querySelector('.tbs')||d;
+    [...body.children].forEach(n=>{ if(n.classList.contains('tbsep')){ if(g.length) G.push(g); g=[]; return; }
+      const bs=n.matches('.tbb')?[n]:[...n.querySelectorAll('.tbb')];
+      bs.forEach(b=>{ const k=b.dataset.nvp||b.dataset.fnv; if(!k||k==='col'||k==='swr'||k==='ws'||k==='sw'||b.closest('.tbft')) return;
+        const lab=(b.dataset.fnt||b.getAttribute('aria-label')||'').replace(/\bSnapshots\b/,'Sandboxes'); if(!lab||k==='specs') return;   /* FB162 names; Change specifications is hidden in V2 */
+        const at=[...b.attributes].filter(a=>/^data-(nvp|fnv|a)$/.test(a.name)).map(a=>`${a.name}="${a.value.replace(/"/g,'&quot;')}"`).join(' ');
+        const sv=b.querySelector('svg'); g.push({lab,at,k,icon:sv?sv.outerHTML:''}); }); });
+    if(g.length) G.push(g);
+    return G; }
+  /* group names: the sidebar headings when they're on screen, else the five V2 groups */
+  const HEADS=['Review','Business domain','Integrations','Code','Cloud'];
+  function allLabels(){ const L={}; layers().forEach(g=>g.forEach(x=>{ L[norm(x.lab)]=x; })); return L; }
+
+  /* ---------- the menu ---------- */
+  const M=document.createElement('div'); M.className='v167-menu'; M.hidden=true; M.setAttribute('role','menu'); M.setAttribute('aria-label','Switch layer');
+  let btnOpen=null, kb=-1;
+  function open(btn,cur){ const G=layers(); if(!G.length) return;
+    const heads=$$('.fnv-sec span:first-child').map(s=>s.textContent.trim()).filter(Boolean);
+    M.innerHTML=G.map((g,i)=>{ const hd=heads.length===G.length?heads[i]:(G.length===5?HEADS[i]:'');
+      return (hd?`<div class="v167-h">${hd}</div>`:'')+g.map(x=>{ const on=norm(x.lab)===norm(cur);
+        return `<button type="button" class="row fnv-i v167-li ${on?'on':''}" role="menuitemradio" aria-checked="${on}" ${x.at}><span class="fic">${x.icon}</span><span class="nm">${x.lab.replace(/</g,'&lt;')}</span>${on?`<span class="ck">${CK}</span>`:''}</button>`; }).join(''); }).join('');
+    if(!M.isConnected) document.body.appendChild(M);
+    M.hidden=false; btnOpen=btn; btn.setAttribute('aria-expanded','true'); kb=-1;
+    const r=btn.getBoundingClientRect(), w=M.offsetWidth; M.style.left=Math.min(Math.max(8,r.left-12),innerWidth-w-8)+'px'; M.style.top=(r.bottom+8)+'px';
+    const on=$('.v167-li.on',M); (on||$('.v167-li',M)||M).focus({preventScroll:true}); if(on) on.scrollIntoView({block:'nearest'}); }
+  function close(){ if(M.hidden) return; M.hidden=true; if(btnOpen){ btnOpen.setAttribute('aria-expanded','false'); } btnOpen=null; }
+
+  /* window capture runs before the app's document-capture handlers: close first, then let the row's own click go through */
+  window.addEventListener('click',e=>{ const t=e.target;
+    const dd=t.closest&&t.closest('#pbA .v167-dd'); if(dd){ e.preventDefault(); e.stopPropagation(); if(btnOpen===dd) close(); else { try{ document.querySelector('.ld-pop:not([hidden])')&&document.body.click(); }catch(x){} open(dd,dd.dataset.cur||''); } return; }
+    if(t.closest&&t.closest('.v167-menu .v167-li')){ close(); return; }
+    if(!M.hidden&&!(t.closest&&t.closest('.v167-menu'))) close(); },true);
+  addEventListener('keydown',e=>{ if(M.hidden) return; const rows=$$('.v167-li',M);
+    if(e.key==='Escape'){ e.preventDefault(); const b=btnOpen; close(); if(b) b.focus(); return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!rows.length) return; const i=rows.indexOf(document.activeElement); kb=(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length; rows[kb].focus(); }
+  },true);
+  addEventListener('resize',close);
+
+  /* ---------- decorate the breadcrumb after every repaint ---------- */
+  function down(){ const d=$('#pbA .pb-dd'); return d&&d.innerHTML.trim()?d.innerHTML:DOWN0; }
+  function decorate(){ const A=$('#pbA'); const tr=A&&$('.pb-trail',A); if(!tr||tr.dataset.v167) return; tr.dataset.v167=1;
+    const L=allLabels(); if(!Object.keys(L).length) return;
+    const crumbs=[...tr.children].filter(n=>n.classList.contains('pb-i')&&!n.classList.contains('pb-pick')&&!n.classList.contains('pb-more'));
+    const li=crumbs.findIndex(n=>!n.querySelector('i')&&L[norm(n.textContent)]); if(li<0) return;
+    const lc=crumbs[li], item=crumbs[li+1]||null, pick=tr.querySelector('.pb-pick');
+    /* item ▾ : the existing jump-to arrow moves from the layer to the item */
+    if(pick&&item&&!item.querySelector('.pb-dd')){ pick.setAttribute('title','All '+norm(lc.textContent)); pick.setAttribute('aria-label','All '+norm(lc.textContent)); item.after(pick); }
+    /* layer ▾ : every layer in the navigation (skip when the crumb already opens its own menu) */
+    if(!lc.querySelector('.pb-dd')){ const b=document.createElement('button'); b.type='button'; b.className='v167-dd'; b.dataset.cur=lc.textContent.trim();
+      b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded',String(btnOpen&&btnOpen.dataset.cur===b.dataset.cur&&!M.hidden));
+      b.setAttribute('aria-label','Switch layer'); b.title='Switch layer'; b.innerHTML=down(); lc.after(b);
+      if(!M.hidden&&btnOpen&&!btnOpen.isConnected) btnOpen=b; } }
+  let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=1; queueMicrotask(()=>{ q=0; try{ decorate(); }catch(e){ console.error('fb167',e); } }); });
+  function boot(){ mo.observe(document.body,{childList:true,subtree:true}); decorate(); }
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>

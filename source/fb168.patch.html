@@ -1,0 +1,22 @@
+<!-- FB168 (15 Dec 2026, Hamza): contextual search = search icon stays, chip next to it, no placeholder, caret right after the chip -->
+<style id="fb168">
+/* the search icon never hides (FB162 hid it while something was pinned, so it blinked out and back on every redraw) */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #cPanel .sys label.field.fb7-pinned>svg{display:block!important;flex:none!important;width:16px!important;height:16px!important;visibility:visible!important;opacity:1!important}
+/* same left padding as the empty bar, so the icon doesn't shift when a chip arrives */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #cPanel .sys label.field.fb7-pinned{padding-left:12px!important;gap:8px!important;cursor:text}
+/* no "/" hint and no clear button while pinned (the chip has its own ×) */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #cPanel .sys label.field :is(.kbd,kbd){display:none!important}
+/* the input follows the chip directly: no placeholder, caret starts right after the chip */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #cPanel .sys label.field.fb7-pinned input#cq{flex:1 1 0!important;min-width:24px!important;width:auto!important;margin:0!important;padding:0!important;text-indent:0!important}
+html.cv2 #cPanel .sys label.field.fb7-pinned input#cq::placeholder{color:transparent!important;opacity:0!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #cPanel .sys #cqPins{flex:0 1 auto!important;max-width:calc(100% - 64px)!important;margin:0!important}
+</style>
+<script id="fb168js">
+/* clicking anywhere in the bar (around the chip, the icon) puts the caret in the input, after the chip */
+(function(){
+  if(window.__fb168) return; window.__fb168=1;
+  document.addEventListener('mousedown',function(e){ var f=e.target.closest&&e.target.closest('#cPanel .sys label.field.fb7-pinned'); if(!f) return;
+    if(e.target.closest('.v162-x,button,input')) return; var i=f.querySelector('input#cq'); if(!i) return;
+    e.preventDefault(); i.focus(); try{ var n=i.value.length; i.setSelectionRange(n,n); }catch(x){} });
+})();
+</script>
