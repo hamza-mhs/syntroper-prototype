@@ -29,8 +29,10 @@ html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d) #pkInbox
 html.cv2 .fnv-sec{pointer-events:none!important;cursor:default!important}
 html.cv2 .fnv-sec .fch{display:none!important}
 /* counts, tags and dots sit on the far right */
-html.cv2 .row.fnv-i .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.cv2 .row.fnv-i>:is(.count,.fnv-new,.dot){margin-left:auto!important;flex:none}
+/* FB158: the base Codona rule (html body .row.fnv-i .count) has margin-right:auto!important and .nm flex:0 1 auto!important,
+   which parked the count in the middle of the free space. Name takes the space, count margin-right 0 → flush right. */
+html.cv2 body .row.fnv-i .nm{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.cv2 body .row.fnv-i>:is(.count,.fnv-new,.dot){margin-left:auto!important;margin-right:0!important;flex:none}
 /* rows: rounded, inset 8px from the card; hover = faint, active = a step stronger; no side bar (Linear / Vercel) */
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .row.fnv-i{box-sizing:border-box;width:calc(100% - 16px)!important;margin:1px 8px!important;padding:6px 6px!important;min-height:34px;border-radius:8px!important;
   background:transparent!important;box-shadow:none!important;transition:background-color .12s}
@@ -46,6 +48,9 @@ html.cv2 body.light.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not
 html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(.stage,#ucFlow,.wstage,#dbd,.npg,.ocw,.sd-bd,.udg,#lStage,.lstage,#vWl .wlx,#vStories){
   background-image:radial-gradient(circle at var(--v2-dot-size) var(--v2-dot-size),var(--v2-dot) var(--v2-dot-size),transparent calc(var(--v2-dot-size) + .01px))!important;background-size:var(--v2-dot-gap) var(--v2-dot-gap)!important}
 html.cv2 body.light .fnr.me .me-ctx{box-shadow:0 0 0 2px var(--v2-frame)!important}
+/* FB158: the rounded canvas corners are #v2Rim's 200px box-shadow ring. The light layer's reset
+   (html body.light … *:not(:focus-visible){box-shadow:none!important}) wiped it, so light mode had square corners. Put it back. */
+html.cv2 body.light.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #v2Rim{box-shadow:0 0 0 200px var(--v2-frame)!important}
 
 /* ---------- 5 · Untitled UI icons tab ---------- */
 html.uui svg.uui{display:block;flex:none}
@@ -73,9 +78,16 @@ html.uui svg.uui{display:block;flex:none}
     var val=Math.round(t)+'px'; if(H.style.getPropertyValue('--v2-acct-t')!==val) H.style.setProperty('--v2-acct-t',val); }
 
   /* ---------- Untitled UI icons (html.uui) ---------- */
-  var U=window.UUI_ICONS||{}, UUI=H.classList.contains('uui')||!!window.CODONA_UUI;
+  /* FB158: html.hgi (Codona_V2_Hugeicons.html) runs the same swap with the Hugeicons Stroke Rounded set (fb158_hgi_icons.js) */
+  var HGI=H.classList.contains('hgi')||!!window.CODONA_HGI, UUI=HGI||H.classList.contains('uui')||!!window.CODONA_UUI;
+  var U=HGI?(window.HGI_ICONS||{}):(window.UUI_ICONS||{});
   if(UUI) H.classList.add('uui');
-  function svg(k,z){ var P=U[k]; if(!P) return null; return '<svg class="uui" data-uui="'+k+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  var CAP={r:'round',b:'butt'}, JN={r:'round',m:'miter'};
+  function svg(k,z){ var P=U[k]; if(!P) return null;
+    if(HGI) return '<svg class="uui hgi" data-uui="'+k+'" data-hgi="'+P[0]+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">'+
+      P[1].map(function(p){ var t=p[0].length===2?'translate('+p[0][0]+' '+p[0][1]+')':'matrix('+p[0].join(' ')+')';
+        return '<path transform="'+t+'" d="'+p[1]+'" stroke-width="'+p[2]+'" stroke-linecap="'+CAP[p[3]]+'" stroke-linejoin="'+JN[p[4]]+'"/>'; }).join('')+'</svg>';
+    return '<svg class="uui" data-uui="'+k+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
     P.map(function(p){ return '<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>'; }).join('')+'</svg>'; }
   var NAV={qs:'message-question-circle',specs:'clipboard',galaxy:'atom-01',stories:'play-square',ch:'monitor-01',uc:'target-04',ctx:'hexagon-01',ctr:'brackets',
     cons:'log-in-04',int:'link-03',repos:'git-branch-01',pkgs:'package',cicd:'refresh-cw-05',work:'cloud-01',snap:'camera-01',events:'stars-02',apis:'brackets'};
@@ -104,7 +116,7 @@ html.uui svg.uui{display:block;flex:none}
   function audit(){ if(shut) return; var a=$('#uuiAudit'); if(!a){ a=document.createElement('div'); a.id='uuiAudit'; a.setAttribute('role','status'); document.body.appendChild(a);
       a.addEventListener('click',function(e){ if(e.target.closest('button')){ shut=true; a.remove(); } }); }
     var n=$$('svg.uui').length, keys={}; $$('svg.uui').forEach(function(s){ keys[s.dataset.uui]=1; });
-    var html='<button type="button" aria-label="Close">×</button><b>Untitled UI icons only</b><small>'+n+' icons on screen from the Figma pack ('+Object.keys(keys).length+' different) · logos kept'+(left.length?' · not matched: '+left.slice(0,4).join(', '):'')+'</small>';
+    var html='<button type="button" aria-label="Close">×</button><b>'+(HGI?'Hugeicons · Stroke Rounded only':'Untitled UI icons only')+'</b><small>'+n+' icons on screen from the Figma pack ('+Object.keys(keys).length+' different) · logos kept'+(left.length?' · not matched: '+left.slice(0,4).join(', '):'')+'</small>';
     if(a.dataset.h!==html){ a.dataset.h=html; a.innerHTML=html; } }
 
   function tick(){ try{ unfold(); }catch(e){} try{ heads(); }catch(e){} try{ acct(); }catch(e){} try{ swap(); }catch(e){} }
