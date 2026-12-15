@@ -427,6 +427,21 @@ body.cx-on .gcol{position:relative;width:340px;padding:0;overflow:visible}
 body.cx-on.cx-map .cv{display:none}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}.gc .pr .pv,.gc .bdw,.gc .bd{transition:none}.gc .gh .chev{transition:none}}
 </style>
+<style id="fb156es">
+/* FB156 · org card holds the business system; people lists; a team's people stacked under it */
+.nd .osep{padding:8px 8px 2px;font:600 10.5px/14px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)}
+.nd .rows.plist{max-height:300px;overflow:auto;scrollbar-width:thin}
+.nd .rw .v.tl{display:inline-flex;align-items:center;gap:6px}
+.nd.stk .hdr{gap:10px}
+.nd.stk .avs{display:inline-flex;align-items:center;flex:none}
+.nd.stk .avs .uav{box-shadow:0 0 0 2px var(--panel)}
+.nd.stk .avs .uav+.uav,.nd.stk .avs .more5{margin-left:-7px}
+.nd.stk .avs .more5{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:12px;background:var(--surface-strong);color:var(--text-2);font:600 10.5px/1 var(--font);box-shadow:0 0 0 2px var(--panel)}
+.nd.stk .hdr .btn.sm{flex:none;height:26px;padding:0 9px;font-size:12px}
+.nd.stk .mlist{margin:0 8px 8px;padding:4px;border-radius:10px;background:var(--canvas);display:grid;gap:2px}
+/* one business system per organization: the rail shows the organization only */
+#rail .t:has(.lg.bs){display:none}
+</style>
 </head>
 <body>
 <aside class="rail" id="rail" aria-label="Rail"></aside>
@@ -469,11 +484,13 @@ const COLORS=[['#ffe299','#4a3500'],['#d3bdff','#19004a'],['#a8daff','#002743'],
 const TEAM_ROLES=['Team admin','Architect','Contributor','Viewer'];
 const ORG_ROLES=['Member','Admin'];
 ME.id='me'; ME.c=['#b3efbd','#00400b'];
+const fresh2=()=>{ const s=fresh(); return MODE==='map'?seedMap(s):s; };   /* FB156: the map starts filled in */
+if(MODE==='map') seedMap(ST);
 /* people Syntroper can suggest once GitHub is connected: they commit to the repositories Square picked (sample data) */
 const GHP=[['gh1','Sarah Reed','sarah@square.com','sreed','128 commits · commerce-api'],['gh2','Omar Haddad','omar@square.com','ohaddad','94 commits · shipping-rates'],
   ['gh3','Priya Nair','priya@square.com','priyan','61 commits · storefront-web'],['gh4','Liam Carter','liam@square.com','lcarter','40 commits · commerce-api'],
   ['gh5','Amy Nguyen','amy@square.com','amyng','22 commits · storefront-web'],['gh6','Noah Brooks','noah@square.com','nbrooks','9 commits · shipping-rates']].map(([id,n,e,h,d],i)=>({id,n,e,h,d,c:COLORS[(i+1)%COLORS.length]}));
-const people=()=>[{id:'me',n:ME.n,e:ME.e,role:'Super admin',c:ME.c}].concat(ST.set.invited.map(p=>Object.assign({inv:1},p)));
+const people=()=>[{id:'me',n:ME.n,e:ME.e,role:'Super admin',c:ME.c}].concat(ST.set.members||[]).concat(ST.set.invited.map(p=>Object.assign({inv:1},p)));   /* FB156: + members who already joined */
 const pById=id=>people().find(p=>p.id===id);
 const uav=(p,s=26)=>`<span class="uav" style="width:${s}px;height:${s}px;background:${p.c[0]};color:${p.c[1]}">${E(initials(p.n))}</span>`;
 const isEmail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -489,7 +506,7 @@ const ORGSTEPS=()=>[
   {k:'name',t:'Name, logo and URL',d:'Square · syntroper.ai/'+ST.org.slug,done:1},
   {k:'plan',t:'Plan and payment',d:'Business plan · paid',done:1},
   {k:'team',t:'Create a team',d:ST.set.teams.length?ST.set.teams.map(t=>t.n).join(', '):'Group people by the code they own',done:ST.set.teams.length>0},
-  {k:'invite',t:'Invite people',d:ST.set.invited.length?`${ST.set.invited.length} invited`:'Each person joins a team with a role',done:ST.set.invited.length>0},
+  {k:'invite',t:'Invite people',d:(ST.set.members||[]).length?`${(ST.set.members||[]).length+ST.set.invited.length} people`:ST.set.invited.length?`${ST.set.invited.length} invited`:'Each person joins a team with a role',done:ST.set.invited.length>0||(ST.set.members||[]).length>0},
   {k:'share',t:'Share a business system with a team',d:ST.set.shared?`${ST.bs.name} · ${ST.set.teams[0].n}`:'The team sees it on their rail',done:ST.set.shared,lock:!(ST.bs.ready&&ST.set.teams.length)}];
 const orgDone=()=>ORGSTEPS().filter(s=>s.done).length;
 function ctaLabel(){ if(ST.bs.ready) return 'Open Galaxy'; if(ST.bs.sync>=0) return 'Show sync progress'; const n=bsDone(); return n?`Resume creating your business system`:'Create business system'; }
@@ -590,43 +607,70 @@ let MSEL=null, MHOV=null, EDGES=[];
 const initials=n=>n.split(/[\s@.]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 P.dots='<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>';
 const more=`<button class="more" data-a="toast" data-v="More actions are not part of this prototype." aria-label="More">${ic('dots',16)}</button>`;
-function mapNodes(){ const b=ST.bs, T=ST.set.teams, n=bsDone(), d=orgDone()+(b.ready?1:0), N=[], E=[];
-  const st=(done,cur)=>`<span class="st">${done?ic('check',10):''}</span>`;
-  N.push({id:'org',x:0,row:0,cls:'root',tag:'Organization',html:`<div class="hdr">${logo(30,8)}<b>Square</b>${more}</div>
-    <div class="rows"><div class="rw"><span class="k">Plan</span><span class="chip p">Business</span></div><div class="rw"><span class="k">Members</span><span class="v">${1+ST.set.invited.length}</span></div><div class="rw"><span class="k">Teams</span><span class="v">${T.length}</span></div><div class="rw"><span class="k">You</span><span class="chip">Super admin</span></div><div class="rw"><span class="k">Set up</span><span class="v">${d} of 6</span></div></div><div class="bar2"><i style="width:${Math.round(d/6*100)}%"></i></div><div class="addw ${ST.ui.plus?'open':''}"><button class="addt" data-a="plus" aria-expanded="${!!ST.ui.plus}" aria-label="Add to ${E_(ST.org.name)}" title="Add">${ic('plus',14)}</button><button class="addo l" data-a="newbs">${ic('galaxy',13)}New business system</button><button class="addo r" data-a="tadd">${ic('team',13)}New team</button></div>`});
-  /* business system */
-  let bh;
-  if(b.ready) bh=`<div class="hdr"><span class="tile" style="background:var(--accent);color:#fff;font:700 11px/1 var(--font)">CP</span><b>${E_(b.name)}</b>${more}</div>
-    <div class="rows"><div class="rw"><span class="k">Repositories</span><span class="v">${b.repos.size}</span></div><div class="rw"><span class="k">Use cases</span><span class="v">46</span></div><div class="rw"><span class="k">Cloud</span><span class="v">${b.cloud==='aws'?'AWS':b.cloud==='azure'?'Azure':'Not connected'}</span></div><div class="rw"><span class="k">Shared with</span>${ST.set.shared?`<span class="v">${E_(T[0].n)}</span>`:T.length?`<button class="chip a" data-a="org" data-v="4" style="cursor:pointer">${ic('share',11)}&nbsp;Share with ${E_(T[0].n)}</button>`:'<span class="v">Only admins</span>'}</div></div>
-    <div class="ft"><button class="btn primary" data-a="galaxy">${ic('galaxy',13)}Open Galaxy</button></div>`;
-  else if(b.sync>=0) bh=`<div class="hdr"><span class="tile" style="background:var(--accent);color:#fff;font:700 11px/1 var(--font)">CP</span><b>${E_(b.name)}</b><span class="chip a">Syncing</span></div>
-    <div class="rows">${SCAN.map((t,k)=>`<div class="rw ${k<b.sync?'done':k===b.sync?'cur':''}"><span class="k">${st(k<b.sync)}${t}</span></div>`).join('')}</div><div class="ft"><button class="btn" data-a="wiz">Show progress</button></div>`;
-  else bh=`<div class="hdr"><span class="tile" style="color:var(--accent-on);background:var(--selected)">${ic('plus',16)}</span><b>${n?'Finish your business system':'Create a business system'}</b>${n?`<span class="chip a">${n} of 4</span>`:''}</div>
-    <div class="rows">${BSTEPS.map(([t,dd,o],k)=>`<div class="rw ${b.done[k]?'done':k===bsCur()?'cur':''}"><span class="k">${st(b.done[k])}${t}</span>${o?'<span class="chip">Optional</span>':''}</div>`).join('')}</div>
-    <div class="ft"><button class="btn primary" data-a="wiz">${n?'':ic('plus',13)}${n?'Resume':'Create business system'}</button></div>`;
-  const nT0=ST.set.teams.length+(ST.ui.tnew?1:0), half=Math.max(0,(nT0-1)/2)*370;
-  N.push({id:'bs',x:-Math.max(400,half+400),row:1,cls:b.ready||b.sync>=0?'':'todo',tag:b.ready?'Business system':'Next step',tagc:b.ready?'ok':'todo',html:bh}); E.push(['org','bs']);
-  /* teams hang off the organization (14 Dec, Hamza): hover Square, press +, a new team card drops in under it */
-  const U=ST.ui, nT=T.length+(U.tnew?1:0), tx=k=>(k-(nT-1)/2)*370;
-  if(!T.length&&!U.tnew) { N.push({id:'tghost',x:0,row:2,cls:'todo',tag:'Teams',html:`<div class="hdr"><span class="tile">${ic('team',16)}</span><b>No teams yet</b></div>
+/* FB156 · 15 Dec 2026 (Hamza): the organization IS the business system. No separate business system card: its facts
+   (repositories, use cases, cloud, last sync, Open Galaxy) live in the Square card. The map is filled in: 15 people,
+   3 teams (Checkout 6 and Platform 5 at the top, Payments 4 under Checkout), and each team has its people hanging under it. */
+function mapNodes(){ const b=ST.bs, T=ST.set.teams, n=bsDone(), d=orgDone()+(b.ready?1:0), N=[], E=[], U=ST.ui, PP=people();
+  const st=(done)=>`<span class="st">${done?ic('check',10):''}</span>`;
+  const SP=360;
+  /* ---- columns: row 2 holds, per top-level team, its people then its sub-teams; parents sit over their children ---- */
+  const tops=T.map((t,i)=>i).filter(i=>T[i].parent==null), kidsOf=i=>T.map((t,k)=>k).filter(k=>T[k].parent===i);
+  const r2=[]; tops.forEach(i=>{ r2.push({k:'m',i}); kidsOf(i).forEach(c=>r2.push({k:'t',i:c})); });
+  if(U.tnew) r2.push({k:'new'});
+  const X2={}; r2.forEach((s,j)=>{ X2[s.k+(s.i==null?'':s.i)]=(j-(r2.length-1)/2)*SP; });
+  const tX={}; tops.forEach(i=>{ const xs=[X2['m'+i]].concat(kidsOf(i).map(c=>X2['t'+c])); tX[i]=xs.reduce((a,x)=>a+x,0)/xs.length; });
+  T.forEach((t,i)=>{ if(t.parent!=null) tX[i]=X2['t'+i]; });
+  const r1=tops.map(i=>tX[i]); const pX=(r1.length?Math.min.apply(null,r1):0)-SP-40;
+  const allX=[pX].concat(r1); const oX=(Math.min.apply(null,allX)+Math.max.apply(null,allX))/2;
+
+  /* ---- Square: organization + business system in one card ---- */
+  const sys = b.ready
+    ? `<div class="osep">Business system</div><div class="rw"><span class="k">Repositories</span><span class="v">${b.repos.size}</span></div><div class="rw"><span class="k">Use cases</span><span class="v">46</span></div><div class="rw"><span class="k">Cloud</span><span class="v">${b.cloud==='aws'?'AWS':b.cloud==='azure'?'Azure':'Not connected'}</span></div><div class="rw"><span class="k">Last sync</span><span class="v">Today, 09:12</span></div>`
+    : `<div class="osep">Business system</div>${BSTEPS.map(([t,dd,o],k)=>`<div class="rw ${b.done[k]?'done':k===bsCur()?'cur':''}"><span class="k">${st(b.done[k])}${t}</span>${o?'<span class="chip">Optional</span>':''}</div>`).join('')}`;
+  const sysFt = b.ready ? `<div class="ft"><button class="btn primary" data-a="galaxy">${ic('galaxy',13)}Open Galaxy</button></div>`
+    : `<div class="ft"><button class="btn primary" data-a="wiz">${n?'':ic('plus',13)}${n?'Resume':'Connect your code'}</button></div>`;
+  N.push({id:'org',x:oX,row:0,cls:'root wide',tag:'Organization · business system',tagc:b.ready?'ok':'todo',html:`<div class="hdr">${logo(30,8)}<b>${E_(ST.org.name)}</b>${b.ready?'<span class="chip g">In sync</span>':''}${more}</div>
+    <div class="rows"><div class="rw"><span class="k">Plan</span><span class="chip p">Business</span></div><div class="rw"><span class="k">Members</span><span class="v">${PP.length}</span></div><div class="rw"><span class="k">Teams</span><span class="v">${T.length}</span></div><div class="rw"><span class="k">You</span><span class="chip">Super admin</span></div>${sys}</div>${sysFt}
+    <div class="addw ${U.plus?'open':''}"><button class="addt" data-a="plus" aria-expanded="${!!U.plus}" aria-label="Add to ${E_(ST.org.name)}" title="Add">${ic('plus',14)}</button><button class="addo r" data-a="tadd">${ic('team',13)}New team</button></div>`});
+
+  /* ---- people in the org ---- */
+  N.push({id:'people',x:pX,row:1,cls:U.inv&&!ST.mdl?'wide':'',tag:'People',tagc:'ok',html:`<div class="hdr"><span class="tile">${ic('mail',16)}</span><b>People</b><span class="chip">${PP.length}</span></div>
+    <div class="rows plist">${PP.map(p=>`<div class="rw"><span class="k">${uav(p,22)}${E_(p.n)}</span><span class="chip ${p.inv?'':'p'}">${p.inv?(p.role==='Admin'?'Admin · invited':'Invited'):E_(p.role)}</span></div>`).join('')}</div>
+    ${U.inv&&!ST.mdl?`<div class="xp" style="border-top:0;padding-top:0">${invHTML()}</div>`:`<div class="ft"><button class="btn" data-a="ivo">${ic('mail',13)}Invite people</button></div>`}`}); E.push(['org','people']);
+
+  /* ---- teams ---- */
+  if(!T.length&&!U.tnew){ N.push({id:'tghost',x:oX,row:1,cls:'todo',tag:'Teams',html:`<div class="hdr"><span class="tile">${ic('team',16)}</span><b>No teams yet</b></div>
     <div class="rows"><div class="rw"><span class="k" style="white-space:normal">Hover ${E_(ST.org.name)} and press + to add one. Teams can wait.</span></div></div>
     <div class="ft"><button class="btn" data-a="tadd">${ic('plus',13)}Create a team</button></div>`}); E.push(['org','tghost']); }
-  T.forEach((t,i)=>{ const am=U.addm&&U.addm.ti===i;
-    N.push({id:'t'+i,x:tx(i),row:2,tag:'Team',cls:'wide'+(ST.ui.justT===i?' nw':''),html:`<div class="hdr"><span class="tile" style="background:${t.c};color:#fff;font:700 12px/1 var(--font)">${E_(t.n[0])}</span><b>${E_(t.n)}</b>${more}</div>
-    <div class="rows"><div class="rw"><span class="k">Opens</span>${ST.set.shared&&i===0?`<span class="chip a">${E_(b.name)}</span>`:'<span class="v" style="color:var(--text-3)">Nothing yet</span>'}</div></div>
-    <div class="xp"><h5>Members · ${t.mem.length}<span class="sp"></span>${am?'':`<button class="btn sm" data-a="addm" data-v="${i}">${ic('plus',12)}Add members</button>`}</h5>
-      ${am?amHTML(i):''}
-      <div class="mlist">${t.mem.map(([pid,r])=>{ const p=pById(pid); if(!p) return ''; return `<div class="mr">${uav(p)}<span class="nm">${E_(p.n)}<small>${p.inv?'Invited · '+E_(p.e):E_(p.e)}</small></span><label class="rsel"><select data-trole="${i}|${pid}" aria-label="Role of ${E_(p.n)} in ${E_(t.n)}">${TEAM_ROLES.map(x=>`<option ${x===r?'selected':''}>${x}</option>`).join('')}</select></label><button class="ib" data-a="rmm" data-v="${i}|${pid}" aria-label="Remove ${E_(p.n)} from ${E_(t.n)}">${ic('x',12)}</button></div>`; }).join('')}</div></div>`}); E.push(['org','t'+i]); });
-  if(U.tnew) { N.push({id:'tnew',x:tx(T.length),row:2,tag:'New team',tagc:'todo',cls:'wide nw',html:`<div class="hdr"><span class="tile" style="color:var(--accent-on);background:var(--selected)">${ic('team',16)}</span><b>New team</b></div>
+  T.forEach((t,i)=>{ const sub=t.parent!=null, par=sub?T[t.parent]:null, lead=t.mem.find(m=>m[1]==='Team admin'), lp=lead&&pById(lead[0]);
+    N.push({id:'t'+i,x:tX[i],row:sub?2:1,tag:sub?'Sub-team of '+par.n:'Team',cls:(ST.ui.justT===i?'nw':''),html:`<div class="hdr"><span class="tile" style="background:${t.c};color:#fff;font:700 12px/1 var(--font)">${E_(t.n[0])}</span><b>${E_(t.n)}</b><span class="chip">${t.mem.length}</span>${more}</div>
+      <div class="rows"><div class="rw"><span class="k">Lead</span>${lp?`<span class="v tl">${uav(lp,18)}${E_(lp.n)}</span>`:'<span class="v" style="color:var(--text-3)">No lead yet</span>'}</div>
+      <div class="rw"><span class="k">Owns</span><span class="v">${E_(t.owns||'Nothing yet')}</span></div>
+      <div class="rw"><span class="k">${sub?'Part of':'Sub-teams'}</span><span class="v">${sub?E_(par.n):(kidsOf(i).map(k=>E_(T[k].n)).join(', ')||'None')}</span></div></div>`});
+    E.push([sub?'t'+t.parent:'org','t'+i]);
+    /* the team's people, stacked under it */
+    const am=U.addm&&U.addm.ti===i;
+    N.push({id:'m'+i,x:tX[i],row:sub?3:2,cls:'stk'+(am?' wide':''),tag:t.n+' · people',html:`<div class="hdr"><span class="avs">${t.mem.slice(0,5).map(([pid])=>{ const p=pById(pid); return p?uav(p,24):''; }).join('')}${t.mem.length>5?`<span class="more5">+${t.mem.length-5}</span>`:''}</span><b>${t.mem.length} ${t.mem.length===1?'person':'people'}</b>${am?'':`<button class="btn sm" data-a="addm" data-v="${i}">${ic('plus',12)}Add</button>`}</div>
+      ${am?`<div class="xp" style="border-top:0;padding-top:0">${amHTML(i)}</div>`:''}
+      <div class="mlist">${t.mem.map(([pid,r])=>{ const p=pById(pid); if(!p) return ''; return `<div class="mr">${uav(p)}<span class="nm">${E_(p.n)}<small>${p.inv?'Invited · '+E_(p.e):E_(p.e)}</small></span><label class="rsel"><select data-trole="${i}|${pid}" aria-label="Role of ${E_(p.n)} in ${E_(t.n)}">${TEAM_ROLES.map(x=>`<option ${x===r?'selected':''}>${x}</option>`).join('')}</select></label><button class="ib" data-a="rmm" data-v="${i}|${pid}" aria-label="Remove ${E_(p.n)} from ${E_(t.n)}">${ic('x',12)}</button></div>`; }).join('')}</div>`});
+    E.push(['t'+i,'m'+i]); });
+  if(U.tnew){ N.push({id:'tnew',x:X2['new'],row:1,tag:'New team',tagc:'todo',cls:'wide nw',html:`<div class="hdr"><span class="tile" style="color:var(--accent-on);background:var(--selected)">${ic('team',16)}</span><b>New team</b></div>
     <div class="tnew" style="padding-top:2px"><label class="field"><input id="tnN" placeholder="Team name, e.g. Payments" autocomplete="off" aria-label="Team name"></label></div>
     <p class="hint" style="margin:-4px 14px 10px">It sits directly under ${E_(ST.org.name)}. You’ll be its Team admin.</p>
     <div class="ft"><button class="btn ghost" data-a="tnx">Cancel</button><button class="btn primary" data-a="tngo">Create team</button></div>`}); E.push(['org','tnew']); }
-  /* people */
-  const PP=people();
-  N.push({id:'people',x:Math.max(400,half+400),row:1,cls:U.inv&&!ST.mdl?'wide':'',tag:'People',tagc:ST.set.invited.length?'ok':'',html:`<div class="hdr"><span class="tile">${ic('mail',16)}</span><b>People</b><span class="chip">${PP.length}</span></div>
-    <div class="rows">${PP.map(p=>`<div class="rw"><span class="k">${uav(p,22)}${E_(p.n)}</span><span class="chip ${p.inv?'':'p'}">${p.inv?(p.role==='Admin'?'Admin · invited':'Invited'):E_(p.role)}</span></div>`).join('')}</div>
-    ${U.inv&&!ST.mdl?`<div class="xp" style="border-top:0;padding-top:0">${invHTML()}</div>`:`<div class="ft"><button class="btn" data-a="ivo">${ic('mail',13)}Invite people</button></div>`}`}); E.push(['org','people']);
   return {N,E}; }
+/* the filled-in map: 15 people, 3 teams (Payments sits under Checkout), Square already synced */
+function seedMap(s){
+  const P=[['p1','Sarah Reed','Admin'],['p2','Omar Haddad','Member'],['p3','Priya Nair','Member'],['p4','Liam Carter','Member'],['p5','Amy Nguyen','Member'],
+    ['p6','Noah Brooks','Member'],['p7','Zoe Kim','Member'],['p8','Ryan Shah','Member'],['p9','Mia Lopez','Member'],['p10','Ethan Wu','Member'],
+    ['p11','Hana Sato','Member'],['p12','Lucas Silva','Member'],['p13','Grace Obi','Admin'],['p14','Ben Ito','Member']];
+  s.set.members=P.map(([id,n,role],k)=>({id,n,e:n.split(' ')[0].toLowerCase()+'@square.com',role,c:COLORS[(k+1)%COLORS.length]}));
+  s.set.teams=[
+    {n:'Checkout',c:'#0d9488',owns:'Cart, Orders',parent:null,mem:[['me','Team admin'],['p1','Architect'],['p2','Contributor'],['p3','Contributor'],['p4','Contributor'],['p5','Viewer']]},
+    {n:'Platform',c:'#2563eb',owns:'Inventory, Customers',parent:null,mem:[['p13','Team admin'],['p6','Architect'],['p7','Contributor'],['p8','Contributor'],['p9','Viewer']]},
+    {n:'Payments',c:'#db2777',owns:'Payments',parent:0,mem:[['p10','Team admin'],['p11','Contributor'],['p12','Contributor'],['p14','Viewer']]}];
+  s.bs.done=[1,1,1,1]; s.bs.cloud='aws'; s.bs.name=s.org.name; s.bs.ready=true; s.set.shared=true;
+  return s; }
 const E_=s=>E(s);
 /* add org members to a team: search, tick several, add in one go (Codona › Organization › Teams, FB-picker) */
 function amHTML(i){ const t=ST.set.teams[i], M=ST.ui.addm, q=(M.q||'').toLowerCase(), have=new Set(t.mem.map(m=>m[0]));
@@ -657,12 +701,12 @@ function ensureVisible(id){ requestAnimationFrame(()=>{ const el=$('#mw')&&$('#m
 function mapView(){ keepFocus(mapView0); }
 function mapView0(){ const cv=$('#cv'); const {N,E:ed}=mapNodes(); EDGES=ed; const d=orgDone()+(ST.bs.ready?1:0);
   cv.innerHTML=`<div class="mcv" id="mcv"><div class="mw" id="mw"><svg class="wires" id="wires"></svg>${N.map(n=>`<div class="nd ${n.cls||''}" data-id="${n.id}" data-row="${n.row}" tabindex="0" role="button" aria-label="${E(n.tag)}" style="left:${n.x}px;top:0"><span class="tag ${n.tagc||''}"><i></i>${E(n.tag)}</span>${n.html}</div>`).join('')}<div id="mslot"></div></div></div>
-   <section class="card mtop"><div class="ohd" style="padding-bottom:8px">${logo(36,10)}<span style="flex:1;min-width:0"><b>Build Square’s map</b><small>${d} of 6 set up · you’re Super admin</small></span></div>
-     <div class="bd"><p style="color:var(--text-2);font-size:13px;line-height:19px">Start with a business system. Teams get access to business systems and people join teams; both can wait. Click a card to see what it connects to.</p></div></section>
+   <section class="card mtop"><div class="ohd" style="padding-bottom:8px">${logo(36,10)}<span style="flex:1;min-width:0"><b>Square’s map</b><small>${people().length} people · ${ST.set.teams.length} teams · you’re Super admin</small></span></div>
+     <div class="bd"><p style="color:var(--text-2);font-size:13px;line-height:19px">Square is the organization and its business system in one. Teams own parts of it and can sit under other teams; people join teams with a role. Click a card to see what it connects to.</p></div></section>
    <div class="dock" aria-label="Canvas tools"><button data-a="z" data-v="out" aria-label="Zoom out">${ic('zout',18)}</button><button class="pct" data-a="z" data-v="100" id="zpct">100%</button><button data-a="z" data-v="in" aria-label="Zoom in">${ic('zin',18)}</button><button data-a="z" data-v="fit" aria-label="Fit to screen">${ic('fit',18)}</button></div>`;
   layout(); wires(); paintSel(); bindMap(); if(!Z.user) fit(); else apply(); }
 /* rows: 0 organization, 1 business system · teams · people, 2 teams; each row starts 90px below the tallest card above it */
-function layout(){ const mw=$('#mw'); let y=0; [0,1,2].forEach(r=>{ const L=[...mw.querySelectorAll(`.nd[data-row="${r}"]`)]; if(!L.length) return; L.forEach(el=>el.style.top=y+'px'); y+=Math.max(...L.map(el=>el.offsetHeight))+96; }); }
+function layout(){ const mw=$('#mw'); let y=0; [0,1,2,3].forEach(r=>{ const L=[...mw.querySelectorAll(`.nd[data-row="${r}"]`)]; if(!L.length) return; L.forEach(el=>el.style.top=y+'px'); y+=Math.max(...L.map(el=>el.offsetHeight))+96; }); }
 function box(id){ const el=$('#mw').querySelector(`.nd[data-id="${id}"]`); if(!el) return null; return {x:el.offsetLeft-el.offsetWidth/2,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}; }
 function curve(x1,y1,x2,y2){ const k=Math.max(36,(y2-y1)*.5); return `M${x1} ${y1}C${x1} ${y1+k} ${x2} ${y2-k} ${x2} ${y2}`; }
 function wires(){ let s='', slot='';
@@ -877,7 +921,7 @@ const A={
  tnx(){ ST.ui.tnew=false; paint(); },
  tngo(){ const i=$('#tnN'); const v=(i&&i.value.trim()); if(!v){ if(i){ i.focus(); i.closest('.field').style.borderColor='var(--accent-hover)'; } toast('Give the team a name.'); return; } addTeam(v); ST.ui.tnew=false; const k=ST.set.teams.length-1; ST.ui.justT=k; paint(); ST.ui.justT=null; toast(`${v} created under ${ST.org.name}. Add members on its card.`); ensureVisible('t'+k); },
  /* map: add members to a team */
- addm(v){ ST.ui.addm={ti:+v,sel:new Set(),q:''}; ST.ui.inv=null; MSEL='n:t'+v; Z.user=true; paint(); const i=$('#amQ'); if(i) i.focus({preventScroll:true}); ensureVisible('t'+v); },
+ addm(v){ ST.ui.addm={ti:+v,sel:new Set(),q:''}; ST.ui.inv=null; MSEL='n:m'+v; Z.user=true; paint(); const i=$('#amQ'); if(i) i.focus({preventScroll:true}); ensureVisible('m'+v); },
  amx(){ ST.ui.addm=null; paint(); },
  ampick(v){ const s=ST.ui.addm.sel; s.has(v)?s.delete(v):s.add(v); const sc=document.querySelector('.am .ls'), top=sc?sc.scrollTop:0; paint(); const n=document.querySelector('.am .ls'); if(n) n.scrollTop=top; },
  amgo(v){ const t=ST.set.teams[+v], ids=[...ST.ui.addm.sel]; ids.forEach(id=>t.mem.push([id,'Contributor'])); ST.ui.addm=null; paint(); toast(`Added ${ids.length===1?pById(ids[0]).n:ids.length+' people'} to ${t.n} as Contributor.`); },
@@ -894,9 +938,9 @@ const A={
  mshare(){ ST.set.shared=true; close(); toast(`${ST.set.teams[0].n} can open ${ST.bs.name}.`); },
  z(v){ const r=room(); if(v==='fit') fit(); else if(v==='100') zoomAt(1/Z.k,(r.L+r.R)/2,(r.T+r.B)/2); else zoomAt(v==='in'?1.2:1/1.2,(r.L+r.R)/2,(r.T+r.B)/2); },
  toast(v){ toast(v); },
- reset(){ cxOff(); clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } MSEL=null; ST=fresh(); OB=0; Z.user=false; onboarding(); close(); },
+ reset(){ cxOff(); clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } MSEL=null; ST=fresh2(); OB=0; Z.user=false; onboarding(); close(); },
  demo(){ ST.bs.done=[1,1,0,0]; ST.bs.cloud=null; toast('Two of four steps done: the card now says Resume.'); paint(); },
- obstart(){ clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; { const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } } MSEL=null; ST=fresh(); OB=1; onboarding(); close(); },
+ obstart(){ clearInterval(syncT); SY.p=0; SY.log=[]; SY.ch=[]; { const g=$('#gsync'); if(g){ g.innerHTML=''; g.hidden=true; } } MSEL=null; ST=fresh2(); OB=1; onboarding(); close(); },
  ob1(){ OB=1; onboarding(); },
  ob2(){ const n=$('#on'), u=$('#ou'); ST.org.name=(n&&n.value.trim())||'Square'; ST.org.slug=(u&&u.value.trim())||'square'; OB=2; onboarding(); },
  ob3(){ OB=0; onboarding(); paint(); toast(`${ST.org.name} is ready. You’re its Super admin.`); }

@@ -130,7 +130,10 @@ function label(sd){ const s=st();
 const sameSlot=(a,b)=>a&&b&&a.v===b.v&&(a.v!=='item'||(a.sel&&b.sel&&a.sel.t===b.sel.t));
 /* 14 Dec (Hamza): the bars (A, C) start with the organization, then the business system */
 function orgName(){ return safe(()=>SPACES.find(x=>x.cur).name,'Organization'); }
-function path(){ const P=path0(); if(BAR&&P[0].kind!=='Organization') P.unshift({t:orgName(),kind:'Organization',go:{org:'teams'},root:1,org:1}); return P; }
+function path(){ const P=path0(); if(BAR&&P[0].kind!=='Organization') P.unshift({t:orgName(),kind:'Organization',go:{org:'teams'},root:1,org:1});
+  /* FB156 · Codona V2: the organization is the business system, so one crumb (Square) that goes to the Galaxy */
+  if(window.CODONA_V2&&P[0].org&&P[1]&&P[1].kind==='Business system'){ const bs=P.splice(1,1)[0]; P[0].go=bs.go; P[0].kind='Business system'; if(P.length===1) P.push({t:'Galaxy',kind:'Galaxy',cur:1}); }
+  return P; }
 function path0(){ const s=st(); const P=[{t:sysName(),kind:'Business system',go:{home:1},root:1}];
   if(!s) return P;
   /* pages outside the Galaxy */

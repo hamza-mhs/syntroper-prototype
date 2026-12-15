@@ -134,6 +134,9 @@ body.light #pbA .pb-pick:hover,body.light #pbA .pb-pick[aria-expanded="true"]{ba
     document.querySelectorAll('#cPanel section, body.ld-on #cxItem > section').forEach(function(c){ if(!c.getClientRects().length) return; var q=c.getBoundingClientRect(); if(q.width<160||q.height<24) return; R=Math.max(R,q.right); if(T==null||q.top<T) T=q.top; });
     var L=Math.round((R||vr.left)-vr.left+12), Tp=Math.round((T==null?vr.top+12:T)-vr.top);
     var dh=d.getBoundingClientRect().height||0;
+    /* FB156 · Codona V2: the two bars (tools + levels) are centred on the canvas's height, together */
+    if(document.documentElement.classList.contains('cv2')){ var lv=$('#lvSl'), lh=lv&&!lv.hidden?(lv.getBoundingClientRect().height||0):0, tot=dh+(lh?8+lh:0);
+      Tp=Math.max(12,Math.round((vr.height-tot)/2)); }
     set(v,'--f4l',L+'px'); set(v,'--f4t',Tp+'px'); set(v,'--f4t2',Math.round(Tp+dh+8)+'px');
     /* the chat (position:fixed) sizes itself to the canvas: top = below the breadcrumb bar, bottom/right = the canvas edges */
     var pb=$('#pbA'), ct=vr.top; if(pb&&!pb.hidden&&pb.getClientRects().length){ var pr=pb.getBoundingClientRect(); if(pr.bottom>ct&&pr.top<vr.top+40) ct=pr.bottom; }
@@ -157,11 +160,25 @@ body.light #pbA .pb-pick:hover,body.light #pbA .pb-pick[aria-expanded="true"]{ba
       return '<button type="button" role="menuitemradio" aria-checked="'+(x===k)+'" class="'+(x===k?'on':'')+'" data-f4="th" data-k="'+esc(x)+'"><span>'+esc(thName(x))+'</span><small>'+(x==='general'?'Business system':(n?n+' message'+(n===1?'':'s'):'Use case'))+'</small></button>'; }).join('')+'</div>'; }
   function decorate(){ var el=$('#aiChat'), s=st(); if(!el||!s) return; var on=!el.hidden;
     document.body.classList.toggle('aic-card',on&&s.ai.mode!=='side'); document.body.classList.toggle('aic-side',on&&s.ai.mode==='side');
-    if(on&&!wasOpen){ el.classList.remove('f4-in'); void el.offsetWidth; el.classList.add('f4-in'); }
+    if(on&&!wasOpen){ grow(el); }
     wasOpen=on; if(!on){ thOpen=false; return; }
     var h=el.querySelector('.aih'); if(h){ h.classList.add('f4h'); h.innerHTML=header(); }
     var old=el.querySelector('.f4-thm'); if(old) old.remove(); if(thOpen&&h) h.insertAdjacentHTML('beforeend',thMenu());
     var ta=$('#aiDraft'); if(ta&&ta.placeholder!=='Ask anything, or type / for a use case') ta.placeholder='Ask anything, or type / for a use case'; }
+  /* FB156 · the card grows out of the slim input and shrinks back into it. The box's size is !important (it is measured against the
+     canvas), and animations can't beat !important, so the reveal is a clip-path from the bottom 48px (the input's height) to the full card. */
+  var RM=function(){ return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; }, BAR_H=48, busy=false;
+  function clip(H,full){ return full?'inset(0px 0px 0px 0px round 20px)':'inset('+Math.max(0,H-BAR_H)+'px 0px 0px 0px round 16px)'; }
+  function grow(el){ if(RM()) return; var H=el.getBoundingClientRect().height; if(!H) return; if(bar) bar.hidden=true;
+    el.getAnimations().forEach(function(a){ a.cancel(); });
+    el.animate([{clipPath:clip(H,false)},{clipPath:clip(H,true)}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)'});
+    [].forEach.call(el.children,function(c,i){ c.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:340,delay:120+i*30,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}); }); }
+  function shrink(done){ var el=$('#aiChat'); if(!el||el.hidden||RM()||busy){ done(); return; } var H=el.getBoundingClientRect().height; busy=true;
+    [].forEach.call(el.children,function(c){ c.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'}); });
+    var a=el.animate([{clipPath:clip(H,true)},{clipPath:clip(H,false)}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    a.onfinish=function(){ busy=false; done(); try{ syncBar(); }catch(e){} requestAnimationFrame(function(){ el.getAnimations({subtree:true}).forEach(function(x){ x.cancel(); }); }); }; }
+  try{ var _ac=ACT.aiclose; ACT.aiclose=function(){ var t=this,g=arguments; shrink(function(){ _ac.apply(t,g); }); };
+    var _at=ACT.aitoggle; ACT.aitoggle=function(){ var s=st(), t=this, g=arguments; if(s&&s.ai&&s.ai.open){ shrink(function(){ _at.apply(t,g); }); return; } return _at.apply(t,g); }; }catch(e){ console.error('fb156',e); }
   try{ var _ra=window.renderAI; window.renderAI=function(){ var r=_ra.apply(this,arguments); decorate(); return r; }; }catch(e){ console.error('fb154',e); }
   /* the chat's own code redraws the header from inside its closure (sending, thinking): put ours back straight away */
   function watch(){ var el=$('#aiChat'); if(!el||el.__f4) return; el.__f4=1;
