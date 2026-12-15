@@ -12,7 +12,9 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'fb161': 'fb161_buttons.patch.html',
          'fb162': 'fb162.patch.html',
          'fb163': 'fb163.patch.html',
-         'fb163es': 'fb163_es.patch.html'}  # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
+         'fb163es': 'fb163_es.patch.html',
+         'fb164': 'fb164_dots.patch.html'}  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
+  # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
     k = s.find('<script type="application/json" id="src-fb161">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
@@ -23,6 +25,13 @@ if 'id="src-fb163"' not in s:  # FB163: create the block once, right after src-f
 if 'id="src-fb163es"' not in s:  # FB163: empty-state layer, right after src-fb163
     k = s.find('<script type="application/json" id="src-fb163">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
     s = s[:e] + '\n<script type="application/json" id="src-fb163es">""</script>' + s[e:]
+if 'id="src-fb164"' not in s:  # FB164: infinite dots, right after src-fb163es
+    k = s.find('<script type="application/json" id="src-fb163es">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb164">""</script>' + s[e:]
+if 'FB164 loader' not in s:  # FB164: loader injects the dots layer into every Codona tab, after all other layers
+    a = "  if(t.uui){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.fl){ const L5=JSON.parse(document.getElementById('src-fb164').textContent); const jf=doc.lastIndexOf('</bo'+'dy>'); doc=jf>0?doc.slice(0,jf)+L5+doc.slice(jf):doc+L5; }   /* FB164 loader: infinite dots on every canvas */\n" + a, 1)
 for key, fn in pages.items():
     doc = (here / fn).read_text()
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'

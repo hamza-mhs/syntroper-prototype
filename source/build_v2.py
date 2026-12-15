@@ -33,6 +33,11 @@ FB163 = (here / 'fb163.patch.html').read_text(encoding='utf-8')
 if 'id="fb163"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB163 + src[i:]
+# FB164 (15 Dec, Hamza): infinite dot grid (variation B · Calm) on every zoomable canvas, dark + light; empty states inherit it
+FB164 = (here / 'fb164_dots.patch.html').read_text(encoding='utf-8')
+if 'id="fb164"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB164 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
 

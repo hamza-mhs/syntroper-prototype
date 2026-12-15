@@ -1,0 +1,86 @@
+<!-- FB164 (15 Dec 2026, Hamza): infinite dot grid = variation B "Calm" on every zoomable canvas, dark + light, all Codona tabs + V2 empty states -->
+<script id="fb164">
+/* FB164 · infinite dots (B · Calm)
+   Each canvas keeps its own dot colour, dot size and gap (read live from its CSS, so dark, light, V2 and the old
+   Codona all stay themselves). On zoom the gap grows from G to 2G; in the second half of each doubling new dots
+   fade in only in the empty spaces (never on top of an old dot), and at 2G the grid is exactly G again. The screen
+   pattern depends only on frac(log2 zoom), so zooming in or out loops forever with no visible reset.
+   Cameras: every d3.zoom target (galaxy, levels L1–L4 world, use-case flows, contract map, data store canvas),
+   the org chart (.ocw .oc) and the workload architecture (.wlx). Static dotted panels have no zoom and are left alone. */
+(function(){
+  if(window.__fb164) return; window.__fb164=1;
+  const PROPS=['background-image','background-size','background-position','background-repeat'];
+  const ss=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+  const md=(v,S)=>((v%S)+S)%S;
+  const cams=new Set(), hosts=new Set(), neg=new Set();
+
+  /* ---------- what a host looks like without us: colour, dot radius, gap ---------- */
+  function capture(H){ PROPS.forEach(p=>H.style.removeProperty(p)); H.__ig=null; H.__igKey=null;
+    const cs=getComputedStyle(H), bi=cs.backgroundImage||'';
+    H.__igNo=true; neg.add(H); if(bi.indexOf('radial-gradient')<0) return null;
+    const m=bi.match(/(rgba?\([^)]*\)|#[0-9a-f]{3,8})\s+([\d.]+)px/i); if(!m) return null; H.__igNo=false; neg.delete(H);
+    const gap=parseFloat((cs.backgroundSize||'').split(',')[0])||32;
+    return H.__ig={col:m[1], r:Math.max(.6,parseFloat(m[2])||1), gap:gap<6?32:gap}; }
+  const colA=(c,t)=>{ const m=c.match(/rgba?\(([^)]*)\)/); if(m){ const p=m[1].split(',').map(x=>parseFloat(x)); return `rgba(${p[0]},${p[1]},${p[2]},${((p[3]==null?1:p[3])*t).toFixed(4)})`; } return t>=.999?c:`color-mix(in srgb,${c} ${(t*100).toFixed(1)}%,transparent)`; };
+
+  /* ---------- cameras ---------- */
+  function probe(W){ let p=W.__igP; if(!p||!p[0].isConnected||p[0].parentNode!==W){
+      p=[0,100].map(x=>{ const s=document.createElement('i'); s.setAttribute('aria-hidden','true'); s.style.cssText=`position:absolute;left:${x}px;top:0;width:0;height:0;pointer-events:none;visibility:hidden`; W.appendChild(s); return s; }); W.__igP=p; }
+    const a=p[0].getBoundingClientRect(), b=p[1].getBoundingClientRect(); return {x:a.left,y:a.top,k:(b.left-a.left)/100}; }
+  function camD3(el){ const t=el.__zoom; if(!t) return null;
+    if(el instanceof SVGSVGElement){ const m=el.getScreenCTM(); return m?{x:m.e+m.a*t.x,y:m.f+m.d*t.y,k:m.a*t.k}:null; }
+    const W=el.__igW&&el.__igW.isConnected&&el.contains(el.__igW)?el.__igW:(el.__igW=el.querySelector('[style*="scale("]'));
+    if(W){ const c=probe(W); if(c.k>0) return c; }
+    const r=el.getBoundingClientRect(); return {x:r.left+t.x,y:r.top+t.y,k:t.k}; }
+  function camSvgG(g){ const m=g.getScreenCTM&&g.getScreenCTM(); return m?{x:m.e,y:m.f,k:m.a}:null; }
+  function camHtml(W){ const c=probe(W); return c.k>0?c:null; }
+
+  function sweep(){
+    document.querySelectorAll('svg,div,main,section').forEach(el=>{ if(el.__zoom&&!el.__igC) add(el,()=>camD3(el)); });
+    document.querySelectorAll('.wlx .wlx-w').forEach(g=>{ if(!g.__igC) add(g,()=>camSvgG(g),g.closest('.wlx')); });
+    document.querySelectorAll('.ocw .oc').forEach(o=>{ if(!o.__igC) add(o,()=>camHtml(o),o.closest('.ocw')); });
+  }
+  function add(el,fn,hostHint){ const c={el,fn,hostHint}; el.__igC=c; cams.add(c); }
+  /* the element that actually draws the dots: a hint, the camera itself, or its nearest dotted ancestor */
+  function hostOf(c){ if(c.H===false) return null; if(c.H&&c.H.isConnected) return c.H;
+    let n=c.hostHint||c.el; while(n&&n!==document.documentElement){ if(n.nodeType===1&&(n.__ig||(!n.__igNo&&capture(n)))) return c.H=n; if(c.hostHint) break; n=n.parentElement; }
+    c.H=false; return null; }
+  const vis=el=>{ if(!el.isConnected||el.closest('[hidden]')) return false; const r=el.getBoundingClientRect(); return r.width>40&&r.height>40; };
+
+  /* ---------- paint variation B ---------- */
+  function paint(H,c){ const I=H.__ig; if(!I) return; const hr=H.getBoundingClientRect();
+    const ox=c.x-hr.left-H.clientLeft, oy=c.y-hr.top-H.clientTop;
+    const l=Math.log2(Math.max(1e-4,c.k)), f=l-Math.floor(l), s=I.gap*Math.pow(2,f), r=I.r, t=ss(.45,1,f);
+    const dot=a=>`radial-gradient(circle at ${r}px ${r}px,${colA(I.col,a)} ${r}px,transparent ${(r+.6).toFixed(2)}px)`;
+    const L=[[1,0,0]]; if(t>.01){ const h=s/2; L.push([t,h,0],[t,0,h],[t,h,h]); }
+    const img=L.map(q=>dot(q[0])).join(','), size=L.map(()=>`${s.toFixed(3)}px ${s.toFixed(3)}px`).join(','),
+          pos=L.map(q=>`${md(ox+q[1]-r,s).toFixed(2)}px ${md(oy+q[2]-r,s).toFixed(2)}px`).join(',');
+    const key=img+size+pos;
+    /* repaint if the zoom changed, or if the canvas's own code wrote its old background back */
+    if(H.__igKey===key&&H.__igSz===H.style.getPropertyValue('background-size')) return;
+    H.style.setProperty('background-image',img,'important'); H.style.setProperty('background-size',size,'important');
+    H.style.setProperty('background-position',pos,'important'); H.style.setProperty('background-repeat','repeat','important');
+    H.__igKey=key; H.__igSz=H.style.getPropertyValue('background-size'); H.dataset.ig164=1; hosts.add(H); }
+
+  function frame(){
+    if(document.body.classList.contains('nodots')){ hosts.forEach(H=>{ PROPS.forEach(p=>H.style.removeProperty(p)); H.__igKey=null; }); return; }
+    const by=new Map();
+    cams.forEach(c=>{ if(!c.el.isConnected){ cams.delete(c); c.el.__igC=null; return; } if(!vis(c.el)) return; const H=hostOf(c); if(!H||!vis(H)) return; (by.get(H)||by.set(H,[]).get(H)).push(c); });
+    by.forEach((list,H)=>{ let c=list[0];
+      if(list.length>1){ /* two cameras over one canvas (e.g. galaxy + level world): the one on top wins */
+        const r=H.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        c=list.find(x=>hit&&(x.el.contains(hit)||(x.el.__zoom&&x.el.contains(hit))))||list[list.length-1]; }
+      try{ const cm=c.fn(); if(cm&&isFinite(cm.k)&&cm.k>0){ paint(H,cm);
+        /* V2: the breadcrumb bar is the top strip of the canvas, so it follows the same grid */
+        const B=document.getElementById('pbA'); if(B&&H.closest('#vCodona')&&vis(B)&&(B.__ig||(!B.__igNo&&capture(B)))) paint(B,cm); } }catch(e){} });
+  }
+  function loop(){ frame(); requestAnimationFrame(loop); }
+
+  /* theme / state changes can change a canvas's dot colour or gap: re-read the CSS, repaint in the same task */
+  let pend=0; function recap(){ if(pend) return; pend=1; queueMicrotask(()=>{ pend=0; neg.forEach(n=>{ n.__igNo=false; }); neg.clear(); hosts.forEach(H=>capture(H)); cams.forEach(c=>{ c.H=null; }); frame(); }); }
+  new MutationObserver(recap).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+  function boot(){ new MutationObserver(recap).observe(document.body,{attributes:true,attributeFilter:['class','data-theme']});
+    sweep(); setInterval(sweep,700); requestAnimationFrame(loop); }
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',()=>setTimeout(boot,200)); else setTimeout(boot,200);
+})();
+</script>
