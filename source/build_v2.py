@@ -59,6 +59,11 @@ FB168 = (here / 'fb168.patch.html').read_text(encoding='utf-8')
 if 'id="fb168"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB168 + src[i:]
+# FB169 (15 Dec, Hamza): business system card spacing from Figma (8 card padding, 4/8 header, 4 + 8 gaps, search 11/10)
+FB169 = (here / 'fb169.patch.html').read_text(encoding='utf-8')
+if 'id="fb169"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB169 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
 

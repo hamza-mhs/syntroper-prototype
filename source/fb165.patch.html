@@ -10,7 +10,7 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
 
 /* ---------- 3 · open / closed states; the motion itself is driven from JS (below) ---------- */
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .card.sys .v162-lv{height:0;margin-top:0;opacity:0;visibility:hidden;overflow:hidden;transform:none;transition:none!important}
-html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .card.sys.v163-lv-on .v162-lv{height:36px;margin-top:16px;opacity:1;visibility:visible}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #cPanel .card.sys.v163-lv-on .v162-lv{height:36px;margin-top:8px;opacity:1;visibility:visible}
 </style>
 <script id="fb165js">
 /* FB165 · why the card jumped: the sidebar redraw often replaces the card, so the new bar is born already open
@@ -20,7 +20,7 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
 (function(){
   if(window.__fb165) return; window.__fb165=1;
   const DUR=320, EASE='cubic-bezier(.22,1,.36,1)';
-  const OPEN={height:'36px',marginTop:'16px',opacity:1,visibility:'visible'}, SHUT={height:'0px',marginTop:'0px',opacity:0,visibility:'visible'};
+  const OPEN={height:'36px',marginTop:'8px',   /* FB169: 8px gap under the search (Figma) */opacity:1,visibility:'visible'}, SHUT={height:'0px',marginTop:'0px',opacity:0,visibility:'visible'};
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let last=null, t0=0, dir=null, el=null, anim=null;
   function run(lv,from,to,elapsed){ if(anim){ try{ anim.cancel(); }catch(e){} }
