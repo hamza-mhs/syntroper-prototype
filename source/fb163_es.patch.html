@@ -113,14 +113,25 @@ body.es-on.es-empty #esView{display:flex}
 .es-gc:hover .es-fig .es-tile,.es-gc:focus-within .es-fig .es-tile{transform:translateY(-6px);filter:var(--hf)}
 /* FB171 (16 Dec): cloud card lifts AWS first, Azure 1s later; the darker shadow follows each tile */
 .es-fig .es-tile{transition:transform .32s var(--es-ease),filter 0s;transition-behavior:allow-discrete}
-.es-gc:is(:hover,:focus-within) .es-fig-cloud .es-t2{transition-delay:.4s,.4s}
+.es-gc:is(:hover,:focus-within) .es-fig-cloud .es-t2{transition-delay:.5s,.5s}
 /* FB171: card background a step lighter on hover */
 .es-gc{transition:box-shadow .3s,transform .3s var(--es-ease),background-color .25s ease}
 .es-gc:hover{background:var(--es-gc-h)}
 body.es-on{--es-gc-h:#1A1B1F}
-body.es-on.light{--es-gc-h:#FAFAFA}
+body.es-on.light{--es-gc-h:#F5F5F5}
 @media (prefers-reduced-motion:reduce){.es-fig .es-tile{transition:none}}
-body.es-on.light .es-fig{filter:invert(1)}
+/* FB177 light mode = Hamza's Figma frames 25645:70588 (no invert): black icons, white→#EAEAEA tiles (#DADADA on hover),
+   rings black 6%→0, tile edge black 4/0/4, shadows black 12% (y16 b24 + y1 b2); card white, #F5F5F5 on hover */
+body.es-on.light .es-fig [fill="white"]{fill:#000}
+body.es-on.light .es-fig [stroke="white"]{stroke:#000}
+body.es-on.light .es-fig stop[stop-color="white"]{stop-color:#000}
+body.es-on.light .es-fig linearGradient:is([id^="paint0"],[id^="paint1"],[id^="paint2"]) stop[stop-opacity="0.04"]{stop-opacity:.06}
+body.es-on.light .es-fig stop[stop-color="#191B1F"]{stop-color:#FFFFFF}
+body.es-on.light .es-fig stop[stop-color="#131317"]{stop-color:#EAEAEA}
+body.es-on.light .es-gc:is(:hover,:focus-within) .es-fig stop[stop-color="#191B1F"]{stop-color:#FFFFFF}
+body.es-on.light .es-gc:is(:hover,:focus-within) .es-fig stop[stop-color="#131317"]{stop-color:#DADADA}
+body.es-on.light .es-fig .es-tile{filter:drop-shadow(0 16px 12px rgba(0,0,0,.12)) drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+body.es-on.light .es-gc:is(:hover,:focus-within) .es-fig .es-tile{filter:drop-shadow(0 22px 14px rgba(0,0,0,.16)) drop-shadow(0 1px 2px rgba(0,0,0,.12))}
 .es-gc h2{margin:0;font:600 18px/26px var(--es-font);letter-spacing:-.01em;color:var(--es-t)}
 .es-gc p{flex:1;margin:6px 0 20px;font:400 14px/22px var(--es-font);color:var(--es-t2)}
 .es-gc.pulse{animation:esPulse 1.1s ease 1}
@@ -179,7 +190,6 @@ body.es-on.es-float #esFloat{display:flex;animation:esIn .4s var(--es-ease) both
 .es-fig linearGradient stop{transition:stop-color .32s var(--es-ease)}
 .es-gc:is(:hover,:focus-within) .es-fig linearGradient stop[stop-color="#191B1F"]{stop-color:#37393F}
 .es-gc:is(:hover,:focus-within) .es-fig linearGradient stop[stop-color="#131317"]{stop-color:#1E1E22}
-.es-gc:is(:hover,:focus-within) .es-fig-cloud linearGradient[id^="paint5"] stop{transition-delay:.4s}
 #esFloat .es-fl{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s var(--es-ease),opacity .25s ease}
 #esFloat.shut .es-fl{grid-template-rows:0fr;opacity:0}
 #esFloat .es-fl>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:2px 2px 12px}

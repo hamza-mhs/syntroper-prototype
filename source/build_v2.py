@@ -115,10 +115,16 @@ BOOT = ('<script>(function(){var d=document.documentElement;d.classList.add("v17
 if 'id="fb173"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB173 + src[i:]
+# FB178 (16 Dec, Hamza): the Galaxy is the V5 Slim radial (team's Galaxy Explorer), dark + new black-and-white light mode
+FB178 = (here / 'fb178_galaxy.patch.html').read_text(encoding='utf-8')
+if 'id="fb178"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB178 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 # FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
+# FB177: the FB176 org-plain variation is approved and is now the default (no separate file)
 print('Codona_V2.html written (Untitled UI icons)')
 
 # FB163 (15 Dec, Hamza): Codona V2 empty states = Codona V2 + fb163_es (window.V2_ES='guided'|'cards'), one file each.

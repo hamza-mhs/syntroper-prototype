@@ -22,6 +22,7 @@
   --canvas:#000000;          /* bg/canvas */
   --body:#141414;            /* FB170 (16 Dec, Hamza): form side + inputs = #141414 (was bg/panel #131417) */
   --raised:#2B2D33;          /* bg/surface */
+  --src-bg:#202226;          /* FB177: source cards one step darker (V2 input fill) */
   --hover:#2B2D33;           /* bg/hover */
   --pressed:#34373E;         /* bg/pressed */
   --disabled:#34373E;        /* bg/disabled */
@@ -52,7 +53,7 @@
   color-scheme:dark;
 }
 html.light{
-  --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
+  --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --src-bg:#F5F5F5; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
   --border:#E4E7F0; --border-strong:#C1BDDA; --input-b:#E4E7F0; --input-bh:#C1BDDA; --accent:#624ED5; --focus:#624ED5;
   --text:#141414; --text-2:#3A3D46; --text-3:#60636B; --text-dis:#60636B; --icon-2:#3A3D46;
   --pa:#000000; --pa-h:#1C1C1C; --pa-p:#393939; --on-pa:#FFFFFF; --inverse:#000000;
@@ -78,7 +79,10 @@ svg{display:block;flex:none}
 #left header,#left footer,#main{width:min(88%,400px);margin:0 auto}
 #left header{display:flex;align-items:center;gap:12px}
 #left footer{display:flex;align-items:center;justify-content:flex-start}   /* FB170: dots left, on the form's edge */
-#main{align-self:center;padding:24px 0}
+/* FB177: every step starts its heading at the same height and keeps Back / Skip / Continue on the same line at the bottom */
+#main{align-self:stretch;display:flex;flex-direction:column;padding:max(40px,12vh) 0 max(32px,8vh);min-height:0}
+#main>form{flex:1 0 auto;display:flex;flex-direction:column}
+#main .actions{margin-top:auto;padding-top:24px}
 #right{position:relative;background:var(--canvas);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #right canvas{display:block}
 #art{position:absolute;inset:0;width:100%;height:100%}
@@ -197,7 +201,7 @@ details.tile.flat{margin-top:20px}
 
 /* ---------- FB170: sources hub (GitHub, AWS, Azure) ---------- */
 .srcs{display:flex;flex-direction:column;gap:8px}
-.src{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--raised);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .3s ease}
+.src{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--src-bg,var(--raised));box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .3s ease}
 .src.on{box-shadow:inset 0 0 0 1px rgba(52,199,89,.36)}
 .src-logo{width:40px;height:40px;border-radius:10px;background:var(--body);display:grid;place-items:center;flex:none;color:var(--text)}
 .src-tx{flex:1;min-width:0}

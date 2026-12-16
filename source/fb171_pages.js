@@ -37,7 +37,7 @@ const me=()=>safe(()=>ME,'Hamza Mamba'), mail=()=>safe(()=>CXP[ME].mail,'hamza@s
 const noCode=()=>document.body.classList.contains('es-nocode');
 const isLight=()=>document.body.classList.contains('light');
 const PEOPLE=[['Hamza Mamba','hamza@syntroper.com','Owner','Checkout, Platform','Now'],['Oliver Fox','oliver@syntroper.com','Admin','Platform','12 min ago'],['Sarah Reid','sarah@syntroper.com','Member','Checkout','1 hour ago'],['Priya Nair','priya@syntroper.com','Member','Payments','3 hours ago'],['Sara Ahmed','sara@syntroper.com','Member','Checkout','Yesterday'],['Daniel Kim','daniel@syntroper.com','Member','Platform','Yesterday'],['Maya Chen','maya@syntroper.com','Viewer','Payments','2 days ago'],['Leo Grant','leo@syntroper.com','Viewer','No team yet','Invited']];
-const P={area:null,page:null,tab:'plans',stab:'all',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
+const P={area:null,page:null,tab:'overview',bill:{seats:18,extra:0,seat:[1,1,1,1,1,0,0,0],credits:{used:18420,total:25000},auto:true,cycle:'mo',card:'4759',exp:'08/2029'},stab:'all',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
 const AREAS={
   org:{title:()=>orgName(),sub:()=>'Organization · '+safe(()=>ORG.members,261)+' members',
     logo:()=>{ const sp=curSpace(); if(sp&&typeof spaceAv==='function'){ try{ return spaceAv(sp,32); }catch(e){} } return '<span class="lg">'+I('building-07',18)+'</span>'; },
@@ -45,6 +45,22 @@ const AREAS={
   me:{title:()=>'My account',sub:()=>mail(),logo:()=>avatar(me(),32),
     nav:[['Account',[['profile','My profile','user-01'],['notifications','Notifications','bell-01'],['hotkeys','Hotkeys','keyboard-01'],['themes','Themes','palette']]]]}};
 
+
+/* FB177 (Hamza): Teams stress test — a big, logical hierarchy (6 top teams, sub-teams two levels deep, 64 people) */
+const P171_STRESS='<script>addEventListener("load",function(){ try{'+
+  'var F=["Sarah","Omar","Priya","Liam","Amy","Noah","Zoe","Ryan","Mia","Ethan","Hana","Lucas","Grace","Ben","Aisha","Daniel","Elena","Felix","Ines","Jonas","Kofi","Lena","Marco","Nadia","Oscar","Paula","Quinn","Rosa","Sven","Tara","Umar","Vera"],'+
+  'L=["Reed","Haddad","Nair","Carter","Nguyen","Brooks","Kim","Shah","Lopez","Wu","Sato","Silva","Obi","Ito","Khan","Meyer","Rossi","Novak"],M=[];'+
+  'for(var k=0;k<64;k++){ var n=F[k%F.length]+" "+L[(k*7)%L.length]; M.push({id:"s"+k,n:n,e:n.split(" ")[0].toLowerCase()+"."+n.split(" ")[1].toLowerCase()+"@square.com",role:k%9===0?"Admin":"Member",c:COLORS[k%COLORS.length]}); }'+
+  'ST.set.members=M; var q=0, mem=function(c){ var r=[]; for(var j=0;j<c;j++){ r.push(["s"+(q%64),j===0?"Team admin":j===1?"Architect":j%4===3?"Viewer":"Contributor"]); q++; } return r; };'+
+  'var T=[], add=function(n,c,owns,par,cnt){ T.push({n:n,c:c,owns:owns,parent:par,mem:mem(cnt)}); return T.length-1; };'+
+  'var com=add("Commerce","#0d9488","Storefront, Checkout",null,4), co=add("Checkout","#0d9488","Cart, Orders",com,6); add("Payments","#db2777","Payments, Refunds",co,5); add("Fraud and risk","#e11d48","Risk",co,3);'+
+  'var sf=add("Storefront","#14b8a6","Catalog, Search",com,5); add("Search","#0891b2","Search",sf,4); add("Catalog","#0284c7","Catalog, Pricing",sf,4);'+
+  'var ful=add("Fulfilment","#ea580c","Warehouse, Shipping",null,3); add("Warehouse","#f97316","Warehouse, Stock",ful,6); add("Shipping","#d97706","Shipping",ful,4); add("Returns","#ca8a04","Returns",ful,3);'+
+  'var pl=add("Platform","#2563eb","Inventory, Customers",null,4), inf=add("Infrastructure","#3b82f6","AWS, Kubernetes",pl,5); add("Site reliability","#6366f1","On-call, SLOs",inf,4); add("Data platform","#7c3aed","Analytics, Kafka",pl,5); add("Developer experience","#8b5cf6","CI/CD",pl,3);'+
+  'var fin=add("Finance systems","#16a34a","Ledger, Tax",null,3); add("Ledger","#22c55e","Ledger",fin,4); add("Tax","#65a30d","Tax",fin,3);'+
+  'var cu=add("Customer","#c026d3","Accounts, Loyalty",null,3); add("Support tools","#a21caf","Service desk",cu,4); add("Loyalty","#db2777","Loyalty, Offers",cu,3);'+
+  'add("Security","#475569","IAM, Audit",null,4);'+
+  'ST.set.teams=T; paint(); }catch(e){ console.error("p171 stress",e); } });<\/script>';
 /* ---------- the empty-state map inside Teams ---------- */
 let esDoc=null;
 function esSrc(){ if(esDoc!=null) return esDoc; let h=''; try{ h=JSON.parse($('#p171es').textContent); }catch(e){}
@@ -56,7 +72,7 @@ function esSrc(){ if(esDoc!=null) return esDoc; let h=''; try{ h=JSON.parse($('#
     'html,body{background:var(--canvas)!important}'+
     /* FB173: the map sits straight on the V2 canvas: no intro card, no frame, no Open Galaxy, transparent background */
     ':root{color-scheme:normal!important}html,body,#cv,.cv{background:transparent!important;background-image:none!important}.mtop{display:none!important}[data-a=galaxy]{display:none!important}.ft:not(:has(>:not([data-a=galaxy]):not(.sp))){display:none!important}<\/style>';
-  return esDoc=h.indexOf('<head>')>=0?h.replace('<head>','<head>'+inj):inj+h; }
+  h=h.indexOf('<head>')>=0?h.replace('<head>','<head>'+inj):inj+h; const j=h.lastIndexOf('</body>'); return esDoc=j>0?h.slice(0,j)+P171_STRESS+h.slice(j):h+P171_STRESS; }
 function mapTheme(){ const f=$('.p171 .p-map iframe'); if(!f) return; try{ const d=f.contentDocument; if(!d||!d.documentElement) return; const L=isLight();
   d.documentElement.classList.toggle('p-light',L); d.documentElement.classList.toggle('p-dark',!L); if(d.body) d.body.classList.toggle('light',L); }catch(e){} }
 
@@ -68,29 +84,55 @@ const PAGES={
   members(){ return head('Members',PEOPLE.length+' people in '+X(orgName())+'.',srch('Search members')+TOAST(I('user-plus-01',16)+'Invite member','pri','Invitation sent.'))+
       '<div class="p-box">'+table([[ck(),'w0'],['Member'],['Role'],['Teams'],['Last active'],['','r']],
         PEOPLE.map(p=>'<tr><td class="w0">'+ck()+'</td><td>'+who(p[0],p[1])+'</td><td>'+X(p[2])+'</td><td>'+X(p[3])+'</td><td>'+(p[4]==='Invited'?'<span class="p-chip">Invited</span>':X(p[4]))+'</td><td class="r">'+more(p[0])+'</td></tr>'))+pager()+'</div>'; },
-  billing(){ const t=P.tab;
-    let h=head('Billing','Plan, invoices and seats for '+X(orgName())+'.','')+
-      '<div class="p-box p-sumbar"><span>Current plan<b>Founding Live Context</b></span><span>Upcoming invoice<b>$249.00</b></span><span class="sp"></span><span>Renews on 4 Jan 2027</span></div>'+
-      '<div class="p-tabs" role="tablist" aria-label="Billing">'+[['plans','Plans'],['invoices','Invoices'],['seats','Seats']].map(x=>'<button type="button" role="tab" class="p-tab '+(t===x[0]?'on':'')+'" aria-selected="'+(t===x[0])+'" data-p171="btab" data-arg="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
-    if(t==='plans'){
-      const PL=[['Free Context Snapshot','$0','','Downgrade','sec','down'],['Founding Live Context','$249','/mo','Current plan','sec','cur'],['MSP Pilot','US$2,500','/mo',I('zap',16)+'Upgrade','pri','up'],['Enterprise','Custom','','Contact sales','sec','sales']];
-      const R=[['AWS scope',['1 account snapshot','Up to 3 accounts','Target 2–5 accounts','Target 2–5 accounts']],['Workloads',['1 logical workload, up to 3 envs','Multiple, fair use','Pilot scope / calibration','Pilot scope / calibration']],['Context freshness',['Snapshot + timestamp','Manual + scheduled refresh','Manual + scheduled refresh','Manual + scheduled refresh']],['Agent access',['50 evaluation calls','Included','Included','Included']],['Team',['1 user','Small team','Named pilot team','Named pilot team']],['Purpose',['Prove first value','Self-serve revenue','Workflow proof + case study','Workflow proof + case study']]];
-      const msg={down:'Downgrades take effect at the end of the billing period.',up:'Upgrades are not part of this prototype.',sales:'Our team will email you within one working day.'};
-      h+='<div class="p-plans"><i class="hl" style="grid-column:3;grid-row:1 / span 7"></i><div class="ph"></div>'+
-        PL.map(p=>'<div class="ph"><b>'+p[0]+'</b><span class="pr">'+p[1]+'<small>'+p[2]+'</small></span>'+(p[5]==='cur'?B(I('check',16)+p[3],'sec','disabled'):TOAST(p[3],p[4],msg[p[5]]))+'</div>').join('')+
-        R.map(r=>'<div class="rl">'+r[0]+'</div>'+r[1].map(v=>'<div>'+X(v)+'</div>').join('')).join('')+'</div>'; }
+  /* FB177 billing (Hamza, refs: Claude / FireBoard / Untitled UI): Overview · Plans · Seats · Invoices.
+     Tables have no box, radius or side strokes: only dividers between rows. */
+  billing(){ const t=P.tab||'overview', B2=P.bill;
+    const used=9+B2.seat.filter(Boolean).length, tot=B2.seats, pct=Math.round(used/tot*100), cr=B2.credits, crPct=Math.round(cr.used/cr.total*100);
+    const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const bar=(p,warn)=>'<div class="b-bar'+(warn?' warn':'')+'"><i style="width:'+Math.min(100,p)+'%"></i></div>';
+    const tabs='<div class="p-tabs" role="tablist" aria-label="Billing">'+[['overview','Overview'],['plans','Plans'],['seats','Seats'],['invoices','Invoices']].map(x=>'<button type="button" role="tab" class="p-tab '+(t===x[0]?'on':'')+'" aria-selected="'+(t===x[0])+'" data-p171="btab" data-arg="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+    const INV=[['INV-2026-0012','4 Dec 2026','Founding Live Context · Dec',249,'Paid'],['INV-2026-0011','4 Nov 2026','Founding Live Context · Nov',249,'Paid'],['INV-2026-0010','24 Oct 2026','AI credits · 10,000',20,'Paid'],['INV-2026-0009','4 Oct 2026','Founding Live Context · Oct',249,'Paid'],['INV-2026-0008','18 Sep 2026','2 extra seats',38,'Paid'],['INV-2026-0007','4 Sep 2026','Founding Live Context · Sep',249,'Refunded']];
+    const invRows=L=>L.map(r=>'<tr><td><div class="b-inv">'+I('file-04',16)+'<span><b>'+r[0]+'</b><small>'+X(r[2])+'</small></span></div></td><td>'+r[1]+'</td><td>'+money(r[3])+'</td><td><span class="p-chip '+(r[4]==='Paid'?'ok':'')+'">'+(r[4]==='Paid'?I('check',12):'')+r[4]+'</span></td>'+
+      '<td class="r" style="white-space:nowrap">'+TOAST(I('eye',16),'gh ic sm','Opening '+r[0]+'.','View '+r[0])+TOAST(I('download-01',16),'gh ic sm','Downloading '+r[0]+'.pdf','Download '+r[0])+'</td></tr>');
+    const invTable=L=>table([['Invoice'],['Date'],['Amount'],['Status'],['','r']],invRows(L));
+    let h=head('Billing','Your plan, AI credits, seats and invoices for '+X(orgName())+'.','')+tabs;
+    if(t==='overview'){
+      h+='<section class="b-card b-plan"><div class="b-ph"><div><div class="b-k">Current plan</div><h2>Founding Live Context <span class="p-chip">'+(P.bill.cycle==='yr'?'Yearly':'Monthly')+'</span></h2><p>Live context for your AWS accounts, refreshed on a schedule. For small teams.</p></div>'+
+          '<div class="b-price"><b>'+(P.bill.cycle==='yr'?'$2,390':'$249')+'</b><small>'+(P.bill.cycle==='yr'?'per year':'per month')+'</small></div></div>'+
+        '<div class="b-meta"><span>'+I('calendar',16)+'Renews on <b>4 Jan 2027</b></span><span>'+I('file-04',16)+'Next invoice <b>'+money(249+B2.extra*19)+'</b></span><span>'+I('users-01',16)+'<b>'+used+' of '+tot+'</b> seats used</span></div>'+
+        bar(pct,pct>=90)+
+        '<div class="b-acts">'+ACTB('Cancel plan','gh','bdlg','cancel')+'<span class="sp"></span>'+ACTB('Compare plans','sec','btab','plans')+ACTB(I('zap',16)+'Upgrade plan','pri','btab','plans')+'</div></section>'+
+        '<div class="b-two">'+
+        '<section class="b-card"><div class="b-h"><b>AI credits</b><span class="sp"></span>'+ACTB(I('plus',16)+'Buy credits','sec','bdlg','credits')+'</div>'+
+          '<div class="b-big">'+(cr.total-cr.used).toLocaleString('en-US')+'<small> credits left</small></div><p class="p-sub">'+cr.used.toLocaleString('en-US')+' of '+cr.total.toLocaleString('en-US')+' used this period · resets 4 Jan</p>'+bar(crPct,crPct>=80)+
+          '<div class="b-line"><span><b>Auto-reload</b><small>Add 10,000 credits ($20) when fewer than 2,000 are left</small></span><button type="button" class="p-sw" role="switch" aria-checked="'+!!B2.auto+'" aria-label="Auto-reload credits" data-p171="bauto"></button></div></section>'+
+        '<section class="b-card"><div class="b-h"><b>Payment method</b><span class="sp"></span>'+ACTB('Update','sec','bdlg','card')+'</div>'+
+          '<div class="b-cc"><span class="p-visa">VISA</span><span><b>Visa ending in '+B2.card+'</b><small>Expires '+B2.exp+' · Default</small></span></div>'+
+          '<div class="b-line"><span><b>Billing email</b><small>'+X(mail())+'</small></span>'+TOAST('Edit','gh','Billing email can be changed in the full product.')+'</div>'+
+          '<div class="b-line"><span><b>Billing address</b><small>'+X(orgName())+' Inc. · 1955 Broadway, Oakland CA 94612 · VAT US-82-1234567</small></span>'+TOAST('Edit','gh','Billing address can be changed in the full product.')+'</div></section></div>'+
+        '<div class="p-h2">Recent invoices<span class="sp"></span>'+ACTB('View all','gh','btab','invoices')+'</div>'+invTable(INV.slice(0,3)); }
+    if(t==='plans'){ const yr=B2.cycle==='yr';
+      const PL=[['free','Free','Context snapshot',0,0,'Prove first value',['1 AWS account snapshot','1 workload, up to 3 envs','50 agent calls','1 user']],
+        ['live','Founding Live Context','For small teams',249,2390,'Most teams start here',['Up to 3 AWS accounts','Unlimited workloads (fair use)','Scheduled refresh','25,000 AI credits / month','Up to 20 seats']],
+        ['msp','MSP Pilot','For partners',2500,24000,'Workflow proof + case study',['2–5 AWS accounts per client','Pilot calibration','100,000 AI credits / month','Named pilot team','Priority support']],
+        ['ent','Enterprise','For large organizations',-1,-1,'Security review + SSO',['Unlimited accounts','SSO + SCIM','Custom AI credit pools','Dedicated success manager','99.9% uptime SLA']]];
+      h+='<div class="b-cyc"><span class="b-seg" role="radiogroup" aria-label="Billing period">'+[['mo','Monthly'],['yr','Yearly · save 20%']].map(c=>'<button type="button" role="radio" aria-checked="'+(B2.cycle===c[0])+'" class="'+(B2.cycle===c[0]?'on':'')+'" data-p171="bcycle" data-arg="'+c[0]+'">'+c[1]+'</button>').join('')+'</span></div>'+
+        '<div class="b-plans">'+PL.map(p=>{ const cur=p[0]==='live', price=p[3]<0?'Custom':p[3]===0?'$0':'$'+(yr?Math.round(p[4]/12):p[3]).toLocaleString('en-US');
+          const cta=cur?B(I('check',16)+'Current plan','sec blk','disabled'):p[0]==='free'?TOAST('Downgrade','sec blk','Downgrades take effect at the end of the billing period.'):p[0]==='ent'?TOAST('Contact sales','sec blk','Our team will email you within one working day.'):TOAST(I('zap',16)+'Upgrade','pri blk','Upgrades are not part of this prototype.');
+          return '<section class="b-pc'+(cur?' cur':'')+'"><div class="b-pt"><b>'+p[1]+'</b>'+(cur?'<span class="p-chip ok">Current</span>':'')+'</div><p class="p-sub">'+p[2]+'</p><div class="b-pp"><b>'+price+'</b>'+(p[3]>0?'<small>/ month'+(yr?', billed yearly':'')+'</small>':'')+'</div>'+cta+
+            '<ul>'+p[6].map(f=>'<li>'+I('check',16)+X(f)+'</li>').join('')+'</ul></section>'; }).join('')+'</div>'+
+        '<div class="p-h2">Need more?</div><div class="b-two">'+
+        '<section class="b-card b-row"><span class="b-ic">'+I('stars-02',18)+'</span><span><b>AI credits</b><small>10,000 credits for $20. They never expire.</small></span>'+ACTB('Buy credits','sec','bdlg','credits')+'</section>'+
+        '<section class="b-card b-row"><span class="b-ic">'+I('user-plus-01',18)+'</span><span><b>Extra seats</b><small>$19 per seat per month, prorated.</small></span>'+ACTB('Buy seats','sec','bdlg','seats')+'</section></div>'; }
+    if(t==='seats'){ const inv=PEOPLE.filter(p=>p[4]==='Invited').length;
+      h+='<div class="b-stats">'+[['Total seats',tot],['Assigned',used],['Available',Math.max(0,tot-used)],['Pending invites',inv]].map(s=>'<div><span class="p-sub">'+s[0]+'</span><b>'+s[1]+'</b></div>').join('')+'</div>'+bar(pct,pct>=90)+
+        '<div class="p-h2">Members<span class="sp"></span>'+srch('Search members')+ACTB(I('plus',16)+'Buy seats','pri','bdlg','seats')+'</div>'+
+        table([['Member'],['Role'],['Seat'],['Last active'],['','r']],PEOPLE.map((p,i)=>{ const on=B2.seat[i], invd=p[4]==='Invited';
+          const st=invd?'<span class="p-chip">Invited</span>':on?'<span class="p-chip ok">'+I('check',12)+'Assigned</span>':'<span class="p-chip">No seat</span>';
+          const act=i===0?'<span class="p-mut">You</span>':invd?ACTB('Revoke invite','gh','bseat',i):on?ACTB('Remove seat','gh','bseat',i):ACTB('Assign seat','sec','bseat',i);
+          return '<tr><td>'+who(p[0],p[1])+'</td><td>'+X(p[2])+'</td><td>'+st+'</td><td>'+X(p[4])+'</td><td class="r">'+act+'</td></tr>'; })); }
     if(t==='invoices'){
-      h+='<div class="p-h2" style="margin-top:0">Payment method<span class="sp"></span>'+TOAST('Change','sec','Card details open in Stripe.')+'</div>'+
-        '<div class="p-box p-pay"><span class="p-visa">VISA</span><div><b style="color:var(--v2-text);font-weight:500">Visa •••• 4759</b><div class="p-sub">Expires 08/2029</div></div></div>'+
-        '<div class="p-grid2" style="margin-top:20px"><div class="p-fld"><label for="p171ba">Billing alerts</label><span class="p-in">'+I('mail-01',16)+'<input id="p171ba" type="email" placeholder="finance@acme.com"></span></div>'+
-        '<div class="p-fld"><label for="p171ir">Invoice recipients</label><span class="p-in">'+I('mail-01',16)+'<input id="p171ir" type="email" placeholder="accounts@acme.com"></span><label class="p-ck" style="margin-top:4px"><input type="checkbox" checked><i>'+tick+'</i>Same as billing alerts</label></div></div>'+
-        '<div class="p-h2">Invoices<span class="sp"></span>'+B(I('filter-lines',16)+'Filter','sec')+'</div><div class="p-box">'+
-        table([[ck(),'w0'],['Invoice date'],['Invoice ID'],['Amount'],['Status'],['','r']],[['4 Dec 2026','INV-2026-0012'],['4 Nov 2026','INV-2026-0011'],['4 Oct 2026','INV-2026-0010']].map(r=>
-          '<tr><td class="w0">'+ck()+'</td><td style="color:var(--v2-text)">'+r[0]+'</td><td>'+r[1]+'</td><td>$249.00</td><td><span class="p-chip ok">'+I('check',12)+'Paid</span></td><td class="r">'+TOAST(I('download-01',16)+'Download','gh','Downloading '+r[1]+'.pdf')+'</td></tr>'))+pager()+'</div>'; }
-    if(t==='seats'){
-      h+='<div class="p-stats">'+[['Total seats','18'],['Seats assigned','14'],['Seats available','4'],['Members without a seat','7']].map(s=>'<div class="p-box p-stat"><span class="p-sub">'+s[0]+'</span><b>'+s[1]+'</b></div>').join('')+'</div>'+
-        '<div class="p-h2">All members ('+PEOPLE.length+')<span class="sp"></span>'+srch('Search members')+TOAST(I('plus',16)+'Buy seats','pri','Seat purchases are not part of this prototype.')+'</div><div class="p-box">'+
-        table([[ck(),'w0'],['Member'],['Role'],['Seat','r']],PEOPLE.map((p,i)=>'<tr><td class="w0">'+ck()+'</td><td>'+who(p[0],p[1])+'</td><td>'+X(p[2])+'</td><td class="r">'+(i===0?'<span class="p-mut">You</span>':i<5?TOAST('Remove seat','gh','Seat removed from '+p[0]+'.'):TOAST('Assign seat','sec','Seat assigned to '+p[0]+'.'))+'</td></tr>'))+pager()+'</div>'; }
+      h+='<div class="b-filt">'+srch('Search invoices')+'<span class="sp"></span>'+B(I('calendar',16)+'All time','sec')+B(I('filter-lines',16)+'Status','sec')+TOAST(I('download-01',16)+'Download all','sec','Preparing a zip of '+INV.length+' invoices.')+'</div>'+invTable(INV)+pager(); }
     return h; },
   activity(){ const E=[['Oliver Fox','github','connected the <b>acme/shipping-rates</b> repository','12 min ago'],['Sarah Reid','users-01','invited <b>3 people</b> to the Checkout team','1 hour ago'],['Hamza Mamba','refresh-cw-01','started a scan of <b>'+X(orgName())+'</b>','3 hours ago'],['Priya Nair','message-text-square-01','commented on <b>Complete Checkout</b>','Yesterday'],['Daniel Kim','play-square','created the story <b>How an order flows end to end</b>','Yesterday'],['Maya Chen','calendar','changed the scan schedule to <b>every night</b>','2 days ago'],['Leo Grant','user-plus-01','joined <b>'+X(orgName())+'</b>','3 days ago']];
     return head('Activity','Everything that changed in '+X(orgName())+'.',ACTB(I('check',16)+'Mark all as read','sec','read'))+
@@ -149,16 +191,16 @@ function ensure(){ const h=host(); if(!h) return false;
   if(!side||!side.isConnected){ side=document.createElement('aside'); side.className='p171side'; side.setAttribute('aria-label','Settings menu'); h.appendChild(side); }
   return true; }
 function place(){ if(!P.area||!card) return; const h=host(), pn=$('#cPanel'); if(!h) return; const hr=h.getBoundingClientRect();
-  let pr=pn?pn.getBoundingClientRect():null; if(!pr||pr.width<40||pr.height<40) pr={left:hr.left+12,right:hr.left+12,top:hr.top+12,bottom:hr.bottom-12,width:0,height:hr.height-24};
+  const nvs=pn&&pn.querySelector(':scope > section:not(.sys)'); let pr=pn?pn.getBoundingClientRect():null; const nr=nvs?nvs.getBoundingClientRect():null; if(!pr||pr.width<40||pr.height<40) pr={left:hr.left+12,right:hr.left+12,top:hr.top+12,bottom:hr.bottom-12,width:0,height:hr.height-24};
   const m=Math.max(8,Math.round(pr.left-hr.left)), top=Math.round(pr.top-hr.top), bot=Math.round(hr.bottom-pr.bottom);
   const left=pr.width>40?Math.round(pr.right-hr.left)+8:m;
   const st=card.style; st.left=left+'px'; st.top=top+'px'; st.right=m+'px'; st.bottom=Math.max(8,bot)+'px';
-  if(side){ const s2=side.style; s2.left=Math.round(pr.left-hr.left)+'px'; s2.top=top+'px'; s2.width=Math.round(pr.width)+'px'; s2.bottom='auto'; s2.maxHeight=Math.max(120,Math.round(hr.height-top-Math.max(8,bot)))+'px'; } }
+  if(side){ const s2=side.style, q=nr&&nr.width>40?nr:pr; s2.left=Math.round(q.left-hr.left)+'px'; s2.top=Math.round(q.top-hr.top)+'px'; s2.width=Math.round(q.width)+'px'; s2.bottom='auto'; s2.maxHeight=Math.max(120,Math.round(hr.height-top-Math.max(8,bot)))+'px'; } }
 function sideHTML(){ const A=AREAS[P.area]; if(!A) return '';
-  return '<div class="cd"><div class="hd"><button type="button" class="bk" data-p171="close" aria-label="Back to '+X(orgName())+'">'+I('arrow-left',18)+'</button>'+A.logo()+'<span class="tx"><b>'+X(A.title())+'</b><small>'+X(A.sub())+'</small></span></div></div>'+
-    '<div class="cd nv"><nav aria-label="'+X(A.title())+'">'+A.nav.map(g=>'<div class="sec">'+X(g[0])+'</div>'+g[1].map(it=>'<button type="button" class="it '+(P.page===it[0]?'on':'')+'" '+(P.page===it[0]?'aria-current="page"':'')+' data-p171="go" data-arg="'+it[0]+'">'+I(it[2],18)+'<span>'+X(it[1])+'</span></button>').join('')).join('')+'</nav></div>'; }
+  return '<div class="cd nv"><button type="button" class="it bk2" data-p171="close">'+I('arrow-left',18)+'<span>Back to Galaxy</span></button><nav aria-label="'+X(A.title())+'">'+A.nav.map(g=>'<div class="sec">'+X(g[0])+'</div>'+g[1].map(it=>'<button type="button" class="it '+(P.page===it[0]?'on':'')+'" '+(P.page===it[0]?'aria-current="page"':'')+' data-p171="go" data-arg="'+it[0]+'">'+I(it[2],18)+'<span>'+X(it[1])+'</span></button>').join('')).join('')+'</nav></div>'; }
 function paint(focus){ if(!ensure()) return; const B=document.body;
   const sys=P.area==='sys';
+  B.setAttribute('data-p171page',P.page||'');
   B.classList.add('p171-on'); B.classList.toggle('p171-side',!sys); B.classList.toggle('p171-sys',sys);
   B.classList.toggle('p171-stories',sys&&P.page==='stories'); B.classList.toggle('p171-snap',sys&&P.page==='snap');
   side.hidden=sys; if(!sys) side.innerHTML=sideHTML();
@@ -169,10 +211,10 @@ function paint(focus){ if(!ensure()) return; const B=document.body;
   place(); requestAnimationFrame(()=>{ card.classList.add('in'); if(!sys) side.classList.add('in'); });
   if(focus){ const h1=$('h1',card); if(h1) h1.focus({preventScroll:true}); } }
 function closeMenus(){ try{ if(S.nav&&S.nav.me){ S.nav.me=false; render(); } }catch(e){} try{ if(S.cx) S.cx.pop=null; }catch(e){} }
-function open(area,page){ closeMenus(); if(P.area!==area||P.page!==page) P.tab='plans'; P.area=area; P.page=page; paint(true);
+function open(area,page){ closeMenus(); if(P.area!==area||P.page!==page) P.tab='overview'; P.area=area; P.page=page; paint(true);
   clearInterval(P.tick); P.tick=setInterval(place,300); }
 function close(){ if(!P.area) return; P.area=null; P.page=null; clearInterval(P.tick); const B=document.body;
-  ['p171-on','p171-side','p171-sys','p171-stories','p171-snap'].forEach(c=>B.classList.remove(c));
+  ['p171-on','p171-side','p171-sys','p171-stories','p171-snap'].forEach(c=>B.classList.remove(c)); B.removeAttribute('data-p171page');
   if(card){ card.classList.remove('in'); card.innerHTML=''; delete card.dataset.page; } if(side){ side.classList.remove('in'); side.innerHTML=''; } dlgClose(); }
 addEventListener('resize',place);
 
@@ -187,14 +229,54 @@ function dlgOpen(){ dlgClose(); dlg=document.createElement('div'); dlg.className
   document.body.appendChild(dlg); requestAnimationFrame(()=>dlg&&dlg.classList.add('in')); const i=$('input',dlg); if(i) i.focus(); }
 function dlgClose(){ if(dlg){ const d=dlg; dlg=null; d.classList.remove('in'); setTimeout(()=>d.remove(),180); } }
 
+/* ---------- FB177 billing dialogs: buy credits, buy seats, update card, cancel plan ---------- */
+function billDlg(kind){ dlgClose(); const B2=P.bill; dlg=document.createElement('div'); dlg.className='p171dlg b-dlg'; dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true');
+  const T={credits:'Buy AI credits',seats:'Buy seats',card:'Update payment method',cancel:'Cancel your plan?'}[kind]; dlg.setAttribute('aria-label',T);
+  let b='';
+  if(kind==='credits'){ const PK=[[10000,20],[50000,90],[100000,160]]; if(P.bpk==null) P.bpk=0;
+    b='<p class="p-sub" style="font-size:14px;line-height:22px">Credits are used by agents and AI chat. They never expire and are shared by the whole organization.</p><div class="b-packs" role="radiogroup" aria-label="Credit pack">'+
+      PK.map((k,i)=>'<button type="button" role="radio" aria-checked="'+(P.bpk===i)+'" class="b-pk '+(P.bpk===i?'on':'')+'" data-p171="bpk" data-arg="'+i+'"><b>'+k[0].toLocaleString('en-US')+'</b><small>credits</small><span>$'+k[1]+'</span>'+(i===2?'<em>Best value</em>':'')+'</button>').join('')+'</div>'+
+      '<div class="b-sum"><span>Charged to Visa ending in '+B2.card+'</span><b>$'+PK[P.bpk][1]+'.00</b></div>'+
+      '<div class="b-da">'+ACTB('Cancel','gh','dclose')+ACTB('Buy '+PK[P.bpk][0].toLocaleString('en-US')+' credits','pri','bok','credits')+'</div>'; }
+  if(kind==='seats'){ if(!P.bq) P.bq=2;
+    b='<p class="p-sub" style="font-size:14px;line-height:22px">Each seat lets one member use Codona and Arcus. New seats are prorated until 4 Jan 2027.</p>'+
+      '<div class="b-qty"><span><b>Seats</b><small>$19 per seat / month</small></span><span class="b-step">'+ACTB(I('minus',16),'sec ic','bq','-1')+'<b aria-live="polite">'+P.bq+'</b>'+ACTB(I('plus',16),'sec ic','bq','1')+'</span></div>'+
+      '<div class="b-sum"><span>'+B2.seats+' → '+(B2.seats+P.bq)+' seats · due today (prorated)</span><b>$'+(P.bq*12.67).toFixed(2)+'</b></div>'+
+      '<div class="b-da">'+ACTB('Cancel','gh','dclose')+ACTB('Buy '+P.bq+' seat'+(P.bq>1?'s':''),'pri','bok','seats')+'</div>'; }
+  if(kind==='card'){
+    b='<div class="p-fld"><label for="bcn">Card number</label><span class="p-in">'+I('credit-card-02',16)+'<input id="bcn" inputmode="numeric" placeholder="1234 1234 1234 1234"></span></div>'+
+      '<div class="p-grid2" style="margin-top:12px"><div class="p-fld"><label for="bce">Expiry</label><span class="p-in"><input id="bce" placeholder="MM / YY"></span></div><div class="p-fld"><label for="bcc">CVC</label><span class="p-in"><input id="bcc" inputmode="numeric" placeholder="123"></span></div></div>'+
+      '<div class="p-fld" style="margin-top:12px"><label for="bcname">Name on card</label><span class="p-in"><input id="bcname" value="'+X(me())+'"></span></div>'+
+      '<label class="p-ck" style="margin-top:12px"><input type="checkbox" checked><i>'+tick+'</i>Make this the default card</label>'+
+      '<div class="b-da">'+ACTB('Cancel','gh','dclose')+ACTB('Save card','pri','bok','card')+'</div>'; }
+  if(kind==='cancel'){
+    b='<p class="p-sub" style="font-size:14px;line-height:22px">Founding Live Context stays active until <b style="color:var(--v2-text)">4 Jan 2027</b>. After that '+X(orgName())+' moves to Free: one account snapshot, no scheduled refresh, and unused AI credits are kept.</p>'+
+      '<div class="b-da">'+ACTB('Keep my plan','sec','dclose')+TOAST('Cancel plan','pri b-danger','Your plan will end on 4 Jan 2027.')+'</div>'; }
+  dlg.innerHTML='<div class="pn"><div class="dh"><h3>'+T+'</h3><span class="sp"></span><button type="button" class="p-btn ic gh" data-p171="dclose" aria-label="Close">'+I('x-close',18)+'</button></div>'+b+'</div>';
+  document.body.appendChild(dlg); requestAnimationFrame(()=>dlg&&dlg.classList.add('in')); dlg._k=kind; }
+function billAct(a,g){ const B2=P.bill;
+  if(a==='bdlg'){ billDlg(g); return true; }
+  if(a==='bseat'){ const i=+g; if(PEOPLE[i][4]==='Invited'){ PEOPLE[i][4]='Revoked'; PEOPLE.splice(i,1); B2.seat.splice(i,1); paint(false); return true; }
+    if(!B2.seat[i]&&9+B2.seat.filter(Boolean).length>=B2.seats){ billDlg('seats'); return true; } B2.seat[i]=B2.seat[i]?0:1; paint(false); return true; }
+  if(a==='bcycle'){ B2.cycle=g; paint(false); return true; }
+  if(a==='bauto'){ B2.auto=!B2.auto; paint(false); return true; }
+  if(a==='bpk'){ P.bpk=+g; billDlg('credits'); return true; }
+  if(a==='bq'){ P.bq=Math.max(1,Math.min(50,(P.bq||2)+(+g))); billDlg('seats'); return true; }
+  if(a==='bok'){ if(g==='credits'){ B2.credits.total+=[10000,50000,100000][P.bpk||0]; }
+    if(g==='seats'){ B2.seats+=P.bq; B2.extra+=P.bq; P.bq=2; }
+    if(g==='card'){ const v=(($('#bcn')||{}).value||'').replace(/\D/g,''); B2.card=v.length>=4?v.slice(-4):'4242'; B2.exp=(($('#bce')||{}).value||'12/30').replace(/\s/g,'')||'12/30'; }
+    dlgClose(); paint(false); return true; }
+  return false; }
+
 /* ---------- events (window capture: before the Codona handlers) ---------- */
 addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) return;
   const mine=t.closest('[data-p171]');
   if(mine){ e.preventDefault(); e.stopPropagation(); const a=mine.dataset.p171, g=mine.dataset.arg;
     if(a==='close') return close();
-    if(a==='go'){ P.page=g; P.tab='plans'; return paint(true); }
+    if(a==='go'){ P.page=g; P.tab='overview'; return paint(true); }
     if(a==='btab'){ P.tab=g; return paint(false); }
     if(a==='stab'){ P.stab=g; return paint(false); }
+    if(billAct(a,g)) return;
     if(a==='read'){ P.read=true; return paint(false); }
     if(a==='notif'){ P.notif[+g]=!P.notif[+g]; mine.setAttribute('aria-checked',P.notif[+g]); return; }
     if(a==='sbx'){ P.sbx[+g]=!P.sbx[+g]; const r=mine.closest('.p-sbx'); r.classList.toggle('open',!!P.sbx[+g]); mine.setAttribute('aria-expanded',!!P.sbx[+g]); return; }

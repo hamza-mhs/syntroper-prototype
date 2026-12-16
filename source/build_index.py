@@ -18,7 +18,7 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'fb166': 'fb166.patch.html',
          'fb167': 'fb167.patch.html',
          'fb168': 'fb168.patch.html',
-         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
+         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html', 'fb178': 'fb178_galaxy.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
   # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
@@ -95,6 +95,16 @@ if 'FB173 loader' not in s:  # FB173: V2 tabs only, after FB172; boot cover in <
     s = s.replace(a, "  if(t.v2){ const tag='scr'+'ipt'; const LD=JSON.parse(document.getElementById('src-fb173').textContent); const jo=doc.lastIndexOf('</bo'+'dy>'); doc=jo>0?doc.slice(0,jo)+LD+doc.slice(jo):doc+LD; doc=doc.replace('<head>','<head><'+tag+'>(function(){var d=document.documentElement;d.classList.add(\"v173-boot\");var s=document.createElement(\"style\");s.textContent=\"html.v173-boot body{opacity:0!important}html.v173-on body{transition:opacity .2s ease}\";document.head.appendChild(s);setTimeout(function(){d.classList.remove(\"v173-boot\")},5000);})();</'+tag+'>'+(t.v173?'<'+tag+'>window.V173_VAR=\"'+t.v173+'\";</'+tag+'>':'')); }   /* FB173 loader: pages on canvas, rail motion, no load flash */\n" + a, 1)
 # FB174: the two FB173 variation tabs are merged into Codona V2; drop them
 s = re.sub(r"  /\* FB173 \(16 Dec\): variations to approve\..*?\*/\n  \{id:'v2-sandboxes-backdrop'.*?\},\n  \{id:'v2-stories-cards'.*?\},\n", '', s, count=1, flags=re.S)
+if 'id="src-fb178"' not in s:  # FB178: right after src-fb173
+    k = s.find('<script type="application/json" id="src-fb173">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb178">""</script>' + s[e:]
+if 'FB178 loader' not in s:  # FB178: V2 tabs, after FB173
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const LE=JSON.parse(document.getElementById('src-fb178').textContent); const jp=doc.lastIndexOf('</bo'+'dy>'); doc=jp>0?doc.slice(0,jp)+LE+doc.slice(jp):doc+LE; }   /* FB178 loader: V5 Slim galaxy */\n" + a, 1)
+# FB177 (Hamza): only Codona V2 — the old Codona tab goes; the default tab is Codona V2
+s = re.sub(r"\n  \{id:'codona',  label:'Codona',[^\n]*\}," , "", s, count=1)
+s = s.replace("if(/^#\\//.test(h)) return {id:'codona',inner:h};", "if(/^#\\//.test(h)) return {id:'codona-v2',inner:h};", 1)
 for key, fn in pages.items():
     doc = (here / fn).read_text()
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'

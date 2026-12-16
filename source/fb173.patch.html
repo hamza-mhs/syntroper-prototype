@@ -64,6 +64,9 @@ html.cv2 body:not(#_a):not(#_b) #esFloat{top:calc(var(--v2-crumb-h,50px) + 12px)
 /* ---------- 8 · no source connected → no Questions ---------- */
 html.cv2 body.es-on.es-nocode:not(#_a):not(#_b):not(#_c) :is([data-nvp=qs],[data-fnv=qs]),html.cv2 body.es-on.es-nocode .v173-hid{display:none!important}
 
+/* ---------- FB176 variation (Codona_V2_Org_Plain.html): only Teams keeps the dot canvas; Members, Billing, Activity, Sources are plain ---------- */
+html.cv2 body.v176-plain:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(#vCodona,#cStage,.wstage,#pbA){background-image:none!important}
+
 /* ---------- notifications (bell): the Arcus pop-up — waiting for the Figma frame ---------- */
 </style>
 <script id="fb173js">
@@ -102,14 +105,19 @@ html.cv2 body.es-on.es-nocode:not(#_a):not(#_b):not(#_c) :is([data-nvp=qs],[data
   function tick(){ try{ rail(); }catch(e){} try{ flip(); }catch(e){} try{ review(); }catch(e){} }
   var q=0; new MutationObserver(function(){ if(q) return; q=1; Promise.resolve().then(function(){ q=0; tick(); }); }).observe(B,{childList:true,subtree:true});
   /* class changes on body (es-nocode) don't add nodes */
-  new MutationObserver(function(){ tick(); }).observe(B,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(function(){ tick(); plain(); }).observe(B,{attributes:true,attributeFilter:['class','data-p171page']});
+  /* FB176 variation: org pages other than Teams switch the dots off (nodots also stops the FB164 painter) */
+  /* FB177: approved — every page except Teams is plain (no dots) */
+  var mine=false;
+  function plain(){ var pg=B.getAttribute('data-p171page')||''; var want=!!pg&&pg!=='teams';
+    if(want&&!mine){ mine=true; B.classList.add('v176-plain','nodots'); } else if(!want&&mine){ mine=false; B.classList.remove('v176-plain','nodots'); } }
   tick();
 
   /* ---------- 9 · variation files open their page ---------- */
   var V=window.V173_VAR;
   if(V){ D.classList.add('v173-'+V);
     var tries=0; (function go(){ tries++;
-      if(window.P171&&$('#cPanel .row.fnv-i')){ try{ window.P171.open('sys',V==='storycards'?'stories':'snap'); return; }catch(e){} }
+      if(window.P171&&$('#cPanel .row.fnv-i')){ try{ if(V==='orgplain') window.P171.open('org','members'); else window.P171.open('sys',V==='storycards'?'stories':'snap'); return; }catch(e){} }
       if(tries<60) setTimeout(go,200); })(); }
 })();
 </script>
