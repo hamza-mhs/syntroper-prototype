@@ -220,13 +220,13 @@ Service desk|Gift cards|Issue gift card:payments+messaging|Get balance:ledger|Re
     shim.replaceChildren(f); alpha=null; target=null; }
   function onShim(){ if(!shimG.length) return;
     target=shimG.map(g=>g.classList.contains('es-hid')?0:1); target.b=shimB.classList.contains('es-hid')?0:1;
-    if(!alpha){ alpha=target.map(()=>1); alpha.b=1; }
+    if(!alpha){ alpha=target.slice(); alpha.b=target.b; } /* FB199: a new build-in starts from its targets (hidden = 0 at once, no flash of the full Galaxy) */
     if(!fadeT){ lastF=performance.now(); fadeT=requestAnimationFrame(fade); } }
   function fade(now){ fadeT=0; if(!alpha||!target) return; const d=Math.max(0,Math.min(64,now-lastF))/500; lastF=now; let moving=false, all=true;
     const step=(a,t)=>a===t?a:t>a?Math.min(t,a+d):Math.max(t,a-d);
     for(let i=0;i<alpha.length;i++){ const a=step(alpha[i],target[i]); alpha[i]=a; if(a!==target[i]) moving=true; if(a!==1) all=false; }
     alpha.b=step(alpha.b,target.b); if(alpha.b!==target.b) moving=true; if(alpha.b!==1) all=false;
-    if(all) alpha=null;
+    if(all&&!moving) alpha=null; /* FB199: was `if(all)`; a first frame with d=0 left every alpha at 1 and ended the fade before it began */
     if(on){ drawBase(); drawOver(); }
     if(moving) fadeT=requestAnimationFrame(fade); }
 

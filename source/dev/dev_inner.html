@@ -20,17 +20,31 @@ body.light #dgMarks .dgm{box-shadow:0 0 0 2px #fff,0 4px 10px rgba(255,79,196,.3
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const vis=el=>{ if(!el||!el.isConnected) return false; const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) return false; const cs=getComputedStyle(el); return cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.02&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth; };
   const first=sel=>{ if(!sel) return null; try{ return $$(sel).find(vis)||null; }catch(e){ return null; } };
-  function key(k){ document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); }
+  function key(k){ (document.body||document).dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); }
   function click(sel){ const el=typeof sel==='string'?first(sel)||$(sel):sel; if(el){ el.click(); return true; } return false; }
   function fake(attrs){ const b=document.createElement('button'); b.type='button'; b.hidden=true; Object.entries(attrs).forEach(([k,v])=>b.setAttribute(k,v)); document.body.appendChild(b); try{ b.click(); }finally{ b.remove(); } }
   const DG={
     wait, click,
     flash(sel){ DG._flash=sel; DG._flashT=Date.now(); },
+    /* ---------- 16 Dec: pages layer + empty-state helpers ---------- */
+    async page(area,pg,tab){ try{ P171.open(area,pg); }catch(e){} await wait(450); if(tab){ const b=first('.p171 [data-p171="btab"][data-arg="'+tab+'"]'); if(b) b.click(); await wait(350); } },
+    async es(a,ms){ const b=first('[data-es="'+a+'"]')||$('[data-es="'+a+'"]'); if(b) b.click(); await wait(ms==null?500:ms); return !!b; },
+    async esReset(){ const d=$('#esDlg.on [data-es="close"]'); if(d) d.click(); if($('#esTour.on')){ const t=$('#esTour [data-es="tend"]'); if(t) t.click(); }
+      await DG.es('reset',500); },
+    /* move the prototype clock forward (the first sync takes ~17 s); only ever adds, so nothing runs backwards */
+    ff(ms){ if(!DG._now){ DG._now=Date.now.bind(Date); DG._off=0; Date.now=()=>DG._now()+DG._off; } DG._off+=ms; },
+    async ghSynced(){ await DG.esReset(); await DG.es('gh',400); await DG.es('ghgo',1300); await DG.es('repogo',400); DG.ff(30000); await wait(1900); },
+    async tour(n){ await DG.esReset(); const w=$('#esWalk'); if(w){ w.checked=true; w.dispatchEvent(new Event('change',{bubbles:true})); } await wait(600);
+      for(let i=0;i<(n||0);i++){ await DG.es('tnext',450); } },
     async reset(){ key('Escape'); try{ document.body.click(); }catch(e){} await wait(60);
+      try{ if(window.P171&&P171.state().area) P171.close(); }catch(e){}
+      const ed=$('#esDlg.on [data-es="close"]'); if(ed) ed.click();
+      if($('#esTour.on')){ const t=$('#esTour [data-es="tend"]'); if(t) t.click(); }
       if(document.body.classList.contains('v2-closed')) { click('#v2Show'); await wait(380); }
       const ai=$('#aiChat'); if(ai&&!ai.hidden&&document.body.classList.contains('aic-card')){ try{ key('Escape'); }catch(e){} }
       await DG.home(); },
-    async home(){ const g=first('#cPanel .row.fnv-i[data-nvp="galaxy"]'); if(g){ g.click(); } else { try{ ACT.home(); }catch(e){} } await wait(350); },
+    async home(){ for(let i=0;i<3;i++){ const bk=first('.ld-bar .ld-back')||first('#cPanel button.back'); if(!bk) break; bk.click(); await wait(250); }
+      const g=first('#cPanel .row.fnv-i[data-nvp="galaxy"]'); if(g){ g.click(); } else { try{ ACT.home(); }catch(e){} } await wait(350); },
     async nav(k){ const r=first('#cPanel .row.fnv-i[data-nvp="'+k+'"],#cPanel .row.fnv-i[data-fnv="'+k+'"]'); if(r) r.click(); else fake({'data-nvp':k}); await wait(450); },
     async uc(name){ await DG.nav('uc'); const it=$$('#cBody [data-act][data-arg]').find(n=>n.textContent.indexOf(name)>=0); if(it){ it.click(); } await wait(600); },
     async level(n){ const b=first('#cPanel .v162-lv [data-v162l="'+n+'"]'); if(b) b.click(); else { try{ setLevel(n); }catch(e){} } await wait(700); },
@@ -48,13 +62,13 @@ body.light #dgMarks .dgm{box-shadow:0 0 0 2px #fff,0 4px 10px rgba(255,79,196,.3
       DG.list.forEach((x,i)=>{ if(!x.target) return; const el=first(x.target); if(!el) return; const r=el.getBoundingClientRect();
         const a=x.anchor||'tr', px=(a==='tl'||a==='bl'||a==='l')?r.left:r.right, py=a[0]==='t'?r.top:a[0]==='b'?r.bottom:r.top+r.height/2;
         const X=Math.max(12,Math.min(innerWidth-12,px)), Y=Math.max(12,Math.min(innerHeight-12,py));
-        out.push(`<button type="button" class="dgm ${DG.active===x.id?'on':''}" data-id="${x.id}" style="left:${X}px;top:${Y}px" title="${x.title.replace(/"/g,'&quot;')}">${i+1}</button>`);
+        out.push(`<button type="button" class="dgm ${DG.active===x.id?'on':''}" data-id="${x.id}" style="left:${X}px;top:${Y}px" title="${x.title.replace(/"/g,'&quot;')}">${x.n||i+1}</button>`);
         if(DG.active===x.id) box=`<div class="dgbox ${Date.now()-(DG._actT||0)<1600?'fl':''}" style="left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px"></div>`; });
       const html=box+out.join(''); if(M.__h!==html){ M.__h=html; M.innerHTML=html; } },
-    async go(id){ const x=DG.list.find(e=>e.id===id); if(!x) return; DG.active=id; DG._actT=Date.now();
+    async go(id){ const x=DG.list.find(e=>e.id===id); if(!x) return; DG.active=id; DG._actT=Date.now(); DG._done=null;
       try{ await (new Function('DG','return (async()=>{'+x.go+'})()'))(DG); }catch(e){ console.error('dg go',id,e); }
       await wait(120); DG._actT=Date.now(); DG.paint();
-      const el=first(x.target); if(el&&el.scrollIntoView){ try{ el.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} } }
+      const el=first(x.target); if(el&&el.scrollIntoView){ try{ el.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} } DG._done=id; }
   };
   window.DG=DG;
   setInterval(()=>{ if(DG.on) try{ DG.paint(); }catch(e){} },200);

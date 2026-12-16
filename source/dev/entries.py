@@ -12,10 +12,19 @@ Each entry = one thing a developer must build. Fields:
   go      JS run inside the prototype when the row is clicked (helpers: DG.reset, DG.home, DG.nav, DG.uc, DG.rail, DG.click, DG.wait, DG.theme)
   target  CSS selector the pink number sits on (first visible match); None = no number on the design
   anchor  corner of the target for the number: tl, tr, bl, br, l, r
+Added 16 Dec 2026:
+  date    the day the item was handed off ('15 Dec 2026' = the first 29 items). The guide shows the newest day on top.
+  tab     'v2' = Codona V2 tab, 'es' = V2 · Empty cards tab
+  status  optional chip, e.g. 'UI only · flow not final'
+  replaces optional id of an older item this one updates
+  scope   'out' = listed under "Not in this handoff" (no number, nothing to build)
 """
 
 E = []
-def add(**k): E.append(k)
+def add(**k):
+    k.setdefault('date', '15 Dec 2026'); k.setdefault('tab', 'v2'); k.setdefault('status', None); k.setdefault('replaces', None); k.setdefault('scope', 'in')
+    k.setdefault('specs', []); k.setdefault('tech', []); k.setdefault('before', '—'); k.setdefault('go', 'await DG.reset();'); k.setdefault('target', None); k.setdefault('anchor', 'tr')
+    E.append(k)
 
 # ---------------------------------------------------------------- 1 · shell and layout
 G = 'Shell and layout'
@@ -327,4 +336,4 @@ add(id='controls', group=G, title='Checkboxes, radios, toggles, selected tabs',
     specs=['Checkbox checked = bg/inverse (dark #FFFFFF, light #000000/#141414); tick = text/on-primary-action',
            'Selected tab / toggle = same primary action colour; counts on selected chips inverted'],
     tech=['Figma components rebound to bg/primary-action / text/on-primary-action (Button, Split, Social radius, button-large, toggle, Radio, Checkbox, Icon button colours)'],
-    go="await DG.reset(); await DG.uc('Complete Checkout'); await DG.level(1);", target='#cPanel input[type=checkbox],#cPanel .cb,#cPanel [role=checkbox]', anchor='l')
+    go="await DG.reset(); await DG.uc('Complete Checkout'); await DG.level(1);", target=None, anchor='l')

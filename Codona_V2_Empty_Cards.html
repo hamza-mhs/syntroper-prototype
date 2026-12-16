@@ -26721,7 +26721,7 @@ body.light .p-btn.gh.b-cancel:hover{background:rgba(217,45,32,.08)}
 body.light .p-sbx.p196 .p-well{background:#FAFAFA}
 .p-sbx.p196 .p-well .p-h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;height:28px}
 .p-sbx.p196 .p-well .p-h2 .ct{color:var(--v2-text-3);font-weight:400}
-.p-sbx.p196 .p-well .p-h2 .p-btn{height:28px;padding:0 10px;margin-right:-10px}
+.p-sbx.p196 .p-well .p-h2 .p-btn{height:28px;padding:0 10px;margin-right:0}   /* FB199: right edge = the more button above (16px in) */
 .p-sbx.p196 .p-file{height:40px;gap:10px;padding:0 8px;margin:0 -8px;font-size:14px}
 .p-sbx.p196 .p-file>svg{color:var(--v2-text-3);flex:none}
 .p-sbx.p196 .p-file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -27013,7 +27013,7 @@ const PAGES={
       '<div class="p-box p-sbxs">'+R.map((r,i)=>'<div class="p-sbx p196 '+(P.sbx[i]?'open':'')+'"><button type="button" class="hd" data-p171="sbx" data-arg="'+i+'" aria-expanded="'+!!P.sbx[i]+'"><span class="chv">'+I('chevron-right',16)+'</span>'+
         '<span class="tx"><b>'+X(r[0])+'<span class="p-chip ok"><span class="dot"></span>Completed</span></b><small>'+avatar(r[1],16)+'<span>'+X(r[1])+' team · '+X(r[2])+'<span class="op"> · '+r[3]+' workloads · '+n(r)+' items</span></span></small></span>'+
         '<span class="mt">'+I('file-04',14)+r[4].length+' files · '+n(r)+' items · '+r[3]+' workloads</span></button>'+
-        '<span class="acts">'+TOAST(I('arrow-up-right',16)+'Open in Galaxy','pri','Opening '+r[0]+' in the Galaxy.')+TOAST(I('plus',16)+'Add files','sec','Drop YAML files to add them.')+more(r[0])+'</span>'+
+        '<span class="acts">'+TOAST(I('arrow-up-right',16)+'Open in Workload','pri','Opening '+r[0]+' in Workloads.')+TOAST(I('plus',16)+'Add files','sec','Drop YAML files to add them.')+more(r[0])+'</span>'+
         '<div class="bd"><div><div class="p-well"><div class="p-h2">Files<span class="ct">'+r[4].length+'</span><span class="sp"></span>'+TOAST(I('download-01',16)+'Download all','gh','Downloading '+r[4].length+' files.')+'</div>'+
         '<div class="p-files">'+r[4].map(f=>'<div class="p-file">'+I('file-04',16)+'<span class="nm">'+X(f[0])+'</span><span class="sz">'+f[2]+' items · '+f[1]+' KB</span>'+more(f[0])+'</div>').join('')+'</div></div></div></div></div>').join('')+'</div>'; }
 };
@@ -27434,7 +27434,7 @@ html.cv2 body.v176-plain:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):n
   /* FB176 variation: org pages other than Teams switch the dots off (nodots also stops the FB164 painter) */
   /* FB177: approved — every page except Teams is plain (no dots) */
   var mine=false;
-  function plain(){ var pg=B.getAttribute('data-p171page')||''; var want=!!pg&&pg!=='teams';
+  function plain(){ var pg=B.getAttribute('data-p171page')||''; var want=!window.V199_DOTS&&!!pg&&pg!=='teams'; /* FB199: the dotted-org variation file keeps the canvas dots */
     if(want&&!mine){ mine=true; B.classList.add('v176-plain','nodots'); } else if(!want&&mine){ mine=false; B.classList.remove('v176-plain','nodots'); } }
   tick();
 
@@ -27668,13 +27668,13 @@ Service desk|Gift cards|Issue gift card:payments+messaging|Get balance:ledger|Re
     shim.replaceChildren(f); alpha=null; target=null; }
   function onShim(){ if(!shimG.length) return;
     target=shimG.map(g=>g.classList.contains('es-hid')?0:1); target.b=shimB.classList.contains('es-hid')?0:1;
-    if(!alpha){ alpha=target.map(()=>1); alpha.b=1; }
+    if(!alpha){ alpha=target.slice(); alpha.b=target.b; } /* FB199: a new build-in starts from its targets (hidden = 0 at once, no flash of the full Galaxy) */
     if(!fadeT){ lastF=performance.now(); fadeT=requestAnimationFrame(fade); } }
   function fade(now){ fadeT=0; if(!alpha||!target) return; const d=Math.max(0,Math.min(64,now-lastF))/500; lastF=now; let moving=false, all=true;
     const step=(a,t)=>a===t?a:t>a?Math.min(t,a+d):Math.max(t,a-d);
     for(let i=0;i<alpha.length;i++){ const a=step(alpha[i],target[i]); alpha[i]=a; if(a!==target[i]) moving=true; if(a!==1) all=false; }
     alpha.b=step(alpha.b,target.b); if(alpha.b!==target.b) moving=true; if(alpha.b!==1) all=false;
-    if(all) alpha=null;
+    if(all&&!moving) alpha=null; /* FB199: was `if(all)`; a first frame with d=0 left every alpha at 1 and ended the fade before it began */
     if(on){ drawBase(); drawOver(); }
     if(moving) fadeT=requestAnimationFrame(fade); }
 
@@ -28109,6 +28109,19 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'&&menu){ mClose(); e.stopProp
 addEventListener('scroll',e=>{ if(menu&&Date.now()-mAt>400&&!(e.target instanceof Element&&e.target.closest('.p190m'))) mClose(); },true);
 })();
 </script>
+<style id="fb199">
+/* FB199 · 16 Dec 2026 (Hamza): an open package's version list = the sandbox files area.
+   Edge to edge (no 8px grey inset around it), no radius, #0B0B0D dark / #FAFAFA light. Chips stay in line with the rows above. */
+html.cv2 #pkRows .pkv .pkv-vs{padding:0!important}
+html.cv2:not(#_a):not(#_b):not(#_c) #pkRows .pkv-box,
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) #pkRows .pkv-box{border-radius:0!important;background:#0B0B0D!important;box-shadow:none!important;padding:4px 0!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) #pkRows .pkv-box{background:#FAFAFA!important}
+html.cv2 #pkRows .pkv-box .pkv-ver{padding:4px 14px 4px 40px!important}
+html.cv2:not(#_a):not(#_b):not(#_c) #pkRows .pkv-box button.pkv-ver:not(.on):hover{background:#1C1D21!important}
+html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) #pkRows .pkv-box button.pkv-ver:not(.on):hover{background:#F0F0F0!important}
+/* FB199: page titles take focus when a settings page opens (screen readers start there); no ring on them */
+html body:not(#_a):not(#_b):not(#_c) .p171 h1[tabindex="-1"]:focus{outline:none!important;box-shadow:none!important}
+</style>
 <style id="fb163es">
 /* FB163 · Codona V2 empty states · 15 Dec 2026 (Hamza). Loaded on top of the full Codona V2 (rail collapse, rounded canvas,
    light/dark all real) with window.V2_ES = 'guided' | 'cards'.

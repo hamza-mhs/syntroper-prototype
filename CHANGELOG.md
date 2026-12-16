@@ -13,6 +13,33 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ## 16 Dec 2026
 
+### FB200 · Review guide for developers: two tabs, newest day on top, 16 Dec handoff
+
+Source: `source/dev/entries.py` (15 Dec items, now with `date` / `tab` / `status` / `replaces` / `scope`), new `source/dev/entries_16dec.py` (today's items), `source/dev/build_dev.py` (rewritten), `source/dev/dev_inner.html` (new helpers). Build: `cd source && python3 dev/build_dev.py` after the chain.
+
+- `Codona_V2_Dev.html` now has a top bar with two tabs, **Codona V2** (50 items) and **V2 · Empty cards** (13 items). Each tab has its own review guide and pink numbers. The guide lists the newest day first ("16 Dec 2026 · latest", then "15 Dec 2026" with yesterday's 29 items), and "Not in this handoff" at the bottom of each tab (12 rows, no numbers).
+- New 16 Dec items: organization settings (menu, page body, breadcrumbs, tables, ⋮ menus, Members, Billing overview / plans / seats / invoices + dialogs, Activity, Sources, Add a source), Sandboxes, package versions edge to edge (FB199), Workloads card, CI/CD frame, tools pill in the crumb bar, rail ring animation, nav order + row colours, collapse icon. Empty cards: empty workspace, three setup cards, hover, Connect GitHub, Select repositories, first sync card, nav during sync, sync done, setup cards top right, Don't show again / Skip, cloud card (UI only), team card (UI only), walkthrough frame.
+- Status chips on items: Final, Close to final · GitHub's own screens missing, UI only · flow not final, Films will change, Possibly in this round.
+- Not in this handoff: icon changes, Stories, Teams (no final screen), My account pages, walkthrough films, onboarding journey, Galaxy diagram, cloud flow, invite flow, GitHub's own screens, TEST pill, other studies.
+- Clicking an item puts the prototype in that state: opens the settings page or billing tab, opens the dialog, or runs Connect GitHub → Authorize → Start first sync (the clock is moved forward so the sync ends in 2 s).
+- New spec `CODONA_V2_HANDOFF_16_DEC.md`. `CODONA_V2_HANDOFF.md` is now titled 15 Dec; its numbers follow the guide.
+- Fixes in the guide: `?guide` / `#…&guide` really opens it; "reset" also leaves the packages list, closes pages, dialogs and the tour; Escape is sent to the body (no more `e.target.matches` errors).
+- The `development` branch gets the same file as `index.html`.
+
+**Verified (headless Chromium 1600×1000, dark):** every item in both tabs clicked in order; all 59 items with a mark find their target on screen; no page errors. Screenshots checked: settings menu, billing overview, sandboxes, Connect GitHub, first sync at step 3, setup cards top right, walkthrough. Script: `outputs/qa/verify_dev.py`. **Not seen:** light mode for the 16 Dec items, the deployed Vercel URL.
+
+### FB199 · First-sync Galaxy builds in again, package versions edge to edge, sandbox buttons, organization on dots
+
+Source: `source/build_fb182.py` + `source/fb178_galaxy.patch.html` (fade), new `source/fb199.patch.html` (wired into `build_v2.py` and `build_index.py`), `source/fb171_pages.js` + `source/fb171.src.html` (sandbox), `source/fb173.patch.html` (`V199_DOTS` flag). Full chain built, plus `build_fb195.py`.
+
+- **First sync (V2 · Empty cards):** the Galaxy appeared complete at once and stayed there. The canvas fade ended on its first frame: when that frame's time came out at 0 ms, every item was still at full opacity, so the fade thought it was finished (`if(all) alpha=null`). It only happened some of the time, and every time in the index tab. Now the fade only stops once it has reached its targets. A new build-in also starts from its targets, so hidden items are hidden straight away and there's no flash of the full Galaxy.
+- **Packages:** an open package's version list now runs edge to edge like the sandbox files. There's no 8px grey inset, no radius, and it uses #0B0B0D dark / #FAFAFA light. The chips stay in line with the rows above.
+- **Sandboxes:** Download all now has its right edge 16px in, under the more button. "Open in Galaxy" is now "Open in Workload" (toast: "Opening … in Workloads.").
+- **Settings pages:** there's no focus ring on the page title when a page opens (the title still takes focus for screen readers).
+- **New variation `Codona_V2_Org_Dots.html`:** Codona V2 with the canvas dots kept behind the organization pages. It opens on Billing. Codona V2 itself stays plain.
+
+**Verified (headless Chromium 1440×900):** index tab V2 · Empty cards and Codona_V2_Empty_Cards.html, at 3/6.5/10/14/19 s: skeleton, then contexts, then contracts, then use cases, then apps, then colour. Package versions in dark and light. The sandbox more button and Download all are both 16px from the right. The dots variation in dark and light. No page errors. **Not seen:** narrow widths, Empty · Guided sync.
+
 ### FB198 · Walkthrough: all 7 steps, Back works
 
 Source: `source/fb163_es.src.html` (`STEPS`, `tour()`, `place()`). Full chain built, plus `build_fb195.py`.

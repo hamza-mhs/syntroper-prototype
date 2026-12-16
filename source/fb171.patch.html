@@ -433,7 +433,7 @@ body.light .p-btn.gh.b-cancel:hover{background:rgba(217,45,32,.08)}
 body.light .p-sbx.p196 .p-well{background:#FAFAFA}
 .p-sbx.p196 .p-well .p-h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;height:28px}
 .p-sbx.p196 .p-well .p-h2 .ct{color:var(--v2-text-3);font-weight:400}
-.p-sbx.p196 .p-well .p-h2 .p-btn{height:28px;padding:0 10px;margin-right:-10px}
+.p-sbx.p196 .p-well .p-h2 .p-btn{height:28px;padding:0 10px;margin-right:0}   /* FB199: right edge = the more button above (16px in) */
 .p-sbx.p196 .p-file{height:40px;gap:10px;padding:0 8px;margin:0 -8px;font-size:14px}
 .p-sbx.p196 .p-file>svg{color:var(--v2-text-3);flex:none}
 .p-sbx.p196 .p-file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -725,7 +725,7 @@ const PAGES={
       '<div class="p-box p-sbxs">'+R.map((r,i)=>'<div class="p-sbx p196 '+(P.sbx[i]?'open':'')+'"><button type="button" class="hd" data-p171="sbx" data-arg="'+i+'" aria-expanded="'+!!P.sbx[i]+'"><span class="chv">'+I('chevron-right',16)+'</span>'+
         '<span class="tx"><b>'+X(r[0])+'<span class="p-chip ok"><span class="dot"></span>Completed</span></b><small>'+avatar(r[1],16)+'<span>'+X(r[1])+' team · '+X(r[2])+'<span class="op"> · '+r[3]+' workloads · '+n(r)+' items</span></span></small></span>'+
         '<span class="mt">'+I('file-04',14)+r[4].length+' files · '+n(r)+' items · '+r[3]+' workloads</span></button>'+
-        '<span class="acts">'+TOAST(I('arrow-up-right',16)+'Open in Galaxy','pri','Opening '+r[0]+' in the Galaxy.')+TOAST(I('plus',16)+'Add files','sec','Drop YAML files to add them.')+more(r[0])+'</span>'+
+        '<span class="acts">'+TOAST(I('arrow-up-right',16)+'Open in Workload','pri','Opening '+r[0]+' in Workloads.')+TOAST(I('plus',16)+'Add files','sec','Drop YAML files to add them.')+more(r[0])+'</span>'+
         '<div class="bd"><div><div class="p-well"><div class="p-h2">Files<span class="ct">'+r[4].length+'</span><span class="sp"></span>'+TOAST(I('download-01',16)+'Download all','gh','Downloading '+r[4].length+' files.')+'</div>'+
         '<div class="p-files">'+r[4].map(f=>'<div class="p-file">'+I('file-04',16)+'<span class="nm">'+X(f[0])+'</span><span class="sz">'+f[2]+' items · '+f[1]+' KB</span>'+more(f[0])+'</div>').join('')+'</div></div></div></div></div>').join('')+'</div>'; }
 };
