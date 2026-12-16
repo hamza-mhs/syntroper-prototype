@@ -70,7 +70,10 @@ button{font:inherit;color:inherit}
 .bd>div{overflow:hidden;min-height:0}
 
 /* dark well: summary line + files, no lines */
-.well{margin:0 16px 16px 44px;padding:16px 16px 8px;border-radius:12px;background:var(--well)}
+/* FB186: edge to edge inside the row, no radius; content lines up with the title (44px) */
+.well{padding:12px 16px 8px 44px;background:var(--well)}
+.hd small .op{display:none}
+.row.open .hd small .op{display:inline}
 .sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;color:var(--t2)}
 .sum b{color:var(--t);font-weight:600}
 .sum .sp{flex:1}
@@ -127,13 +130,11 @@ const list=document.getElementById('list');
 list.innerHTML=S.map((s,i)=>`<div class="row${i==0?' open':''}">
   <div class="hd"><span class="chv">${I.chv}</span>
     <div class="tx"><div class="tl">${s.name}<span class="chip ok">Completed</span></div>
-      <small><span class="av">${s.ini}</span>${s.team} · ${s.at}</small></div>
+      <small><span class="av">${s.ini}</span><span>${s.team} · ${s.at.split(',')[0]}<span class="op"> · ${s.wl} workloads · ${items(s)} items</span></span></small></div>
     <span class="mt">${I.file}${s.files.length} files <span class="sep">·</span> ${items(s)} items <span class="sep">·</span> ${s.wl} workloads</span>
     <span class="acts"><button class="btn sm pri">${I.open}Open in Galaxy</button><button class="btn sm sec">${I.plus}Add files</button><button class="btn icn" title="More">${I.more}</button></span>
   </div>
   <div class="bd"><div><div class="well">
-    <div class="sum"><span><b>${s.wl}</b> workloads</span><span class="sep">·</span><span><b>${items(s)}</b> items classified</span>
-      <span class="sp"></span><span class="st">Created by ${s.by} · Syntroper Cloud, encrypted</span></div>
     <div class="sh"><b>Files</b><span class="n">${s.files.length}</span><span class="sp"></span><button class="btn sm">${I.dl}Download all</button></div>
     ${s.files.map(f=>`<div class="fl">${I.file}<span class="nm">${f[0]}</span><span class="c">${f[2]} items · ${f[1]} KB</span><button class="btn icn more" title="More">${I.more}</button></div>`).join('')}
   </div></div></div></div>`).join('');

@@ -13,6 +13,14 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### FB186 · Open sandbox: files area edge to edge, counts in the subtitle (`Sandbox_Snapshot_Final.html`)
+
+- The dark files area has no side margins and no radius. It fills the row from edge to edge, and its content still lines up with the title (44px).
+- The "16 workloads · 214 items classified" line and "Created by … · Syntroper Cloud, encrypted" are gone.
+- Subtitle now reads "Payments team · 26 Aug 2026 · 16 workloads · 214 items" when open. The time is gone on every row. Closed rows keep the counts on the right as before.
+
+**Seen in a headless browser:** dark + light, first row open.
+
 ### FB185 · Open sandbox, final (`Sandbox_Snapshot_Final.html`)
 
 Standalone, not in the chain. Picked from the FB184 options.
