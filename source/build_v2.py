@@ -64,6 +64,42 @@ FB169 = (here / 'fb169.patch.html').read_text(encoding='utf-8')
 if 'id="fb169"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB169 + src[i:]
+# FB171 (16 Dec, Hamza): sidebar colours (inactive = text/secondary, active = text/primary), settings/billing/apps/stories pages
+# FB171 pages layer: fb171.src.html (CSS + map holder) + fb171_pages.js; icons = Figma Untitled UI (fb171_uui_icons.json + older sets),
+# Teams = the empty-state map (Syntroper_Org_Empty_States.html) as an iframe srcdoc. Writes fb171.patch.html (index.html reads it too).
+import re as _re, json as _json, ast as _ast
+def _icon_sets():
+    out = _json.loads((here / 'fb171_uui_icons.json').read_text(encoding='utf-8'))
+    for fn in ('fb157_uui_icons.js', 'onb_uui_icons.js'):
+        t = (here / fn).read_text(encoding='utf-8')
+        for m in _re.finditer(r"['\"]([a-z0-9-]+)['\"]\s*:\s*\[", t):
+            n = m.group(1)
+            if n in out: continue
+            i = m.end() - 1; d = 0
+            for j in range(i, len(t)):
+                if t[j] == '[': d += 1
+                elif t[j] == ']':
+                    d -= 1
+                    if d == 0: break
+            try: out[n] = _ast.literal_eval(t[i:j+1])
+            except Exception: pass
+    return out
+_js = (here / 'fb171_pages.js').read_text(encoding='utf-8')
+_need = sorted(set(_re.findall(r"I\('([a-z0-9-]+)'", _js)))
+_all = _icon_sets(); _miss = [n for n in _need if n not in _all]; assert not _miss, ('fb171 icons missing', _miss)
+_need = sorted(set(_need) | {k for k in _all if ("'%s'" % k) in _js})
+_js = _js.replace('/*@P171ICONS@*/{}', _json.dumps({n: _all[n] for n in _need}, separators=(',', ':')), 1)
+assert '</script' not in _js.lower()
+_es = (here / 'Syntroper_Org_Empty_States.html').read_text(encoding='utf-8')
+_p = (here / 'fb171.src.html').read_text(encoding='utf-8')
+assert _p.count('"@P171ES@"') == 1
+_p = _p.replace('"@P171ES@"', _json.dumps(_es).replace('<', '\\u003c'), 1)
+_p = _p.replace('<script id="fb171js">', '<script id="fb171js">' + _js, 1)
+(here / 'fb171.patch.html').write_text(_p, encoding='utf-8')
+FB171 = _p
+if 'id="fb171"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB171 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
 
