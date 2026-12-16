@@ -13,6 +13,14 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ## 16 Dec 2026
 
+### Design system docs · components sit inside their cells, subtle stroke on every cell
+
+Source: `source/ds_docs/app.js`, `source/ds_docs/style.css`. Build: `python3 source/ds_docs/build_ds_docs.py`.
+
+- Variant cells were `<button>`s, so any component that is itself a button (Button, tabs, chips…) broke out of its cell: browsers don't allow a button inside a button. Cells are now `<div role="button" tabindex="0">`. Enter / Space still select them, and so does a click.
+- Every cell now has a 1px stroke at all times (text-primary at 7%, follows the preview's light/dark theme). Hover, selected and keyboard focus raise it to 14%. The purple hover/selected stroke and the purple selected fill are gone.
+- Verified: playwright screenshots of Button and Tabs, plus a click test that selects one cell on each.
+
 ### FB200 · Review guide for developers: two tabs, newest day on top, 16 Dec handoff
 
 Source: `source/dev/entries.py` (15 Dec items, now with `date` / `tab` / `status` / `replaces` / `scope`), new `source/dev/entries_16dec.py` (today's items), `source/dev/build_dev.py` (rewritten), `source/dev/dev_inner.html` (new helpers). Build: `cd source && python3 dev/build_dev.py` after the chain.
