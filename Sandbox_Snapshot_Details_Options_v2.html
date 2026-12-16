@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sandboxes · open snapshot · 4 hierarchy options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* FB184 · 16 Dec 2026 (Hamza): round 2 of the open sandbox snapshot. Four ways to give it a clearer hierarchy.
+   Tokens = DS Mapped Dark / Light (read 15 Dec). Inter only, solid fills, no all-caps. */
+:root{--canvas:#000;--panel:#131417;--sub:#1C1D21;--hover:#2B2D33;--border:#24262A;--border-s:#34373E;
+  --t:#FFFFFF;--t2:#B4B6BC;--t3:#92959D;--pa:#FFFFFF;--pa-h:#E4E4E7;--on-pa:#000;
+  --ok-bg:rgba(52,199,89,.16);--ok:#B3EFBD;--danger:#FFAFA3;
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html.light{--canvas:#F5F5F5;--panel:#FFFFFF;--sub:#F5F5F5;--hover:#F5F5F5;--border:#E4E7F0;--border-s:#C1BDDA;
+  --t:#141414;--t2:#3A3D46;--t3:#60636B;--pa:#000;--pa-h:#1C1C1C;--on-pa:#fff;--ok:#00400B;--danger:#B42318;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--t);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:16px 40px;background:var(--canvas)}
+.top h1{margin:0;font:600 16px/24px var(--font)}
+.top .sp{flex:1}
+.seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--border)}
+.seg button{height:28px;padding:0 14px;border:0;border-radius:9999px;background:none;color:var(--t2);font:500 12px/18px var(--font);cursor:pointer}
+.seg button.on{background:var(--hover);color:var(--t)}
+.wrap{width:min(880px,calc(100% - 48px));margin:0 auto 80px}
+.intro{color:var(--t2);max-width:680px;margin:4px 0 0}
+.intro b{color:var(--t);font-weight:500}
+.opt{margin-top:48px}
+.opt>header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.opt>header b{font:600 18px/26px var(--font)}
+.rec{font:500 12px/18px var(--font);color:var(--ok);background:var(--ok-bg);padding:1px 8px;border-radius:9999px}
+.opt>p{margin:0 0 16px;color:var(--t2);max-width:680px}
+
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:9999px;background:transparent;color:var(--t);font:600 12px/18px var(--font);cursor:pointer;white-space:nowrap;flex:none}
+.btn:hover{background:var(--hover)}
+.btn.sec{box-shadow:inset 0 0 0 1px var(--border-s)}
+.btn.pri{background:var(--pa);color:var(--on-pa)}
+.btn.pri:hover{background:var(--pa-h)}
+.btn.sm{height:28px;padding:0 10px}
+.btn.icn{width:28px;height:28px;padding:0;border-radius:8px;color:var(--t2)}
+.btn.danger{color:var(--danger)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:9999px;background:var(--hover);color:var(--t2);font:500 12px/18px var(--font);white-space:nowrap;width:max-content}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.ok::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.av{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;background:var(--border-s);color:var(--t);font:600 8px/1 var(--font);flex:none}
+.muted{color:var(--t3)}
+.sep{color:var(--t3)}
+
+/* shared list: one panel, rows edge to edge */
+.box{background:var(--panel);border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--border)}
+.row{border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.hd{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;cursor:pointer}
+.hd:hover{background:var(--hover)}
+.row.open .hd:hover{background:none}
+.chv{height:22px;display:grid;place-items:center;color:var(--t3);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.row.open .chv{transform:rotate(90deg)}
+.hd .tx{flex:1;min-width:0}
+.hd .tl{display:flex;align-items:center;gap:8px;font-weight:500;line-height:22px}
+.hd small{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:12px;line-height:18px;margin-top:2px}
+.hd .mt{height:22px;display:flex;align-items:center;gap:6px;color:var(--t2);font-size:12px;white-space:nowrap;transition:opacity .2s}
+.hd .acts{display:none;align-items:center;gap:4px;margin:-3px 0}
+.bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1)}
+.row.open .bd{grid-template-rows:1fr}
+.bd>div{overflow:hidden;min-height:0}
+.in{padding:2px 16px 20px 44px}
+/* options that repeat the numbers in the body hide them from the open header */
+.hideMeta .row.open .mt{opacity:0;pointer-events:none}
+.actHead .row.open .mt{display:none}
+.actHead .row.open .acts{display:flex}
+
+/* file rows shared */
+.fl{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;margin:0 -8px;border-radius:8px}
+.fl:hover{background:var(--hover)}
+.fl .ic{color:var(--t3)}
+.fl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl .c{color:var(--t3);font-size:12px;white-space:nowrap;text-align:right}
+.fl .more{opacity:0}
+.fl:hover .more{opacity:1}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.sh b{font-weight:600}
+.sh .n{color:var(--t3)}
+.sh .sp{flex:1}
+
+/* A · status + numbers strip, then files, then provenance */
+.a-strip{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;margin-bottom:20px;border-radius:12px;background:var(--sub)}
+.a-strip>div{padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.a-strip>div+div{border-left:1px solid var(--border)}
+.a-strip .l{font-size:12px;line-height:18px;color:var(--t3)}
+.a-strip .v{font:600 20px/28px var(--font);letter-spacing:-.01em}
+.a-strip .v .chip{margin-top:3px}
+.a-files .colh{display:flex;gap:10px;height:28px;align-items:center;padding:0 8px;margin:0 -8px;color:var(--t3);font-size:12px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.a-files .colh .nm{flex:1}
+.a-files .w1{width:72px;text-align:right}
+.a-files .w2{width:56px;text-align:right}
+.a-files .w3{width:28px}
+.a-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--t3);font-size:12px;line-height:18px}
+.a-foot .sp{flex:1}
+.a-foot .btn{color:var(--t2)}
+
+/* B · files first, quiet facts rail */
+.b-grid{display:grid;grid-template-columns:1fr 232px;gap:28px}
+.b-rail{border-left:1px solid var(--border);padding-left:24px;display:flex;flex-direction:column;gap:16px}
+.b-big{display:flex;flex-direction:column;gap:2px}
+.b-big .v{font:600 24px/32px var(--font);letter-spacing:-.01em}
+.b-big .l{font-size:12px;line-height:18px;color:var(--t3)}
+.b-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.b-facts{display:flex;flex-direction:column;gap:10px;font-size:12px;line-height:18px}
+.b-facts div{display:flex;flex-direction:column}
+.b-facts span{color:var(--t3)}
+.b-facts b{font-weight:500;color:var(--t2)}
+.b-rail .btn{align-self:flex-start}
+.drop{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;margin-top:8px;border-radius:8px;border:1px dashed var(--border-s);color:var(--t3);font-size:12px}
+.drop b{color:var(--t);font-weight:600}
+
+/* C · actions in the header, summary line, file tiles */
+.c-sum{font:500 16px/24px var(--font);margin:0 0 4px;color:var(--t)}
+.c-sum span{color:var(--t3);font-weight:400}
+.c-sub{color:var(--t3);font-size:12px;line-height:18px;margin:0 0 16px;display:flex;align-items:center;gap:6px}
+.c-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;padding:12px;border-radius:12px;background:var(--sub);display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile:hover{background:var(--hover)}
+.tile .ft{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel);color:var(--t2)}
+.tile .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .c{color:var(--t3);font-size:12px;line-height:18px}
+.tile .more{position:absolute;top:8px;right:8px;opacity:0}
+.tile:hover .more{opacity:1}
+.tile.add{background:none;border:1px dashed var(--border-s);align-items:center;justify-content:center;color:var(--t2);font:600 12px/18px var(--font);flex-direction:row;gap:6px;cursor:pointer}
+.tile.add:hover{background:var(--hover)}
+
+/* D · one facts line, dense table, actions at the foot */
+.d-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;color:var(--t2);font-size:12px;line-height:18px}
+.d-line b{color:var(--t);font-weight:600;font-size:14px}
+table.d{width:100%;border-collapse:collapse;font-size:14px}
+table.d th{font:500 12px/18px var(--font);color:var(--t3);text-align:left;padding:0 8px 8px;border-bottom:1px solid var(--border)}
+table.d td{padding:0 8px;height:40px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.d tr:last-child td{border-bottom:0}
+table.d tbody tr:hover td{background:var(--hover)}
+table.d td:first-child,table.d th:first-child{padding-left:0}
+table.d .r{text-align:right}
+table.d .nm{display:flex;align-items:center;gap:10px}
+table.d .nm .ic{color:var(--t3)}
+table.d td.c{color:var(--t3);font-size:12px}
+table.d .more{opacity:0}
+table.d tr:hover .more{opacity:1}
+.d-foot{display:flex;align-items:center;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.d-foot .sp{flex:1}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Open sandbox · 4 hierarchy options</h1>
+  <div class="sp"></div>
+  <div class="seg" id="mode"><button class="on" data-m="dark">Dark</button><button data-m="light">Light</button></div>
+</div>
+
+<div class="wrap">
+  <p class="intro">What's wrong with the current one: three boxes inside each other, every fact at the same weight, the status hidden in a list of seven rows, the open header repeating numbers the body shows again (and with <b>different</b> values), and a menu button on every file. Each option below picks one thing to lead with. Click any row to open or close it.</p>
+
+  <section class="opt">
+    <header><b>A · Numbers first</b><span class="rec">Recommended</span></header>
+    <p>Status and the three numbers sit in one strip at the top. Files come next as a light table with an items column. Who made it, when and where it's stored drop to one grey line at the bottom. The header hides its numbers while the row is open, so nothing shows twice.</p>
+    <div class="box hideMeta" data-opt="A"></div>
+  </section>
+
+  <section class="opt">
+    <header><b>B · Files first</b></header>
+    <p>Files are what people come to act on, so they take the wide column. A narrow rail on the right holds status, the two numbers and the facts in small text. No inner box: a single divider splits the two.</p>
+    <div class="box hideMeta" data-opt="B"></div>
+  </section>
+
+  <section class="opt">
+    <header><b>C · Actions in the header</b></header>
+    <p>When the row opens, its header turns into the sandbox's title bar: status next to the name, and Open in Galaxy, Add files and more on the right. The body leads with one sentence that says what the sandbox holds, then the files as tiles.</p>
+    <div class="box actHead" data-opt="C"></div>
+  </section>
+
+  <section class="opt">
+    <header><b>D · Quiet table</b></header>
+    <p>The smallest change from today. One line of facts, then a dense table with items and workloads per file, then actions at the bottom (Delete in red, set apart). Works best when sandboxes have many files.</p>
+    <div class="box hideMeta" data-opt="D"></div>
+  </section>
+</div>
+
+<script>
+const I={
+  chv:'<svg class="ic" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  file:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  plus:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  more:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',
+  open:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+  dl:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
+  trash:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  up:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 16V5m-5 5 5-5 5 5M5 20h14"/></svg>'
+};
+/* numbers agree everywhere: header, body, per-file sums */
+const S=[
+ {name:'Payments platform · Q3 backup',team:'Payments team',ini:'P',by:'Nicholas Bailey',at:'26 Aug 2026, 3:41 PM',took:'4 min',wl:16,
+  files:[['snt-iam-roles-stack.yaml',73,63,5],['snt-staging-stack.yaml',42,37,3],['snt-dev-stack.yaml',17,41,4],['snt-vpc-stack.yaml',22,31,2],['snt-networking-stack.yaml',12,24,1],['snt-notification-stack.yaml',12,18,1]]},
+ {name:'Checkout staging · before the Stripe change',team:'Checkout team',ini:'C',by:'Amna Qureshi',at:'2 Sep 2026, 10:12 AM',took:'3 min',wl:9,
+  files:[['checkout-api-stack.yaml',48,61,3],['checkout-queue-stack.yaml',19,22,2],['stripe-webhooks-stack.yaml',14,17,2],['checkout-db-stack.yaml',31,28,1],['checkout-cdn-stack.yaml',9,11,1],['checkout-iam-stack.yaml',26,19,0]]},
+ {name:'Platform networking audit',team:'Platform team',ini:'P',by:'Bilal Ahmed',at:'14 Sep 2026, 4:05 PM',took:'2 min',wl:5,
+  files:[['core-vpc-stack.yaml',38,44,2],['transit-gateway-stack.yaml',21,26,1],['dns-stack.yaml',8,12,1],['edge-firewall-stack.yaml',16,19,1]]}
+];
+const items=s=>s.files.reduce((a,f)=>a+f[2],0);
+const kb=s=>s.files.reduce((a,f)=>a+f[1],0);
+const meta=s=>`${I.file}${s.files.length} files <span class="sep">·</span> ${items(s)} items <span class="sep">·</span> ${s.wl} workloads`;
+const moreBtn='<button class="btn icn more" title="More">'+I.more+'</button>';
+
+const body={
+A:s=>`<div class="a-strip">
+   <div><span class="l">Status</span><span class="v"><span class="chip ok">Completed</span></span></div>
+   <div><span class="l">Workloads</span><span class="v">${s.wl}</span></div>
+   <div><span class="l">Items classified</span><span class="v">${items(s)}</span></div>
+   <div><span class="l">Files</span><span class="v">${s.files.length}</span></div></div>
+  <div class="a-files">
+   <div class="sh"><b>Files</b><span class="sp"></span><button class="btn sm sec">${I.plus}Add files</button></div>
+   <div class="colh"><span style="width:16px"></span><span class="nm">Name</span><span class="w1">Items</span><span class="w2">Size</span><span class="w3"></span></div>
+   ${s.files.map(f=>`<div class="fl">${I.file}<span class="nm">${f[0]}</span><span class="c w1">${f[2]}</span><span class="c w2">${f[1]} KB</span>${moreBtn}</div>`).join('')}
+  </div>
+  <div class="a-foot"><span class="av">${s.by[0]}</span>Created by ${s.by} <span class="sep">·</span> ${s.at} <span class="sep">·</span> Stored in Syntroper Cloud, encrypted
+   <span class="sp"></span><button class="btn sm">${I.open}Open in Galaxy</button></div>`,
+
+B:s=>`<div class="b-grid">
+   <div>
+    <div class="sh"><b>Files</b><span class="n">${s.files.length}</span><span class="sp"></span><button class="btn sm">${I.dl}Download all</button></div>
+    ${s.files.map(f=>`<div class="fl">${I.file}<span class="nm">${f[0]}</span><span class="c">${f[2]} items · ${f[1]} KB</span>${moreBtn}</div>`).join('')}
+    <div class="drop">${I.up}Drop YAML files here or <b>browse</b></div>
+   </div>
+   <aside class="b-rail">
+    <span class="chip ok">Completed in ${s.took}</span>
+    <div class="b-two"><div class="b-big"><span class="v">${s.wl}</span><span class="l">Workloads</span></div>
+     <div class="b-big"><span class="v">${items(s)}</span><span class="l">Items classified</span></div></div>
+    <div class="b-facts">
+     <div><span>Created by</span><b>${s.by}</b></div>
+     <div><span>Created</span><b>${s.at}</b></div>
+     <div><span>Storage</span><b>Syntroper Cloud, encrypted</b></div></div>
+    <button class="btn sm pri">${I.open}Open in Galaxy</button>
+   </aside></div>`,
+
+C:s=>`<p class="c-sum">${items(s)} items in ${s.wl} workloads <span>from ${s.files.length} files, ${kb(s)} KB</span></p>
+  <p class="c-sub"><span class="av">${s.by[0]}</span>${s.by} <span class="sep">·</span> ${s.at} <span class="sep">·</span> Syntroper Cloud, encrypted</p>
+  <div class="c-tiles">
+   ${s.files.map(f=>`<div class="tile"><span class="ft">${I.file}</span><div style="min-width:0"><div class="nm">${f[0]}</div><div class="c">${f[2]} items · ${f[3]} workload${f[3]==1?'':'s'} · ${f[1]} KB</div></div>${moreBtn}</div>`).join('')}
+  </div>`,
+
+D:s=>`<div class="d-line"><span class="chip ok">Completed</span><b>${s.wl}</b> workloads <span class="sep">·</span> <b>${items(s)}</b> items <span class="sep">·</span> <b>${s.files.length}</b> files
+   <span class="sep">·</span> ${s.by}, ${s.at}</div>
+  <table class="d"><thead><tr><th>Name</th><th class="r">Items</th><th class="r">Workloads</th><th class="r">Size</th><th style="width:36px"></th></tr></thead>
+  <tbody>${s.files.map(f=>`<tr><td><span class="nm">${I.file}${f[0]}</span></td><td class="r c">${f[2]}</td><td class="r c">${f[3]}</td><td class="r c">${f[1]} KB</td><td>${moreBtn}</td></tr>`).join('')}</tbody></table>
+  <div class="d-foot"><button class="btn sm sec">${I.plus}Add files</button><button class="btn sm">${I.dl}Download all</button><button class="btn sm">${I.open}Open in Galaxy</button>
+   <span class="sp"></span><span class="muted" style="font-size:12px;margin-right:8px">Syntroper Cloud, encrypted</span><button class="btn sm danger">${I.trash}Delete</button></div>`
+};
+
+document.querySelectorAll('.box').forEach(box=>{
+  const o=box.dataset.opt;
+  box.innerHTML=S.map((s,i)=>`<div class="row${i==0?' open':''}">
+    <div class="hd"><span class="chv">${I.chv}</span>
+      <div class="tx"><div class="tl">${s.name}${o=='C'?'<span class="chip ok cs" style="display:none">Completed</span>':''}</div>
+        <small><span class="av">${s.ini}</span>${s.team} · ${s.at}</small></div>
+      <span class="mt">${meta(s)}</span>
+      ${o=='C'?`<span class="acts"><button class="btn sm pri">${I.open}Open in Galaxy</button><button class="btn sm sec">${I.plus}Add files</button>${'<button class="btn icn" title="More">'+I.more+'</button>'}</span>`:''}
+    </div>
+    <div class="bd"><div><div class="in">${body[o](s)}</div></div></div></div>`).join('');
+  const sync=()=>box.querySelectorAll('.row').forEach(r=>{const c=r.querySelector('.cs');if(c)c.style.display=r.classList.contains('open')?'':'none'});
+  box.addEventListener('click',e=>{
+    if(e.target.closest('button,.tile.add'))return;
+    const hd=e.target.closest('.hd');if(!hd)return;
+    hd.parentElement.classList.toggle('open');sync();
+  });
+  sync();
+});
+document.getElementById('mode').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.classList.toggle('light',b.dataset.m=='light');
+});
+</script>
+</body>
+</html>

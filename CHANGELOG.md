@@ -13,6 +13,30 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### FB185 · Open sandbox, final (`Sandbox_Snapshot_Final.html`)
+
+Standalone, not in the chain. Picked from the FB184 options.
+
+- Open header from C: status chip next to the name, Open in Galaxy (primary), Add files, more. The closed-row numbers hide while open.
+- Body sits in a dark well (#0B0B0D dark / #F5F5F5 light) on the normal panel, like today.
+- Inside the well: one summary line (16 workloads · 214 items classified, with who made it and storage in grey on the right), then the line-free files list from B ("Files 6", Download all, items · size per file, menu on hover). The file count isn't repeated in the summary because the Files heading shows it.
+- Sandboxes in Codona V2 (`source/fb171_pages.js`) are not updated yet.
+
+**Seen in a headless browser:** full page dark + light, first row open.
+
+### FB184 · Open sandbox, round 2: four hierarchy options (`Sandbox_Snapshot_Details_Options_v2.html`)
+
+Standalone study, not in the chain. Round 1 (FB180) stays in `Sandbox_Snapshot_Details_Options.html`.
+
+- Fixes the current layout's problems: three boxes inside each other, seven facts at the same weight, status hidden in that list, the open header repeating the body's numbers (with different values), a menu button on every file.
+- A · Numbers first (recommended): status + workloads/items/files strip, files table with an items column, who/when/storage as one grey footer line, Open in Galaxy.
+- B · Files first: files take the wide column with a drop zone; status, two big numbers and small facts in a right rail split by one divider.
+- C · Actions in the header: the open header shows status next to the name plus Open in Galaxy, Add files and more; body is one summary sentence and file tiles.
+- D · Quiet table: one facts line, table with items/workloads/size per file, actions at the foot with Delete in red.
+- All options: no inner box, file menus show on hover, header numbers hide while open (A, B, D) or turn into actions (C). Numbers agree everywhere (per-file items add up to the total).
+
+**Seen in a headless browser:** all four open, dark; C in light. **Not seen:** narrow widths (B's rail and C's 3 tiles will need to wrap under ~640px).
+
 ### FB183 · Settings layout A is final, in Codona V2
 
 Source: `source/fb171.src.html` (FB181 panel CSS without dots, FB182 A CSS, `fb183js` breadcrumbs), `source/fb171_pages.js` (layout hooks default to A), `source/build_v2.py` (variation files no longer built).
@@ -36,19 +60,6 @@ Source: `source/build_fb182.py` (new) → `source/fb182_galaxy_fast.patch.html`.
 - Not wired: the FB179 first-sync build-in (empty-state files). It hides SVG groups, and there are none here.
 
 **Seen in a headless browser:** default view, hover card + route arc, zoom 383%, light mode + hover. **Not seen:** on a real GPU or a HiDPI screen, the pages layer over the Galaxy.
-
-### FB183 · Open sandbox, round 2: four hierarchy options (`Sandbox_Snapshot_Details_Options_v2.html`)
-
-Standalone study, not in the chain. Round 1 (FB180) stays in `Sandbox_Snapshot_Details_Options.html`.
-
-- Fixes the current layout's problems: three boxes inside each other, seven facts at the same weight, status hidden in that list, the open header repeating the body's numbers (with different values), a menu button on every file.
-- A · Numbers first (recommended): status + workloads/items/files strip, files table with an items column, who/when/storage as one grey footer line, Open in Galaxy.
-- B · Files first: files take the wide column with a drop zone; status, two big numbers and small facts in a right rail split by one divider.
-- C · Actions in the header: the open header shows status next to the name plus Open in Galaxy, Add files and more; body is one summary sentence and file tiles.
-- D · Quiet table: one facts line, table with items/workloads/size per file, actions at the foot with Delete in red.
-- All options: no inner box, file menus show on hover, header numbers hide while open (A, B, D) or turn into actions (C). Numbers agree everywhere (per-file items add up to the total).
-
-**Seen in a headless browser:** all four open, dark; C in light. **Not seen:** narrow widths (B's rail and C's 3 tiles will need to wrap under ~640px).
 
 ### FB182 · Two org settings layouts (`Codona_V2_Org_Settings_A.html`, `_B.html`)
 
