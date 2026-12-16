@@ -147,7 +147,7 @@ JS = r'''<script id="fb178js">
   function label(r,a,t,size,c,rad=false){let flip=rad?Math.cos(a*Math.PI/180)<0:Math.sin(a*Math.PI/180)>0;
     return '<text transform="translate('+pt(r,a)+') rotate('+(a+(rad?0:90)+(flip?180:0))+')" dy=".34em" font-size="'+size+'" text-anchor="'+(rad?(flip?'end':'start'):'middle')+'" fill="'+c+'"'+(rad?'':' font-weight="600"')+'>'+esc(t)+'</text>'}
   let items=[],html='',nodes=[];
-  function add(layer,name,a,r,links,shape){let id=items.length;items.push({id,layer,name,a,r,links});html+='<g data-fb178="'+id+'">'+shape+'</g>'}
+  function add(layer,name,a,r,links,shape){let id=items.length;items.push({id,layer,name,a,r,links});html+='<g data-fb178="'+id+'" data-l="'+layer+'">'+shape+'</g>'}
   function render(){
     items=[];html='';const step=360/groups.length;
     for(let e of connections){ e.from=undefined; e.to=undefined; }
@@ -176,6 +176,8 @@ JS = r'''<script id="fb178js">
     });
     map.innerHTML=html+label(0,-90,'Codona',9,P.hub);
     nodes=[...map.querySelectorAll(':scope > g[data-fb178]')];
+    /* FB179: the first-sync build-in (fb163_es) reveals layers in order; it re-applies after every redraw */
+    try{ window.dispatchEvent(new Event('fb178:render')); }catch(e){}
     for(let n of items){n.level=Math.max(0,...n.links.map(e=>e.level));n.ranked=[...n.links].sort((a,b)=>b.level-a.level||b.ms-a.ms)}
   }
 

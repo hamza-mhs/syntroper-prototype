@@ -1,6 +1,7 @@
 <!-- FB171 (16 Dec 2026, Hamza): sidebar colours. Every inactive row (title, icon, lock) = text/secondary; only the active row is
      text/primary (title + icon). Category icons (channel apps, use cases, contexts, contracts, consumers, connections) keep
      their colours. Figma Mapped: text/secondary #B4B6BC dark / #3A3D46 light; V2 uses --v2-text-2 / --v2-text. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&display=swap">
 <style id="fb171">
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .row.fnv-i .nm{color:var(--v2-text-2)!important}
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .row.fnv-i:not([data-fnv=ch]):not([data-fnv=uc]):not([data-fnv=ctr]):not([data-fnv=ctx]):not([data-fnv=cons]):not([data-fnv=int]):not([data-nvp=ch]):not([data-nvp=uc]):not([data-nvp=ctr]):not([data-nvp=ctx]):not([data-nvp=cons]):not([data-nvp=int]) :is(.fic,.fic svg){color:var(--v2-text-2)!important}
@@ -389,6 +390,34 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
 @media (max-width:900px){.b-two,.b-stats{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.p-sc,.p-sc-acts{transition:none}}
 @media (prefers-reduced-motion:reduce){.p171,.p171side,.p171dlg,.p171dlg .pn,.p-sbx .bd,.p-sw:after{transition:none!important}}
+
+/* ================= FB179 · 16 Dec 2026 (Hamza) ================= */
+/* the base prototype has a global .gh (32px white square). Ghost page buttons sized themselves from it:
+   Cancel plan, View all, Edit and Add files came out 32px wide. Ghost buttons hug their label again. */
+.p-btn.gh{display:inline-flex;align-items:center;justify-content:center;width:auto;height:32px;background:transparent;color:var(--v2-text)}
+.p-btn.gh:not(.ic){border-radius:9999px;padding:0 12px}
+.p-btn.gh.ic{width:32px;border-radius:8px}
+.p-btn.gh.ic.sm{width:28px;height:28px}
+/* Cancel plan = red ghost button */
+.p-btn.gh.b-cancel{color:#F97066}
+.p-btn.gh.b-cancel:hover{background:rgba(234,77,68,.14)}
+body.light .p-btn.gh.b-cancel{color:#D92D20}
+body.light .p-btn.gh.b-cancel:hover{background:rgba(217,45,32,.08)}
+/* prices in Geist Mono (current plan, plan cards, credit packs, totals) */
+.b-price b,.b-pp b:not(.tx),.b-pk b,.b-sum b{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* billing rhythm: 24px under the tabs, 32px between sections (cards → Recent invoices, plan cards → Need more?, stats → Members) */
+.p171[data-page=billing] .p-tabs{margin-bottom:24px}
+.p171[data-page=billing] .p-h2{margin-top:32px}
+.p171[data-page=billing] .b-cyc{margin-bottom:24px}
+/* sandboxes: rows edge to edge in the box, chevron on the title line, inner details card on the canvas colour */
+.p-box.p-sbxs{padding:0;overflow:hidden}
+.p-sbxs .p-sbx>.hd{border-radius:0;align-items:flex-start;padding:14px 16px}
+.p-sbxs .p-sbx>.hd .chv{height:22px;display:grid;place-items:center;flex:none}
+.p-sbxs .p-sbx>.hd .tx b{line-height:22px}
+.p-sbxs .p-sbx>.hd .mt{height:22px}
+.p-sbxs .p-sbx .in2{background:var(--v2-canvas);margin:0 16px 16px 44px;min-width:0}
+.p-sbxs .p-sbx .in2>div{min-width:0}
+.p-sbxs .p-sbx .in2 .p-h2 .p-btn{margin:-6px -8px -6px 0;flex:none}
 </style>
 <script type="application/json" id="p171es">"@P171ES@"</script>
 <script id="fb171js"></script>

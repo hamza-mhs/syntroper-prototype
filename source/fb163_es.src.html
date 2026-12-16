@@ -20,7 +20,7 @@ body.es-on.light{--es-bd:#E4E7F0;--es-bd2:#D4D4D8;--es-t:#141414;--es-t2:#52525B
 /* ---------- one business system on the rail; its tile carries the setup ring ---------- */
 body.es-on #rail .nvp-t[data-nvp="open"]:not(.on){display:none!important}
 body.es-on.es-nocode #rail .nvp-t.on .bdg{display:none!important}
-body.es-on.es-todo:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #rail .nvp-t.on :is(.nvp-av,.nv-av){box-shadow:none!important}
+/* FB179 (16 Dec, Hamza): the setup ring around the business system tile is gone; the tile keeps the normal selected ring */
 #rail .nvp-t .es-ring{position:absolute;left:50%;top:50%;width:50px;height:50px;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
 #rail .nvp-t .es-ring circle{fill:none;stroke-width:2.5}
 #rail .nvp-t .es-ring .bg{stroke:var(--es-bd)}
@@ -162,7 +162,6 @@ body.es-on.es-guided.es-empty #esL{display:flex}
 .es-acc-b>div{min-height:0;overflow:hidden}
 .es-steps{list-style:none;margin:16px 0 16px;padding:0}
 .es-st{position:relative;display:flex;gap:12px;width:100%;padding:8px 0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;border-radius:12px}
-.es-st:not(:last-child)::after{content:"";position:absolute;left:13px;top:38px;bottom:-6px;width:1px;background:var(--es-bd)}
 .es-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--es-font);color:var(--es-t3);background:var(--es-float);box-shadow:inset 0 0 0 1px var(--es-bd2)}
 .es-st .n svg{width:14px;height:14px}
 .es-st.cur .n{background:var(--es-pri);color:var(--es-pri-t);box-shadow:none}
@@ -267,6 +266,52 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
 /* toast */
 #esToast{position:fixed;left:50%;bottom:24px;z-index:2147482900;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:8px 16px;border-radius:9999px;background:var(--es-float);color:var(--es-t);box-shadow:var(--es-sh);font:500 13px/20px var(--es-font);transition:opacity .2s,transform .25s var(--es-ease)}
 #esToast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ================= FB179 · 16 Dec 2026 (Hamza) ================= */
+/* no Galaxy behind the empty state (cards + guided); it only shows while the first sync draws it */
+body.es-on.es-empty:not(.es-build) #fb178g{display:none!important}
+body.es-on.es-build #fb178g{display:block!important}
+body.es-on.es-build #fb178svg{pointer-events:none}
+body.es-on.es-build #esView{display:none!important}
+/* steps joined by a light line, number circle to number circle */
+.es-steps>li{position:relative}
+.es-steps>li:not(:last-child)>.es-st::after{content:"";position:absolute;left:13.5px;top:40px;bottom:-4px;width:1px;background:var(--es-bd2);pointer-events:none}
+/* icon tiles: one CSS shadow in both themes so the resting shadow never drops out. Hover = darker shadow; AWS lifts, then Azure */
+body.es-on{--es-tsh:drop-shadow(0 1px 2px rgba(0,0,0,.18)) drop-shadow(0 16px 24px rgba(0,0,0,.16));--es-tsh-h:drop-shadow(0 1px 2px rgba(0,0,0,.18)) drop-shadow(0 22px 28px rgba(0,0,0,.34))}
+/* light = Figma 25645:70611 (Hamza): 0 1px 2px + 0 16px 24px, black 12% → 20% on hover; tile #FFF→#EAEAEA → #DADADA, edge black 4% */
+body.es-on.light{--es-tsh:drop-shadow(0 1px 2px rgba(0,0,0,.12)) drop-shadow(0 16px 24px rgba(0,0,0,.12));--es-tsh-h:drop-shadow(0 1px 2px rgba(0,0,0,.20)) drop-shadow(0 16px 24px rgba(0,0,0,.20))}
+body.es-on .es-fig .es-tile,body.es-on.light .es-fig .es-tile{filter:var(--es-tsh)!important;transform:translateY(0);transition:transform .36s var(--es-ease),filter .36s var(--es-ease)!important;transition-delay:0s,0s!important}
+body.es-on .es-gc:is(:hover,:focus-within) .es-fig .es-tile,body.es-on.light .es-gc:is(:hover,:focus-within) .es-fig .es-tile{filter:var(--es-tsh-h)!important;transform:translateY(-6px)}
+body.es-on .es-gc:is(:hover,:focus-within) .es-fig-cloud .es-t2{transition-delay:.3s,.3s!important}
+@media (prefers-reduced-motion:reduce){body.es-on .es-fig .es-tile{transition:none!important}}
+/* first sync: progress card in the business system card's place */
+html.cv2 body.es-on.es-build:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #cPanel>.card.sys>:not(.es-sync){display:none!important}
+.es-sync{font-family:var(--es-font);color:var(--es-t);padding:16px;animation:esIn .35s var(--es-ease) both}
+.es-sy-h{display:flex;align-items:center;gap:12px}
+.es-sy-h .tx{flex:1;min-width:0}
+.es-sy-h b{display:block;font:600 14px/20px var(--es-font)}
+.es-sy-h small{display:block;font:400 12px/18px var(--es-font);color:var(--es-t3)}
+.es-sy-pc{font-variant-numeric:tabular-nums}
+.es-sy-rg{color:var(--es-t)}
+.es-sy-rg svg.r .fg{transition:stroke-dashoffset .12s linear}
+.es-sy-rg>svg:not(.r){position:relative}
+.es-sync .es-sy-steps{margin:12px 0 0}
+.es-sync .es-st{cursor:default;padding:6px 0}
+.es-sync .es-steps>li:not(:last-child)>.es-st::after{top:36px;bottom:-2px}
+.es-sync .es-st:hover .s b{text-decoration:none}
+.es-sync .es-st .s small{font-variant-numeric:tabular-nums}
+.es-sync .es-st .n{transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
+.es-sync .es-st:not(.ok):not(.cur) .s b{color:var(--es-t3)}
+/* sidebar rows whose step has started: no lock, live count, still waiting for the sync to finish */
+.row.fnv-i.es-lock.es-live .es-lk{display:none!important}
+.row.fnv-i.es-lock.es-live .nm{color:var(--v2-text,var(--es-t))!important}
+.row.fnv-i.es-lock.es-live{cursor:progress!important}
+.row.fnv-i .es-cnt{margin-left:auto;flex:none;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--es-pick);color:var(--es-t);font:500 12px/18px var(--es-font);font-variant-numeric:tabular-nums;animation:esFade .3s ease both}
+/* the Galaxy builds in: hidden parts fade in, colour arrives with the last step */
+body.es-on.es-build #fb178map>*{transition:opacity .5s ease!important}
+body.es-on.es-build #fb178map>.es-hid{opacity:0!important}
+body.es-on #fb178g{transition:filter 1.2s ease}
+body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
 </style>
 <script id="fb163esjs">
 /*@ESICONS@*/
@@ -404,10 +449,9 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
       else if(!codeOK()&&!ch){ var b=tx.querySelector(':scope > b'); if(b) b.insertAdjacentHTML('afterend','<span class="es-chip"><i></i>Not synced</span>'); }
       else if(codeOK()&&ch) ch.remove(); }
     var q=$('#cPanel #cq'); if(q&&!wl){ var ph=codeOK()?null:'Search opens after the first sync'; if(ph&&q.placeholder!==ph){ q.dataset.esPh=q.placeholder; q.placeholder=ph; } }
-    var tile=$('#rail .nvp-t.on'); if(tile){ var rg=tile.querySelector('.es-ring'), fr=doneN()/TOTAL, C=2*Math.PI*23;
-      if(doneN()>=TOTAL){ if(rg) rg.remove(); }
-      else { if(!rg){ tile.insertAdjacentHTML('beforeend','<svg class="es-ring" viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="23"/><circle class="fg" cx="25" cy="25" r="23" stroke-dasharray="'+C.toFixed(1)+'" transform="rotate(-90 25 25)"/></svg>'); rg=tile.querySelector('.es-ring'); }
-        var off=(C*(1-fr)).toFixed(1), fg=rg.querySelector('.fg'); if(fg.getAttribute('stroke-dashoffset')!==off) fg.setAttribute('stroke-dashoffset',off); } } }
+    var rg0=$('#rail .nvp-t .es-ring'); if(rg0) rg0.remove();   /* FB179: no setup ring on the rail tile */
+    if(SY){ syCard(); syRows(); }
+    if(B.classList.contains('es-synced')){ var sc=$('#cPanel > .card.sys .v162-sync'); if(sc&&sc.textContent!=='Sync: today') sc.textContent='Sync: today'; } }
 
   /* ---------- dialog ---------- */
   var dlgDone=null;
@@ -417,7 +461,7 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
   function busy(btn,label){ btn.disabled=true; btn.innerHTML='<span class="es-sp"></span>'+label; }
   function ghDlg(){ dlg('<h3>Connect GitHub</h3><p>Install the Syntroper GitHub App on your organization.</p><div class="es-tile"><span style="color:var(--es-t)">'+GH.replace('width="16" height="16"','width="28" height="28"')+'</span><span><b>GitHub App</b><small>square-dev · organization repositories</small></span></div><div class="es-note">'+I('lock-01',14)+'Read-only access. You choose which repositories to scan.</div>'+acts('Authorize GitHub','ghgo')); }
   function reposDlg(after){ dlg('<h3>Select repositories</h3><p>Pick the repositories that belong to Square.</p><div class="es-list">'+REPOS.map(function(r){ return '<label class="es-ck"><input type="checkbox" value="'+r+'" '+(E.repos.indexOf(r)>=0||!E.repos.length?'checked':'')+'>'+r+'<span class="m">main</span></label>'; }).join('')+'</div><div class="es-err" id="esErr"></div>'+
-      acts(after==='scan'?'Start first scan':'Save selection','repogo','<button type="button" class="es-btn es-gh" data-es="allr">Select all</button>')); $('#esDlg').dataset.after=after||''; }
+      acts(after==='scan'?'Start first sync':'Save selection','repogo','<button type="button" class="es-btn es-gh" data-es="allr">Select all</button>')); $('#esDlg').dataset.after=after||''; }
   function scanDlg(){ dlg('<h3>Mapping your system</h3><p>Reading '+E.repos.length+' repositories and tracing their dependencies.</p><div class="es-scan" style="width:100%;margin-top:16px"><div class="es-pc" id="esPc2">0%</div><div class="es-meter" style="margin:8px 0 0"><i id="esBar2"></i></div></div><div class="es-da"><span class="es-grow"></span><button type="button" class="es-btn sec" data-es="close">Run in background</button></div>');
     runScan(function(p){ var a=$('#esPc2'), b=$('#esBar2'); if(a) a.textContent=Math.floor(p)+'%'; if(b) b.style.width=p+'%'; },function(){ close(); finishCode(); }); }
   var provider='AWS';
@@ -432,6 +476,79 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
     runScan(function(p){ var a=$('#esPc'), b=$('#esBar'); if(a) a.textContent=Math.floor(p)+'%'; if(b) b.style.width=p+'%';
       $$('#esView .es-ph').forEach(function(el){ var i=+el.dataset.i, c=p>=(i+1)*33.3?'ok':p>=i*33.3?'on':''; if(!el.classList.contains(c||'x')){ el.className='es-ph '+c; el.querySelector('b').innerHTML=c==='ok'?I('check',16):c==='on'?'<span style="display:block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:esrt .7s linear infinite"></span>':''; } }); },
       function(){ scanning=false; finishCode(); }); }
+
+  /* ---------- FB179 · 16 Dec 2026 (Hamza): first sync in the cards state ----------
+     After "Start first sync" the business system card turns into a progress card (GitHub ring filling 0 → 100 %, six steps that
+     check off one by one, the same line between steps). The Galaxy draws itself behind it in the order a scan finds things:
+     skeleton → bounded contexts → contracts + integration points → use cases → channel apps → integrations, colour last.
+     Sidebar counts tick up live as each step runs. It keeps running if the user opens another page; theme changes re-apply. */
+  var SY=null, syT=0;
+  var SY_STEPS=[
+    {t:'Read repositories',w:'Code, packages and pipelines',d:2400,k:['repos','pkgs'],L:['b'],s:function(v){ return v.repos+' repositories · '+v.pkgs+' packages'; }},
+    {t:'Find bounded contexts',w:'Group the code by business area',d:2600,k:['ctx'],L:['3'],s:function(v){ return v.ctx+' bounded contexts'; }},
+    {t:'Trace contracts',w:'APIs, events and who calls them',d:3600,k:['ctr','cons'],L:['2','4'],s:function(v){ return v.ctr+' contracts · '+v.cons+' consumers'; }},
+    {t:'Map use cases',w:'What each part of the business does',d:3400,k:['uc'],L:['1'],s:function(v){ return v.uc+' use case specs'; }},
+    {t:'Group channel apps',w:'Storefront, mobile app and more',d:2200,k:['ch'],L:['0'],s:function(v){ return v.ch+' channel apps'; }},
+    {t:'Check connections',w:'Integrations, latency and errors',d:2800,k:['int'],L:['5'],hue:true,s:function(v){ return v.int+' connections · health checked'; }}];
+  var SY_DEF={repos:3,pkgs:6,ctx:9,ctr:100,cons:16,int:20,uc:46,ch:4};
+  var SY_TOT=SY_STEPS.reduce(function(a,s){ return a+s.d; },0);
+  function rowOf(k){ return $('#cPanel .row.fnv-i[data-nvp="'+k+'"], #cPanel .row.fnv-i[data-fnv="'+k+'"]'); }
+  function realCount(k){ var r=rowOf(k), c=r&&r.querySelector('.count'), n=c?parseInt((c.textContent||'').replace(/\D/g,''),10):NaN; return isNaN(n)?SY_DEF[k]:n; }
+  function syLayer(l){ var m=$('#fb178map'); if(!m) return []; return l==='b'?$$(':scope > :not(g)',m):$$(':scope > g[data-l="'+l+'"]',m); }
+  /* show the first n of layer l (DOM order = clockwise, context by context) */
+  function syReveal(l,n,all){ var L=syLayer(l), have=all?0:(SY.rv[l]||0); n=Math.max(0,Math.min(L.length,n));
+    if(all){ for(var i=0;i<L.length;i++) L[i].classList.toggle('es-hid',i>=n); }
+    else if(n>have){ for(var j=have;j<n;j++) L[j].classList.remove('es-hid'); }
+    SY.rv[l]=n; SY.len[l]=L.length; }
+  function syApplyAll(){ if(!SY) return; ['b','0','1','2','3','4','5'].forEach(function(l){ syReveal(l,SY.rv[l]||0,true); }); }
+  addEventListener('fb178:render',function(){ if(SY&&!SY.done) setTimeout(syApplyAll,0); });
+  function syVals(){ var v={}; Object.keys(SY.tg).forEach(function(k){ v[k]=SY.v[k]||0; }); return v; }
+  function syRing(frac){ var C=2*Math.PI*17;
+    return '<span class="es-rg es-sy-rg"><svg class="r" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" id="esSyFg" cx="20" cy="20" r="17" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-frac)).toFixed(1)+'" transform="rotate(-90 20 20)"/></svg>'+GH.replace('width="16" height="16"','width="18" height="18"')+'</span>'; }
+  function syHTML(){ var p=SY.p, i=SY.i, done=SY.done, v=syVals();
+    return '<div class="es-sync" role="status" aria-live="polite"><div class="es-sy-h">'+syRing(p/100)+'<span class="tx"><b>'+(done?'Square is mapped':'Mapping Square')+'</b><small id="esSySub">'+(done?'All '+SY_STEPS.length+' steps complete':'Step '+(i+1)+' of '+SY_STEPS.length)+' · <span class="es-sy-pc" id="esSyPc">'+Math.floor(p)+'%</span></small></span></div>'+
+      '<ol class="es-steps es-sy-steps">'+SY_STEPS.map(function(s,j){ var c=done||j<i?'ok':j===i?'cur':'';
+        return '<li><div class="es-st '+c+'" data-sy="'+j+'"><span class="n">'+(c==='ok'?I('check',14):j+1)+'</span><span class="s"><b>'+s.t+'</b><small>'+esc(c?s.s(v):s.w)+'</small></span></div></li>'; }).join('')+'</ol></div>'; }
+  /* the card lives inside the real business system card; the shell may redraw it, so it is put back from state */
+  function syCard(){ var card=$('#cPanel > .card.sys'); if(!card) return; var el=card.querySelector(':scope > .es-sync');
+    if(!SY||SY.gone){ if(el) el.remove(); return; }
+    if(!el){ card.insertAdjacentHTML('afterbegin',syHTML()); return; }
+    var fg=el.querySelector('#esSyFg'), C=2*Math.PI*17; if(fg) fg.setAttribute('stroke-dashoffset',(C*(1-SY.p/100)).toFixed(1));
+    var pc=el.querySelector('#esSyPc'); if(pc) pc.textContent=Math.floor(SY.p)+'%';
+    if(el.dataset.i!==String(SY.i)+(SY.done?'d':'')){ var h=document.createElement('div'); h.innerHTML=syHTML(); var nw=h.firstChild;
+      el.querySelector('.es-sy-h .tx').innerHTML=nw.querySelector('.es-sy-h .tx').innerHTML;
+      var os=$$('.es-st',el), ns=$$('.es-st',nw); os.forEach(function(o,j){ if(o.className!==ns[j].className){ o.className=ns[j].className; o.querySelector('.n').innerHTML=ns[j].querySelector('.n').innerHTML; } o.querySelector('small').textContent=ns[j].querySelector('small').textContent; });
+      el.dataset.i=String(SY.i)+(SY.done?'d':''); }
+    else { var cur=el.querySelector('.es-st.cur small'); if(cur) cur.textContent=SY_STEPS[SY.i].s(syVals()); } }
+  /* sidebar rows of steps that have started: lock off, live count on (still not clickable until the sync is done) */
+  function syRows(){ $$('#cPanel .row.fnv-i').forEach(function(r){ var k=keyOf(r), live=!!(SY&&!SY.gone&&SY.on[k]);
+      r.classList.toggle('es-live',live); var c=r.querySelector(':scope > .es-cnt');
+      if(live){ if(!c){ r.insertAdjacentHTML('beforeend','<span class="es-cnt"></span>'); c=r.querySelector(':scope > .es-cnt'); } var t=String(SY.v[k]||0); if(c.textContent!==t) c.textContent=t; }
+      else if(c) c.remove(); }); }
+  function syTick(){ if(!SY||SY.done) return; var now=Date.now(), el=now-SY.t0;
+    var acc=0, i=0; for(i=0;i<SY_STEPS.length;i++){ if(el<acc+SY_STEPS[i].d) break; acc+=SY_STEPS[i].d; }
+    var fin=i>=SY_STEPS.length; if(fin) i=SY_STEPS.length-1;
+    /* finish every earlier step completely */
+    for(var j=0;j<i;j++) syStep(j,1);
+    var f=fin?1:Math.max(0,Math.min(1,(el-acc)/SY_STEPS[i].d)); syStep(i,f);
+    SY.i=i; SY.p=Math.min(100,el/SY_TOT*100);
+    if(fin){ SY.p=100; SY.done=true; clearInterval(syT); syCard(); syRows(); setTimeout(syEnd,1300); return; }
+    syCard(); syRows(); }
+  function syStep(j,f){ var s=SY_STEPS[j], ef=1-Math.pow(1-f,2);
+    s.k.forEach(function(k,q){ SY.on[k]=true; var tg=SY.tg[k], jit=f<1?(Math.sin((Date.now()/97)+q*3)*.04):0; SY.v[k]=Math.max(SY.v[k]||0,Math.min(tg,Math.round(tg*Math.max(0,ef+jit)))); if(f>=1) SY.v[k]=tg; });
+    s.L.forEach(function(l){ var n=SY.len[l]!=null?SY.len[l]:syLayer(l).length; syReveal(l,l==='b'?(f>0?n:0):Math.ceil(n*Math.min(1,f*1.08))); });
+    if(s.hue&&f>.35) B.classList.add('es-hue'); }
+  function startSync(){ clearInterval(syT); scanning=false;
+    SY={t0:Date.now(),i:0,p:0,done:false,gone:false,v:{},on:{},rv:{},len:{},tg:{}};
+    Object.keys(SY_DEF).forEach(function(k){ SY.tg[k]=realCount(k); });
+    ['b','0','1','2','3','4','5'].forEach(function(l){ syReveal(l,0,true); });
+    B.classList.remove('es-hue'); B.classList.add('es-build');
+    try{ ACT.home(); }catch(e){} refit(); paint(); syCard(); syRows();
+    syT=setInterval(syTick,50); }
+  function syEnd(){ if(!SY) return; SY.gone=true; B.classList.remove('es-build','es-hue');
+    $$('#fb178map .es-hid').forEach(function(n){ n.classList.remove('es-hid'); });
+    syCard(); syRows(); B.classList.add('es-synced'); finishCode(); }
+  function syStop(){ clearInterval(syT); if(SY){ SY.gone=true; syCard(); syRows(); } SY=null; B.classList.remove('es-build','es-hue','es-synced'); $$('#fb178map .es-hid').forEach(function(n){ n.classList.remove('es-hid'); }); }
 
   /* ---------- outcomes ---------- */
   var bypass=false;
@@ -449,6 +566,7 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
   window.addEventListener('click',function(e){ var t=e.target;
     var r=t.closest&&t.closest('#cPanel .row.fnv-i.es-lock, #cPanel .tbb.es-lock, #fnav .row.fnv-i.es-lock');
     if(!r||bypass) return; e.preventDefault(); e.stopPropagation(); var need=needOf(keyOf(r)), nm=((r.querySelector('.nm')||{}).textContent||r.getAttribute('aria-label')||'This').trim();
+    if(SY&&!SY.gone){ toast(nm+' opens when the first sync finishes'); return; }
     toast(nm+' opens after you '+(need==='cloud'?'connect a cloud account':'connect GitHub'));
     var c=$('#esgc-'+(need==='cloud'?'cloud':'code')); if(c){ c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); } },true);
   document.addEventListener('click',function(e){
@@ -458,15 +576,16 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
     if(a==='ffold'){ var k=b.dataset.k, c0=b.closest('.es-card'), sh=!(c0&&c0.classList.contains('shut')); E.ff[k]=sh; fold(b,sh); lastF=floatHTML(); return; }
     if(a==='fshut'){ E.fshut=!E.fshut; lastF=''; paint(); return; }
     if(a==='close'){ close(); return; }
-    if(a==='reset'){ clearInterval(scanT); scanning=false; var w=E.walk,im=E.img; E=fresh(); E.img=im; close(); lastV=lastL=lastF=''; try{ ACT.home(); }catch(err){} paint(); refit(); if(w) tour(0); return; }
+    if(a==='reset'){ clearInterval(scanT); scanning=false; syStop(); var w=E.walk,im=E.img; E=fresh(); E.img=im; close(); lastV=lastL=lastF=''; try{ ACT.home(); }catch(err){} paint(); refit(); if(w) tour(0); return; }
     if(a==='org'){ toast('Square is your organization and business system'); return; }
     if(a==='gh'){ if(E.gh&&MODE==='guided'){ reposDlg(); return; } ghDlg(); return; }
     if(a==='repos'){ if(!E.gh){ ghDlg(); return; } reposDlg(); return; }
-    if(a==='scan'){ if(scanning) return; if(!E.gh){ ghDlg(); return; } if(!E.repos.length){ reposDlg('scan'); return; } if(E.code){ toast('The Galaxy is ready'); return; } heroScan(); return; }
+    if(a==='scan'){ if(scanning||(SY&&!SY.gone)) return; if(!E.gh){ ghDlg(); return; } if(!E.repos.length){ reposDlg('scan'); return; } if(E.code){ toast('The Galaxy is ready'); return; } heroScan(); return; }
     if(a==='ghgo'){ busy(b,'Authorizing…'); setTimeout(function(){ E.gh=true; paint(); if(MODE==='cards'||!empty()) reposDlg('scan'); else { close(); toast('GitHub connected · square-dev'); } },900); return; }
     if(a==='allr'){ $$('#esDlg .es-ck input').forEach(function(x){ x.checked=true; }); return; }
     if(a==='repogo'){ var picked=$$('#esDlg .es-ck input:checked').map(function(x){ return x.value; }); if(!picked.length){ $('#esErr').textContent='Pick at least one repository.'; return; }
       E.repos=picked; var after=$('#esDlg').dataset.after; paint();
+      if(MODE==='cards'&&empty()){ close(); startSync(); return; }
       if(MODE==='cards'||!empty()){ scanDlg(); return; } close(); if(after==='scan'){ heroScan(); return; } toast(picked.length+' repositories selected'); return; }
     if(a==='cloud'){ cloudDlg(); return; }
     if(a==='prov'){ provider=b.dataset.p; cloudDlg(); return; }

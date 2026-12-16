@@ -20,7 +20,7 @@
   /* FB160 · 15 Dec 2026: every value below was read live from the Figma Mapped collection (Dark 9701:1). Names = Figma token names.
      Light mode (Mapped · Light 11002:0) is the html.light block underneath; open with ?theme=light. */
   --canvas:#000000;          /* bg/canvas */
-  --body:#141414;            /* FB170 (16 Dec, Hamza): form side + inputs = #141414 (was bg/panel #131417) */
+  --body:#000000;            /* FB179 (16 Dec, Hamza): form side + inputs = #000000, same black as the right side (FB170 had #141414) */
   --raised:#2B2D33;          /* bg/surface */
   --src-bg:#202226;          /* FB177: source cards one step darker (V2 input fill) */
   --hover:#2B2D33;           /* bg/hover */
@@ -53,7 +53,7 @@
   color-scheme:dark;
 }
 html.light{
-  --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --src-bg:#F5F5F5; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
+  --dlg:#FFFFFF; --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --src-bg:#F5F5F5; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
   --border:#E4E7F0; --border-strong:#C1BDDA; --input-b:#E4E7F0; --input-bh:#C1BDDA; --accent:#624ED5; --focus:#624ED5;
   --text:#141414; --text-2:#3A3D46; --text-3:#60636B; --text-dis:#60636B; --icon-2:#3A3D46;
   --pa:#000000; --pa-h:#1C1C1C; --pa-p:#393939; --on-pa:#FFFFFF; --inverse:#000000;
@@ -220,7 +220,7 @@ details.tile.flat{margin-top:20px}
 .phase.good{color:var(--success)}
 
 /* ---------- dialog ---------- */
-dialog{width:min(92vw,420px);border:0;border-radius:16px;padding:24px;background:var(--body);color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--border)}
+dialog{width:min(92vw,420px);border:0;border-radius:16px;padding:24px;background:var(--dlg,#141414);/* FB179: dialogs keep a surface over the black side */color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--border)}
 dialog::backdrop{background:var(--overlay)}
 dialog h2{margin:8px 0;font:600 18px/26px var(--font)}
 dialog p{margin:0;color:var(--text-2)}
