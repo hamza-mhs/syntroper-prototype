@@ -13,6 +13,46 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### Galaxy Explorer · stress test by default, live URL
+
+- V1 Rings and V2 Orbits now open on the **Stress test** dataset (it's the first button). `#medusa` opens the real Medusa scan instead.
+- `vercel.json`: `/codona/galaxy-explorer` and `/galaxy-explorer` both serve `Codona_Galaxy_Explorer.html`.
+- Verified: all scripts in the shell and its 5 pages parse; V1/V2 pages contain the stress default.
+
+### Galaxy studies cleanup · no animated dots, Inter only, no all caps (`Codona_Galaxy_Radial.html`, `Codona_Galaxy_Explorer.html`)
+
+Source: `source/galaxy_radial.src.html`, `source/build_galaxy_explorer.py`. Rebuild: `python3 build_galaxy_radial.py && python3 build_galaxy_explorer.py`.
+
+- **V2 Orbits:**
+  - Removed the moving dots, the pulsing red ✕ markers, the route-end dots and the dashed health arcs.
+  - Every line is solid now: colour = health (or type), width = traffic, faint = suggested. Failing routes are solid red and a little thicker.
+  - A context with problems is filled with its health colour (16% tint plus a solid outline) instead of a pulsing arc.
+  - Use-case markers are neutral white shapes, and the orbits and the core ring are solid hairlines.
+  - Layer 5 shows "route ends" because there are no point dots in this view any more.
+- **Both views and cards:**
+  - Mono is gone: every font, including request/response blocks, API lists and counts, is Inter, with tabular numbers.
+  - No all caps or letter-spaced labels: context names, ring labels, card headings and section titles are in sentence case.
+  - No animation: the intro grow, pulses and the status-pill glow are removed. The status pill is a filled tint with text, and swatches are small filled squares or bars instead of dots.
+- **V3–V5 (team pages):** an injected style forces Inter with no letter-spacing, and a small script rewrites all-caps text to sentence case as the page draws it. Real acronyms are kept (API, APIs, AWS, KYC, AML, FX, gRPC, S3 and others).
+- Explorer header: Inter and sentence case.
+
+Verified headless: V2 output has 0 dasharray, 0 flow and 0 pulse elements, and no all-caps text in V1/V2. The card and focus test passes and every script parses. Not checked by eye: the preview panel was closed.
+
+### Diagram kit preview · every diagram from one engine, AWS diagram v2 (`Syntroper_Diagram_Kit_Preview.html`, new)
+
+Source: `diagram-kit/preview/src/*.js` + `page.css`. Build: `cd diagram-kit/preview && python3 tools/build_preview.py`. Docs: `diagram-kit/README.md`.
+
+- **One engine:** spec → layout → orthogonal router → SVG. Layouts: layered (context maps, code cards), nested flex (AWS containers), lanes × columns (BPMN, swim lane), grid (flowchart), tidy tree (org), column maths (sequence). Every line is routed by A* around nodes, with port sliding, bus connectors for fan-out/fan-in and label placement. Nothing is hand-placed.
+- **AWS infrastructure v2:** official AWS service icons (uploaded set → `diagram-kit/assets/aws_icons.json`, 307 icons). Card nodes. Containers sized from their contents (Cloud › Region › VPC › AZ › subnet). Both AZs line up. VPC endpoints for S3/SQS and the internet gateway sit on the VPC border. CloudFront + WAF added in front of the API, and a DLQ and KMS key added. "Show logs and keys" reveals implicit lines. "Follow an order" steps through the 9 hops one at a time (selection only, no animation).
+- **Other diagrams rebuilt in the kit:** L1 Context and L2 Containers (bus connectors, boundary that never wrongly contains a node), L3 BPMN (lanes grow to fit, boundary events, compensation, collapsed pools that span what they talk to), L4 code cards (calls leave from the exact line; open a card and the others slide), Sequence at System / Bounded contexts / Code (column gaps solved from the labels), Flowchart and Swim lane (restored, from FLOW.checkout), Organization (team opens in place).
+- **Same interaction everywhere:** one pure `DK.states()` and one CSS rule set per state, from `Syntroper_Interaction_Rules.html`. Selection is white/charcoal, not purple. Layer colours only on kind icons. No animated or moving dashes.
+
+Verified: `node tools/qa.js` reports 0 issues on all 9 samples (no overlaps, no lines through nodes, no labels on nodes or each other, no lines on top of lines). `node tools/smoke.js` runs the built page in a stub DOM and clicks every tab, level, view and action with 0 errors. Static renders of each diagram (with hover, selection and light mode) were checked by eye. **Not seen in a real browser:** the preview panel was closed, so fonts, the fade after a re-layout, and the camera haven't been checked live.
+
+### Flowchart and swim lane in Codona V2: still there, switch hidden
+
+The code is in `Codona_V2.html` (`#dgTog`: Sequence / Flowchart / Swim lane, `data-act="ucfv"`). The top-bar copy of the switch (`.fvt`) has been hidden by `#cTop .fvt{display:none}` since e8cf407 (18 Nov). Not fixed yet.
+
 ### Galaxy Explorer · all five galaxy studies in one file, with V2 infinite dots (`Codona_Galaxy_Explorer.html`, new)
 
 Build: `cd source && python3 build_galaxy_radial.py && python3 build_galaxy_explorer.py`
