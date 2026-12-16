@@ -13,6 +13,18 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ## 16 Dec 2026
 
+### FB196 · Sandboxes page in Codona V2 = the final open sandbox (FB185–186)
+
+Source: `source/fb171_pages.js` (`snap()`), `source/fb171.src.html` (new `.p-sbx.p196` rules after the `.p-sbxs` block). Full chain built.
+
+- An open row shows the Completed chip after the name, and Open in Galaxy / Add files / more on the right. These buttons sit beside the header button, not inside it, so clicking one doesn't collapse the row.
+- Subtitle: "Payments team · 26 Aug 2026", plus "· 16 workloads · 214 items" while open. The time is gone. Closed rows keep the counts on the right.
+- The Details column and its box are gone. Files sit in an edge-to-edge dark area (#0B0B0D dark / #FAFAFA light, no radius), with "Files 6", Download all, items · size per file, and a menu on hover.
+- Sandbox numbers now agree (header, subtitle, per-file sums). The old "9 files · 1,206 items · 1 workload" is gone.
+- New icon in the page set: `arrow-up-right`.
+
+**Verified** (headless Chromium 1440×900): Sandboxes opened from the sidebar in Codona_V2.html, dark + light screenshots, Open in Galaxy shows its toast and the row stays open, header click closes and reopens, no page errors. **Not seen:** index.html tab, narrow widths.
+
 ### FB197 · Walkthrough motion in Codona V2 (empty states + index tab)
 
 - The FB195 walkthrough films are now in the chain. `build_v2.py` imports `motion_patch()` from `build_fb195.py` and adds it to the empty-state layer (`fb163_es.patch.html`), so the films appear in Codona V2 · Empty · Cards, Empty · Guided and the V2 · Empty cards tab in `index.html`. `Codona_V2.html` itself is unchanged, because the tour only exists in the empty states.
