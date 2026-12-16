@@ -1,5 +1,20 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/index.html" }
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/codona/galaxy-explorer",
+      "destination": "/Codona_Galaxy_Explorer.html"
+    },
+    {
+      "source": "/galaxy-explorer",
+      "destination": "/Codona_Galaxy_Explorer.html"
+    },
+    {
+      "source": "/design-system",
+      "destination": "/Syntroper_Design_System.html"
+    }
   ]
 }

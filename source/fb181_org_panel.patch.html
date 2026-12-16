@@ -1,0 +1,23 @@
+<!-- FB181 (16 Dec 2026, Hamza): VARIATION · org settings page body sits in a #131417 panel on the black canvas (Figma
+     "12 · Codona V2 · Galaxy (main screen)"). Cards inside the panel step up one level so they still read. Not in Codona V2. -->
+<style id="fb181">
+html.cv2 .p171:not([data-page=teams]) .p-scroll{padding:48px 32px 32px!important;display:block!important}
+html.cv2 .p171:not([data-page=teams]) .p-wrap{background:#131417!important;border-radius:24px!important;padding:28px 32px 32px!important;
+  min-height:0!important;flex:none!important;max-width:880px!important;margin:0 auto!important;box-sizing:border-box;
+  --v2-float:#1C1D21;--v2-input:#26282D;--v2-hover:#2B2D33;--v2-nav-on:#2B2D33;--v162-search:#202226}
+html.cv2 body.light .p171:not([data-page=teams]) .p-wrap{background:#FFFFFF!important;--v2-float:#F5F5F5;--v2-input:#EBEBEB;--v2-hover:#EBEBEB;--v2-nav-on:#E4E4E7;--v162-search:#F5F5F5}
+/* the canvas-coloured insides (sandbox details, source tiles) keep the black so they stay a level down */
+html.cv2 .p171:not([data-page=teams]) .p-wrap :is(.p-sbx .in2,.p-ig){background:#0B0B0D}
+html.cv2 body.light .p171:not([data-page=teams]) .p-wrap :is(.p-sbx .in2,.p-ig){background:#FAFAFA}
+html.cv2 .p171:not([data-page=teams]) .p-wrap .b-seg button.on{background:#34373E}
+html.cv2 body.light .p171:not([data-page=teams]) .p-wrap .b-seg button.on{background:#FFFFFF}
+/* FB181b (Hamza): dots behind the panel. Static V2 grid (2px dots, 32px apart) on the page card, so the panel floats on it */
+html.cv2 .p171:not([data-page=teams]){background-color:var(--v2-canvas)!important;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.16) 1px,transparent 1.6px)!important;background-size:32px 32px!important;background-position:0 0!important;background-attachment:fixed!important}
+/* the same grid on the frame around it (left of the page card, under the menu), pinned to the viewport so the two line up */
+html.cv2 body.p171-on:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) :is(#vCodona,#cStage){background-color:var(--v2-canvas)!important;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.16) 1px,transparent 1.6px)!important;background-size:32px 32px!important;background-position:0 0!important;background-attachment:fixed!important}
+html.cv2 body.light.p171-on:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) :is(#vCodona,#cStage){background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.16) 1px,transparent 1.6px)!important}
+html.cv2 body.light .p171:not([data-page=teams]){background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.16) 1px,transparent 1.6px)!important}
+html.cv2 .p171:not([data-page=teams]) .p-scroll{background:transparent!important}
+</style>
+<script>/* FB181 variation: open straight on Billing so the panel is on screen */
+addEventListener('load',()=>setTimeout(()=>{ try{ if(!(window.P171&&P171.state().area)) P171.open('org','billing'); }catch(e){} },900));</script>

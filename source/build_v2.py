@@ -64,8 +64,83 @@ FB169 = (here / 'fb169.patch.html').read_text(encoding='utf-8')
 if 'id="fb169"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB169 + src[i:]
+# FB171 (16 Dec, Hamza): sidebar colours (inactive = text/secondary, active = text/primary), settings/billing/apps/stories pages
+# FB171 pages layer: fb171.src.html (CSS + map holder) + fb171_pages.js; icons = Figma Untitled UI (fb171_uui_icons.json + older sets),
+# Teams = the empty-state map (Syntroper_Org_Empty_States.html) as an iframe srcdoc. Writes fb171.patch.html (index.html reads it too).
+import re as _re, json as _json, ast as _ast
+def _icon_sets():
+    out = _json.loads((here / 'fb171_uui_icons.json').read_text(encoding='utf-8'))
+    for fn in ('fb157_uui_icons.js', 'onb_uui_icons.js'):
+        t = (here / fn).read_text(encoding='utf-8')
+        for m in _re.finditer(r"['\"]([a-z0-9-]+)['\"]\s*:\s*\[", t):
+            n = m.group(1)
+            if n in out: continue
+            i = m.end() - 1; d = 0
+            for j in range(i, len(t)):
+                if t[j] == '[': d += 1
+                elif t[j] == ']':
+                    d -= 1
+                    if d == 0: break
+            try: out[n] = _ast.literal_eval(t[i:j+1])
+            except Exception: pass
+    return out
+_js = (here / 'fb171_pages.js').read_text(encoding='utf-8')
+_need = sorted(set(_re.findall(r"I\('([a-z0-9-]+)'", _js)))
+_all = _icon_sets(); _miss = [n for n in _need if n not in _all]; assert not _miss, ('fb171 icons missing', _miss)
+_need = sorted(set(_need) | {k for k in _all if ("'%s'" % k) in _js})
+_js = _js.replace('/*@P171ICONS@*/{}', _json.dumps({n: _all[n] for n in _need}, separators=(',', ':')), 1)
+assert '</script' not in _js.lower()
+_es = (here / 'Syntroper_Org_Empty_States.html').read_text(encoding='utf-8')
+_p = (here / 'fb171.src.html').read_text(encoding='utf-8')
+assert _p.count('"@P171ES@"') == 1
+_p = _p.replace('"@P171ES@"', _json.dumps(_es).replace('<', '\\u003c'), 1)
+_p = _p.replace('<script id="fb171js">', '<script id="fb171js">' + _js, 1)
+(here / 'fb171.patch.html').write_text(_p, encoding='utf-8')
+FB171 = _p
+if 'id="fb171"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB171 + src[i:]
+# FB172 (16 Dec, Arsalan review): edge-to-edge selection, grey rail ring, use case ▾ + search chip on levels 1–4,
+# new icons (puzzle, cloud in a box, socket, plug, live wire), Use case specs, Sources
+FB172 = (here / 'fb172.patch.html').read_text(encoding='utf-8')
+if 'id="fb172"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB172 + src[i:]
+# FB173 (16 Dec, Hamza review): pages on the canvas, rail motion, pills in the breadcrumb bar, no load flash (BOOT hides the
+# page until every layer has run; fb173 reveals it after load, 5 s fallback)
+FB173 = (here / 'fb173.patch.html').read_text(encoding='utf-8')
+BOOT = ('<script>(function(){var d=document.documentElement;d.classList.add("v173-boot");var s=document.createElement("style");'
+        's.textContent="html.v173-boot body{opacity:0!important}html.v173-on body{transition:opacity .2s ease}";document.head.appendChild(s);'
+        'setTimeout(function(){d.classList.remove("v173-boot")},5000);})();</script>')
+if 'id="fb173"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB173 + src[i:]
+# FB178 (16 Dec, Hamza): the Galaxy is the V5 Slim radial (team's Galaxy Explorer), dark + new black-and-white light mode
+FB178 = (here / 'fb178_galaxy.patch.html').read_text(encoding='utf-8')
+if 'id="fb178"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB178 + src[i:]
+# FB190 (16 Dec, Hamza): add-source dialog, settings menus/filters, V2 card on workloads (no levels), contracts/consumers crumbs, CI/CD frame
+FB190 = (here / 'fb190.patch.html').read_text(encoding='utf-8')
+if 'id="fb190"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB190 + src[i:]
+# FB199 (16 Dec, Hamza): open package version list edge to edge like the sandbox files (no inset, no radius)
+FB199 = (here / 'fb199.patch.html').read_text(encoding='utf-8')
+if 'id="fb199"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB199 + src[i:]
+if 'v173-boot' not in src.split('</head>', 1)[0]:
+    src = src.replace('<head>', '<head>' + BOOT, 1)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
+# FB199 (16 Dec, Hamza): variation to look at — the organization pages on the dotted canvas (Codona V2 keeps them plain)
+_dots = src.replace('<head>', '<head><script>window.V199_DOTS=1;(function go(n){if(window.P171&&document.querySelector("#cPanel .row.fnv-i")){try{P171.open("org","billing");return}catch(e){}}if(n<60)setTimeout(function(){go(n+1)},200)})(0);</script>', 1).replace('<title>Codona V2</title>', '<title>Codona V2 · Organization on dots</title>', 1)
+(here.parent / 'Codona_V2_Org_Dots.html').write_text(_dots, encoding='utf-8')
+print('Codona_V2_Org_Dots.html written')
+# FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
+# FB177: the FB176 org-plain variation is approved and is now the default (no separate file)
 print('Codona_V2.html written (Untitled UI icons)')
+# FB181–182 variations retired: layout A is merged into fb171 as FB183 (16 Dec, Hamza); B and the dotted panel are no longer built
 
 # FB163 (15 Dec, Hamza): Codona V2 empty states = Codona V2 + fb163_es (window.V2_ES='guided'|'cards'), one file each.
 # The layer's Untitled UI icons are copied out of the two exported icon sets (never hand-drawn).
@@ -93,6 +168,9 @@ es = (here / 'fb163_es.src.html').read_text(encoding='utf-8')
 assert es.count('/*@ESICONS@*/') == 1
 es = es.replace('/*@ESICONS@*/', 'window.ES_IC=' + json.dumps(_icons(ES_NAMES), separators=(',', ':')) + ';')
 assert '</script' not in es.split('<script id="fb163esjs">', 1)[1].rsplit('</script>', 1)[0].lower()
+# FB197 (16 Dec, Hamza): the walkthrough motion films (FB195) ride on the empty-state layer: both empty files + the index tab
+from build_fb195 import motion_patch
+es = es + motion_patch()
 (here / 'fb163_es.patch.html').write_text(es, encoding='utf-8')
 for mode, fn, title in (('guided', 'Codona_V2_Empty_Guided.html', 'Codona V2 · Empty · Guided'), ('cards', 'Codona_V2_Empty_Cards.html', 'Codona V2 · Empty · Cards')):
     d = src.replace('<head>', '<head><script>window.V2_ES="%s";</script>' % mode, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sandboxes · snapshot details · 3 options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* FB180 · 16 Dec 2026 (Hamza): three ways to show a sandbox snapshot's details and files when its row is open.
+   Tokens = Codona V2 (dark) / V2 light v3. Inter only. */
+:root{--canvas:#000;--float:#131417;--input:#202226;--hover:#24262A;--border:#2B2D33;--border-s:#41444C;--t:#F5F5F5;--t2:#B4B6BC;--t3:#92959D;
+  --pa:#fff;--on-pa:#000;--ok-bg:rgba(52,199,89,.16);--ok:#B3EFBD;--red:#F97066;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html.light{--canvas:#EEEEEE;--float:#FFFFFF;--input:#F5F5F5;--hover:#F0F0F0;--border:#E4E7F0;--border-s:#D4D4D8;--t:#141414;--t2:#3A3D46;--t3:#60636B;
+  --pa:#000;--on-pa:#fff;--ok-bg:rgba(52,199,89,.16);--ok:#00400B;--red:#D92D20;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--t);font:400 14px/22px var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:16px 40px;background:var(--canvas)}
+.top h1{margin:0;font:600 16px/24px var(--font)}
+.top .sp{flex:1}
+.seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--input)}
+.seg button{height:28px;padding:0 14px;border:0;border-radius:9999px;background:none;color:var(--t2);font:500 12px/18px var(--font);cursor:pointer}
+.seg button.on{background:var(--float);color:var(--t)}
+.wrap{width:min(880px,calc(100% - 48px));margin:8px auto 64px}
+.opt{margin-top:40px}
+.opt>header{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.opt>header b{font:600 18px/26px var(--font)}
+.opt>header .rec{font:500 12px/18px var(--font);color:var(--ok);background:var(--ok-bg);padding:1px 8px;border-radius:9999px}
+.opt>p{margin:0 0 16px;color:var(--t2);max-width:640px}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:9999px;background:transparent;color:var(--t);font:600 12px/18px var(--font);cursor:pointer;white-space:nowrap;flex:none}
+.btn:hover{background:var(--hover)}
+.btn.sec{box-shadow:inset 0 0 0 1px var(--border-s)}
+.btn.icn{width:28px;height:28px;padding:0;border-radius:8px;color:var(--t2)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;background:var(--hover);color:var(--t2);font:500 12px/18px var(--font);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip{width:max-content}
+.fi{display:grid;place-items:center}
+.av{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;background:var(--border-s);color:var(--t);font:600 8px/1 var(--font);flex:none}
+.av.lg{width:20px;height:20px;font-size:9px}
+
+/* the list every option shares: box with rows edge to edge, chevron on the title line */
+.box{background:var(--float);border-radius:16px;overflow:hidden}
+.row{border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.hd{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;border:0;background:none;text-align:left;cursor:pointer}
+.hd:hover{background:var(--hover)}
+.hd .chv{height:22px;display:grid;place-items:center;color:var(--t3);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.row.open .hd .chv{transform:rotate(90deg)}
+.hd .tx{flex:1;min-width:0}
+.hd .tx b{display:block;font-weight:500;line-height:22px}
+.hd .tx small{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:12px;line-height:18px;margin-top:2px}
+.hd .mt{height:22px;display:flex;align-items:center;gap:6px;color:var(--t2);font-size:12px;white-space:nowrap}
+.bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1)}
+.row.open .bd{grid-template-rows:1fr}
+.bd>div{overflow:hidden;min-height:0}
+.in{margin:0 16px 16px 44px}
+
+/* files list shared */
+.files{display:flex;flex-direction:column}
+.file{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;border-radius:8px;font-size:13px}
+.file:hover{background:var(--hover)}
+.file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .sz{color:var(--t3);font-variant-numeric:tabular-nums;width:56px;text-align:right}
+.file .when{color:var(--t3);width:96px;font-size:12px}
+.file .btn.icn{opacity:0}
+.file:hover .btn.icn,.file:focus-within .btn.icn{opacity:1}
+.file .fi{color:var(--t3)}
+
+/* ---------- A · summary strip + one files list ---------- */
+.a-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-radius:12px;overflow:hidden;background:var(--border)}
+.a-stats>div{background:var(--canvas);padding:12px 14px}
+.a-stats span{display:block;font-size:12px;line-height:18px;color:var(--t3)}
+.a-stats b{display:block;margin-top:2px;font:600 18px/26px var(--font);font-variant-numeric:tabular-nums}
+.a-stats b .chip{vertical-align:2px}
+.a-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0 16px;color:var(--t2);font-size:12px;line-height:18px}
+.a-meta span{display:inline-flex;align-items:center;gap:6px}
+.a-meta .av,.b-facts .av{display:inline-grid;place-items:center}
+.a-fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.a-fh b{font:600 14px/22px var(--font)}
+.a-fh .sp{flex:1}
+.a-files{border-radius:12px;background:var(--canvas);padding:4px}
+.a-add{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;margin:4px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--border-s);color:var(--t2);font-size:13px;cursor:pointer;border:0;background:none;width:calc(100% - 8px)}
+html:not(.light) .a-add{background-image:none}
+.a-add{outline:1px dashed var(--border-s);outline-offset:-1px;box-shadow:none}
+.a-add:hover{color:var(--t);background:var(--hover)}
+
+/* ---------- B · facts column + files drop zone, no inner card ---------- */
+.b-grid{display:grid;grid-template-columns:220px 1fr;gap:0;border-top:1px solid var(--border);margin:0 16px 0 44px;padding:16px 0}
+.b-facts{padding-right:24px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
+.b-facts div span{display:block;font-size:12px;line-height:18px;color:var(--t3)}
+.b-facts div b{display:block;font-weight:500;font-size:13px;line-height:20px}
+.b-facts .who{display:flex;align-items:center;gap:6px}
+.b-files{padding-left:24px;min-width:0}
+.b-fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.b-fh b{font:600 14px/22px var(--font)}
+.b-fh small{color:var(--t3);font-size:12px}
+.b-fh .sp{flex:1}
+.b-drop{margin-top:8px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;outline:1px dashed var(--border-s);outline-offset:-1px;color:var(--t3);font-size:12px;line-height:18px}
+.b-drop b{color:var(--t);font-weight:500}
+
+/* ---------- C · tabs inside the open row ---------- */
+.c-in{margin:0 16px 16px 44px;border-radius:14px;background:var(--canvas);overflow:hidden}
+.c-tabs{display:flex;align-items:center;gap:20px;padding:0 16px;box-shadow:inset 0 -1px 0 var(--border)}
+.c-tabs button{position:relative;height:40px;padding:0;border:0;background:none;color:var(--t2);font:500 13px/20px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.c-tabs button.on{color:var(--t)}
+.c-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--t)}
+.c-tabs button .n{font-size:12px;color:var(--t3)}
+.c-tabs .sp{flex:1}
+.c-pane{padding:8px}
+.c-pane[hidden]{display:none}
+.c-dl{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px;padding:8px}
+.c-dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:20px}
+.c-dl>div:nth-last-child(-n+2){border-bottom:0}
+.c-dl span{color:var(--t3)}
+.c-dl b{font-weight:500;text-align:right}
+.c-wl{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;border-radius:8px;font-size:13px}
+.c-wl:hover{background:var(--hover)}
+.c-wl .nm{flex:1}
+.c-wl small{color:var(--t3);font-size:12px}
+
+.note{margin-top:56px;padding:16px 20px;border-radius:16px;background:var(--float);color:var(--t2)}
+.note b{color:var(--t)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><h1>Sandbox snapshot · details and files</h1><span class="sp"></span>
+  <span class="seg" role="radiogroup" aria-label="Theme"><button type="button" class="on" data-theme="dark" role="radio" aria-checked="true">Dark</button><button type="button" data-theme="light" role="radio" aria-checked="false">Light</button></span></div>
+<main class="wrap" id="root"></main>
+<script>
+(function(){
+  const P={chev:'<path d="m9 18 6-6-6-6"/>',file:'<path d="M14 2.27V6.4c0 .56 0 .84.11 1.05a1 1 0 0 0 .44.44c.21.11.49.11 1.05.11h4.13M20 9.99V17.2c0 1.68 0 2.52-.33 3.16a3 3 0 0 1-1.31 1.31c-.64.33-1.48.33-3.16.33H8.8c-1.68 0-2.52 0-3.16-.33a3 3 0 0 1-1.31-1.31C4 19.72 4 18.88 4 17.2V6.8c0-1.68 0-2.52.33-3.16a3 3 0 0 1 1.31-1.31C6.28 2 7.12 2 8.8 2h3.21c.73 0 1.1 0 1.45.08.3.07.6.2.87.36.3.19.56.45 1.08.97l3.18 3.18c.52.52.78.78.97 1.08.16.27.29.56.36.87.08.34.08.71.08 1.45Z"/>',
+    plus:'<path d="M12 5v14m-7-7h14"/>',dots:'<path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm0-7a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm0 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>',
+    dl:'<path d="M21 15v1.2c0 1.68 0 2.52-.33 3.16a3 3 0 0 1-1.31 1.31c-.64.33-1.48.33-3.16.33H7.8c-1.68 0-2.52 0-3.16-.33a3 3 0 0 1-1.31-1.31C3 18.72 3 17.88 3 16.2V15m14-5-5 5m0 0-5-5m5 5V3"/>',
+    lock:'<path d="M17 11V8A5 5 0 0 0 7 8v3m1.8 10h6.4c1.68 0 2.52 0 3.16-.33a3 3 0 0 0 1.31-1.31c.33-.64.33-1.48.33-3.16v-.4c0-1.68 0-2.52-.33-3.16a3 3 0 0 0-1.31-1.31C17.72 11 16.88 11 15.2 11H8.8c-1.68 0-2.52 0-3.16.33a3 3 0 0 0-1.31 1.31C4 13.28 4 14.12 4 15.8v.4c0 1.68 0 2.52.33 3.16a3 3 0 0 0 1.31 1.31c.64.33 1.48.33 3.16.33Z"/>',
+    cal:'<path d="M21 10H3m13-8v4M8 2v4m-.2 16h8.4c1.68 0 2.52 0 3.16-.33a3 3 0 0 0 1.31-1.31C21 19.72 21 18.88 21 17.2V8.8c0-1.68 0-2.52-.33-3.16a3 3 0 0 0-1.31-1.31C18.72 4 17.88 4 16.2 4H7.8c-1.68 0-2.52 0-3.16.33a3 3 0 0 0-1.31 1.31C3 6.28 3 7.12 3 8.8v8.4c0 1.68 0 2.52.33 3.16a3 3 0 0 0 1.31 1.31C5.28 22 6.12 22 7.8 22Z"/>',
+    up:'<path d="M16 16l-4-4m0 0-4 4m4-4v9m8-4.26A5 5 0 0 0 17 8h-1.26A8 8 0 1 0 4 16.3"/>',
+    srv:'<path d="M6 8h.01M6 16h.01M6 12h12M6 12a4 4 0 0 1 0-8h12a4 4 0 0 1 0 8M6 12a4 4 0 0 0 0 8h12a4 4 0 0 0 0-8"/>'};
+  const I=(k,z)=>'<svg class="ic" viewBox="0 0 24 24" width="'+(z||16)+'" height="'+(z||16)+'" aria-hidden="true">'+P[k]+'</svg>';
+  const F=[['snt-notification-stack.yaml','12 KB','26 Aug'],['snt-dev-stack.yaml','17 KB','26 Aug'],['snt-iam-roles-stack.yaml','73 KB','26 Aug'],['snt-staging-stack.yaml','42 KB','26 Aug'],['snt-networking-stack.yaml','12 KB','26 Aug'],['snt-vpc-stack.yaml','22 KB','26 Aug']];
+  const R=[['Payments platform · Q3 backup','Payments','26 Aug 2026, 3:41 PM','9 files · 1,206 items · 1 workload'],['Checkout staging · before the Stripe change','Checkout','2 Sep 2026, 10:12 AM','6 files · 812 items · 2 workloads'],['Platform networking audit','Platform','14 Sep 2026, 4:05 PM','4 files · 318 items · 1 workload']];
+  const WL=[['payments-api','ECS service','214 items'],['payments-worker','Lambda','38 items'],['payments-db','RDS Postgres','12 items'],['notify-queue','SQS','6 items']];
+  const av=(n,c)=>'<span class="av'+(c?' '+c:'')+'">'+n[0]+'</span>';
+  const file=(f,extra)=>'<div class="file"><span class="fi">'+I('file')+'</span><span class="nm">'+f[0]+'</span>'+(extra?'<span class="when">Added '+f[2]+'</span>':'')+'<span class="sz">'+f[1]+'</span><button type="button" class="btn icn" aria-label="Download '+f[0]+'">'+I('dl')+'</button><button type="button" class="btn icn" aria-label="More for '+f[0]+'">'+I('dots')+'</button></div>';
+  const head=(r,i,k)=>'<button type="button" class="hd" data-tg="'+k+i+'" aria-expanded="'+(i===0)+'"><span class="chv">'+I('chev')+'</span><span class="tx"><b>'+r[0]+'</b><small>'+av(r[1])+r[1]+' team · '+r[2]+'</small></span><span class="mt">'+I('file',14)+r[3]+'</span></button>';
+  const list=(k,body)=>'<div class="box">'+R.map((r,i)=>'<div class="row'+(i===0?' open':'')+'">'+head(r,i,k)+'<div class="bd"><div>'+body(r,i)+'</div></div></div>').join('')+'</div>';
+
+  const A=r=>'<div class="in"><div class="a-stats"><div><span>Status</span><b><span class="chip ok">Completed</span></b></div><div><span>Workloads</span><b>16</b></div><div><span>Items classified</span><b>214</b></div><div><span>Files</span><b>6</b></div></div>'+
+    '<div class="a-meta"><span>'+av('Nicholas Bailey','lg')+'Created by Nicholas Bailey</span><span>'+I('cal',14)+r[2]+'</span><span>'+I('lock',14)+'Syntroper Cloud, encrypted</span></div>'+
+    '<div class="a-fh"><b>Files</b><span class="chip">6</span><span class="sp"></span><button type="button" class="btn">'+I('dl')+'Download all</button></div>'+
+    '<div class="a-files"><div class="files">'+F.map(f=>file(f,true)).join('')+'</div><button type="button" class="a-add">'+I('plus')+'Add files · drop YAML here</button></div></div>';
+  const Bo=r=>'<div class="b-grid"><div class="b-facts"><div><span>Status</span><b><span class="chip ok">Completed</span></b></div><div><span>Created by</span><b class="who">'+av('Nicholas Bailey')+'Nicholas Bailey</b></div><div><span>Created</span><b>'+r[2]+'</b></div><div><span>Workloads · items</span><b>16 workloads · 214 items</b></div><div><span>Storage</span><b>Syntroper Cloud, encrypted</b></div></div>'+
+    '<div class="b-files"><div class="b-fh"><b>Files</b><small>6 · 178 KB</small><span class="sp"></span><button type="button" class="btn sec">'+I('plus')+'Add files</button></div><div class="files">'+F.map(f=>file(f)).join('')+'</div>'+
+    '<div class="b-drop">'+I('up')+'<span><b>Drop YAML files</b> to add them. CloudFormation or Terraform, up to 10 MB each.</span></div></div></div>';
+  const C=(r,i)=>'<div class="c-in"><div class="c-tabs" role="tablist"><button type="button" class="on" role="tab" data-ct="files">Files <span class="n">6</span></button><button type="button" role="tab" data-ct="wl">Workloads <span class="n">16</span></button><button type="button" role="tab" data-ct="det">Details</button><span class="sp"></span><button type="button" class="btn" style="height:28px">'+I('plus')+'Add files</button></div>'+
+    '<div class="c-pane" data-p="files"><div class="files">'+F.map(f=>file(f,true)).join('')+'</div></div>'+
+    '<div class="c-pane" data-p="wl" hidden>'+WL.map(w=>'<div class="c-wl"><span class="fi" style="color:var(--t3)">'+I('srv')+'</span><span class="nm">'+w[0]+'</span><small>'+w[1]+' · '+w[2]+'</small></div>').join('')+'<div class="c-wl"><small>+ 12 more workloads</small></div></div>'+
+    '<div class="c-pane" data-p="det" hidden><div class="c-dl"><div><span>Status</span><b><span class="chip ok">Completed</span></b></div><div><span>Created by</span><b>Nicholas Bailey</b></div><div><span>Created</span><b>'+r[2]+'</b></div><div><span>Storage</span><b>Syntroper Cloud, encrypted</b></div><div><span>Workloads</span><b>16</b></div><div><span>Items classified</span><b>214</b></div></div></div></div>';
+
+  const opts=[['A','Summary strip + one files list',true,'The four numbers people scan for sit in one strip on the canvas colour; who, when and where it is stored fold into one quiet line. Files get the full width, with the date added and size in columns; download and more appear on hover. Add files is the last row of the list, so it can never leave the column.',A],
+    ['B','Facts column + files with a drop zone',false,'No inner card: a divider and two columns. Facts are stacked label-over-value (easier to read than a two-column table at this width); files list on the right with a real drop zone under it. Calm, but the facts column costs width on narrow screens.',Bo],
+    ['C','Tabs inside the open row',false,'Files, Workloads and Details as tabs in one canvas-coloured panel. Scales best when a snapshot has dozens of files or workloads, but hides the status until you switch tabs.',C]];
+  document.getElementById('root').innerHTML=opts.map(o=>'<section class="opt"><header><b>Option '+o[0]+' · '+o[1]+'</b>'+(o[2]?'<span class="rec">Recommended</span>':'')+'</header><p>'+o[3]+'</p>'+list(o[0],o[4])+'</section>').join('')+
+    '<div class="note"><b>Shared by all three:</b> rows run edge to edge in the box, the chevron sits on the title line, and the open area uses the canvas colour. Click any row to open or close it; in C the tabs switch.</div>';
+
+  document.addEventListener('click',e=>{ const h=e.target.closest('.hd'); if(h){ const r=h.closest('.row'); const o=r.classList.toggle('open'); h.setAttribute('aria-expanded',o); return; }
+    const t=e.target.closest('[data-ct]'); if(t){ const p=t.closest('.c-in'); p.querySelectorAll('[data-ct]').forEach(b=>b.classList.toggle('on',b===t)); p.querySelectorAll('.c-pane').forEach(x=>x.hidden=x.dataset.p!==t.dataset.ct); return; }
+    const th=e.target.closest('[data-theme]'); if(th){ document.documentElement.classList.toggle('light',th.dataset.theme==='light'); document.querySelectorAll('[data-theme]').forEach(b=>{ b.classList.toggle('on',b===th); b.setAttribute('aria-checked',b===th); }); } });
+})();
+</script>
+</body>
+</html>

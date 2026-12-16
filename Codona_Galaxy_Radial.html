@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codona · Galaxy studies</title>
+<style>
+:root{
+  --bg:#0b0b0c; --ink:#f2f2f3; --mute:#8b8b91; --dim:#56565c; --line:#2a2a2f; --card:#141414; --card2:#1c1c1f;
+  --ok:#A6FF4D; --warn:#FFC53D; --fail:#FF4D4D; --unk:#8B8B91;
+  --f:Inter,"SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --m:var(--f);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 var(--f);font-variant-numeric:tabular-nums;overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0}
+svg#g{width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
+svg#g.drag{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+
+/* ---------- diagram ---------- */
+.t{font-family:var(--f);fill:var(--ink)}
+.m{font-family:var(--m)}
+.mute{fill:var(--mute)}
+.dimf{fill:var(--dim)}
+.uc{font-size:var(--ucfs,11px);fill:#d9d9dc;letter-spacing:.01em}
+.ctxn{font-size:var(--cfs,11px);font-weight:600;fill:var(--ink)}
+.ctxn tspan{fill:var(--mute);font-weight:400}
+.ring{fill:none;stroke:#3a3a40;stroke-width:1;stroke-dasharray:1 4}
+.ringlbl{font:500 9.5px var(--f);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.ringlbl tspan.n{fill:var(--dim)}
+.base{fill:none;stroke:#3c3c42;stroke-width:.8}
+.lead{stroke:#ffffff;stroke-opacity:.16;stroke-width:.6}
+.tick{stroke-width:1}
+.spoke{fill:none;stroke-width:.9;stroke-linecap:round}
+.hit{fill:none;stroke:transparent;stroke-width:9;pointer-events:stroke}
+.hitc{fill:transparent}
+.chord{display:none;fill:none;stroke-width:1.3}
+svg.links .chord{display:inline;opacity:.2}
+[data-h]{cursor:pointer}
+svg.focus [data-k]{opacity:.08;transition:opacity .16s}
+svg.focus [data-k].on{opacity:1}
+svg.focus .chord.on{display:inline;opacity:1}
+/* FB191: degrees of connection. on = direct, d2 = through integrations, d3 = next hop */
+svg.focus [data-k].d2{opacity:.5}svg.focus [data-k].d3{opacity:.22}svg.focus .chord.d2{display:inline;opacity:.5}
+#howto{display:block;width:100%;text-align:left;padding:7px 8px 2px;font-size:12px;color:#cfcfd3}#howto:hover{color:#fff}
+.lg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid #ffffff10}.lg svg{width:40px;height:24px;display:block}
+.lg b{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:550;color:#f2f2f3;margin:0 0 3px}.lg p{margin:0;color:#b5b5ba;font-size:11.5px;line-height:1.45}
+.tag{font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:9px;background:#2a2a2d;color:#ddd;white-space:nowrap;height:fit-content}.tag.g{background:none;color:#77777d;box-shadow:inset 0 0 0 1px #ffffff1a}
+.lgh{font-size:16px;font-weight:600;margin:2px 0 4px}.lgs{color:#8b8b91;font-size:12px;margin:0 0 10px;line-height:1.45}.lgr{color:#8b8b91;font-size:11.5px;line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff10}
+.deg{display:flex;gap:12px;margin-top:12px;font-size:11px;color:#8b8b91}.deg i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px}
+svg.focus .uc.on{fill:#fff}
+.L{}
+@keyframes grow{from{opacity:0;transform:scale(.9) rotate(-6deg)}to{opacity:1;transform:none}}
+/* V2 · orbit map */
+.orbit{fill:none;stroke:#fff;stroke-opacity:.1;stroke-width:1}
+.planet{fill:#0b0b0c;stroke:#f2f2f3;stroke-width:1.1}
+.planet.sug{stroke-opacity:.45}
+.halo{fill:none;stroke:#fff;stroke-opacity:.13}
+.pname{font:600 12px var(--f);fill:var(--ink)}
+.pstat{font:9.5px var(--f);fill:var(--mute)}
+.pnum{font:600 20px var(--f);fill:var(--ink)}
+.psub{font:8.5px var(--f);fill:var(--mute)}
+.link{fill:none;stroke-linecap:round}
+
+/* ---------- chrome ---------- */
+.panel{position:fixed;z-index:5}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 32px rgba(0,0,0,.45)}
+#tl{top:16px;left:16px;width:300px;padding:14px}
+#tl .row{display:flex;align-items:center;gap:8px}
+#tl h1{margin:0;font-size:14px;font-weight:600;letter-spacing:-.01em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 11px var(--f);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:rgba(166,255,77,.12);color:var(--ok)}
+.chip.warn{background:rgba(255,197,61,.12);color:var(--warn)}
+#tl .sub{color:var(--mute);font:11px var(--m);margin:4px 0 12px}
+.search{position:relative;height:32px;border-radius:10px;background:#0e0e10;display:flex;align-items:center;gap:8px;padding:0 10px}
+.search>svg{flex:none;color:var(--mute)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:13px var(--f)}
+.search input::placeholder{color:var(--dim)}
+.pin{display:none;align-items:center;gap:6px;min-width:0;flex:1;background:#232327;border-radius:999px;padding:3px 4px 3px 9px;font-size:12px}
+.pin b{font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin i{width:7px;height:7px;border-radius:2px;flex:none}
+.pin button{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.pin button:hover{background:#333;color:#fff}
+.search.pinned .pin{display:flex}.search.pinned input{display:none}
+#sugg{position:absolute;top:36px;left:0;right:0;padding:6px;display:none;max-height:320px;overflow:auto;background:var(--card2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:2}
+#sugg.open{display:block}
+#sugg button{display:flex;width:100%;gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:8px;font-size:12.5px}
+#sugg button:hover{background:#2a2a2e}
+#sugg button span{color:var(--mute);font:10.5px var(--m);margin-left:auto;white-space:nowrap}
+.seg{display:flex;gap:2px;background:#0e0e10;border-radius:999px;padding:2px;height:32px}
+.seg button{flex:1;border-radius:999px;color:var(--mute);font-size:12px;padding:0 12px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#2a2a2e;color:#fff}
+#ds{margin-top:12px}
+#tabs{top:16px;left:50%;transform:translateX(-50%);padding:4px;border-radius:999px;display:flex;gap:2px}
+#tabs button{height:32px;padding:0 14px;border-radius:999px;color:var(--mute);font-size:12.5px;display:flex;align-items:center;gap:8px}
+#tabs button b{font:500 10.5px var(--m);color:var(--dim)}
+#tabs button:hover{color:#fff}
+#tabs button[aria-pressed=true]{background:#2a2a2e;color:#fff}
+#tabs button[aria-pressed=true] b{color:var(--mute)}
+@media (max-width:1220px){#tabs{top:auto;bottom:16px}}
+
+#tr{top:16px;right:16px;width:236px;padding:8px}
+#tr .hd{font:500 11.5px var(--f);color:var(--dim);padding:6px 8px}
+#cmode{margin:0 4px 6px}
+#layers button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:10px;text-align:left;color:#cfcfd3}
+#layers button:hover{background:#1f1f22}
+#layers button .n{font:11px var(--m);color:var(--dim);width:10px}
+#layers button .nm{flex:1}
+#layers button .c{font:11px var(--m);color:var(--mute)}
+#layers button svg{flex:none}
+#layers button[aria-pressed=false]{color:var(--dim)}
+#layers button[aria-pressed=false] .c{color:var(--dim)}
+#layers button[aria-pressed=false] svg{opacity:.3}
+#layers button:disabled{color:var(--dim);cursor:default}
+#layers button:disabled .c{font-size:10px}
+.sep{height:1px;background:#222226;margin:6px 8px}
+.tog{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 8px;border-radius:10px;color:#cfcfd3}
+.tog:hover{background:#1f1f22}
+.sw{width:26px;height:16px;border-radius:999px;background:#333;position:relative;transition:.15s}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#888;transition:.15s}
+.tog[aria-pressed=true] .sw{background:#fff}.tog[aria-pressed=true] .sw:after{left:12px;background:#141414}
+
+#bl{left:16px;bottom:16px;padding:10px 8px;width:300px}
+#bl .hd{font:500 11.5px var(--f);color:var(--dim);padding:0 8px 6px}
+#legend button{display:flex;align-items:center;gap:10px;width:100%;padding:5px 8px;border-radius:8px;text-align:left;font-size:12px;color:#cfcfd3}
+#legend button:hover,#legend button.act{background:#1f1f22}
+#legend button .bar{flex:1;height:3px;border-radius:2px;background:#222;overflow:hidden}
+#legend button .bar i{display:block;height:100%}
+#legend button .c{font:11px var(--m);color:var(--mute);width:26px;text-align:right}
+#legend button .nm{width:104px;display:flex;align-items:center;gap:7px}
+#legend button .nm i{width:8px;height:8px;border-radius:2px;flex:none}
+#bl .keys{display:flex;gap:12px;flex-wrap:wrap;padding:8px 8px 0;color:var(--mute);font-size:11px}
+#bl .keys span{display:flex;align-items:center;gap:6px}
+
+/* hover card + pinned card share one look */
+.gc{font-size:12.5px}
+.gc .k{font:500 11.5px var(--f);color:var(--dim)}
+.gc .h{font-size:16px;font-weight:600;margin:4px 0 2px;letter-spacing:-.01em;line-height:1.25}
+.gc .s{color:var(--mute);font-size:12px}
+.gc .p{color:#c9c9ce;margin:10px 0 0;line-height:1.5}
+.gc .p b{color:#fff;font-weight:500}
+.gc .sec{font:500 11.5px var(--f);color:var(--dim);margin:14px 0 6px}
+.gc .st{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.gc .st.ok{background:rgba(166,255,77,.14);color:var(--ok)}
+.gc .st.warn{background:rgba(255,197,61,.1);color:var(--warn)}
+.gc .st.fail{background:rgba(255,77,77,.12);color:var(--fail)}
+.gc .st.unk{background:rgba(139,139,145,.12);color:#b4b4b9}
+.gc .st span{color:var(--mute);font-weight:400}
+.gc .flowrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px}
+.gc .flowrow .nd{background:#222226;border-radius:999px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.gc .flowrow svg{flex:none}
+.gc pre{margin:0;background:#0d0d0f;border-radius:8px;padding:8px 10px;font:12px/1.5 var(--f);color:#d6d6da;white-space:pre-wrap;word-break:break-word}
+.gc pre .kw{color:#8b8b91}
+.gc .mx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.gc .mx div{background:#1b1b1e;border-radius:8px;padding:7px 8px}
+.gc .mx b{display:block;font:600 13px var(--f)}
+.gc .mx span{font:10px var(--m);color:var(--mute)}
+.gc .spark{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:8px}
+.gc .spark i{flex:1;border-radius:1px;min-height:2px}
+.gc .sparkl{display:flex;justify-content:space-between;font:9.5px var(--m);color:var(--dim);margin-top:3px}
+.gc .hb{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin-top:8px}
+.gc .hb i{display:block;height:100%}
+.gc .hbl{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--mute)}
+.gc .hbl span{display:flex;align-items:center;gap:5px}
+.gc .hbl i{width:8px;height:8px;border-radius:2px}
+.gc .ir{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:12px}
+.gc .ir>i{width:3px;height:14px;border-radius:2px;flex:none}
+.gc .ir em{font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .ir span{color:var(--mute);font:10.5px var(--m);white-space:nowrap}
+.gc .api{font:11px var(--m);color:#cfcfd3;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .api b{font-weight:500;color:var(--mute);display:inline-block;width:52px}
+.gc .src{font:11px var(--m);color:var(--mute);margin-top:12px;word-break:break-all}
+.gc .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gc .tags span{background:#1f1f22;border-radius:6px;padding:2px 7px;font:10.5px var(--m);color:#bdbdc2}
+.gc .more{color:var(--dim);font-size:11px;margin-top:4px}
+#tip{position:fixed;z-index:20;width:330px;padding:14px 16px;pointer-events:none;display:none;max-height:calc(100vh - 24px);overflow:hidden;background:rgba(20,20,20,.97);backdrop-filter:blur(8px)}
+#tip.open{display:block}
+#tip .hint{font:10.5px var(--m);color:var(--dim);margin-top:12px}
+#info{right:16px;bottom:16px;width:340px;padding:16px;display:none;max-height:calc(100vh - 330px);overflow:auto}
+#info.open{display:block}
+#info .x{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+#info .x:hover{background:#26262a;color:#fff}
+#hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);color:var(--dim);font:11px var(--m);z-index:4;pointer-events:none;white-space:nowrap}
+@media (max-width:1220px){#hint{display:none}}
+@media (max-width:1100px){#bl{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><svg id="g" viewBox="70 70 1460 1460" preserveAspectRatio="xMidYMid meet" aria-label="Galaxy diagram"></svg></div>
+
+<div id="tabs" class="panel card" role="tablist">
+  <button data-v="v1" aria-pressed="true" role="tab"><b>V1</b>Rings</button>
+  <button data-v="v2" aria-pressed="false" role="tab"><b>V2</b>Orbits</button>
+</div>
+
+<div id="tl" class="panel card">
+  <div class="row"><h1 id="sysname">medusajs/medusa</h1><span class="chip ok" id="sync">Up to date</span></div>
+  <div class="sub" id="syssub"></div>
+  <div class="search" id="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Search use cases, contexts, integrations" autocomplete="off">
+    <div class="pin" id="pin"><i id="pinc"></i><b id="pint"></b><button id="unpin" aria-label="Clear selection"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="sugg"></div>
+  </div>
+  <div class="seg" id="ds">
+    <button data-ds="stress" aria-pressed="true">Stress test</button>
+    <button data-ds="medusa" aria-pressed="false">Medusa scan</button>
+  </div>
+</div>
+
+<div id="tr" class="panel card">
+  <div class="hd">Colour by</div>
+  <div class="seg" id="cmode"><button data-c="health" aria-pressed="true">Health</button><button data-c="type" aria-pressed="false">Type</button></div>
+  <div class="sep"></div>
+  <div id="layers"></div>
+  <div class="sep" id="linksep"></div>
+  <button class="tog" id="links" aria-pressed="false">Show all links<span class="sw"></span></button>
+</div>
+
+<div id="bl" class="panel card">
+  <div class="hd" id="lghd">Health</div>
+  <div id="legend"></div>
+  <div class="keys" id="keys"></div>
+  <button id="howto">How to read this</button>
+</div>
+
+<div id="info" class="panel card gc"></div>
+<div id="tip" class="card gc"></div>
+<div id="hint">Hover for details · click to pin · scroll to zoom · drag to pan · double-click to reset</div>
+
+<script>
+/* GX_DOTS · Codona V2 infinite dot grid (FB164 "B · Calm"), standalone so any galaxy page can use it.
+   Dark V2 values: rgba(255,255,255,.12), 1px dot, 32px gap. As you zoom the gap grows from G to 2G; in the
+   second half of each doubling new dots fade in only in the empty spaces, and at 2G the grid is exactly G again.
+   The pattern depends only on frac(log2 zoom), so zooming loops forever with no visible reset.
+   Usage: GX_DOTS(() => ({x, y, k}))  — x,y = screen position of the world origin, k = screen px per world unit. */
+(function(){
+  if(window.GX_DOTS) return;
+  var G=32, R=1, C='255,255,255', A=.12;
+  var ss=function(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  var md=function(v,s){return ((v%s)+s)%s};
+  window.GX_DOTS=function(getCam,host){
+    host=host||document.body; var key='';
+    function dot(a){return 'radial-gradient(circle at '+R+'px '+R+'px,rgba('+C+','+(A*a).toFixed(4)+') '+R+'px,transparent '+(R+.6).toFixed(2)+'px)'}
+    function frame(){
+      var c=null; try{c=getCam()}catch(e){}
+      if(c&&c.k>0&&isFinite(c.x)){
+        var l=Math.log2(c.k), f=l-Math.floor(l), s=G*Math.pow(2,f), t=ss(.45,1,f), h=s/2;
+        var L=[[1,0,0]]; if(t>.01) L.push([t,h,0],[t,0,h],[t,h,h]);
+        var img=L.map(function(q){return dot(q[0])}).join(','),
+            size=L.map(function(){return s.toFixed(3)+'px '+s.toFixed(3)+'px'}).join(','),
+            pos=L.map(function(q){return md(c.x+q[1]-R,s).toFixed(2)+'px '+md(c.y+q[2]-R,s).toFixed(2)+'px'}).join(',');
+        var k=img+size+pos;
+        if(k!==key){key=k;
+          host.style.setProperty('background-image',img,'important');
+          host.style.setProperty('background-size',size,'important');
+          host.style.setProperty('background-position',pos,'important');
+          host.style.setProperty('background-repeat','repeat','important');
+          host.style.setProperty('background-attachment','fixed','important');}
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  };
+})();
+
+</script>
+<script>
+/* ===== Real scan data, copied verbatim from Codona_V2.html (10_data_galaxy.js) at build time ===== */
+const MEDUSA = (()=>{
+const SNAP = {repo:'medusajs/medusa', branch:'develop', sha:'a1b2c3d', date:'14 Oct 2026'};
+
+const PEOPLE = {'Hamza M.':'#2f7a4f','Oliver F.':'#8a5a1f','Zoe K.':'#7a2f6b','Amy N.':'#2f5f8a','Sarah R.':'#624ed5','Ryan S.':'#5a6274'};
+
+const LAYERS = [null,
+ {n:1, name:'Channel apps',        one:'Channel app',            color:'#A8DAFF', read:'The outer chip on each spoke counts the channel apps that reach that use case: Storefront, Admin dashboard, or none for background triggers.'},
+ {n:2, name:'Use cases',           one:'Use case',           color:'#B4A7FF', read:'Each spoke is one use case. Spokes are grouped by the bounded context that owns them.'},
+ {n:3, name:'Exposed APIs',        one:'Exposed API',                color:'#6FD6C8', read:'The inner chip on each spoke counts the API operations the use case calls.'},
+ {n:4, name:'Bounded contexts',    one:'Bounded context',    color:'#F59AC3', read:'Arc length is the context’s share of use cases. A dashed outline means the grouping is a suggestion that still needs review.'},
+ {n:5, name:'Integration points',  one:'Integration point',  color:'#FFB27A', read:'Dots on the inner rim. A filled dot provides a capability, a hollow dot consumes one.'},
+ {n:6, name:'Integrations',        one:'Integration',        color:'#A3A7B5', read:'Curves join a consumer to a provider. Line width is calls per day. Dashed lines are suggestions; dotted amber lines lead somewhere not yet resolved.'}
+];
+
+const CHANNELS = {
+ store:{id:'store', name:'Storefront',       app:'nextjs-starter-medusa',     kind:'Web app · Next.js', team:'Storefront team'},
+ admin:{id:'admin', name:'Admin dashboard',  app:'packages/admin/dashboard',  kind:'Web app · React', team:'Merchant tools team'},
+ none: {id:'none',  name:'Background',       app:'Subscribers and jobs',      kind:'No user channel', team:'Platform team'}
+};
+
+const TRUST = {
+ evidence:  'Code evidence',
+ derived:   'Derived from source',
+ suggested: 'Suggested, needs review',
+ reviewed:  'Reviewed',
+ clarify:   'Needs clarification',
+ confirmed: 'Confirmed by you'
+};
+
+const CTX = [
+ {id:'cart', name:'Cart', status:'reviewed', owner:'Hamza M.', module:'packages/modules/cart', data:['Cart','LineItem','ShippingMethod','Address'],
+  why:['Module folder and service are both named Cart','Owns Cart and LineItem entities','Store routes under /store/carts call only this module before checkout'],
+  against:['The checkout workflow also writes Order and Payment data'], alt:null, reviewedBy:'Hamza M.', reviewedOn:'9 Oct'},
+ {id:'orders', name:'Orders', status:'suggested', owner:'Oliver F.', module:'packages/modules/order', data:['Order','OrderChange','Return','Exchange','Claim'],
+  why:['Order module owns Order, Return and Exchange entities','Admin routes under /admin/orders group around one service','Shared vocabulary in workflow names: order, return, exchange'],
+  against:['Returns and exchanges have their own workflows and could form a separate context'], alt:'Split Returns & Exchanges into its own context'},
+ {id:'payments', name:'Payments', status:'suggested', owner:'Oliver F.', module:'packages/modules/payment', data:['PaymentCollection','PaymentSession','Payment','Refund','Capture'],
+  why:['Payment module owns sessions, captures and refunds','Provider adapters are registered through this module'],
+  against:['Payment collections are created from Cart workflows'], alt:null},
+ {id:'products', name:'Products', status:'suggested', owner:'Ryan S.', module:'packages/modules/product', data:['Product','ProductVariant','ProductOption','ProductCategory','ProductCollection'],
+  why:['Product module owns products, variants and categories','Admin routes under /admin/products'],
+  against:['Collections and categories are also read by Pricing'], alt:null},
+ {id:'inventory', name:'Inventory', status:'suggested', owner:'Zoe K.', module:'packages/modules/inventory, stock-location', data:['InventoryItem','InventoryLevel','ReservationItem','StockLocation'],
+  why:['Inventory module owns items, levels and reservations','Reservations are created by checkout and released by cancellations'],
+  against:['Stock locations are also used by Fulfillment'], alt:'Move Manage Stock Location to Fulfillment'},
+ {id:'fulfillment', name:'Fulfillment', status:'suggested', owner:'Hamza M.', module:'packages/modules/fulfillment', data:['Fulfillment','ShippingOption','ServiceZone','FulfillmentSet'],
+  why:['Fulfillment module owns shipping options and fulfillments'],
+  against:['Shipping price calculation also touches Pricing'], alt:null},
+ {id:'customers', name:'Customers', status:'suggested', owner:'Sarah R.', module:'packages/modules/customer', data:['Customer','CustomerGroup','CustomerAddress'],
+  why:['Customer module owns customers, groups and addresses'],
+  against:['Authentication lives in a separate auth module'], alt:'Move Authenticate Customer to an Identity context'},
+ {id:'pricing', name:'Pricing & Promotions', status:'suggested', owner:'Amy N.', module:'packages/modules/pricing, promotion', data:['PriceSet','PriceList','Price','Promotion','Campaign'],
+  why:['Price calculation and promotion rules are invoked together in cart workflows'],
+  against:['Pricing and Promotion are separate modules in source'], alt:'Split into Pricing and Promotions'}
+];
+
+/* U(id, name, ctx, goal, channel, apis[], integrations[], extra) */
+const U = (id,name,ctx,goal,ch,apis,i,o={}) => Object.assign({id,name,ctx,goal,ch,apis,i,status:'suggested',kind:'goal'},o);
+const UC = [
+ U('create-cart','Create Cart','cart','Start a cart for a shopper in a region and sales channel.','store',['POST /store/carts','GET /store/carts/:id'],['i11'],{status:'reviewed'}),
+ U('add-item','Add Item to Cart','cart','Add a product variant to the cart at the current price.','store',['POST /store/carts/:id/line-items','GET /store/products/:id'],['i4'],{status:'reviewed'}),
+ U('update-line','Update Line Item','cart','Change quantity or remove an item from the cart.','store',['POST /store/carts/:id/line-items/:line_id','DELETE /store/carts/:id/line-items/:line_id'],['i4']),
+ U('apply-promo','Apply Promotion Code','cart','Apply a discount code to the cart.','store',['POST /store/carts/:id/promotions'],['i4']),
+ U('set-address','Set Shipping Address','cart','Attach shipping and billing addresses to the cart.','store',['POST /store/carts/:id'],['i16']),
+ U('checkout','Complete Checkout','cart','Turn a shopper’s cart into a paid order with reserved stock.','store',['POST /store/carts/:id/complete','POST /store/payment-collections','POST /store/payment-collections/:id/payment-sessions','GET /store/orders/:id'],['i1','i2','i3','i4','i11','iU','i14']),
+ U('view-order','View Order','orders','Let a shopper or admin see an order and its status.','both',['GET /store/orders/:id','GET /admin/orders/:id','GET /admin/orders'],['i13']),
+ U('cancel-order','Cancel Order','orders','Cancel an order and release what it reserved.','admin',['POST /admin/orders/:id/cancel','GET /admin/orders/:id'],['i6','i7','i14']),
+ U('request-return','Request Return','orders','Start a return for one or more items.','both',['POST /store/returns','POST /admin/returns','POST /admin/returns/:id/request-items'],['i6']),
+ U('create-exchange','Create Exchange','orders','Swap returned items for new ones.','admin',['POST /admin/exchanges','POST /admin/exchanges/:id/inbound/items','POST /admin/exchanges/:id/outbound/items'],['i5','i6']),
+ U('edit-order','Edit Order','orders','Change items on a placed order.','admin',['POST /admin/order-edits','POST /admin/order-edits/:id/items','POST /admin/order-edits/:id/request','POST /admin/order-edits/:id/confirm'],[]),
+ U('archive-order','Archive Order','orders','Archive completed orders.','admin',['POST /admin/orders/:id/archive'],[]),
+ U('transfer-order','Transfer Order Ownership','orders','Move an order to another customer account.','both',['POST /admin/orders/:id/transfer','POST /store/orders/:id/transfer/accept'],['i13']),
+ U('authorize-payment','Authorize Payment','payments','Authorize a payment session with the provider.','store',['POST /store/payment-collections/:id/payment-sessions','GET /store/payment-providers'],['iU']),
+ U('capture-payment','Capture Payment','payments','Capture an authorized payment.','admin',['POST /admin/payments/:id/capture'],['i12','iU']),
+ U('refund-payment','Refund Payment','payments','Refund all or part of a captured payment.','admin',['POST /admin/payments/:id/refund'],['iU']),
+ U('payment-session','Create Payment Session','payments','Open a payment session for a cart.','store',['POST /store/payment-collections'],['iU']),
+ U('provider-webhook','Handle Provider Webhook','payments','Process status updates sent by a payment provider.','none',['POST /hooks/payment/:provider'],['i12'],{kind:'integration'}),
+ U('cancel-payment','Cancel Payment','payments','Cancel an uncaptured payment.','admin',['POST /admin/payments/:id/cancel'],['iU']),
+ U('create-product','Create Product','products','Add a product with variants and options.','admin',['POST /admin/products','GET /admin/products','POST /admin/products/:id/options'],['i9','i10']),
+ U('publish-product','Publish Product','products','Make a draft product visible in sales channels.','admin',['POST /admin/products/:id'],[]),
+ U('manage-variants','Manage Variants','products','Add or change product variants.','admin',['POST /admin/products/:id/variants','POST /admin/products/:id/variants/:variant_id','DELETE /admin/products/:id/variants/:variant_id','POST /admin/products/:id/variants/batch'],['i9','i10']),
+ U('collections','Organize Collections','products','Group products into collections.','admin',['POST /admin/collections','POST /admin/collections/:id/products','GET /store/collections'],[]),
+ U('import-products','Import Products','products','Bulk import products from a CSV file.','admin',['POST /admin/products/import','POST /admin/products/import/:transaction_id/confirm'],['i9','i10','i15'],{kind:'integration'}),
+ U('categories','Manage Categories','products','Maintain the category tree.','admin',['POST /admin/product-categories','POST /admin/product-categories/:id','POST /admin/product-categories/:id/products','GET /store/product-categories'],[]),
+ U('reserve-stock','Reserve Stock','inventory','Hold stock for items in a cart being checked out.','none',['POST /admin/reservations'],['i2']),
+ U('adjust-level','Adjust Inventory Level','inventory','Change stocked quantity at a location.','admin',['POST /admin/inventory-items/:id/location-levels/:location_id','GET /admin/inventory-items'],['i8']),
+ U('stock-location','Manage Stock Location','inventory','Create and update warehouses and stores.','admin',['POST /admin/stock-locations','POST /admin/stock-locations/:id','POST /admin/stock-locations/:id/sales-channels','GET /admin/stock-locations'],['i17']),
+ U('release-reservation','Release Reservation','inventory','Free stock when an order is canceled.','none',['DELETE /admin/reservations/:id'],['i7']),
+ U('availability','Check Availability','inventory','Tell a shopper whether an item is in stock.','store',['GET /store/products?fields=+variants.inventory_quantity'],['i2']),
+ U('create-fulfillment','Create Fulfillment','fulfillment','Prepare items of an order for shipment.','admin',['POST /admin/orders/:id/fulfillments','POST /admin/fulfillments'],['i5','iM']),
+ U('ship','Ship Fulfillment','fulfillment','Mark a fulfillment as shipped with tracking.','admin',['POST /admin/orders/:id/fulfillments/:fid/shipments'],['i8','iM']),
+ U('shipping-option','Create Shipping Option','fulfillment','Offer a shipping method in a service zone.','admin',['POST /admin/shipping-options','POST /admin/fulfillment-sets/:id/service-zones','GET /store/shipping-options'],['iM','i17']),
+ U('delivered','Mark Delivered','fulfillment','Record that a shipment arrived.','admin',['POST /admin/orders/:id/fulfillments/:fid/mark-as-delivered'],[]),
+ U('calc-shipping','Calculate Shipping','fulfillment','Price shipping options for a cart.','store',['POST /store/shipping-options/:id/calculate'],['iM','i16']),
+ U('register','Register Customer','customers','Create a customer account.','store',['POST /auth/customer/emailpass/register','POST /store/customers'],[]),
+ U('addresses','Manage Addresses','customers','Save and edit customer addresses.','store',['GET /store/customers/me/addresses','POST /store/customers/me/addresses','DELETE /store/customers/me/addresses/:address_id'],[]),
+ U('groups','Create Customer Group','customers','Group customers for pricing and promotions.','admin',['POST /admin/customer-groups','POST /admin/customer-groups/:id/customers','GET /admin/customer-groups'],['i18']),
+ U('authenticate','Authenticate Customer','customers','Sign a customer in.','store',['POST /auth/customer/emailpass','POST /auth/session'],[]),
+ U('profile','Update Profile','customers','Change customer details.','store',['POST /store/customers/me'],[]),
+ U('price-list','Create Price List','pricing','Define special prices for a group or period.','admin',['POST /admin/price-lists','POST /admin/price-lists/:id/prices/batch','GET /admin/price-lists'],['i18']),
+ U('promotion','Define Promotion','pricing','Set up a discount campaign and its rules.','admin',['POST /admin/promotions','POST /admin/promotions/:id/rules/batch','POST /admin/campaigns','GET /admin/promotions'],[]),
+ U('calc-prices','Calculate Prices','pricing','Work out the price a shopper pays for a variant.','none',['GET /store/products?region_id=:id'],['i4','i10']),
+ U('schedule-prices','Schedule Price Changes','pricing','Start or end a price list on a date.','admin',['POST /admin/price-lists/:id','GET /admin/price-lists/:id'],[])
+];
+
+const CF = 'packages/core/core-flows/src/';
+const INTS = [
+ {id:'i1', from:'cart',        to:'payments',   label:'Create payment sessions',        type:'Module call',   trust:'derived',   file:CF+'cart/workflows/complete-cart.ts', line:88,  symbol:'createPaymentSessionsWorkflow'},
+ {id:'i2', from:'cart',        to:'inventory',  label:'Reserve inventory',              type:'Module call',   trust:'derived',   file:CF+'cart/workflows/complete-cart.ts', line:131, symbol:'reserveInventoryStep'},
+ {id:'i3', from:'cart',        to:'orders',     label:'Create order from cart',         type:'Module call',   trust:'derived',   file:CF+'cart/workflows/complete-cart.ts', line:164, symbol:'createOrdersStep'},
+ {id:'i4', from:'cart',        to:'pricing',    label:'Calculate line item prices',     type:'Workflow step', trust:'suggested', file:CF+'cart/steps/get-variant-price-sets.ts', line:42, symbol:'getVariantPriceSetsStep'},
+ {id:'i5', from:'orders',      to:'fulfillment',label:'Create fulfillment',             type:'Module call',   trust:'derived',   file:CF+'order/workflows/create-fulfillment.ts', line:57, symbol:'createFulfillmentWorkflow'},
+ {id:'i6', from:'orders',      to:'payments',   label:'Refund payment',                 type:'Module call',   trust:'derived',   file:CF+'order/workflows/cancel-order.ts', line:73, symbol:'refundPaymentsStep'},
+ {id:'i7', from:'orders',      to:'inventory',  label:'Release reservations',           type:'Module call',   trust:'derived',   file:CF+'order/workflows/cancel-order.ts', line:96, symbol:'deleteReservationsByLineItemsStep'},
+ {id:'i8', from:'fulfillment', to:'inventory',  label:'Adjust stock on shipment',       type:'Workflow step', trust:'suggested', file:CF+'fulfillment/workflows/create-shipment.ts', line:61, symbol:'adjustInventoryLevelsStep'},
+ {id:'i9', from:'products',    to:'inventory',  label:'Create inventory items',         type:'Module call',   trust:'derived',   file:CF+'product/workflows/create-products.ts', line:118, symbol:'createInventoryItemsWorkflow'},
+ {id:'i10',from:'products',    to:'pricing',    label:'Upsert variant prices',          type:'Module call',   trust:'derived',   file:CF+'product/workflows/create-products.ts', line:142, symbol:'createPriceSetsStep'},
+ {id:'i11',from:'cart',        to:'customers',  label:'Resolve customer',               type:'Module call',   trust:'derived',   file:CF+'cart/workflows/create-carts.ts', line:54, symbol:'findOrCreateCustomerStep'},
+ {id:'i12',from:'payments',    to:'orders',     label:'payment.captured event',         type:'Event',         trust:'suggested', file:CF+'payment/workflows/capture-payment.ts', line:39, symbol:'emitEventStep("payment.captured")'},
+ {id:'i13',from:'orders',      to:'customers',  label:'Link order to customer',         type:'Module link',   trust:'derived',   file:'packages/medusa/src/links/order-customer.ts', line:12, symbol:'defineLink(OrderModule, CustomerModule)'},
+ {id:'i14',from:'orders',      to:'ext-notify', label:'order.placed notification',      type:'Event',         trust:'derived',   file:'packages/medusa/src/subscribers/order-placed.ts', line:18, symbol:'notificationModuleService.createNotifications'},
+ {id:'i15',from:'products',    to:'ext-files',  label:'Upload import file',             type:'Outbound call', trust:'derived',   file:'medusa-config.ts', line:41, symbol:'Modules.FILE → @medusajs/file-s3'},
+ {id:'i16',from:'cart',        to:'fulfillment',label:'List shipping options for cart', type:'Module call',   trust:'derived',   file:CF+'cart/workflows/list-shipping-options-for-cart.ts', line:66, symbol:'listShippingOptionsForCartWorkflow'},
+ {id:'i17',from:'inventory',   to:'fulfillment',label:'Share stock locations',          type:'Module link',   trust:'suggested', file:'packages/medusa/src/links/location-fulfillment-set.ts', line:9, symbol:'defineLink(StockLocation, FulfillmentSet)'},
+ {id:'i18',from:'pricing',     to:'customers',  label:'Resolve customer group prices',  type:'Module call',   trust:'suggested', file:CF+'pricing/steps/get-price-context.ts', line:27, symbol:'getPriceContextStep'},
+ {id:'iU', from:'payments',    to:'ext-pay',    label:'PAYMENT_SERVICE_ADDR',           type:'Outbound call', trust:'clarify',   file:'packages/modules/payment/src/services/payment-provider.ts', line:23, symbol:'process.env.PAYMENT_SERVICE_ADDR'},
+ {id:'iM', from:'fulfillment', to:'ext-ship',   label:'SHIPPING_SERVICE_ADDR',          type:'gRPC call',     trust:'derived',   file:'deploy/kubernetes/medusa.yaml', line:77, symbol:'env: SHIPPING_SERVICE_ADDR', manifest:true}
+];
+
+const EXTS = [
+ {id:'ext-pay',    near:'payments',    off:-4,  name:'? Unresolved',      sub:'PAYMENT_SERVICE_ADDR', status:'clarify',
+  desc:'Payments reads PAYMENT_SERVICE_ADDR and calls whatever it points to. No deployment mapping for it was in the scanned scope, so the destination is unknown.'},
+ {id:'ext-ship',   near:'fulfillment', off:-6,  name:'shipping-rates',    sub:'From k8s manifest',    status:'derived',
+  desc:'Go service in acme/shipping-rates. The Kubernetes manifest maps SHIPPING_SERVICE_ADDR to shipping-rates:50051.'},
+ {id:'ext-notify', near:'orders',      off:-4,  name:'Notification provider', sub:'SendGrid · medusa-config.ts', status:'derived',
+  desc:'Order emails are sent through the Notification module, configured with the SendGrid provider in medusa-config.ts.'},
+ {id:'ext-files',  near:'products',    off:12,  name:'File storage',      sub:'S3 · medusa-config.ts', status:'derived',
+  desc:'Import files and product images go to the File module, configured with the S3 provider.'}
+];
+
+
+return {SNAP,CHANNELS,CTX,UC,INTS,EXTS};
+})();
+</script>
+<script>
+/* =====================================================================
+   SyntroperGalaxy — small diagram engine (vanilla JS + SVG).
+   One metadata shape in → several views out (V1 Rings, V2 Orbits).
+   ===================================================================== */
+const CX=800, CY=800;
+const TYPES={
+  'Module call':  {ring:'calls',  color:'#3FE4FF', say:'Direct request'},
+  'Workflow step':{ring:'calls',  color:'#6E8BFF', say:'Step in a workflow'},
+  'Module link':  {ring:'calls',  color:'#C08CFF', say:'Data link'},
+  'Event':        {ring:'events', color:'#FF4FD8', say:'Broadcast event'},
+  'Outbound call':{ring:'ext',    color:'#FFB23E', say:'Call outside the system'},
+  'gRPC call':    {ring:'ext',    color:'#FF7A3D', say:'gRPC call to another service'}
+};
+const HEALTH={
+  ok:  {n:'Healthy',  c:'#A6FF4D', d:'Working normally'},
+  warn:{n:'Degraded', c:'#FFC53D', d:'Working, but slow or with some errors'},
+  fail:{n:'Failing',  c:'#FF4D4D', d:'Errors are stopping it from working'},
+  unk: {n:'Unknown',  c:'#8B8B91', d:'No live traffic data yet'}
+};
+const RANK={ok:0,unk:1,warn:2,fail:3};
+const UNRES='#FF4D4D';
+let MODE='health', VIEW='v1';
+
+const P=(r,a,cx=CX,cy=CY)=>{const t=a*Math.PI/180;return [cx+r*Math.sin(t), cy-r*Math.cos(t)]};
+const f=n=>Math.round(n*100)/100;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const and=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+function hrand(str){let h=2166136261;for(let k=0;k<str.length;k++){h^=str.charCodeAt(k);h=Math.imul(h,16777619)}
+  return ()=>{h=h+0x6D2B79F5|0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function arc(r,a0,a1,sweep=1){const [x0,y0]=P(r,a0),[x1,y1]=P(r,a1);return `M${f(x0)},${f(y0)}A${r},${r} 0 ${Math.abs(a1-a0)>180?1:0} ${sweep} ${f(x1)},${f(y1)}`}
+function band(r0,r1,a0,a1){const [ax,ay]=P(r1,a0),[bx,by]=P(r1,a1),[cx,cy]=P(r0,a1),[dx,dy]=P(r0,a0),L=(a1-a0)>180?1:0;
+  return `M${f(ax)},${f(ay)}A${r1},${r1} 0 ${L} 1 ${f(bx)},${f(by)}L${f(cx)},${f(cy)}A${r0},${r0} 0 ${L} 0 ${f(dx)},${f(dy)}Z`}
+function rtext(r,a,txt,cls,attr='',inward=false){
+  a=((a%360)+360)%360; const right=a<180, rot=right?a-90:a+90, x=right?CX+r:CX-r;
+  return `<text class="${cls}" x="${f(x)}" y="${CY}" transform="rotate(${f(rot)} ${CX} ${CY})" text-anchor="${(right!==inward)?'start':'end'}" dominant-baseline="central" ${attr}>${txt}</text>`}
+function ttext(id,r,a0,a1,inner,cls,attr,fs){
+  const mid=(a0+a1)/2, bottom=mid>90&&mid<270, d=bottom?arc(r+fs*.72,a1,a0,0):arc(r,a0,a1,1);
+  return {def:`<path id="${id}" d="${d}"/>`, el:`<text class="${cls}" ${attr}><textPath href="#${id}" startOffset="50%" text-anchor="middle">${inner}</textPath></text>`}}
+function glyph(kind,x,y,s,a,color='#fff'){
+  const tr=`transform="rotate(${f(a)} ${f(x)} ${f(y)})"`;
+  if(kind==='sq')  return `<rect x="${f(x-s)}" y="${f(y-s)}" width="${f(2*s)}" height="${f(2*s)}" fill="${color}" ${tr}/>`;
+  if(kind==='tri') return `<path d="M${f(x)},${f(y-s*1.15)}L${f(x+s*1.1)},${f(y+s*.85)}L${f(x-s*1.1)},${f(y+s*.85)}Z" fill="${color}" ${tr}/>`;
+  if(kind==='dia') return `<path d="M${f(x)},${f(y-s*1.3)}L${f(x+s)},${f(y)}L${f(x)},${f(y+s*1.3)}L${f(x-s)},${f(y)}Z" fill="${color}" ${tr}/>`;
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(s*.95)}" fill="none" stroke="${color}" stroke-width="1"/>`;
+}
+const GLYPH_SVG=(k,c='#cfcfd3')=>`<svg width="12" height="12" viewBox="0 0 12 12">${glyph(k,6,6,3.2,0,c)}</svg>`;
+
+/* =====================================================================
+   1 · MODEL — index the metadata, then add live health + call details
+   ===================================================================== */
+function model(D){
+  const X={ctxById:{},ucById:{},intById:{},extById:{}};
+  D.contexts.forEach(c=>{c.ucs=[];X.ctxById[c.id]=c});
+  (D.externals||[]).forEach(e=>{e.ints=[];X.extById[e.id]=e});
+  D.useCases.forEach(u=>{X.ucById[u.id]=u; X.ctxById[u.ctx].ucs.push(u)});
+  X.ctxs=D.contexts.filter(c=>c.ucs.length);
+  D.integrations.forEach(i=>{
+    X.intById[i.id]=i; const T=TYPES[i.type]||{ring:'calls',color:'#bbb'};
+    i.toExt=!!X.extById[i.to]; i.ring=i.toExt?'ext':T.ring; i.ev=i.type==='Event';
+    if(i.toExt) X.extById[i.to].ints.push(i);
+  });
+  D.useCases.forEach(u=>u.ints=(u.ints||[]).filter(id=>X.intById[id]));
+  enrich(D,X);
+  return X;
+}
+/* deterministic "live" telemetry so the study feels like a running system */
+function enrich(D,X){
+  const OV=D.overrides||{};
+  D.integrations.forEach(i=>{
+    const r=hrand(D.name+i.id), o=OV[i.id]||{};
+    let h=o.health||(i.trust==='clarify'?'unk':D.synthetic?(x=>x<.06?'fail':x<.17?'warn':'ok')(r()):'ok');
+    i.health=h;
+    const link=i.type==='Module link';
+    const B={'Module call':[2000,42000,14,160],'Workflow step':[800,21000,30,240],'Event':[400,30000,40,700],'Outbound call':[300,9000,180,900],'gRPC call':[1000,15000,22,120]}[i.type]||[200,2000,40,200];
+    const per=Math.round(B[0]+(B[1]-B[0])*r()**2);
+    let p95=Math.round(B[2]+(B[3]-B[2])*r()); if(h==='warn')p95=Math.round(p95*3.6+200);
+    const err=h==='ok'?r()*.08:h==='warn'?.6+r()*2.2:h==='fail'?6+r()*22:0;
+    i.m=(link||h==='unk')?null:{per:o.per||per,p95:o.p95||p95,err:o.err!=null?o.err:err,
+      last:h==='fail'?`${12+Math.floor(r()*50)} min ago`:`${1+Math.floor(r()*40)} s ago`};
+    /* 24 hourly buckets for the sparkline */
+    i.series=Array.from({length:24},(_,k)=>{const day=.45+.55*Math.sin((k-6)/24*2*Math.PI)**2; let v=day*(.75+r()*.5);
+      const bad=(h==='fail'&&k>=19)||(h==='warn'&&k>=14&&r()<.6); return {v,bad}});
+    i.req=o.req||genReq(i,X); i.res=o.res||genRes(i,X);
+    i.note=o.note||({ok:'No problems in the last 24 hours.',warn:'Slower than usual in the last few hours.',fail:'Calls have been failing since about 19:00.',unk:'Syntroper can’t see live traffic for this yet.'})[h];
+  });
+  const worst=list=>list.reduce((w,h)=>RANK[h]>RANK[w]?h:w,'ok');
+  D.useCases.forEach(u=>{u.health=worst(u.ints.map(k=>X.intById[k].health))});
+  X.ctxs.forEach(c=>{c.touch=D.integrations.filter(i=>i.from===c.id||i.to===c.id); c.health=worst(c.touch.map(i=>i.health))});
+  (D.externals||[]).forEach(e=>e.health=worst(e.ints.map(i=>i.health)));
+}
+const camel=s=>s.replace(/[^a-zA-Z0-9 ]/g,' ').trim().split(/\s+/).map((w,k)=>k?w[0].toUpperCase()+w.slice(1).toLowerCase():w.toLowerCase()).join('');
+function genReq(i,X){
+  const to=i.toExt?X.extById[i.to].name:X.ctxById[i.to].name;
+  if(i.ev) return `publish "${i.label}"\n{ "id": "evt_01J…", "occurred_at": "…" }`;
+  if(i.type==='Module link') return `${X.ctxById[i.from].name}.record ↔ ${to}.record\n(read together with a join)`;
+  if(i.type==='Outbound call') return `POST https://api.${to.toLowerCase().replace(/[^a-z]/g,'')}.com/v1/${camel(i.label).toLowerCase()}\n{ "reference": "…" }`;
+  if(i.type==='gRPC call') return `rpc ${to.replace(/[^A-Za-z]/g,'')}.${camel(i.label)}({ id })`;
+  return `${camel(i.label)}({ id, …context })`;
+}
+function genRes(i,X){
+  if(i.health==='unk') return 'Unknown — the destination isn’t mapped yet';
+  if(i.ev) return `delivered to ${i.toExt?X.extById[i.to].name:X.ctxById[i.to].name} subscriber → ack`;
+  if(i.type==='Module link') return 'No response — this is a link, not a call';
+  if(i.health==='fail') return '504 Gateway Timeout  (most recent)';
+  return i.type==='Outbound call'?'200 OK { "status": "accepted" }':'{ ok: true, data: { … } }';
+}
+
+/* =====================================================================
+   2 · COLOUR — one place decides what colour means
+   ===================================================================== */
+const typeCol=i=>i.trust==='clarify'?UNRES:(TYPES[i.type]||{color:'#bbb'}).color;
+const col=i=>MODE==='health'?HEALTH[i.health].c:typeCol(i);
+const dashOf=i=>i.trust==='suggested'?'stroke-dasharray="4 3"':i.trust==='clarify'?'stroke-dasharray="2 2.5"':'';
+
+/* =====================================================================
+   3 · VIEWS
+   ===================================================================== */
+let D,X,ELS=[],lock=null;
+const svg=document.getElementById('g');
+const chMap=()=>Object.fromEntries(D.channels.map(c=>[c.id,c]));
+
+/* ---------- V1 · Rings ---------- */
+const R={core:118, ext:192, evt:264, call:336, spoke:402, strip0:405, strip1:408.5, band0:412, band1:420, name:436, cnt:458, tick:469, glyph:497, lead0:486, lead1:509, label:516};
+const RING={calls:R.call, events:R.evt, ext:R.ext};
+const RING_NAME={calls:'Calls', events:'Events', ext:'External'};
+function V1(){
+  const GAP_TOP=16, CTX_GAP=1.3, CH=chMap();
+  const n=D.useCases.length, slot=(360-GAP_TOP)/(n+CTX_GAP*(X.ctxs.length-1));
+  let a=GAP_TOP/2;
+  X.ctxs.forEach((c,ci)=>{c.a0=a; c.ucs.forEach(u=>{u.a=a+slot/2; a+=slot}); c.a1=a; if(ci<X.ctxs.length-1)a+=CTX_GAP*slot; c.ends=[]; c.exts=[]});
+  const ends={};
+  D.integrations.forEach(i=>{
+    const fk=i.ev?`ev:${i.from}:${i.label}`:`f:${i.id}`;
+    if(!ends[fk]) ends[fk]={key:fk,ctx:i.from,ring:i.ring,ints:[],provides:i.ev}; ends[fk].ints.push(i); i.fe=ends[fk];
+    if(!i.toExt){const tk=`t:${i.id}`; ends[tk]={key:tk,ctx:i.to,ring:i.ring,ints:[i],provides:!i.ev}; i.te=ends[tk]}
+  });
+  const EN=Object.values(ends), ro={calls:0,events:1,ext:2};
+  EN.forEach(e=>X.ctxById[e.ctx].ends.push(e));
+  X.ctxs.forEach(c=>{c.ends.sort((p,q)=>ro[p.ring]-ro[q.ring]||(p.ints[0].type<q.ints[0].type?-1:1)||(p.key<q.key?-1:1));
+    const pad=Math.min(slot*.35,(c.a1-c.a0)*.08), span=c.a1-c.a0-2*pad; c.ends.forEach((e,k)=>e.a=c.a0+pad+span*(k+.5)/c.ends.length)});
+  (D.externals||[]).forEach(e=>{e.a=null; if(e.ints.length){e.home=e.ints[0].from; X.ctxById[e.home].exts.push(e)}});
+  X.ctxs.forEach(c=>c.exts.forEach((e,j)=>e.a=c.a0+(c.a1-c.a0)*(j+.5)/c.exts.length));
+
+  const dense=slot<2.2, ucfs=Math.max(5.5,Math.min(11,slot*Math.PI/180*R.label*.8));
+  svg.style.setProperty('--ucfs',ucfs+'px'); svg.style.setProperty('--cfs',(dense?8.5:10.5)+'px');
+  const defs=[], L={rings:[],chords:[],core:[],spokes:[],dots:[],ctx:[],apis:[],ch:[],uc:[],ext:[],ruler:[]};
+  Object.values(RING).forEach(r=>L.rings.push(`<circle class="ring" cx="${CX}" cy="${CY}" r="${r}"/>`));
+  const dotR=dense?1.9:2.9;
+  EN.forEach(e=>{
+    const ks=e.ints.map(i=>'int:'+i.id).join(' '), r=RING[e.ring], i0=e.ints[0], c=col(i0);
+    const [x0,y0]=P(R.spoke,e.a),[x1,y1]=P(r,e.a); let d=`M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}`;
+    if(i0.toExt){const ex=X.extById[i0.to]; if(Math.abs(ex.a-e.a)>.01){const [x2,y2]=P(r,ex.a); d+=`A${r},${r} 0 0 ${ex.a>e.a?1:0} ${f(x2)},${f(y2)}`}}
+    L.spokes.push(`<g data-k="${ks}" data-h="int:${i0.id}"><path class="spoke" d="${d}" stroke="${c}" stroke-opacity=".8" ${dashOf(i0)}/><path class="hit" d="${d}"/></g>`);
+    if(!i0.toExt) L.dots.push(`<g data-k="${ks}" data-h="int:${i0.id}"><circle cx="${f(x1)}" cy="${f(y1)}" r="${dotR}" ${e.provides?`fill="${c}"`:`fill="#0b0b0c" stroke="${c}" stroke-width="1.2"`}/><circle class="hitc" cx="${f(x1)}" cy="${f(y1)}" r="7"/></g>`);
+  });
+  D.integrations.forEach(i=>{if(i.toExt)return; const r=RING[i.ring],[x0,y0]=P(r,i.fe.a),[x1,y1]=P(r,i.te.a);
+    L.chords.push(`<path class="chord" data-k="int:${i.id}" d="M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}" stroke="${col(i)}" ${dashOf(i)}/>`)});
+  (D.externals||[]).forEach(e=>{if(e.a==null)return; const [x,y]=P(R.ext,e.a), c=MODE==='health'?HEALTH[e.health].c:typeCol(e.ints[0]);
+    const lbl=e.short||e.name, t=lbl.length>12?lbl.slice(0,11)+'…':lbl;
+    L.ext.push(`<g data-k="ext:${e.id}" data-h="ext:${e.id}">${glyph('dia',x,y,dense?2.6:3.6,e.a,c)}<circle class="hitc" cx="${f(x)}" cy="${f(y)}" r="8"/>${rtext(R.ext-9,e.a,esc(t),'m',`font-size="${dense?7:8.5}" fill="${e.status==='clarify'?UNRES:'#cfcfd3'}"`,true)}</g>`)});
+  L.core.push(core(R.core));
+  X.ctxs.forEach(c=>{
+    const rev=c.status==='reviewed';
+    L.ctx.push(`<g data-k="ctx:${c.id}" data-h="ctx:${c.id}"><path d="${band(R.band0,R.band1,c.a0,c.a1)}" ${rev?'fill="#f2f2f3"':'fill="#f2f2f3" fill-opacity=".1" stroke="#f2f2f3" stroke-opacity=".7" stroke-width=".8" stroke-dasharray="3 2"'}/>`);
+    const cnt={}, keyOf=e=>MODE==='health'?e.ints[0].health:(e.ints[0].trust==='clarify'?'_u':e.ints[0].type);
+    c.ends.forEach(e=>{const k=keyOf(e); cnt[k]=(cnt[k]||0)+1});
+    const order=MODE==='health'?['ok','warn','fail','unk']:Object.keys(TYPES).concat('_u'); let aa=c.a0;
+    order.forEach(t=>{if(!cnt[t])return; const w=(c.a1-c.a0)*cnt[t]/c.ends.length;
+      L.ctx.push(`<path d="${band(R.strip0,R.strip1,aa,aa+w)}" fill="${MODE==='health'?HEALTH[t].c:t==='_u'?UNRES:TYPES[t].color}"/>`); aa+=w});
+    L.ctx.push('</g>');
+    const fs=dense?8.5:10.5, len=(c.a1-c.a0)*Math.PI/180*R.name; let nm=c.name; const need=s=>s.length*fs*.86+28;
+    if(need(nm)>len) nm=nm.split(/[ &]+/)[0];
+    if(need(nm)<=len){const T=ttext('cp-'+c.id,R.name,c.a0,c.a1,`${esc(nm)}<tspan dx="8">${String(c.ucs.length).padStart(2,'0')}</tspan>`,'t ctxn',`data-k="ctx:${c.id}" data-h="ctx:${c.id}"`,fs); defs.push(T.def); L.ctx.push(T.el)}
+  });
+  D.useCases.forEach(u=>{
+    const n=u.apis.length, spread=slot*.62; let s=`<g data-k="uc:${u.id}" data-h="uc:${u.id}">`;
+    u.apis.forEach((api,k)=>{const a=n===1?u.a:u.a-spread/2+spread*k/(n-1), get=/^GET/.test(api), [x0,y0]=P(R.tick,a),[x1,y1]=P(R.tick+(get?6:12),a);
+      s+=`<line class="tick" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="${get?'#7d7d84':'#f2f2f3'}"/>`});
+    if(!dense) s+=rtext(R.cnt,u.a,String(n).padStart(2,'0'),'m dimf','font-size="7.5"');
+    L.apis.push(s+'</g>');
+  });
+  L.apis.unshift(`<circle class="base" cx="${CX}" cy="${CY}" r="${R.tick}"/>`);
+  D.useCases.forEach(u=>{const s=dense?1.5:2.5; let g=`<g data-k="uc:${u.id}" data-h="ch:${u.ch[0]}">`;
+    u.ch.forEach((ch,k)=>{const [x,y]=P(R.glyph+(k-(u.ch.length-1)/2)*(s*3.2),u.a); g+=glyph(CH[ch].glyph,x,y,s,u.a)}); L.ch.push(g+'</g>')});
+  D.useCases.forEach(u=>{
+    const [x0,y0]=P(R.lead0,u.a),[x1,y1]=P(R.lead1,u.a);
+    /* only problems shout: a status dot appears on use cases at risk */
+    const [hx,hy]=P(R.lead1+.5,u.a), dot=(MODE==='health'&&u.health!=='ok')?`<circle cx="${f(hx)}" cy="${f(hy)}" r="${dense?1.6:2.3}" fill="${HEALTH[u.health].c}"/>`:'';
+    L.uc.push(`<g data-k="uc:${u.id}"><line class="lead" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}"/>${dot}</g>`+rtext(R.label+(dot?4:0),u.a,esc(u.name),'t uc',`data-k="uc:${u.id}" data-h="uc:${u.id}"`));
+  });
+  [[1,'Channel apps',R.glyph],[2,'Use cases',R.label+18],[3,'APIs',R.tick+6],[4,'Bounded contexts',R.name-2]].forEach(([n,t,r])=>
+    L.ruler.push(`<text class="ringlbl" x="${CX}" y="${CY-r}" text-anchor="middle" dominant-baseline="central"><tspan class="n">${n} </tspan>${t}</text>`));
+  Object.entries(RING).forEach(([k,r])=>L.ruler.push(`<text class="ringlbl" x="${CX}" y="${CY-r}" text-anchor="middle" dominant-baseline="central"><tspan class="n">5·6 </tspan>${RING_NAME[k]}</text>`));
+  const G=(id,arr,delay)=>`<g id="${id}" class="L" style="animation-delay:${delay}ms">${arr.join('')}</g>`;
+  svg.innerHTML=`<defs>${defs.join('')}</defs><g id="L5r">${G('a',L.rings,0)}</g><g id="L6c">${G('b',L.chords,0)}</g>${G('core',L.core,0)}
+    <g id="L6">${G('c',L.spokes,260)}${G('d',L.ext,320)}</g><g id="L5">${G('e',L.dots,300)}</g><g id="L4">${G('f',L.ctx,120)}</g>
+    <g id="L3">${G('g',L.apis,180)}</g><g id="L1">${G('h',L.ch,220)}</g><g id="L2">${G('i',L.uc,240)}</g>${G('j',L.ruler,400)}`;
+  return {points:EN.length, layers:{1:['L1'],2:['L2'],3:['L3'],4:['L4'],5:['L5','L5r'],6:['L6','L6c']}};
+}
+function core(r){
+  const nApi=D.useCases.reduce((s,u)=>s+u.apis.length,0), bad=D.integrations.filter(i=>i.health==='fail').length, slow=D.integrations.filter(i=>i.health==='warn').length;
+  const hc=bad?HEALTH.fail.c:slow?HEALTH.warn.c:HEALTH.ok.c, ht=bad?`${bad} failing`:slow?`${slow} degraded`:'All healthy';
+  return `<g data-h="sys:1"><circle cx="${CX}" cy="${CY}" r="${r}" fill="#0b0b0c" stroke="#fff" stroke-opacity=".55"/>
+    <text class="t" x="${CX}" y="${CY-34}" text-anchor="middle" font-size="14" font-weight="600">${esc(D.name)}</text>
+    <text class="m mute" x="${CX}" y="${CY-17}" text-anchor="middle" font-size="8.5">${esc(D.branch||'')}</text>
+    ${[[X.ctxs.length,'contexts'],[D.useCases.length,'use cases'],[nApi,'APIs'],[D.integrations.length,'integrations']].map((s,k)=>`<text class="m" x="${CX+(k%2?8:-8)}" y="${CY+6+Math.floor(k/2)*17}" text-anchor="${k%2?'start':'end'}" font-size="9.5"><tspan fill="#fff">${s[0]}</tspan><tspan class="mute" dx="4">${s[1]}</tspan></text>`).join('')}
+    <text class="t" x="${CX}" y="${CY+46}" text-anchor="middle" dominant-baseline="central" font-size="9.5" fill="${hc}">${ht}</text></g>`;
+}
+
+/* ---------- V2 · Orbits — each bounded context is a planet, integrations are routes between them ---------- */
+function V2(){
+  const CH=chMap(), N=X.ctxs.length, ORB=430, EXTR=632;
+  const maxU=Math.max(...X.ctxs.map(c=>c.ucs.length)), rMax=Math.min(74,Math.PI*ORB/N*.6), dense=N>12;
+  X.ctxs.forEach((c,k)=>{c.a=k*360/N; [c.x,c.y]=P(ORB,c.a); c.r=Math.max(rMax*.6,rMax*Math.sqrt(c.ucs.length/maxU))});
+  const L={orbit:[],links:[],core:[],planets:[],apis:[],ucs:[],labels:[],ext:[]};
+  L.orbit.push(`<circle class="orbit" cx="${CX}" cy="${CY}" r="${ORB}"/><circle class="orbit" cx="${CX}" cy="${CY}" r="${EXTR}" stroke-opacity=".08"/>`);
+  /* routes: gentle curves bowed toward the core, so traffic reads as passing through the system */
+  const pairN={}, maxPer=Math.max(1,...D.integrations.map(i=>i.m?i.m.per:0));
+  const wOf=i=>i.m?.7+2.4*Math.sqrt(i.m.per/maxPer):.8;
+  const edgePt=(c,tx,ty,pad=2)=>{const dx=tx-c.x,dy=ty-c.y,l=Math.hypot(dx,dy)||1;return [c.x+dx/l*(c.r+pad),c.y+dy/l*(c.r+pad)]};
+  D.integrations.forEach(i=>{
+    const A=X.ctxById[i.from]; let d, mid;
+    if(i.toExt){
+      return; }
+    const B=X.ctxById[i.to], pk=[i.from,i.to].sort().join('|'), k=pairN[pk]=(pairN[pk]||0)+1;
+    const mx=(A.x+B.x)/2, my=(A.y+B.y)/2, bow=.34+((k-1)%6)*.09*(k%2?1:-1)*.6+((k-1)%6)*.05;
+    const qx=CX+(mx-CX)*Math.max(.05,bow), qy=CY+(my-CY)*Math.max(.05,bow);
+    const [x0,y0]=edgePt(A,qx,qy), [x1,y1]=edgePt(B,qx,qy);
+    d=`M${f(x0)},${f(y0)}Q${f(qx)},${f(qy)} ${f(x1)},${f(y1)}`;
+    pushLink(i,d,(x0+2*qx+x1)/4,(y0+2*qy+y1)/4,x0,y0,x1,y1);
+  });
+  /* externals sit on the outer orbit next to the context that calls them */
+  const byHome={}; (D.externals||[]).forEach(e=>{e.a=null; if(!e.ints.length)return; (byHome[e.ints[0].from]=byHome[e.ints[0].from]||[]).push(e)});
+  Object.entries(byHome).forEach(([h,list])=>{const c=X.ctxById[h], spread=Math.min(14,240/N);
+    list.forEach((e,j)=>{e.a=c.a+(j-(list.length-1)/2)*spread; [e.x,e.y]=P(EXTR,e.a)})});
+  D.integrations.forEach(i=>{if(!i.toExt)return; const A=X.ctxById[i.from], e=X.extById[i.to];
+    const [x0,y0]=edgePt(A,e.x,e.y); const [x1,y1]=[e.x-(e.x-x0)*6/Math.hypot(e.x-x0,e.y-y0), e.y-(e.y-y0)*6/Math.hypot(e.x-x0,e.y-y0)];
+    pushLink(i,`M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}`,(x0+x1)/2,(y0+y1)/2,x0,y0,x1,y1)});
+  function pushLink(i,d,mx,my,x0,y0,x1,y1){
+    /* solid routes only: colour = health (or type), width = traffic, faint = suggested */
+    const c=(MODE==='health'&&i.health==='ok')?'#cfcfd3':col(i), w=wOf(i)+(MODE==='health'&&i.health==='fail'?.8:0);
+    const op=MODE==='health'&&i.health!=='ok'?.95:i.trust==='suggested'?.22:.45;
+    L.links.push(`<g data-k="int:${i.id}" data-h="int:${i.id}"><path class="link" d="${d}" stroke="${c}" stroke-opacity="${op}" stroke-width="${f(w)}"/><path class="hit" d="${d}"/></g>`);
+  }
+  L.core.push(core(Math.min(100,ORB*.24)));
+  X.ctxs.forEach(c=>{
+    const rev=c.status==='reviewed', hc=HEALTH[c.health].c;
+    L.planets.push(`<g data-k="ctx:${c.id}" data-h="ctx:${c.id}"><circle class="halo" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(c.r+14)}"/>
+      <circle class="planet${rev?'':' sug'}" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(c.r)}" ${MODE==='health'&&c.health!=='ok'?`style="fill:${hc};fill-opacity:.16;stroke:${hc};stroke-opacity:1"`:''}/>
+      <text class="pnum" x="${f(c.x)}" y="${f(c.y-2)}" text-anchor="middle" dominant-baseline="central" font-size="${dense?14:20}">${c.ucs.length}</text>
+      <text class="psub" x="${f(c.x)}" y="${f(c.y+(dense?11:15))}" text-anchor="middle">use cases</text></g>`);
+    /* APIs: tick ring around each planet (long = writes) */
+    const apis=c.ucs.flatMap(u=>u.apis.map(a=>[u,a])); let s='';
+    apis.forEach(([u,a],j)=>{const t=j*360/apis.length, get=/^GET/.test(a), [x0,y0]=P(c.r+4,t,c.x,c.y), [x1,y1]=P(c.r+(get?8:11),t,c.x,c.y);
+      s+=`<line data-k="uc:${u.id}" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="${get?'#6d6d74':'#d9d9dc'}" stroke-width=".9"/>`});
+    L.apis.push(s);
+    /* use cases: one glyph per use case on an inner orbit; shape = channel, colour = health */
+    c.ucs.forEach((u,j)=>{const t=j*360/c.ucs.length, [x,y]=P(c.r-(dense?7:10),t,c.x,c.y), s2=dense?1.4:2.2;
+      const fc='#f2f2f3';
+      L.ucs.push(`<g data-k="uc:${u.id}" data-h="uc:${u.id}">${glyph(CH[u.ch[0]].glyph,x,y,s2,t,fc)}<circle class="hitc" cx="${f(x)}" cy="${f(y)}" r="5"/></g>`)});
+    /* label sits just outside the planet, on the side away from the core */
+    const [lx,ly]=P(ORB+c.r+28,c.a), sn=Math.sin(c.a*Math.PI/180), anc=sn>.35?'start':sn<-.35?'end':'middle';
+    const cs=Math.cos(c.a*Math.PI/180), dy=anc==='middle'?(cs>0?-4:10):0;
+    const nm=c.name, nApi=apis.length;
+    L.labels.push(`<g data-k="ctx:${c.id}" data-h="ctx:${c.id}"><text class="pname" x="${f(lx)}" y="${f(ly+dy)}" text-anchor="${anc}" ${dense?'font-size="8.5"':''}>${esc(nm)}</text>
+      <text class="pstat" x="${f(lx)}" y="${f(ly+dy+13)}" text-anchor="${anc}">${nApi} APIs · ${c.touch.length} links${MODE==='health'&&c.health!=='ok'?` · <tspan fill="${hc}">${HEALTH[c.health].n.toLowerCase()}</tspan>`:''}</text></g>`);
+  });
+  (D.externals||[]).forEach(e=>{if(e.a==null)return; const c=MODE==='health'?HEALTH[e.health].c:typeCol(e.ints[0]);
+    const sn=Math.sin(e.a*Math.PI/180), anc=sn>.2?'start':sn<-.2?'end':'middle', [lx,ly]=P(EXTR+14,e.a);
+    L.ext.push(`<g data-k="ext:${e.id}" data-h="ext:${e.id}">${glyph('dia',e.x,e.y,dense?3:4,0,c)}<circle class="hitc" cx="${f(e.x)}" cy="${f(e.y)}" r="9"/>
+      <text class="m" x="${f(lx)}" y="${f(ly)}" text-anchor="${anc}" dominant-baseline="central" font-size="${dense?7.5:9}" fill="${e.status==='clarify'?UNRES:'#cfcfd3'}">${esc(e.short||e.name)}</text></g>`)});
+  const G=(id,arr,delay)=>`<g id="${id}" class="L" style="animation-delay:${delay}ms">${arr.join('')}</g>`;
+  svg.innerHTML=`${G('a',L.orbit,0)}<g id="L6">${G('b',L.links,200)}${G('d',L.ext,300)}</g>${G('core',L.core,0)}
+    <g id="L4">${G('f',L.planets,80)}${G('g',L.labels,120)}</g><g id="L3">${G('h',L.apis,160)}</g><g id="L2">${G('i',L.ucs,220)}</g>`;
+  return {points:0, layers:{1:[],2:['L2'],3:['L3'],4:['L4'],5:[],6:['L6']}, noLinks:true, noChannelLayer:true, noPointsLayer:true};
+}
+
+/* =====================================================================
+   4 · RENDER + CHROME
+   ===================================================================== */
+let VIEWINFO=null, DSKEY='stress';  /* stress test is the default dataset (16 Dec, Hamza) */
+function render(){
+  const keep=lock;
+  VIEWINFO=(VIEW==='v2'?V2:V1)();
+  ELS=[...svg.querySelectorAll('[data-k]')].map(el=>[el,el.dataset.k.split(' ')]);
+  document.getElementById('sysname').textContent=D.name;
+  document.getElementById('syssub').textContent=D.sub;
+  const sy=document.getElementById('sync'); sy.textContent=D.sync.t; sy.className='chip '+D.sync.c;
+  const nApi=D.useCases.reduce((s,u)=>s+u.apis.length,0);
+  const counts=[D.channels.length,D.useCases.length,nApi,X.ctxs.length,VIEWINFO.points,D.integrations.length];
+  const icons=[GLYPH_SVG('sq'),`<svg width="12" height="12"><path d="M1 6h10" stroke="#cfcfd3"/></svg>`,`<svg width="12" height="12"><path d="M3 2v8M6 4v6M9 2v8" stroke="#cfcfd3"/></svg>`,
+    VIEW==='v2'?`<svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#cfcfd3"/></svg>`:`<svg width="12" height="12"><rect x="1" y="4" width="10" height="4" fill="#cfcfd3"/></svg>`,
+    `<svg width="12" height="12"><circle cx="6" cy="6" r="3" fill="${MODE==='health'?HEALTH.ok.c:'#3FE4FF'}"/></svg>`,`<svg width="12" height="12"><path d="M1 11 11 1" stroke="${MODE==='health'?HEALTH.ok.c:'#FF4FD8'}"/></svg>`];
+  const names=['Channel apps','Use cases','APIs','Bounded contexts','Integration points','Integrations'];
+  document.getElementById('layers').innerHTML=names.map((nm,k)=>(k===0&&VIEWINFO.noChannelLayer)
+    ?`<button disabled title="In Orbits, a channel is the shape of each use-case marker"><span class="n">1</span>${icons[0]}<span class="nm">${nm}</span><span class="c">as shapes</span></button>`
+    :(k===4&&VIEWINFO.noPointsLayer)?`<button disabled title="In Orbits, each route ends at the context it connects"><span class="n">5</span>${icons[4]}<span class="nm">${nm}</span><span class="c">route ends</span></button>`
+    :`<button data-l="${k+1}" aria-pressed="true"><span class="n">${k+1}</span>${icons[k]}<span class="nm">${nm}</span><span class="c">${counts[k]}</span></button>`).join('');
+  document.getElementById('links').style.display=document.getElementById('linksep').style.display=VIEWINFO.noLinks?'none':'';
+  if(VIEWINFO.noLinks){document.getElementById('links').setAttribute('aria-pressed','false');svg.classList.remove('links')}
+  legend();
+  lock=keep&&validKey(keep)?keep:null; setPin(lock); applyFocus(lock); showInfo(lock);
+}
+function validKey(k){const t=k.slice(0,k.indexOf(':')),id=k.slice(k.indexOf(':')+1);
+  return ({uc:X.ucById,ctx:X.ctxById,int:X.intById,ext:X.extById,ch:chMap()}[t]||{})[id]||t==='type'||t==='health'}
+function legend(){
+  const el=document.getElementById('legend'), keys=document.getElementById('keys');
+  if(MODE==='health'){
+    document.getElementById('lghd').textContent='Health · last 24 hours';
+    const tc={}; D.integrations.forEach(i=>tc[i.health]=(tc[i.health]||0)+1); const mx=Math.max(...Object.values(tc));
+    el.innerHTML=['ok','warn','fail','unk'].filter(h=>tc[h]).map(h=>`<button data-f="health:${h}"><span class="nm"><i style="background:${HEALTH[h].c}"></i>${HEALTH[h].n}</span><span class="bar"><i style="width:${100*tc[h]/mx}%;background:${HEALTH[h].c}"></i></span><span class="c">${tc[h]}</span></button>`).join('');
+  } else {
+    document.getElementById('lghd').textContent='Integration types';
+    const tc={}; D.integrations.forEach(i=>{const t=i.trust==='clarify'?'_u':i.type; tc[t]=(tc[t]||0)+1}); const mx=Math.max(...Object.values(tc));
+    el.innerHTML=Object.keys(TYPES).concat('_u').filter(t=>tc[t]).map(t=>{const c=t==='_u'?UNRES:TYPES[t].color;
+      return `<button data-f="type:${t}"><span class="nm"><i style="background:${c}"></i>${t==='_u'?'Unresolved':t}</span><span class="bar"><i style="width:${100*tc[t]/mx}%;background:${c}"></i></span><span class="c">${tc[t]}</span></button>`}).join('');
+  }
+  keys.innerHTML=VIEW==='v2'
+    ?`<span><svg width="22" height="10"><path d="M1 5h20" stroke="#cfcfd3" stroke-width="3"/></svg>More traffic</span><span><svg width="22" height="10"><path d="M1 5h20" stroke="#cfcfd3" stroke-opacity=".3"/></svg>Suggested</span><span>${D.channels.map(c=>GLYPH_SVG(c.glyph)).join('')}Channels</span>`
+    :`<span><svg width="10" height="10"><circle cx="5" cy="5" r="3.2" fill="#fff"/></svg>Provides</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="none" stroke="#fff" stroke-width="1.2"/></svg>Consumes</span><span><svg width="22" height="10"><path d="M1 5h20" stroke="#fff" stroke-dasharray="4 3"/></svg>Suggested</span>`;
+  el.querySelectorAll('button').forEach(b=>b.classList.toggle('act',lock===b.dataset.f));
+}
+
+/* ---------- focus / trace ---------- */
+function related(key){
+  /* FB191: returns key -> degree. 1 = direct (the thing, its use cases, channels, context),
+     2 = reached through an integration, 3 = the next integration hop after that */
+  const M=new Map(), put=(k,d)=>{if(!M.has(k)||M.get(k)>d)M.set(k,d)}, t=key.slice(0,key.indexOf(':')), id=key.slice(key.indexOf(':')+1);
+  const addInt=(i,d,ucs)=>{put('int:'+i.id,d); put('ctx:'+i.from,d); put((i.toExt?'ext:':'ctx:')+i.to,d);
+    if(i.ev) D.integrations.forEach(j=>{if(j.ev&&j.from===i.from&&j.label===i.label){put('int:'+j.id,d);put((j.toExt?'ext:':'ctx:')+j.to,d)}});
+    if(ucs) D.useCases.forEach(u=>{if(u.ints.includes(i.id))put('uc:'+u.id,d)})};
+  const at=d=>new Set([...M].filter(([k,v])=>v===d&&k.startsWith('ctx:')).map(([k])=>k.slice(4)));
+  const hop=(S,d)=>D.integrations.forEach(i=>{if(S.has(i.from)||(!i.toExt&&S.has(i.to)))addInt(i,d,false)});
+  put(key,1);
+  if(t==='uc'){const u=X.ucById[id]; put('ctx:'+u.ctx,1); u.ch.forEach(c=>put('ch:'+c,1)); u.ints.forEach(k=>addInt(X.intById[k],2,false)); hop(at(2),3)}
+  if(t==='ctx'){X.ctxById[id].ucs.forEach(u=>put('uc:'+u.id,1)); D.integrations.forEach(i=>{if(i.from===id||i.to===id)addInt(i,2,false)}); hop(at(2),3)}
+  if(t==='ch'){D.useCases.forEach(u=>{if(u.ch.includes(id)){put('uc:'+u.id,1);put('ctx:'+u.ctx,1);u.ints.forEach(k=>addInt(X.intById[k],2,false))}}); hop(at(2),3)}
+  if(t==='int'){addInt(X.intById[id],1,true); hop(at(1),2)}
+  if(t==='ext'){X.extById[id].ints.forEach(i=>addInt(i,1,true)); hop(new Set([...at(1)]),2)}
+  if(t==='type') D.integrations.forEach(i=>{if((i.trust==='clarify'?'_u':i.type)===id)addInt(i,1,false)});
+  if(t==='health') D.integrations.forEach(i=>{if(i.health===id)addInt(i,1,true)});
+  return M;
+}
+function applyFocus(key){
+  if(!key||key==='sys:1'){svg.classList.remove('focus'); ELS.forEach(([el])=>el.classList.remove('on','d2','d3')); return}
+  const M=related(key); svg.classList.add('focus');
+  ELS.forEach(([el,ks])=>{let d=9; ks.forEach(k=>{const v=M.get(k); if(v&&v<d)d=v}); el.classList.toggle('on',d===1); el.classList.toggle('d2',d===2); el.classList.toggle('d3',d===3)});
+}
+
+/* =====================================================================
+   5 · CARDS — written for someone who has never seen the system
+   ===================================================================== */
+const nameOf=id=>X.ctxById[id]?X.ctxById[id].name:(X.extById[id]?X.extById[id].name:id);
+const TRUST_T={derived:'Found in the code',suggested:'Suggested by Syntroper, not yet confirmed',reviewed:'Reviewed by a person',clarify:'Needs clarification',confirmed:'Confirmed'};
+const stPill=(h,extra='')=>`<div class="st ${h}">${HEALTH[h].n}${extra?` <span>· ${extra}</span>`:''}</div>`;
+const arrow=`<svg width="22" height="10" viewBox="0 0 22 10"><path d="M1 5h18m-4-4 4 4-4 4" fill="none" stroke="#8b8b91" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function healthBar(list){
+  const c={}; list.forEach(h=>c[h]=(c[h]||0)+1); const tot=list.length||1;
+  return `<div class="hb">${['ok','warn','fail','unk'].filter(h=>c[h]).map(h=>`<i style="flex:${c[h]};background:${HEALTH[h].c}"></i>`).join('')}</div>
+    <div class="hbl">${['ok','warn','fail','unk'].filter(h=>c[h]).map(h=>`<span><i style="background:${HEALTH[h].c}"></i>${c[h]} ${HEALTH[h].n.toLowerCase()}</span>`).join('')}</div>`}
+const irow=i=>`<div class="ir"><i style="background:${HEALTH[i.health].c}"></i><em>${esc(i.label)}</em><span>${esc(nameOf(i.from))} → ${esc(nameOf(i.to))}</span></div>`;
+function explain(i,subs){
+  const a=`<b>${esc(nameOf(i.from))}</b>`, b=`<b>${esc(nameOf(i.to))}</b>`;
+  switch(i.type){
+    case 'Module call':   return `${a} asks ${b} to <b>${esc(i.label.toLowerCase())}</b> and waits for the answer before carrying on.`;
+    case 'Workflow step': return `While running a workflow, ${a} hands one step — <b>${esc(i.label.toLowerCase())}</b> — to ${b}. If this step fails, the whole workflow stops.`;
+    case 'Module link':   return `Not a call: records in ${a} point to records in ${b}, so they can be read together (for example, showing an order with its customer).`;
+    case 'Event':         return `${a} announces <b>“${esc(i.label)}”</b> when it happens. ${and(subs.map(j=>`<b>${esc(nameOf(j.to))}</b>`))} ${subs.length>1?'listen and react on their own':'listens and reacts on its own'} — ${a} doesn’t wait for them.`;
+    case 'Outbound call': return `${a} sends a request out of this system to ${b}. Syntroper can see the call leave, but not what happens inside ${b}.`;
+    case 'gRPC call':     return `${a} calls a separate service, ${b}, over gRPC (a fast, typed connection between services).`;
+  }
+  return `${a} connects to ${b}.`;
+}
+function spark(i){
+  const mx=Math.max(...i.series.map(s=>s.v));
+  return `<div class="spark">${i.series.map(s=>`<i style="height:${f(8+92*s.v/mx)}%;background:${s.bad?HEALTH[i.health].c:'#3a3a40'}"></i>`).join('')}</div><div class="sparkl"><span>24 h ago</span><span>calls per hour</span><span>now</span></div>`}
+function card(key){
+  const t=key.slice(0,key.indexOf(':')), id=key.slice(key.indexOf(':')+1), CH=chMap();
+  if(t==='sys'){const bad=D.integrations.filter(i=>i.health!=='ok');
+    return `<div class="k">Business system</div><div class="h">${esc(D.name)}</div><div class="s">${esc(D.sub)}</div>
+      <p class="p">This is the whole system Syntroper mapped. The ring of <b>${X.ctxs.length} bounded contexts</b> are its main parts. Lines show how the parts talk to each other.</p>
+      <div class="sec">Integration health</div>${healthBar(D.integrations.map(i=>i.health))}
+      ${bad.length?`<div class="sec">Needs attention</div>${bad.sort((a,b)=>RANK[b.health]-RANK[a.health]).slice(0,5).map(irow).join('')}`:''}`}
+  if(t==='uc'){const u=X.ucById[id], ints=u.ints.map(k=>X.intById[k]), bad=ints.filter(i=>i.health==='fail'||i.health==='warn');
+    const who=u.ch.map(c=>CH[c]).filter(c=>c.glyph!=='ring'), parts=[...new Set(ints.flatMap(i=>[i.from,i.to]).filter(x=>x!==u.ctx))];
+    const verdict={ok:'Everything it depends on is working.',warn:`Working, but slow: ${and(bad.map(i=>`<b>${esc(i.label)}</b>`))} ${bad.length>1?'are':'is'} degraded.`,
+      fail:`At risk: ${and(bad.filter(i=>i.health==='fail').map(i=>`<b>${esc(i.label)}</b>`))} ${bad.filter(i=>i.health==='fail').length>1?'are':'is'} failing, so this can break for users.`,
+      unk:'Part of it goes somewhere Syntroper can’t see yet, so its health is only partly known.'}[u.health];
+    return `<div class="k">Use case · ${esc(nameOf(u.ctx))}</div><div class="h">${esc(u.name)}</div>
+      <div class="s">${who.length?`Used from ${and(who.map(c=>esc(c.name)))}`:'Runs in the background, no user starts it'}</div>
+      ${stPill(u.health)}
+      <p class="p">${u.goal?esc(u.goal)+' ':''}Behind it: <b>${plural(u.apis.length,'API call')}</b>${ints.length?` and <b>${plural(ints.length,'integration')}</b> reaching ${parts.length?and(parts.map(p=>esc(nameOf(p)))):'nothing outside its context'}`:', handled entirely inside '+esc(nameOf(u.ctx))}.</p>
+      <p class="p">${verdict}</p>
+      <div class="sec">APIs · ${u.apis.length}</div>${u.apis.slice(0,6).map(a=>{const [m,...p]=a.split(' ');return `<div class="api"><b>${esc(m)}</b>${esc(p.join(' '))}</div>`}).join('')}${u.apis.length>6?`<div class="more">+${u.apis.length-6} more</div>`:''}
+      ${ints.length?`<div class="sec">Depends on · ${ints.length}</div>${ints.slice(0,7).map(irow).join('')}${ints.length>7?`<div class="more">+${ints.length-7} more</div>`:''}`:''}`}
+  if(t==='ctx'){const c=X.ctxById[id], out=D.integrations.filter(i=>i.from===id), inn=D.integrations.filter(i=>i.to===id);
+    const nApi=c.ucs.reduce((s,u)=>s+u.apis.length,0), partners=[...new Set(c.touch.map(i=>i.from===id?i.to:i.from))].filter(p=>X.ctxById[p]);
+    const atRisk=c.ucs.filter(u=>u.health==='fail'||u.health==='warn');
+    return `<div class="k">Bounded context</div><div class="h">${esc(c.name)}</div>
+      <div class="s">${c.status==='reviewed'?'Reviewed':'Suggested'}${c.owner?' · owned by '+esc(c.owner):''}</div>${stPill(c.health)}
+      <p class="p">One self-contained part of the system. <b>${esc(c.name)}</b> handles <b>${plural(c.ucs.length,'use case')}</b> through <b>${plural(nApi,'API')}</b>. It calls out <b>${out.length}</b> ${out.length===1?'time':'times'} and is called <b>${inn.length}</b> ${inn.length===1?'time':'times'}, working with ${partners.length?and(partners.slice(0,5).map(p=>esc(nameOf(p))))+(partners.length>5?` and ${partners.length-5} more`:''):'no other contexts'}.</p>
+      ${c.status!=='reviewed'?`<p class="p" style="color:#8b8b91">Suggested means Syntroper grouped this from the code and a person hasn’t confirmed it yet.</p>`:''}
+      ${c.data&&c.data.length?`<div class="sec">Data it owns</div><div class="tags">${c.data.map(d=>`<span>${esc(d)}</span>`).join('')}</div>`:''}
+      <div class="sec">Its connections · ${c.touch.length}</div>${healthBar(c.touch.map(i=>i.health))}
+      ${atRisk.length?`<div class="sec">Use cases at risk · ${atRisk.length}</div>${atRisk.slice(0,5).map(u=>`<div class="ir"><i style="background:${HEALTH[u.health].c}"></i><em>${esc(u.name)}</em></div>`).join('')}`:''}`}
+  if(t==='int'){const i=X.intById[id], subs=i.ev?D.integrations.filter(j=>j.ev&&j.from===i.from&&j.label===i.label):[i], ucs=D.useCases.filter(u=>u.ints.includes(id));
+    const m=i.m, metric=m?`<div class="mx"><div><b>${fmtN(m.per)}</b><span>${i.ev?'events':'calls'} / day</span></div><div><b>${m.p95>=1000?(m.p95/1000).toFixed(1)+' s':m.p95+' ms'}</b><span>${i.ev?'delivery':'p95 time'}</span></div><div><b style="color:${m.err>5?HEALTH.fail.c:m.err>.5?HEALTH.warn.c:'inherit'}">${m.err<.1?m.err.toFixed(2):m.err.toFixed(1)}%</b><span>errors</span></div></div>${spark(i)}`:'';
+    return `<div class="k" style="color:${typeCol(i)}">${esc((TYPES[i.type]||{say:i.type}).say)} · ${esc(i.type)}</div><div class="h">${esc(i.label)}</div>
+      <div class="flowrow"><span class="nd">${esc(nameOf(i.from))}</span>${arrow}<span class="nd">${subs.length>1?plural(subs.length,'subscriber'):esc(nameOf(i.to))}</span></div>
+      ${stPill(i.health,m?'last call '+m.last:i.type==='Module link'?'no traffic of its own':'')}
+      <p class="p">${explain(i,subs)}</p><p class="p" style="color:${i.health==='ok'?'#8b8b91':HEALTH[i.health].c}">${esc(i.note)}</p>
+      <div class="sec">${i.ev?'Message sent':'Request'}</div><pre>${esc(i.req)}</pre>
+      <div class="sec">${i.ev?'What happens':'Response'}</div><pre>${esc(i.res)}</pre>${metric}
+      ${subs.length>1?`<div class="sec">Subscribers · ${subs.length}</div>${subs.map(j=>`<div class="ir"><i style="background:${HEALTH[j.health].c}"></i><em>${esc(nameOf(j.to))}</em><span>${HEALTH[j.health].n}</span></div>`).join('')}`:''}
+      ${ucs.length?`<div class="sec">Use cases that rely on it · ${ucs.length}</div><div class="tags">${ucs.slice(0,8).map(u=>`<span>${esc(u.name)}</span>`).join('')}</div>`:''}
+      <div class="src">${esc(TRUST_T[i.trust]||i.trust)}${i.file?' · '+esc(i.file)+(i.line?':'+i.line:''):''}</div>`}
+  if(t==='ext'){const e=X.extById[id], who=[...new Set(e.ints.map(i=>nameOf(i.from)))];
+    return `<div class="k">Outside the system</div><div class="h">${esc(e.name)}</div><div class="s">${esc(e.sub||'')}</div>${stPill(e.health)}
+      <p class="p">${e.status==='clarify'?`${and(who.map(w=>`<b>${esc(w)}</b>`))} sends requests to an address Syntroper can’t resolve. Tell us what it is to see its health and owner.`:`${and(who.map(w=>`<b>${esc(w)}</b>`))} ${who.length>1?'depend':'depends'} on this outside service. If it goes down, ${who.length>1?'they':'it'} can’t finish the work below.`}</p>
+      ${e.desc?`<p class="p" style="color:#8b8b91">${esc(e.desc)}</p>`:''}<div class="sec">Called by · ${e.ints.length}</div>${e.ints.map(irow).join('')}`}
+  if(t==='ch'){const c=CH[id], ucs=D.useCases.filter(u=>u.ch.includes(id)), cx=[...new Set(ucs.map(u=>u.ctx))], risk=ucs.filter(u=>u.health==='fail'||u.health==='warn');
+    return `<div class="k">Channel app</div><div class="h">${esc(c.name)}</div><div class="s">${esc(c.kind||'')}</div>
+      <p class="p">${c.glyph==='ring'?'Work that runs on its own (jobs, subscribers, webhooks) with no person clicking anything.':`Where people use the product. It reaches <b>${plural(ucs.length,'use case')}</b> across <b>${plural(cx.length,'context')}</b>.`}</p>
+      <div class="sec">Use case health</div>${healthBar(ucs.map(u=>u.health))}
+      ${risk.length?`<div class="sec">What users might notice</div>${risk.slice(0,5).map(u=>`<div class="ir"><i style="background:${HEALTH[u.health].c}"></i><em>${esc(u.name)}</em><span>${HEALTH[u.health].n}</span></div>`).join('')}`:''}`}
+  if(t==='type'){const list=D.integrations.filter(i=>(i.trust==='clarify'?'_u':i.type)===id), by={}; list.forEach(i=>by[i.from]=(by[i.from]||0)+1);
+    return `<div class="k">Integration type</div><div class="h">${id==='_u'?'Unresolved':esc(id)}</div><div class="s">${plural(list.length,'integration')}</div>
+      <div class="sec">Health</div>${healthBar(list.map(i=>i.health))}<div class="sec">Most used by</div>${Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,n])=>`<div class="ir"><em>${esc(nameOf(c))}</em><span>${n}</span></div>`).join('')}`}
+  if(t==='health'){const list=D.integrations.filter(i=>i.health===id), ucs=D.useCases.filter(u=>u.ints.some(k=>X.intById[k].health===id));
+    return `<div class="k">Health</div><div class="h" style="color:${HEALTH[id].c}">${HEALTH[id].n}</div><div class="s">${HEALTH[id].d}</div>
+      <p class="p"><b>${plural(list.length,'integration')}</b> ${list.length===1?'is':'are'} ${HEALTH[id].n.toLowerCase()}, touching <b>${plural(ucs.length,'use case')}</b>.</p>
+      <div class="sec">Integrations</div>${list.slice(0,8).map(irow).join('')}${list.length>8?`<div class="more">+${list.length-8} more</div>`:''}`}
+  return '';
+}
+const LEGEND_V1="<div class=\"lgh\">How to read V1 Rings</div><p class=\"lgs\">Outside to inside: use cases, channel apps, APIs, contexts, integration points, then the Calls, Events and External rings.</p><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><text x=\"3\" y=\"15\" font-size=\"8\" fill=\"#eee\">Aa</text></svg><div><b>Use cases (outer labels)<span class=\"tag\">Meaning</span></b><p>One label per use case, reading outwards. The thin line in front of it is a leader that ties the label to its channel marks.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"8\" width=\"7\" height=\"7\" fill=\"#f2f2f3\"/><path d=\"M20 15l4-7 4 7z\" fill=\"#f2f2f3\"/><path d=\"M33 8l4 4-4 4-4-4z\" fill=\"#f2f2f3\"/></svg><div><b>Channel apps (shapes)<span class=\"tag\">Meaning</span></b><p>Shape = the app that exposes the use case. Two shapes side by side = the use case is in both apps.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M12 18v-6\" stroke=\"#7d7d84\"/><path d=\"M20 18v-12\" stroke=\"#f2f2f3\"/><text x=\"27\" y=\"15\" font-size=\"7\" fill=\"#8b8b91\">03</text></svg><div><b>APIs (ticks and count)<span class=\"tag\">Meaning</span></b><p>One tick per API. Short grey = read (GET). Long white = write. The number is how many APIs the use case has.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"34\" height=\"5\" fill=\"#f2f2f3\"/><rect x=\"3\" y=\"15\" width=\"16\" height=\"2\" fill=\"#3FE4FF\"/><rect x=\"19\" y=\"15\" width=\"10\" height=\"2\" fill=\"#FF4FD8\"/><rect x=\"29\" y=\"15\" width=\"8\" height=\"2\" fill=\"#FFC53D\"/></svg><div><b>Context band and strip<span class=\"tag\">Meaning</span></b><p>Solid band = reviewed by a person; faint dashed band = suggested by Syntroper. The strip under it shows the mix of that context’s integration points by type (or health).</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M4 12h30\" stroke=\"#71deff\"/><circle cx=\"34\" cy=\"12\" r=\"3\" fill=\"#71deff\"/></svg><div><b>Integration points (spokes and dots)<span class=\"tag\">Meaning</span></b><p>Spoke from the context to the ring of its kind. Filled dot = this context provides, hollow = consumes. Dashed = suggested, dotted = needs clarification.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"26\" r=\"9\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".3\"/><circle cx=\"20\" cy=\"26\" r=\"14\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".3\"/><circle cx=\"20\" cy=\"26\" r=\"19\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".3\"/></svg><div><b>Calls, Events, External rings<span class=\"tag\">Meaning</span></b><p>Outer = calls, middle = events, inner = external partners (diamonds). Straight chords between dots on a ring are the actual links, shown on focus or with Show all links.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M3 12h34\" stroke=\"#3c3c42\"/></svg><div><b>Base circle under the ticks<span class=\"tag g\">Guide</span></b><p>Baseline for the API ticks.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"12\" r=\"9\" fill=\"#0b0b0c\" stroke=\"#fff\" stroke-opacity=\".55\"/></svg><div><b>Core<span class=\"tag g\">Guide</span></b><p>System name and totals. Its inner decorative ring was removed.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"12\" r=\"4\" fill=\"#3FE4FF\"/><circle cx=\"20\" cy=\"12\" r=\"4\" fill=\"#FF4FD8\"/><circle cx=\"32\" cy=\"12\" r=\"4\" fill=\"#FFC53D\"/></svg><div><b>Colour<span class=\"tag\">Meaning</span></b><p>Type mode: one colour per integration type (see the key). Health mode: green ok, amber slow, red failing, grey unknown. Health is illustrative.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\"/><circle cx=\"20\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".5\"/><circle cx=\"32\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".22\"/></svg><div><b>Click to see three degrees<span class=\"tag\">Meaning</span></b><p>Bright = direct: its own use cases, personas, apps and context. Half = reached through an integration. Faint = the next integration hop after that. Everything else fades.</p></div></div><div class=\"lgr\"><b style=\"color:#cfcfd3;font-weight:550\">Removed this round, because it meant nothing:</b> the decorative inner ring inside the core.</div>";const LEGEND_V2="<div class=\"lgh\">How to read V2 Orbits</div><p class=\"lgs\">Each bounded context is a planet. Routes between planets are integrations.</p><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"12\" r=\"9\" fill=\"#0b0b0c\" stroke=\"#f2f2f3\"/><text x=\"20\" y=\"15\" font-size=\"8\" fill=\"#fff\" text-anchor=\"middle\">12</text></svg><div><b>Planets = bounded contexts<span class=\"tag\">Meaning</span></b><p>Size grows with the number of use cases (the number inside). Faint outline = suggested, not yet reviewed.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M10 4v5M16 3v6M22 4v5M28 3v6\" stroke=\"#d9d9dc\"/></svg><div><b>Ticks around a planet<span class=\"tag\">Meaning</span></b><p>One tick per API. Long = write, short = read.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><rect x=\"10\" y=\"9\" width=\"5\" height=\"5\" fill=\"#f2f2f3\"/><path d=\"M22 14l3-5 3 5z\" fill=\"#f2f2f3\"/></svg><div><b>Shapes inside a planet<span class=\"tag\">Meaning</span></b><p>One mark per use case. Shape = its first channel app.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M3 16 Q20 2 37 16\" fill=\"none\" stroke=\"#cfcfd3\" stroke-width=\"3\" opacity=\".6\"/></svg><div><b>Routes<span class=\"tag\">Meaning</span></b><p>One route per integration. Width = traffic. Faint = suggested. Colour = health or type. The bow towards the centre only keeps routes apart.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M20 6l5 6-5 6-5-6z\" fill=\"#FFC53D\"/></svg><div><b>Diamonds on the outer orbit<span class=\"tag\">Meaning</span></b><p>External partners, placed next to the context that calls them.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M2 18 A30 30 0 0 1 38 18\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".2\"/></svg><div><b>Orbit lines<span class=\"tag g\">Guide</span></b><p>Where planets and partners sit.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\"/><circle cx=\"20\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".5\"/><circle cx=\"32\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".22\"/></svg><div><b>Click to see three degrees<span class=\"tag\">Meaning</span></b><p>Bright = direct: its own use cases, personas, apps and context. Half = reached through an integration. Faint = the next integration hop after that. Everything else fades.</p></div></div>";
+const tip=document.getElementById('tip'), infoEl=document.getElementById('info');
+function showInfo(key){if(!key){infoEl.classList.remove('open');return}
+  infoEl.innerHTML=`<button class="x" id="infox" aria-label="Close">✕</button>`+card(key)+(/^(sys|type|health):/.test(key)?'':'<div class="deg"><span><i></i>Direct</span><span><i style="opacity:.5"></i>Through integrations</span><span><i style="opacity:.22"></i>Next hop</span></div>'); infoEl.classList.add('open');
+  document.getElementById('infox').onclick=clearLock}
+function placeTip(e){const w=tip.offsetWidth,h=tip.offsetHeight; let x=e.clientX+18,y=e.clientY+18;
+  if(x+w>innerWidth-12)x=e.clientX-w-18; if(y+h>innerHeight-12)y=Math.max(12,innerHeight-h-12); tip.style.left=x+'px'; tip.style.top=y+'px'}
+
+/* ---------- interaction ---------- */
+let hoverKey=null;
+svg.addEventListener('mousemove',e=>{
+  if(drag.moved){tip.classList.remove('open');return}
+  const h=e.target.closest('[data-h]'), k=h?h.dataset.h:null;
+  if(k!==hoverKey){hoverKey=k;
+    if(!lock) applyFocus(k);
+    if(k&&k!==lock){tip.innerHTML=card(k)+`<div class="hint">${lock?'Click to pin this instead':'Click to pin'}</div>`; tip.classList.add('open')} else tip.classList.remove('open')}
+  if(hoverKey) placeTip(e)});
+svg.addEventListener('mouseleave',()=>{hoverKey=null; tip.classList.remove('open'); if(!lock)applyFocus(null)});
+svg.addEventListener('click',e=>{if(drag.moved)return; const h=e.target.closest('[data-h]');
+  if(h){lock=h.dataset.h; tip.classList.remove('open'); applyFocus(lock); setPin(lock); showInfo(lock); legend()} else clearLock()});
+function showLegend(){lock=null; setPin(null); applyFocus(null); legend(); infoEl.innerHTML=`<button class="x" id="infox" aria-label="Close">✕</button>`+(VIEW==='v2'?LEGEND_V2:LEGEND_V1); infoEl.classList.add('open'); document.getElementById('infox').onclick=()=>infoEl.classList.remove('open')}
+document.getElementById('howto').onclick=showLegend;
+function clearLock(){lock=null; setPin(null); applyFocus(hoverKey); showInfo(null); legend()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearLock();closeSugg()}});
+
+document.getElementById('layers').addEventListener('click',e=>{const b=e.target.closest('button[data-l]'); if(!b)return;
+  const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on);
+  (VIEWINFO.layers[b.dataset.l]||[]).forEach(id=>{const g=document.getElementById(id); if(g)g.style.display=on?'':'none'})});
+document.getElementById('links').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); svg.classList.toggle('links',on)});
+document.getElementById('legend').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; const k=b.dataset.f;
+  if(lock===k){clearLock();return} lock=k; setPin(k); applyFocus(k); showInfo(k); legend()});
+document.getElementById('cmode').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; MODE=b.dataset.c;
+  document.querySelectorAll('#cmode button').forEach(x=>x.setAttribute('aria-pressed',x===b)); if(lock&&lock.startsWith(MODE==='health'?'type:':'health:'))lock=null; render()});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; VIEW=b.dataset.v;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b)); vb=[...VB0]; setVB(); render()});
+document.getElementById('ds').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; DSKEY=b.dataset.ds;
+  document.querySelectorAll('#ds button').forEach(x=>x.setAttribute('aria-pressed',x===b)); lock=null; load()});
+
+/* search with a Google-Maps style pinned chip */
+const q=document.getElementById('q'), sugg=document.getElementById('sugg');
+function label(key){const t=key.slice(0,key.indexOf(':')), id=key.slice(key.indexOf(':')+1);
+  if(t==='uc')return [X.ucById[id].name,HEALTH[X.ucById[id].health].c]; if(t==='ctx')return [X.ctxById[id].name,'#fff']; if(t==='int')return [X.intById[id].label,col(X.intById[id])];
+  if(t==='ext')return [X.extById[id].name,HEALTH[X.extById[id].health].c]; if(t==='ch')return [chMap()[id].name,'#cfcfd3'];
+  if(t==='type')return [id==='_u'?'Unresolved':id,id==='_u'?UNRES:TYPES[id].color]; if(t==='health')return [HEALTH[id].n,HEALTH[id].c]; if(t==='sys')return [D.name,'#fff']; return [key,'#fff']}
+function setPin(key){const s=document.getElementById('search'); if(!key){s.classList.remove('pinned');return}
+  const [t,c]=label(key); document.getElementById('pint').textContent=t; document.getElementById('pinc').style.background=c; s.classList.add('pinned'); closeSugg()}
+document.getElementById('unpin').addEventListener('click',()=>{clearLock(); q.value=''; setTimeout(()=>q.focus(),0)});
+function closeSugg(){sugg.classList.remove('open')}
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase(); if(!v){closeSugg();return}
+  const hits=[]; const add=(k,n,meta)=>{if(n.toLowerCase().includes(v))hits.push([k,n,meta])};
+  D.useCases.forEach(u=>add('uc:'+u.id,u.name,'Use case')); X.ctxs.forEach(c=>add('ctx:'+c.id,c.name,'Context'));
+  D.integrations.forEach(i=>add('int:'+i.id,i.label,i.type)); (D.externals||[]).forEach(e=>e.ints.length&&add('ext:'+e.id,e.name,'External'));
+  sugg.innerHTML=hits.slice(0,10).map(([k,n,m])=>`<button data-k="${k}">${esc(n)}<span>${esc(m)}</span></button>`).join('')||'<div style="padding:8px;color:#56565c;font-size:12px">No match</div>';
+  sugg.classList.add('open')});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sugg.querySelector('button'); if(b)b.click()}});
+sugg.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; lock=b.dataset.k; q.value=''; setPin(lock); applyFocus(lock); showInfo(lock)});
+
+/* zoom + pan */
+const VB0=[70,70,1460,1460]; let vb=[...VB0];
+const drag={on:false,moved:false,x:0,y:0};
+const setVB=()=>svg.setAttribute('viewBox',vb.map(f).join(' '));
+function toSvg(cx,cy){const p=svg.createSVGPoint(); p.x=cx; p.y=cy; return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('wheel',e=>{e.preventDefault(); const k=Math.exp(e.deltaY*.0015), w=Math.max(260,Math.min(2600,vb[2]*k)), s=w/vb[2], p=toSvg(e.clientX,e.clientY);
+  vb=[p.x-(p.x-vb[0])*s,p.y-(p.y-vb[1])*s,w,w]; setVB()},{passive:false});
+svg.addEventListener('pointerdown',e=>{drag.on=true;drag.moved=false;drag.x=e.clientX;drag.y=e.clientY});
+window.addEventListener('pointermove',e=>{if(!drag.on)return; const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<4)return; drag.moved=true; svg.classList.add('drag'); tip.classList.remove('open');
+  const s=vb[2]/Math.min(svg.clientWidth,svg.clientHeight); vb[0]-=dx*s; vb[1]-=dy*s; drag.x=e.clientX; drag.y=e.clientY; setVB()});
+window.addEventListener('pointerup',()=>{drag.on=false; svg.classList.remove('drag'); setTimeout(()=>drag.moved=false,0)});
+svg.addEventListener('dblclick',()=>{vb=[...VB0];setVB()});
+
+/* =====================================================================
+   6 · ADAPTERS — any source becomes the same metadata shape
+   ===================================================================== */
+function fromCodona(M){
+  const chOf={store:['store'],admin:['admin'],none:['none'],both:['store','admin']};
+  const SHORT={'ext-pay':'? PAYMENT_SVC','ext-ship':'shipping-rates','ext-notify':'SendGrid','ext-files':'S3 files'};
+  return {
+    name:M.SNAP.repo, branch:`${M.SNAP.branch} · ${M.SNAP.sha}`, sub:`${M.SNAP.branch} · ${M.SNAP.sha} · scanned ${M.SNAP.date}`, sync:{t:'Up to date',c:'ok'},
+    channels:[{id:'store',name:M.CHANNELS.store.name,kind:M.CHANNELS.store.kind,glyph:'sq'},{id:'admin',name:M.CHANNELS.admin.name,kind:M.CHANNELS.admin.kind,glyph:'tri'},{id:'none',name:M.CHANNELS.none.name,kind:M.CHANNELS.none.kind,glyph:'ring'}],
+    contexts:M.CTX.map(c=>({id:c.id,name:c.name,status:c.status,owner:c.owner,data:c.data})),
+    useCases:M.UC.map(u=>({id:u.id,name:u.name,ctx:u.ctx,ch:chOf[u.ch]||['none'],apis:u.apis,ints:u.i,goal:u.goal})),
+    integrations:M.INTS.map(i=>({id:i.id,from:i.from,to:i.to,label:i.label,type:i.type,trust:i.trust,file:i.file,line:i.line,symbol:i.symbol})),
+    externals:M.EXTS.map(e=>({id:e.id,name:e.name,short:SHORT[e.id],sub:e.sub,desc:e.desc,status:e.status})),
+    /* request / response read from the workflow code; health is illustrative until telemetry is connected */
+    overrides:{
+      i1:{req:'createPaymentSessionsWorkflow({\n  payment_collection_id, provider_id\n})',res:'PaymentSession { id, status: "pending", amount }'},
+      i2:{req:'reserveInventoryStep({\n  items: [{ inventory_item_id, quantity, location_id }]\n})',res:'ReservationItem[]  (one hold per line item)'},
+      i3:{req:'createOrdersStep({ cart_id, items, shipping_address })',res:'Order { id, display_id, status: "pending" }'},
+      i4:{req:'getVariantPriceSetsStep({\n  variantIds, context: { region_id, currency_code }\n})',res:'{ [variant_id]: CalculatedPrice }'},
+      i5:{req:'createFulfillmentWorkflow({ order_id, items, location_id })',res:'Fulfillment { id, packed_at }'},
+      i6:{req:'refundPaymentsStep({ payment_id, amount })',res:'Refund { id, amount, created_at }'},
+      i7:{req:'deleteReservationsByLineItemsStep(line_item_ids[])',res:'void  (stock is free again)'},
+      i8:{health:'warn',p95:1800,err:1.2,req:'adjustInventoryLevelsStep([\n  { inventory_item_id, location_id, adjustment: -qty }\n])',res:'InventoryLevel[]',note:'p95 is 1.8 s, about 4× normal since the 14 Oct deploy. Stock counts update late after shipping.'},
+      i9:{req:'createInventoryItemsWorkflow({ items: [{ sku, title }] })',res:'InventoryItem[]'},
+      i10:{req:'createPriceSetsStep([{ prices: [{ amount, currency_code }] }])',res:'PriceSet[]'},
+      i11:{req:'findOrCreateCustomerStep({ email, customer_id? })',res:'Customer { id, email, has_account }'},
+      i12:{health:'fail',err:14.6,req:'publish "payment.captured"\n{ "id": "pay_01J…", "order_id": "order_01J…", "amount": 4200 }',res:'Orders subscriber → set payment_status = "captured"\n✕ last 41 deliveries timed out',note:'The Orders subscriber timed out 41 times in the last hour. Payments are captured, but those orders still say “awaiting payment”.'},
+      i13:{req:'defineLink(OrderModule.order, CustomerModule.customer)',res:'No response — order.customer is joined on read'},
+      i14:{health:'warn',err:1.4,req:'publish "order.placed"\n{ "id": "order_01J…" }',res:'SendGrid → 202 Accepted\n⚠ 429 Too Many Requests on 1.4% of sends',note:'SendGrid is rate-limiting some sends, so a few order confirmation emails go out late.'},
+      i15:{req:'PUT s3://medusa-imports/{file}.csv',res:'200 OK { key, url }'},
+      i16:{req:'listShippingOptionsForCartWorkflow({ cart_id, is_return: false })',res:'ShippingOption[]  (with calculated prices)'},
+      i17:{req:'defineLink(StockLocation, FulfillmentSet)',res:'No response — location.fulfillment_sets is joined on read'},
+      i18:{req:'getPriceContextStep({ customer_group_id })',res:'PricingContext { customer_group_id, region_id }'},
+      iU:{req:'POST ${PAYMENT_SERVICE_ADDR}/authorize\n{ amount, currency_code, session_id }',res:'Unknown — the address isn’t mapped to any service',note:'Payments reads PAYMENT_SERVICE_ADDR, but nothing in the scanned repositories says where it points.'},
+      iM:{req:'rpc ShippingRates.Quote({ cart_id, address })',res:'Quote { amount, eta_days }'}
+    }
+  };
+}
+function stress(){
+  let s=20261216; const rnd=()=>((s=s*16807%2147483647)/2147483647), pick=a=>a[Math.floor(rnd()*a.length)];
+  const C=[['identity','Identity',['Login','Session','Device','Password','Passkey']],['onboarding','Onboarding',['Application','Applicant','Document','Offer']],
+    ['kyc','KYC & AML',['Check','Watchlist','Case','Risk Score']],['accounts','Accounts',['Account','Mandate','Beneficiary','Limit']],
+    ['ledger','Ledger',['Entry','Journal','Balance','Period']],['payments','Payments',['Payment','Transfer','Standing Order','Direct Debit']],
+    ['cards','Cards',['Card','PIN','Token','Authorisation']],['lending','Lending',['Loan','Repayment','Collateral','Schedule']],
+    ['fraud','Fraud',['Alert','Rule','Case','Device Score']],['disputes','Disputes',['Dispute','Chargeback','Evidence']],
+    ['fx','FX',['Quote','Rate','Conversion']],['treasury','Treasury',['Position','Liquidity Pool','Sweep']],
+    ['statements','Statements',['Statement','Tax Report','Export']],['notify','Notifications',['Message','Template','Preference']],
+    ['rewards','Rewards',['Reward','Campaign','Points']],['merchant','Merchant',['Merchant','Terminal','Settlement']],
+    ['savings','Savings',['Pot','Goal','Interest']],['reporting','Reporting',['Report','Dashboard','Regulatory Return']],
+    ['support','Support',['Ticket','Callback','Note']],['pricing','Pricing & Fees',['Fee','Tariff','Waiver']]];
+  const V=['Create','Update','Close','Approve','Reverse','View','Export','Schedule','Validate','Reconcile','Freeze','Link','Issue','Settle','Review','Calculate','Cancel','Search','Archive','Retry'];
+  const channels=[{id:'mobile',name:'Mobile app',kind:'iOS · Android',glyph:'sq'},{id:'web',name:'Web banking',kind:'Web app · React',glyph:'tri'},{id:'ops',name:'Back office',kind:'Internal tool',glyph:'dia'},{id:'bg',name:'Background',kind:'Jobs and subscribers',glyph:'ring'}];
+  const contexts=C.map(([id,name,nouns])=>({id,name,status:rnd()<.4?'reviewed':'suggested',owner:pick(['Hamza M.','Oliver F.','Zoe K.','Amy N.','Sarah R.','Ryan S.']),data:nouns}));
+  const useCases=[];
+  C.forEach(([cid,,nouns])=>{const n=9+Math.floor(rnd()*11), used=new Set();
+    for(let k=0;k<n;k++){let nm,g=0; do{nm=pick(V)+' '+pick(nouns);g++}while(used.has(nm)&&g<30); if(used.has(nm))continue; used.add(nm);
+      const na=1+Math.floor(rnd()**1.5*7), base='/'+cid+'/'+nm.split(' ').slice(1).join('-').toLowerCase()+'s';
+      const apis=Array.from({length:na},(_,j)=>{const m=rnd()<.45?'GET':pick(['POST','POST','PUT','DELETE']); return `${m} ${base}${j?'/:id'+(j>1?'/'+pick(['items','status','history','limits','notes']):''):''}`});
+      const r=rnd(), ch=r<.38?['mobile']:r<.6?['web']:r<.72?['mobile','web']:r<.9?['ops']:['bg'];
+      useCases.push({id:cid+'-'+k,name:nm,ctx:cid,ch,apis,ints:[]})}});
+  const EXT=['Visa','Mastercard','SWIFT','Faster Payments','Experian','Equifax','Onfido','Twilio','SendGrid','Plaid','Okta','S3','Snowflake','Salesforce','Bloomberg','Temenos','? LEGACY_CORE','? RISK_SVC_URL'];
+  const externals=EXT.map((n,k)=>({id:'x'+k,name:n,short:n,sub:'Outside the scanned scope',status:n[0]==='?'?'clarify':'derived',home:pick(C)[0]}));
+  const integrations=[]; let id=0;
+  const tpick=()=>{const r=rnd();return r<.42?'Module call':r<.55?'Workflow step':r<.63?'Module link':r<.85?'Event':r<.95?'Outbound call':'gRPC call'};
+  const trust=()=>rnd()<.33?'suggested':'derived';
+  for(let k=0;k<170;k++){
+    const type=tpick();
+    if(type==='Outbound call'||type==='gRPC call'){const e=pick(externals); integrations.push({id:'s'+id++,from:e.home,to:e.id,type,label:'Call '+e.name,trust:e.status==='clarify'?'clarify':trust()}); continue}
+    const from=pick(C)[0];
+    if(type==='Event'){const noun=pick(C.find(c=>c[0]===from)[2]).toLowerCase().replace(/ /g,'_'), ev=`${from}.${noun}.${pick(['created','updated','settled','failed','closed','approved'])}`;
+      const subs=new Set(); const ns=1+Math.floor(rnd()*4); while(subs.size<ns){const t=pick(C)[0]; if(t!==from)subs.add(t)}
+      subs.forEach(t=>integrations.push({id:'s'+id++,from,to:t,type,label:ev,trust:trust()})); continue}
+    let to; do{to=pick(C)[0]}while(to===from);
+    integrations.push({id:'s'+id++,from,to,type,label:`${pick(V)} ${pick(C.find(c=>c[0]===to)[2]).toLowerCase()}`,trust:rnd()<.04?'clarify':trust()});
+  }
+  integrations.forEach(i=>{const pool=useCases.filter(u=>u.ctx===i.from), m=1+Math.floor(rnd()*2); for(let j=0;j<m&&pool.length;j++){const u=pick(pool); if(!u.ints.includes(i.id))u.ints.push(i.id)}});
+  return {name:'northbank/core-banking',branch:'main · 9f3e21c',sub:'main · 9f3e21c · synthetic stress test',sync:{t:'20 new commits',c:'warn'},synthetic:true,channels,contexts,useCases,integrations,externals};
+}
+
+const DATA={medusa:()=>fromCodona(MEDUSA), stress};
+function load(){D=DATA[DSKEY](); X=model(D); vb=[...VB0]; setVB(); render()}
+
+/* share links: #v2  #medusa  #type  #links  #focus=uc:checkout */
+const H=location.hash.slice(1).split('&'), HF=(H.find(x=>x.startsWith('focus='))||'').slice(6);
+if(H.includes('medusa')){DSKEY='medusa';document.querySelectorAll('#ds button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ds==='medusa'))}
+if(H.includes('v2')){VIEW='v2';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='v2'))}
+if(H.includes('type')){MODE='type';document.querySelectorAll('#cmode button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='type'))}
+/* embedded in Codona_Galaxy_Explorer.html: the shell owns the tabs and picks the view */
+if(window.GX_EMBED){document.getElementById('tabs').style.display='none'; if(window.GX_VIEW)VIEW=window.GX_VIEW}
+load();
+/* Codona V2 infinite dots, locked to the diagram camera */
+if(window.GX_DOTS) window.GX_DOTS(()=>{const m=svg.getScreenCTM(); return m?{x:m.e,y:m.f,k:m.a}:null});
+if(HF){lock=decodeURIComponent(HF); if(validKey(lock)||lock==='sys:1'){applyFocus(lock);setPin(lock);showInfo(lock);legend()}else lock=null}
+if(H.includes('links')&&!VIEWINFO.noLinks) document.getElementById('links').click();
+if(!lock) showLegend();
+</script>
+</body>
+</html>

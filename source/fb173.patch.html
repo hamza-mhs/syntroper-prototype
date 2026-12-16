@@ -1,0 +1,123 @@
+<!-- FB173 (16 Dec 2026, Hamza review of pages + empty states). Codona V2 only (html.cv2). Pages layer changes live in
+     fb171.src.html / fb171_pages.js; empty-state changes in fb163_es.src.html. This file:
+     1 page shows only once every layer has run (no flash of the old Codona screens on load)
+     2 sidebar active row: white bar on the left again (+ the organization / account menu, in fb171.src.html)
+     3 use case specs icon: no line inside the ellipse
+     4 rail: the active business system's pip grows and its ring fades in when you switch; the old one shrinks out
+     5 profile (HM): fully round ring that fades in when the menu opens
+     6 collapse button (sidebar open) = the expand icon mirrored
+     7 tools pill (comments, zoom) and the notifications + profile pill sit in the breadcrumb bar, not on the canvas
+     8 Questions (and the Review heading) hidden while no source is connected
+     9 variation files: auto-open Sandboxes (backdrop variant) or Stories (cards variant) -->
+<style id="fb173">
+/* ---------- 2 · active row: fill + 2px white bar on the left ---------- */
+html.cv2 body:not(.p171-sys):not(.es-empty):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock){box-shadow:inset 2px 0 0 var(--v2-text)!important}
+html.cv2 body.es-on.es-guided.es-empty:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock){box-shadow:inset 2px 0 0 var(--v2-text)!important}
+html.cv2 body.p171-sys.p171-stories:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #cPanel .row.fnv-i[data-nvp=stories],
+html.cv2 body.p171-sys.p171-snap:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #cPanel .row.fnv-i[data-nvp=snap]{box-shadow:inset 2px 0 0 var(--v2-text)!important}
+/* list rows (item lists) keep FB172's plain fill */
+
+/* ---------- 3 · use case specs icon: ellipse only ---------- */
+html.cv2 svg ellipse[rx="9"][ry="6"]+path[d="M8 12h8"]{display:none}
+
+/* ---------- 4 · rail: pip + ring animate on switch ---------- */
+@keyframes v173pipIn{from{height:0;opacity:0}to{height:28px;opacity:1}}
+@keyframes v173pipOut{from{height:28px;opacity:1}to{height:0;opacity:0}}
+@keyframes v173ringIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes v173ringOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.86)}}
+/* the ring is drawn by ::after (the old box-shadow ring can't animate: it is !important) */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #rail .nvp-t :is(.nvp-av,.nv-av){box-shadow:none!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #rail .nvp-t .nvp-av.v2l.ring{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important}
+html.cv2 #rail .nvp-t::after{content:"";position:absolute;inset:-4px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--v172-ring,#5C5F66);opacity:0;transform:scale(.86);pointer-events:none;
+  transition:opacity .22s ease,transform .3s cubic-bezier(.22,1,.36,1)}
+html.cv2 #rail .nvp-t.on::after{opacity:1;transform:none}
+html.cv2 #rail .nvp-t.on.v173-in::after{animation:v173ringIn .34s cubic-bezier(.22,1,.36,1) both}
+html.cv2 #rail .nvp-t.v173-out:not(.on)::after{animation:v173ringOut .26s ease both}
+html.cv2 #rail .nvp-t.on.v173-in::before{animation:v173pipIn .36s cubic-bezier(.22,1,.36,1) both}
+html.cv2 #rail .nvp-t.v173-out:not(.on):not(:hover)::before{content:"";position:absolute;left:-12px;top:50%;width:4px;border-radius:0 4px 4px 0;background:var(--text);transform:translateY(-50%);animation:v173pipOut .26s ease both}
+html.cv2 #rail .nvp-t:not(.on)::before{transition:height .2s cubic-bezier(.22,1,.36,1)}
+
+/* ---------- 5 · profile: round ring, fades in ---------- */
+html.cv2 body.fn-on:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #rail .fnr.me{border-radius:9999px!important}
+html.cv2 body.fn-on:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #rail .fnr.me.on{box-shadow:none!important}
+html.cv2 body.fn-on #rail .fnr.me::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--v172-ring,#5C5F66);opacity:0;transform:scale(.8);pointer-events:none;
+  transition:opacity .2s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+html.cv2 body.fn-on #rail .fnr.me.on::after{opacity:1;transform:none}
+html.cv2 body.fn-on #rail .fnr.me.on.v173-in::after{animation:v173ringIn .3s cubic-bezier(.22,1,.36,1) both}
+html.cv2 body.fn-on #rail .fnr.me.v173-out:not(.on)::after{animation:v173ringOut .24s ease both}
+
+/* ---------- 7 · both pills live in the breadcrumb bar ---------- */
+/* the canvas sits above the bar so the tools pill (inside it) can float up into the bar; the rail and loose menus stay above the canvas */
+html.cv2 body.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona{z-index:61}
+/* FB175: the rail keeps FB156's z-index 80 (above the frame rim at 70, and above the canvas at 61) */
+html.cv2 body:not(#_a) .tb-menu{z-index:8100!important}
+html.cv2 body:not(#_a) #esFloat{z-index:63}
+html.cv2 body:not(#_a) #fnav{z-index:63}
+/* the bar's content row is 36 tall: from the frame inset (12 open, 0 closed) to the crumb height */
+html.cv2{--v173-pill-t:calc(var(--v2-inset,12px) + (var(--v2-crumb-h,50px) - var(--v2-inset,12px) - 36px) / 2)}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona #cDock.dock{position:fixed!important;top:var(--v173-pill-t)!important;right:calc(var(--v2-inset,12px) + 12px + (1 - var(--v2-open,1)) * 82px)!important;height:36px!important;padding:2px!important}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #rail .nvp-rail .bot{top:var(--v173-pill-t)!important;height:36px!important;max-height:36px!important;padding:2px!important}
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .tb-menu.fnr-menu,
+html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #pkInbox{top:calc(var(--v2-crumb-h,50px) + 4px)!important}
+html.cv2 body:not(#_a):not(#_b) #esFloat{top:calc(var(--v2-crumb-h,50px) + 12px)}
+
+/* ---------- 8 · no source connected → no Questions ---------- */
+html.cv2 body.es-on.es-nocode:not(#_a):not(#_b):not(#_c) :is([data-nvp=qs],[data-fnv=qs]),html.cv2 body.es-on.es-nocode .v173-hid{display:none!important}
+
+/* ---------- FB176 variation (Codona_V2_Org_Plain.html): only Teams keeps the dot canvas; Members, Billing, Activity, Sources are plain ---------- */
+html.cv2 body.v176-plain:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) :is(#vCodona,#cStage,.wstage,#pbA){background-image:none!important}
+
+/* ---------- notifications (bell): the Arcus pop-up — waiting for the Figma frame ---------- */
+</style>
+<script id="fb173js">
+(function(){
+  if(!document.documentElement.classList.contains('cv2')||window.__fb173) return; window.__fb173=1;
+  var D=document.documentElement, B=document.body;
+  var $=function(s,r){ return (r||document).querySelector(s); }, $$=function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
+
+  /* ---------- 1 · show the page once everything has run ---------- */
+  function reveal(){ setTimeout(function(){ D.classList.add('v173-on'); D.classList.remove('v173-boot'); },160); }
+  if(document.readyState==='complete') reveal(); else addEventListener('load',reveal);
+
+  /* ---------- 4 + 5 · tag the element that changed so its CSS animation plays once ---------- */
+  var lastOn, lastAt=0, lastPrev=null, meOn=false, meAt=0;
+  function keyOf(t){ return t?(t.getAttribute('data-a')||t.getAttribute('data-nvp')):null; }
+  function tag(el,cls,at){ if(!el||el.classList.contains(cls)||Date.now()-at>400) return; el.classList.add(cls); }
+  function clear(sel){ $$(sel).forEach(function(t){ t.classList.remove('v173-in','v173-out'); }); }
+  function rail(){
+    var on=$('#rail .nvp-t.on'), k=keyOf(on);
+    if(lastOn===undefined){ lastOn=k; }
+    else if(k!==lastOn){ clear('#rail .nvp-t'); lastPrev=lastOn; lastOn=k; lastAt=Date.now(); }
+    if(lastPrev!=null){ tag(on,'v173-in',lastAt); var old=$$('#rail .nvp-t').filter(function(t){ return keyOf(t)===lastPrev; })[0]; tag(old,'v173-out',lastAt); }
+    var me=$('#rail .fnr.me'), o=!!(me&&me.classList.contains('on'));
+    if(o!==meOn){ meOn=o; meAt=Date.now(); clear('#rail .fnr.me'); }
+    if(me&&meAt) tag(me,o?'v173-in':'v173-out',meAt);
+  }
+
+  /* ---------- 6 · collapse button = the expand icon mirrored ---------- */
+  var HIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="M15 3v18 M10 9l-3 3 3 3"/></svg>';
+  function flip(){ var h=$('#v2Hide'); if(h&&h.getAttribute('data-v173')!=='1'){ h.setAttribute('data-v173','1'); h.innerHTML=HIDE; } }
+
+  /* ---------- 8 · the Review heading goes with Questions while nothing is connected ---------- */
+  function review(){ var none=B.classList.contains('es-nocode');
+    $$('.fnv-sec,.v167-h').forEach(function(h){ var is=none&&h.textContent.trim()==='Review'; if(h.classList.contains('v173-hid')!==is) h.classList.toggle('v173-hid',is); }); }
+
+  function tick(){ try{ rail(); }catch(e){} try{ flip(); }catch(e){} try{ review(); }catch(e){} }
+  var q=0; new MutationObserver(function(){ if(q) return; q=1; Promise.resolve().then(function(){ q=0; tick(); }); }).observe(B,{childList:true,subtree:true});
+  /* class changes on body (es-nocode) don't add nodes */
+  new MutationObserver(function(){ tick(); plain(); }).observe(B,{attributes:true,attributeFilter:['class','data-p171page']});
+  /* FB176 variation: org pages other than Teams switch the dots off (nodots also stops the FB164 painter) */
+  /* FB177: approved — every page except Teams is plain (no dots) */
+  var mine=false;
+  function plain(){ var pg=B.getAttribute('data-p171page')||''; var want=!window.V199_DOTS&&!!pg&&pg!=='teams'; /* FB199: the dotted-org variation file keeps the canvas dots */
+    if(want&&!mine){ mine=true; B.classList.add('v176-plain','nodots'); } else if(!want&&mine){ mine=false; B.classList.remove('v176-plain','nodots'); } }
+  tick();
+
+  /* ---------- 9 · variation files open their page ---------- */
+  var V=window.V173_VAR;
+  if(V){ D.classList.add('v173-'+V);
+    var tries=0; (function go(){ tries++;
+      if(window.P171&&$('#cPanel .row.fnv-i')){ try{ if(V==='orgplain') window.P171.open('org','members'); else window.P171.open('sys',V==='storycards'?'stories':'snap'); return; }catch(e){} }
+      if(tries<60) setTimeout(go,200); })(); }
+})();
+</script>

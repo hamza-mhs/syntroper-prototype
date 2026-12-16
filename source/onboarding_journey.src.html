@@ -9,6 +9,7 @@
 <!-- FB159 · 15 Dec 2026 (Hamza): one onboarding journey. Sign up / log in → workspace setup (Syntroper Onboarding V4) with the
      Galaxies V2 animations on the right → "Open Galaxy" opens Codona V2. Built by source/build_onboarding.py; edit
      source/onboarding_journey.src.html, never the built file.
+     FB170 (16 Dec 2026): no validation, #141414 form side + inputs, Microsoft + LinkedIn, one Sources step (GitHub/AWS/Azure cards), dots left + animated.
      FB160 (15 Dec 2026): progress dots at the bottom; no Demo / Restart / step eyebrows / art captions / demo copy; refresh = fresh start.
      Galaxy·Dots plays on every screen (forms once, then turns slowly); the scan step shows the V4 radial (no zoom, every-frame,
      eased) on the V2 dot grid. All colours = Figma Mapped Dark/Light values; Button, Button/Social, Input/Field all 32px as in the
@@ -19,8 +20,10 @@
   /* FB160 · 15 Dec 2026: every value below was read live from the Figma Mapped collection (Dark 9701:1). Names = Figma token names.
      Light mode (Mapped · Light 11002:0) is the html.light block underneath; open with ?theme=light. */
   --canvas:#000000;          /* bg/canvas */
-  --body:#131417;            /* bg/panel */
+  --body:#000000;            /* FB179 (16 Dec, Hamza): form side + inputs = #000000, same black as the right side (FB170 had #141414) */
   --raised:#2B2D33;          /* bg/surface */
+  --src-bg:#131417;          /* FB188 (16 Dec, Hamza): source cards + Galaxy-ready card = V2 bg/panel #131417 (FB177 had #202226) */
+  --sy-bd2:#41444C;          /* FB188: scan step circles + joining line, same as V2 empty-state sync card */
   --hover:#2B2D33;           /* bg/hover */
   --pressed:#34373E;         /* bg/pressed */
   --disabled:#34373E;        /* bg/disabled */
@@ -51,7 +54,7 @@
   color-scheme:dark;
 }
 html.light{
-  --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
+  --dlg:#FFFFFF; --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --src-bg:#F5F5F5; --sy-bd2:#D4D4D8; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
   --border:#E4E7F0; --border-strong:#C1BDDA; --input-b:#E4E7F0; --input-bh:#C1BDDA; --accent:#624ED5; --focus:#624ED5;
   --text:#141414; --text-2:#3A3D46; --text-3:#60636B; --text-dis:#60636B; --icon-2:#3A3D46;
   --pa:#000000; --pa-h:#1C1C1C; --pa-p:#393939; --on-pa:#FFFFFF; --inverse:#000000;
@@ -76,8 +79,11 @@ svg{display:block;flex:none}
 #left{display:grid;grid-template-rows:72px 1fr 72px;min-height:0;overflow:auto;background:var(--body)}
 #left header,#left footer,#main{width:min(88%,400px);margin:0 auto}
 #left header{display:flex;align-items:center;gap:12px}
-#left footer{display:flex;align-items:center;justify-content:center}
-#main{align-self:center;padding:24px 0}
+#left footer{display:flex;align-items:center;justify-content:flex-start}   /* FB170: dots left, on the form's edge */
+/* FB177: every step starts its heading at the same height and keeps Back / Skip / Continue on the same line at the bottom */
+#main{align-self:stretch;display:flex;flex-direction:column;padding:max(40px,12vh) 0 max(32px,8vh);min-height:0}
+#main>form{flex:1 0 auto;display:flex;flex-direction:column}
+#main .actions{margin-top:auto;padding-top:24px}
 #right{position:relative;background:var(--canvas);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #right canvas{display:block}
 #art{position:absolute;inset:0;width:100%;height:100%}
@@ -128,7 +134,7 @@ a:hover,.link:hover{text-decoration-color:var(--text)}
 
 /* ---------- Input/Field: 32px, radius/8, padding 10, gap 8, bg/canvas + border/input; hover border/input-hover; focused bg/accent; error bg/danger ---------- */
 label.f{display:block;margin-top:16px;font:500 14px/22px var(--font);color:var(--text)}
-.field{display:flex;align-items:center;gap:8px;height:32px;margin-top:6px;padding:0 10px;border-radius:8px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--input-b);color:var(--icon-2);transition:box-shadow .12s}
+.field{display:flex;align-items:center;gap:8px;height:32px;margin-top:6px;padding:0 10px;border-radius:8px;background:var(--body);/* FB170: #141414, same as the side */box-shadow:inset 0 0 0 1px var(--input-b);color:var(--icon-2);transition:box-shadow .12s}
 .field:hover{box-shadow:inset 0 0 0 1px var(--input-bh)}
 .field:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
 .field.bad{box-shadow:inset 0 0 0 1px var(--danger)}
@@ -144,7 +150,7 @@ label.f{display:block;margin-top:16px;font:500 14px/22px var(--font);color:var(-
 .check input:checked+i{background:var(--inverse);box-shadow:none}
 .check input:not(:checked)+i svg{visibility:hidden}
 .otp{display:flex;gap:8px;margin-top:8px}
-.otp input{width:100%;height:48px;border:0;border-radius:8px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--input-b);text-align:center;font:500 20px/28px var(--font);color:var(--text);outline:none}
+.otp input{width:100%;height:48px;border:0;border-radius:8px;background:var(--body);box-shadow:inset 0 0 0 1px var(--input-b);text-align:center;font:500 20px/28px var(--font);color:var(--text);outline:none}
 .otp input:focus{box-shadow:inset 0 0 0 1px var(--accent)}
 
 /* ---------- tiles, lists ---------- */
@@ -182,24 +188,61 @@ details.tile.flat{margin-top:20px}
 .actions .grow{flex:1}
 
 /* ---------- step dots (setup) ---------- */
-#steps{display:flex;align-items:center;gap:0}
-#steps button{width:18px;height:32px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;transition:width .24s}
-#steps button:before{content:'';width:8px;height:8px;border-radius:9999px;background:var(--border-strong);transition:width .24s,background .24s}
+/* FB170 (16 Dec): the dots are built once and only their classes change, so the old step collapses while the new one expands.
+   (Before, every render replaced them, so nothing could animate, and "skipped" was a 2px stripe that broke the dot in half.)
+   The button has no width of its own: it follows its dot, so the neighbours slide with it. */
+#steps{display:flex;align-items:center;gap:6px}
+#steps button{height:32px;border:0;padding:0;background:none;display:flex;align-items:center;cursor:pointer}
+#steps button:before{content:'';display:block;width:8px;height:8px;border-radius:9999px;background:var(--border-strong);transition:width .44s cubic-bezier(.65,0,.35,1),background-color .3s ease,box-shadow .3s ease}
 #steps button.done:before{background:var(--text-3)}
-#steps button.skip:before{background:repeating-linear-gradient(90deg,var(--text-3) 0 2px,transparent 2px 4px)}
-#steps button.current{width:34px}
-#steps button.current:before{width:24px;background:var(--text)}
+#steps button.skip:before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--text-3)}
+#steps button.current:before{width:28px;background:var(--text)}
 #steps button:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){#steps button:before{transition:none}}
 
-/* ---------- scan ---------- */
-#pct{font:600 32px/40px var(--font);letter-spacing:-.02em;margin-top:8px}
-#meter{height:4px;border-radius:9999px;background:var(--raised);overflow:hidden;margin:12px 0 16px}
-#fill{height:100%;width:0;background:var(--text)}
-.phase{width:20px;height:20px;display:grid;place-items:center;color:var(--text-3)}
-.phase.good{color:var(--success)}
+/* ---------- FB170: sources hub (GitHub, AWS, Azure) ---------- */
+.srcs{display:flex;flex-direction:column;gap:8px}
+.src{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--src-bg,var(--raised));box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .3s ease}
+.src.on{box-shadow:inset 0 0 0 1px rgba(52,199,89,.36)}
+.src-logo{width:40px;height:40px;border-radius:10px;background:var(--body);display:grid;place-items:center;flex:none;color:var(--text)}
+.src-tx{flex:1;min-width:0}
+.src-tx b{display:block}
+.src-side{display:flex;align-items:center;gap:4px;flex:none}
+.src .chip.ok{height:24px;padding:0 8px 0 6px;gap:4px}
+.src .chip.ok.new{animation:srcPop .42s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes srcPop{from{opacity:0;transform:scale(.6)}}
+.src .busy{display:flex;align-items:center;gap:6px;color:var(--text-2);font:500 12px/18px var(--font)}
+
+/* ---------- scan · FB188: same component as the V2 empty-state sync card (fb163_es .es-sync), without the card ---------- */
+/* ring centre (20px) and step-circle centre (6+14=20px) sit on one vertical axis; step text starts at 52px, same as the title */
+.sy-h{display:flex;align-items:center;gap:12px;margin-top:8px}
+.sy-h .tx{flex:1;min-width:0}
+.sy-h b{display:block;font:600 14px/20px var(--font)}
+.sy-h small{display:block;font:400 12px/18px var(--font);color:var(--text-3)}
+.sy-pc{font-variant-numeric:tabular-nums}
+.sy-rg{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--text)}
+.sy-rg svg.r{position:absolute;inset:0;width:40px;height:40px}
+.sy-rg svg.r circle{fill:none;stroke-width:2.5}
+.sy-rg svg.r .bg{stroke:var(--border)}
+.sy-rg svg.r .fg{stroke:var(--text);stroke-linecap:round}
+.sy-rg>svg:not(.r){position:relative}
+.sy-steps{list-style:none;margin:12px 0 0;padding:0}
+.sy-steps>li{position:relative}
+.sy-st{position:relative;display:flex;gap:18px;padding:6px 0 6px 6px}
+.sy-steps>li:not(:last-child)>.sy-st::after{content:"";position:absolute;left:19.5px;top:36px;bottom:-2px;width:1px;background:var(--sy-bd2)}
+.sy-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font);color:var(--text-3);background:var(--body);box-shadow:inset 0 0 0 1px var(--sy-bd2);transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
+.sy-st .n svg{width:14px;height:14px}
+.sy-st.cur .n{background:var(--pa);color:var(--on-pa);box-shadow:none}
+.sy-st.ok .n{background:var(--success-sub);color:var(--success);box-shadow:none}
+.sy-st .s{min-width:0;padding-top:3px}
+.sy-st .s b{display:block;font:500 14px/20px var(--font);color:var(--text-3)}
+.sy-st.cur .s b{color:var(--text)}
+.sy-st.ok .s b{color:var(--text-2)}
+.sy-st .s small{display:block;font:400 12px/18px var(--font);color:var(--text-3);font-variant-numeric:tabular-nums}
+.tile.ready{background:var(--src-bg)}   /* FB188: Galaxy-ready card on #131417 */
 
 /* ---------- dialog ---------- */
-dialog{width:min(92vw,420px);border:0;border-radius:16px;padding:24px;background:var(--body);color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--border)}
+dialog{width:min(92vw,420px);border:0;border-radius:16px;padding:24px;background:var(--dlg,#141414);/* FB179: dialogs keep a surface over the black side */color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--border)}
 dialog::backdrop{background:var(--overlay)}
 dialog h2{margin:8px 0;font:600 18px/26px var(--font)}
 dialog p{margin:0;color:var(--text-2)}
@@ -243,28 +286,45 @@ function I(k,n=16,cls=''){ const P=(window.ONB_ICONS||{})[k]; if(!P) return '';
 const LOGO={
  google:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.29a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.29 6.6l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/></svg>',
  github:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>',
- aws:'<svg width="40" height="24" viewBox="0 0 54 32" aria-hidden="true"><text x="4" y="19" font-size="23" font-family="Arial" font-weight="700" fill="#fff">aws</text><path d="M3 23Q24 35 48 22" stroke="#FF9900" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>',
- azure:'<svg width="26" height="24" viewBox="0 0 32 32" aria-hidden="true"><path fill="#3FA9FF" d="M10 3h12l9 26H19l-4-6H9l-2 6H0Z"/><path d="M16 9l5 14H10Z" fill="#131417"/></svg>',
+ aws:'<svg width="30" height="18" viewBox="0 0 54 32" aria-hidden="true"><text x="4" y="19" font-size="23" font-family="Arial" font-weight="700" fill="currentColor">aws</text><path d="M3 23Q24 35 48 22" stroke="#FF9900" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ azure:'<svg width="22" height="20" viewBox="0 0 32 32" aria-hidden="true"><path fill="#3FA9FF" d="M10 3h12l9 26H19l-4-6H9l-2 6H0Z"/><path d="M16 9l5 14H10Z" style="fill:var(--body)"/></svg>',
+ /* FB170: Microsoft + LinkedIn sign-in */
+ microsoft:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10.5v10.5H1z"/><path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00A4EF" d="M1 12.5h10.5V23H1z"/><path fill="#FFB900" d="M12.5 12.5H23V23H12.5z"/></svg>',
+ linkedin:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#fff" d="M5.5 9.5h3V19h-3zM7 4.75a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM10.5 9.5h2.9v1.3h.04c.4-.76 1.38-1.56 2.85-1.56 3.05 0 3.61 2 3.61 4.6V19h-3v-4.6c0-1.1-.02-2.5-1.53-2.5-1.53 0-1.77 1.2-1.77 2.42V19h-3z"/></svg>',
  square:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#000"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.5" fill="#fff"/></svg>'
 };
 
 /* ---------- state ---------- */
-const NAMES=['Organization','Invite','GitHub','Cloud','Review','Scan','Explore'];
+/* FB170 (16 Dec, Hamza): GitHub and Cloud are one step now, "Connect your source of truth": three cards (GitHub, AWS, Azure).
+   Connect one → you land back on the same three cards with a green "Connected" pill; connect another or carry on. No field is
+   required anywhere: every Continue goes through with whatever is (or isn't) filled in. */
+const NAMES=['Organization','Invite','Sources','Review','Scan','Explore'];
+const SCAN=4, READY=5, REVIEW=3, SOURCES=2;
 const REPOS=['checkout-api','storefront','orders-service','payment-worker','inventory','shipping-rates','customer-api','pricing-engine'];
-const CLOUDS={AWS:['Production · us-east-1','Staging · us-west-2','Development · eu-west-1'],Azure:['Production · East US','Staging · West Europe','Development · Central US']};
+const SRC={
+  github:{name:'GitHub',sub:'Repositories, branches and dependency files',list:'Repositories',one:'repository',many:'repositories',items:REPOS,
+    ask:'Syntroper gets read access to repository names, branches, dependency files and source code for the selected organization.'},
+  aws:{name:'Amazon Web Services',short:'AWS',sub:'Accounts, workloads and regions',list:'AWS accounts',one:'account',many:'accounts',items:['Production · us-east-1','Staging · us-west-2','Development · eu-west-1'],
+    ask:'Syntroper gets read-only access to resource names, regions, tags and deployment relationships.'},
+  azure:{name:'Microsoft Azure',short:'Azure',sub:'Subscriptions and resource groups',list:'Subscriptions',one:'subscription',many:'subscriptions',items:['Production · East US','Staging · West Europe','Development · Central US'],
+    ask:'Syntroper gets read-only access to resource names, regions, tags and deployment relationships.'}};
+const KEYS=Object.keys(SRC);
 const S={view:'signup',step:0,name:'Hamza Mamba',email:'hamza@syntroper.com',pw:'',terms:false,showPw:false,
-  org:'Square',slug:'square',custom:false,logo:'',invites:[],git:false,provider:'AWS',linked:false,repos:new Set(),accts:new Set(),
+  org:'Square',slug:'square',custom:false,logo:'',invites:[],
+  con:{github:false,aws:false,azure:false},sel:{github:new Set(),aws:new Set(),azure:new Set()},src:null,busyK:null,justK:null,
   busy:false,progress:0,paused:false,timer:0,complete:false};
-const count=()=>S.repos.size+S.accts.size, sample=()=>!count(), plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const anyCon=()=>KEYS.some(k=>S.con[k]), count=()=>KEYS.reduce((n,k)=>n+S.sel[k].size,0), sample=()=>!count();
+const short=k=>SRC[k].short||SRC[k].name, logoOf=(k,big)=>k==='github'?LOGO.github.replace('width="16" height="16"',big?'width="22" height="22"':'width="20" height="20"'):LOGO[k];
 
 /* ---------- art (FB160): the Galaxy·Dots view forms once and then keeps turning slowly on every screen; only the scan step
    swaps it for the V4 radial on the V2 dot grid. Nothing else plays. ---------- */
 const anim=window.ONB_ANIM?window.ONB_ANIM($('#art')):null;
-function art(){ const scan=S.view==='setup'&&S.step===5;
+function art(){ const scan=S.view==='setup'&&S.step===SCAN;
   $('#art').hidden=scan; $('#scanGalaxy').hidden=!scan; $('#right').classList.toggle('scan',scan);
   if(anim){ if(scan) anim.pause(); else anim.play(0); }
   if(scan&&window.scanGalaxy) scanGalaxy(S.progress); }
-addEventListener('resize',()=>{ if(S.view==='setup'&&S.step===5&&window.scanGalaxy) scanGalaxy(S.progress); });
+addEventListener('resize',()=>{ if(S.view==='setup'&&S.step===SCAN&&window.scanGalaxy) scanGalaxy(S.progress); });
 
 /* ---------- small builders ---------- */
 const B=(label,act,cls='secondary',extra='')=>'<button type="button" class="btn '+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
@@ -276,22 +336,21 @@ function head(title,lead){ return '<h1 tabindex="-1">'+title+'</h1><p class="lea
 function authView(){
   const up=S.view==='signup';
   let h=head(up?'Create your account':'Log in to Syntroper',up?'Map your business system in minutes. No credit card needed.':'Welcome back. Pick up where your team left off.');
-  h+='<div class="social">'+B(LOGO.google+'Google','social','secondary')+B(LOGO.github+'GitHub','social','secondary')+'</div><div class="or">or continue with email</div>';
+  h+='<div class="social">'+B(LOGO.google+'Google','social','secondary')+B(LOGO.github+'GitHub','social','secondary')+B(LOGO.microsoft+'Microsoft','social','secondary')+B(LOGO.linkedin+'LinkedIn','social','secondary')+'</div><div class="or">or continue with email</div>';
   h+='<form id="f" novalidate>';
-  if(up) h+=field('name','Full name','text',S.name,'Your name','user-01','autocomplete="name" required');
-  h+=field('email','Work email','email',S.email,'you@company.com','mail-01','autocomplete="email" required');
-  h+=field('pw','Password',S.showPw?'text':'password',S.pw,up?'At least 8 characters':'Your password','lock-01','autocomplete="'+(up?'new-password':'current-password')+'" required',
+  if(up) h+=field('name','Full name','text',S.name,'Your name','user-01','autocomplete="name"');
+  h+=field('email','Work email','email',S.email,'you@company.com','mail-01','autocomplete="email"');
+  h+=field('pw','Password',S.showPw?'text':'password',S.pw,up?'At least 8 characters':'Your password','lock-01','autocomplete="'+(up?'new-password':'current-password')+'"',
     B(I(S.showPw?'eye-off':'eye',16),'eye','ghost icon','aria-label="'+(S.showPw?'Hide':'Show')+' password"'));
   if(!up) h+='<div style="text-align:right;margin-top:8px">'+B('Forgot password?','forgot','ghost')+'</div>';
   if(up) h+='<label class="check"><input type="checkbox" id="terms" '+(S.terms?'checked':'')+'>'+tick+'<span>I agree to the <a href="#" onclick="return false">Terms of Service</a> and <a href="#" onclick="return false">Privacy Policy</a>.</span></label>';
-  h+='<div class="err" id="err" role="alert"></div>';
-  h+='<div class="actions" style="margin-top:12px"><button class="btn primary lg block" type="submit">'+(up?'Create account':'Log in')+I('arrow-right',16)+'</button></div></form>';
+  h+='<div class="actions"><button class="btn primary lg block" type="submit">'+(up?'Create account':'Log in')+I('arrow-right',16)+'</button></div></form>';
   h+='<p class="sub" style="text-align:center;margin:20px 0 0">'+(up?'Already have an account? ':'New to Syntroper? ')+'<button class="link" type="button" data-act="'+(up?'tologin':'tosignup')+'" style="font-size:12px;line-height:18px">'+(up?'Log in':'Create an account')+'</button></p>';
   return h; }
 function verifyView(){
   let h=head('Check your email','We sent a 6-digit code to <b style="color:var(--text)">'+esc(S.email)+'</b>. Enter it below to confirm it’s you.');
   h+='<form id="f" novalidate><div class="otp">'+[0,1,2,3,4,5].map(i=>'<input inputmode="numeric" maxlength="1" aria-label="Digit '+(i+1)+'" data-i="'+i+'">').join('')+'</div>';
-  h+='<div class="err" id="err" role="alert"></div><div class="actions" style="margin-top:12px">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
+  h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
   h+='<p class="sub" style="margin:16px 0 0">Didn’t get a code? <button class="link" type="button" data-act="resend" style="font-size:12px;line-height:18px">Resend code</button></p>';
   return h; }
 function workspaceView(){
@@ -302,129 +361,156 @@ function workspaceView(){
   return h; }
 
 /* ---------- setup (Onboarding V4) ---------- */
+function srcCard(k){ const c=SRC[k], on=S.con[k], busy=S.busyK===k, n=S.sel[k].size;
+  const sub=busy?'Connecting…':on?plural(n,c.one,c.many)+' selected':c.sub;
+  const side=busy?'<span class="busy">'+I('loading-02',16)+'</span>'
+    :on?'<span class="chip ok'+(S.justK===k?' new':'')+'">'+I('check',12)+'Connected</span>'+B('Manage','manage','ghost','data-k="'+k+'"')
+    :B('Connect','connect','secondary','data-k="'+k+'"'+(S.busyK?' disabled':''));
+  return '<div class="src'+(on?' on':'')+'" data-src="'+k+'"><span class="src-logo">'+logoOf(k)+'</span><div class="src-tx"><b>'+c.name+'</b><div class="sub">'+sub+'</div></div><div class="src-side">'+side+'</div></div>'; }
 function setupView(){
-  const st=S.step, g=st===2, connected=g?S.git:S.linked, src=g?'GitHub':S.provider;
-  const titles=['Set up your organization','Invite teammates','Connect GitHub','Connect your cloud','Review your resources','Mapping your system','Your Galaxy is ready'];
+  const st=S.step, k=st===SOURCES?S.src:null;
+  const titles=['Set up your organization','Invite teammates','Connect your source of truth','Review your resources','Mapping your system','Your Galaxy is ready'];
   const leads=['Choose a name and address for the workspace your team will share.','Choose a role for each teammate. You can also invite people later from Settings.',
-    S.git?'Choose which repositories to include in your first scan.':'Import your repositories to see how services and dependencies fit together.',
-    S.linked?'Select the environments you want to include.':'Link your workloads to the infrastructure they run on.',
+    'Syntroper reads your code and cloud to map the system. Connect one now and add the others any time.',
     'Check your sources before Syntroper maps their dependencies.',
     'Tracing dependencies across your sources.',
     'Start with a business capability, then follow it down to the code.'];
-  let h=head(titles[st],leads[st]);
-  let next='Continue', back=st>0?B(I('arrow-left',16)+'Back','back','ghost lg'):B(I('arrow-left',16)+'Back','entry','ghost lg'), disabled=false, extra='', skipB='';
+  let h=k?head(SRC[k].name,'Choose which '+SRC[k].many+' to include in your first scan.'):head(titles[st],leads[st]);
+  let next='Continue', back=st>0?B(I('arrow-left',16)+'Back','back','ghost lg'):B(I('arrow-left',16)+'Back','entry','ghost lg'), skipB='';
   if(st===0){
     h+='<div class="row"><div class="logo" id="logo"></div><div><input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">'+B(I('upload-01',16)+'Upload logo','upload','secondary')+(S.logo?' '+B('Remove','rmlogo','ghost'):'')+'<div class="sub" style="margin-top:6px">Optional · PNG, JPG or WebP up to 2 MB</div></div></div>';
-    h+=field('org','Organization name','text',S.org,'Acme','building-07','maxlength="60" required');
-    h+=field('slug','Workspace URL','text',S.slug,'acme','globe-01','maxlength="48" required','<span class="suffix">.syntroper.ai</span>');
-    h+=field('cemail','Contact email','email',S.email,'you@company.com','mail-01','required');
+    h+=field('org','Organization name','text',S.org,'Acme','building-07','maxlength="60"');
+    h+=field('slug','Workspace URL','text',S.slug,'acme','globe-01','maxlength="48"','<span class="suffix">.syntroper.ai</span>');
+    h+=field('cemail','Contact email','email',S.email,'you@company.com','mail-01');
     h+='<div class="err" id="err" role="alert"></div>';
   }
   if(st===1){
     h+=field('mate','Work email','email','','teammate@company.com','mail-01');
     h+='<label class="f" for="role">Role<div class="field">'+I('users-plus',16)+'<select id="role"><option>Member</option><option>Admin</option><option>Viewer</option></select></div></label>';
-    h+='<div class="err" id="err" role="alert"></div>'+B(I('plus',16)+'Invite teammate','invite','secondary lg block');
+    h+='<div style="margin-top:16px">'+B(I('plus',16)+'Invite teammate','invite','secondary lg block')+'</div>';
     h+='<div id="invlist" style="margin-top:8px">'+S.invites.map((v,i)=>'<div class="inv"><span class="avatar">'+esc(v.email.slice(0,2).toUpperCase())+'</span><b>'+esc(v.email)+'</b><span class="sub">'+v.role+'</span>'+B(I('x-close',16),'uninvite','ghost icon','data-i="'+i+'" aria-label="Remove invitation"')+'</div>').join('')+'</div>';
-    next='Continue'; skipB=B('Skip for now','skip','secondary lg');   /* FB163 */
+    skipB=B('Skip for now','skip','secondary lg');
   }
-  if(g||st===3){
-    if(S.busy){ h+='<div class="tile row">'+I('loading-02',18)+' Fetching '+(g?'repositories':S.provider==='AWS'?'accounts':'subscriptions')+'…</div>'; next='Connecting…'; disabled=true; }
-    else if(!connected){
-      h+=g?'<div class="tile row"><span style="color:var(--text)">'+LOGO.github.replace('width="16" height="16"','width="28" height="28"')+'</span><div><b>GitHub App</b><div class="sub">Organization repositories</div></div></div>'
-          :'<div class="pair">'+['AWS','Azure'].map(p=>'<button type="button" class="pick'+(S.provider===p?' on':'')+'" data-act="cloud" data-p="'+p+'" aria-pressed="'+(S.provider===p)+'">'+(p==='AWS'?LOGO.aws:LOGO.azure)+(p==='AWS'?'Amazon Web Services':'Microsoft Azure')+'</button>').join('')+'</div>';
-      h+='<div class="note">'+I('lock-01',14)+'<span>'+(g?'Read-only access. You choose which repositories to scan.':'Read-only access to resource names, regions and tags.')+'</span></div>';
-      next='Connect '+src;
-    } else {
-      const arr=g?REPOS:CLOUDS[S.provider], set=g?S.repos:S.accts;
-      h+='<div class="tile"><div class="line"><div class="row">'+(g?LOGO.github.replace('width="16" height="16"','width="22" height="22"'):I('cloud-01',22))+'<div><b>'+esc(g?S.slug:S.provider)+'</b><div class="sub good">Connected</div></div></div>'+B('Disconnect','disconnect','ghost')+'</div></div>';
-      h+='<div class="line"><b>'+(g?'Repositories':S.provider==='AWS'?'AWS accounts':'Subscriptions')+'</b><span class="sub" id="total">'+set.size+' of '+arr.length+'</span></div>';
-      if(g) h+='<div class="field">'+I('search-sm',16)+'<input id="q" type="search" placeholder="Search repositories" aria-label="Search repositories"></div>';
-      h+='<div class="row" style="gap:4px;margin-top:8px">'+B('Select all','all','ghost')+B('Clear','none','ghost')+'</div>';
-      h+='<div class="list">'+arr.map((v,i)=>'<label class="item check"><input type="checkbox" data-pick="'+i+'" '+(set.has(v)?'checked':'')+'>'+tick+'<span>'+esc(v)+'</span>'+(g?'<span class="sub">main</span>':'')+'</label>').join('')+'<div id="empty" class="item sub" hidden>No repositories found.</div></div>';
-      disabled=!set.size;
-    }
-    if(!S.busy) skipB=B('Skip for now','skip','secondary lg');   /* FB163: outlined, left of the primary */
+  if(st===SOURCES&&!k){
+    h+='<div class="srcs">'+KEYS.map(srcCard).join('')+'</div>';
+    h+='<div class="note">'+I('lock-01',14)+'<span>Read-only access. You choose which repositories and accounts to scan.</span></div>';
+    if(!anyCon()) skipB=B('Skip for now','skip','secondary lg');
   }
-  if(st===4){
-    const rows=[[0,'building-07','Organization',S.org],[2,'git-branch-01','GitHub',S.git?plural(S.repos.size,'repository','repositories'):'Skipped'],[3,'cloud-01','Cloud',S.linked?S.provider+' · '+plural(S.accts.size,'environment'):'Skipped'],[1,'users-plus','Team',S.invites.length?plural(S.invites.length,'invitation'):'Just you']];
+  if(st===SOURCES&&k){   /* manage one connected source: pick what goes into the scan, then back to the three cards */
+    const c=SRC[k], set=S.sel[k], gh=k==='github';
+    h+='<div class="tile"><div class="line"><div class="row"><span style="color:var(--text)">'+logoOf(k,true)+'</span><div><b>'+esc(gh?S.slug||'square':short(k))+'</b><div class="sub good">Connected</div></div></div>'+B('Disconnect','disconnect','ghost','data-k="'+k+'"')+'</div></div>';
+    h+='<div class="line"><b>'+c.list+'</b><span class="sub" id="total">'+set.size+' of '+c.items.length+'</span></div>';
+    if(gh) h+='<div class="field">'+I('search-sm',16)+'<input id="q" type="search" placeholder="Search repositories" aria-label="Search repositories"></div>';
+    h+='<div class="row" style="gap:4px;margin-top:8px">'+B('Select all','all','ghost')+B('Clear','none','ghost')+'</div>';
+    h+='<div class="list">'+c.items.map((v,i)=>'<label class="item check"><input type="checkbox" data-pick="'+i+'" '+(set.has(v)?'checked':'')+'>'+tick+'<span>'+esc(v)+'</span>'+(gh?'<span class="sub">main</span>':'')+'</label>').join('')+'<div id="empty" class="item sub" hidden>No repositories found.</div></div>';
+    back=B(I('arrow-left',16)+'All sources','srcback','ghost lg'); next='Done';
+  }
+  if(st===REVIEW){
+    const rows=[[0,'building-07','Organization',S.org||'Not named yet'],[1,'users-plus','Team',S.invites.length?plural(S.invites.length,'invitation'):'Just you']]
+      .concat(KEYS.map(x=>[SOURCES,x==='github'?'git-branch-01':'cloud-01',short(x),S.con[x]?plural(S.sel[x].size,SRC[x].one,SRC[x].many):'Not connected']));
     h+='<div class="tile flat">'+rows.map(r=>'<div class="line"><div class="row">'+I(r[1],18)+'<div style="overflow-wrap:anywhere"><b>'+r[2]+'</b><div class="sub">'+esc(r[3])+'</div></div></div>'+B('Edit','goto','ghost','data-s="'+r[0]+'"')+'</div>').join('')+'</div>';
-    if(!sample()) h+='<details class="tile flat"><summary style="cursor:pointer">Included sources ('+count()+')</summary>'+[...S.repos,...S.accts].map(v=>'<div class="sub" style="margin-top:6px">'+esc(v)+'</div>').join('')+'</details>';
+    if(!sample()) h+='<details class="tile flat"><summary style="cursor:pointer">Included sources ('+count()+')</summary>'+KEYS.flatMap(x=>[...S.sel[x]]).map(v=>'<div class="sub" style="margin-top:6px">'+esc(v)+'</div>').join('')+'</details>';
     next='Start scan';
   }
-  if(st===5){
-    const ph=[S.git?'Read '+plural(S.repos.size,'repository','repositories'):'Read repositories',S.linked?'Index '+S.provider+' resources':'Index cloud resources','Trace service dependencies','Build the Galaxy'];
-    h+='<div id="pct">'+Math.floor(S.progress)+'%</div><div id="meter"><div id="fill" style="width:'+S.progress+'%"></div></div>'+ph.map(v=>'<div class="item" style="padding:8px 0;box-shadow:none"><div class="phase"></div>'+v+'</div>').join('');
+  if(st===SCAN){   /* FB188: ring with the source logo + six numbered steps, same as the V2 first-sync card */
+    h+=syHTML();
     back=B('Cancel scan','cancel','ghost lg');
   }
-  if(st===6){
-    h+='<div class="tile row"><span class="avatar brand">CP</span><div style="flex:1"><b>Commerce platform</b><div class="sub">'+esc(S.org||'Square')+' · 3 repositories · 217 packages</div></div><span class="chip ok">'+I('check',12)+'Ready</span></div>';
-    next='Open Galaxy'; back=B('Review setup','goto','ghost lg','data-s="4"');
+  if(st===READY){
+    h+='<div class="tile row ready"><span class="avatar brand">CP</span><div style="flex:1"><b>Commerce platform</b><div class="sub">'+esc(S.org||'Square')+' · '+(n=>plural(n,'repository','repositories')+' · '+n*2+' packages')(S.sel.github.size||3)+'</div></div><span class="chip ok">'+I('check',12)+'Ready</span></div>';
+    next='Open Galaxy'; back=B('Review setup','goto','ghost lg','data-s="'+REVIEW+'"');
   }
-  const primary=st===5?'<button type="button" class="btn secondary lg" data-act="pause">'+(S.paused?'Resume scan':'Pause scan')+'</button>':'<button id="next" type="submit" class="btn primary lg" '+(disabled?'disabled':'')+'>'+next+I(st===6?'arrow-up-right':'arrow-right',16)+'</button>';
-  return '<form id="f" novalidate>'+h+'<div class="actions">'+back+'<span class="grow"></span>'+skipB+primary+'</div>'+extra+'</form>'; }
+  const primary=st===SCAN?'<button type="button" class="btn secondary lg" data-act="pause">'+(S.paused?'Resume scan':'Pause scan')+'</button>':'<button id="next" type="submit" class="btn primary lg">'+next+(k?'':I(st===READY?'arrow-up-right':'arrow-right',16))+'</button>';
+  return '<form id="f" novalidate>'+h+'<div class="actions">'+back+'<span class="grow"></span>'+skipB+primary+'</div></form>'; }
 
 /* ---------- render ---------- */
+/* FB170: the step dots are created once; afterwards only their classes change, so width/colour transitions actually play */
+function dots(){ const nav=$('#steps'), setup=S.view==='setup'; nav.hidden=!setup; if(!setup) return;
+  if(nav.children.length!==NAMES.length) nav.innerHTML=NAMES.map(()=>'<button type="button"></button>').join('');
+  [...nav.children].forEach((b,i)=>{ const n=NAMES[i], done=i<S.step, skip=done&&((i===1&&!S.invites.length)||(i===SOURCES&&!anyCon()));
+    const cls=skip?'skip':done?'done':i===S.step?'current':''; if(b.className!==cls) b.className=cls;
+    const can=done&&i<SCAN; b.disabled=!can; if(can){ b.dataset.act='goto'; b.dataset.s=i; } else { delete b.dataset.act; delete b.dataset.s; }
+    b.title=n+(skip?' · Skipped':''); b.setAttribute('aria-label','Step '+(i+1)+' of '+NAMES.length+', '+n+(skip?', skipped':''));
+    if(i===S.step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); }); }
 function render(focus=true){
   const setup=S.view==='setup';
   $('#main').innerHTML=S.view==='verify'?verifyView():S.view==='workspace'?workspaceView():setup?setupView():authView();
-  $('#steps').innerHTML=setup?NAMES.map((n,i)=>{ const done=i<S.step, skip=done&&((i===1&&!S.invites.length)||(i===2&&!S.git)||(i===3&&!S.linked));
-    return '<button type="button" class="'+(skip?'skip':done?'done':i===S.step?'current':'')+'" '+(done&&i<5?'data-act="goto" data-s="'+i+'"':'disabled')+' title="'+n+(skip?' · Skipped':'')+'" aria-label="Step '+(i+1)+' of 7, '+n+(skip?', skipped':'')+'"'+(i===S.step?' aria-current="step"':'')+'></button>'; }).join(''):'';
+  S.justK=null;
+  dots();
   if(setup&&S.step===0) paintLogo();
-  if(setup&&S.step===5) paintScan();
+  if(setup&&S.step===SCAN) paintScan();
   art();
   if(focus){ const h=$('#main h1'); if(h) h.focus({preventScroll:true}); }
   if(S.view==='verify'){ const o=$('.otp input'); if(o) o.focus(); }
 }
 function paintLogo(){ const l=$('#logo'); if(!l) return; if(S.logo) l.innerHTML='<img alt="Organization logo" src="'+S.logo+'">'; else l.textContent=(S.org.trim().slice(0,2).toUpperCase()||'+'); }
 function err(t){ const e=$('#err'); if(e) e.textContent=t||''; }
-const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
 /* ---------- flow ---------- */
 function to(view,step){ if(view==='setup'&&S.view!=='setup') S.entry=S.view;   /* where step 1's Back goes: verify, workspace or sign up */
-  clearTimeout(S.timer); cancelAnimationFrame(S.raf); S.busy=false; S.paused=false; S.view=view; if(step!=null){ S.step=step; if(step===5){ S.progress=0; S.elapsed=0; } if(step<5) S.complete=false; }
-  render(); if(view==='setup'&&S.step===5) scanTick(); window.scrollTo(0,0); }
+  clearTimeout(S.timer); cancelAnimationFrame(S.raf); S.busy=false; S.busyK=null; S.paused=false; S.view=view;
+  if(step!=null){ S.step=step; S.src=null; if(step===SCAN){ S.progress=0; S.elapsed=0; } if(step<SCAN) S.complete=false; }
+  render(); if(view==='setup'&&S.step===SCAN) scanTick(); window.scrollTo(0,0); }
+/* FB170: no validation. Whatever is typed is kept; empty fields go through. */
 function submit(){
   if(S.view==='signup'||S.view==='login'){
-    const up=S.view==='signup', em=$('#email').value, pw=$('#pw').value; if(up) S.name=$('#name').value; S.email=em; S.pw=pw;
-    if(up&&!S.name.trim()) return err('Enter your name.');
-    if(!okEmail(em)) return err('Enter a valid work email.');
-    if(pw.length<(up?8:1)) return err(up?'Use at least 8 characters for your password.':'Enter your password.');
-    if(up&&!$('#terms').checked) return err('Accept the terms to create your account.');
+    const up=S.view==='signup'; S.email=$('#email').value; S.pw=$('#pw').value; if(up){ S.name=$('#name').value; S.terms=$('#terms').checked; }
     return up?to('verify'):to('workspace'); }
-  if(S.view==='verify'){ const code=$$('.otp input').map(x=>x.value).join(''); if(!/^\d{6}$/.test(code)) return err('Enter the 6-digit code.'); return to('setup',0); }
+  if(S.view==='verify') return to('setup',0);
   if(S.view!=='setup') return;
   const st=S.step;
-  if(st===0){ S.org=$('#org').value; S.slug=$('#slug').value; S.email=$('#cemail').value;
-    if(!S.org.trim()) return err('Enter your organization name.');
-    if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(S.slug)) return err('Use lowercase letters, numbers and single hyphens in the URL.');
-    if(!okEmail(S.email)) return err('Enter a valid contact email.'); }
-  if(st===1&&$('#mate').value.trim()) return invite();
-  if(S.busy||st===5) return;
-  if(st===2&&!S.git) return connect(true);
-  if(st===3&&!S.linked) return connect(false);
-  if(st===6) return openGalaxy();
+  if(st===0){ S.org=$('#org').value; S.slug=$('#slug').value; S.email=$('#cemail').value; }
+  if(st===1&&$('#mate').value.trim()) invite(true);
+  if(S.busy||S.busyK||st===SCAN) return;
+  if(st===SOURCES&&S.src){ S.src=null; return render(); }
+  if(st===READY) return openGalaxy();
   to('setup',st+1);
 }
-function invite(){ const f=$('#mate'), a=f.value.trim().toLowerCase();
-  if(!okEmail(a)) { err('Enter a valid email address.'); return f.focus(); }
-  if(a===S.email.trim().toLowerCase()||S.invites.some(v=>v.email===a)) return err('This person is already on the team or invited.');
-  S.invites.push({email:a,role:$('#role').value}); render(false); $('#mate').focus(); }
-function connect(isGit){ const name=isGit?'GitHub':S.provider;
-  modal('Connect '+name+'?',isGit?'Syntroper gets read access to repository names, branches, dependency files and source code for the selected organization.':'Syntroper gets read-only access to resource names, regions, tags and deployment relationships.','Allow access',()=>{
-    S.busy=true; render(false); S.timer=setTimeout(()=>{ S.busy=false; if(isGit){ S.git=true; S.repos=new Set(REPOS); } else { S.linked=true; S.accts=new Set(CLOUDS[S.provider]); } render(false); },850); }); }
+function invite(quiet){ const f=$('#mate'), a=f.value.trim().toLowerCase();
+  if(!a){ return f.focus(); }
+  if(!S.invites.some(v=>v.email===a)) S.invites.push({email:a,role:$('#role').value});
+  if(quiet) return; render(false); $('#mate').focus(); }
+function connect(k){ const c=SRC[k];
+  modal('Connect '+short(k)+'?',c.ask,'Allow access',()=>{
+    S.busyK=k; render(false); S.timer=setTimeout(()=>{ S.busyK=null; S.con[k]=true; S.sel[k]=new Set(c.items); S.justK=k; render(false); },900); }); }
 /* FB160: the scan runs on requestAnimationFrame against the clock (SCAN_MS), so the radial and the meter move every frame
    instead of jumping 2% every 140ms. Pause keeps the elapsed time. */
 const SCAN_MS=11000;
-function scanTick(){ if(S.paused||S.view!=='setup'||S.step!==5) return;
+function scanTick(){ if(S.paused||S.view!=='setup'||S.step!==SCAN) return;
   cancelAnimationFrame(S.raf); let last=performance.now();
-  const f=now=>{ if(S.paused||S.view!=='setup'||S.step!==5) return;
+  const f=now=>{ if(S.paused||S.view!=='setup'||S.step!==SCAN) return;
     S.elapsed=(S.elapsed||0)+Math.max(0,Math.min(64,now-last)); last=now;
     S.progress=Math.min(100,S.elapsed/SCAN_MS*100); paintScan();
-    if(S.progress>=100){ S.complete=true; S.timer=setTimeout(()=>to('setup',6),900); } else S.raf=requestAnimationFrame(f); };
+    if(S.progress>=100){ S.complete=true; S.timer=setTimeout(()=>to('setup',READY),900); } else S.raf=requestAnimationFrame(f); };
   S.raf=requestAnimationFrame(f); }
-function paintScan(){ if(window.scanGalaxy) scanGalaxy(S.progress); const p=$('#pct'); if(!p) return; const n=Math.floor(S.progress); if(p.textContent!==n+'%') p.textContent=n+'%'; $('#fill').style.width=S.progress+'%';
-  $$('.phase').forEach((x,i)=>{ const done=S.progress>=(i+1)*25, run=!done&&S.progress>=i*25, st=done?'d':run?'r':'w'; if(x.dataset.st===st) return; x.dataset.st=st;
-    x.innerHTML=done?I('check',16):run?I('loading-02',16):I('minus',16); x.classList.toggle('good',done); }); }
+/* FB188: scan steps = SY_STEPS of fb163_es (V2 empty-state first sync); weights = their durations, so both pace the same */
+const SY_STEPS=[
+  {t:'Read repositories',w:'Code, packages and pipelines',d:2400,s:v=>v.repos+' '+(v.repos===1?'repository':'repositories')+' · '+v.pkgs+' packages'},
+  {t:'Find bounded contexts',w:'Group the code by business area',d:2600,s:v=>v.ctx+' bounded contexts'},
+  {t:'Trace contracts',w:'APIs, events and who calls them',d:3600,s:v=>v.ctr+' contracts · '+v.cons+' consumers'},
+  {t:'Map use cases',w:'What each part of the business does',d:3400,s:v=>v.uc+' use case specs'},
+  {t:'Group channel apps',w:'Storefront, mobile app and more',d:2200,s:v=>v.ch+' channel apps'},
+  {t:'Check connections',w:'Integrations, latency and errors',d:2800,s:v=>v.int+' connections · health checked'}];
+const SY_TOT=SY_STEPS.reduce((a,x)=>a+x.d,0), SY_C=2*Math.PI*17;
+function syAt(p){ let t=p/100*SY_TOT, i=0; while(i<SY_STEPS.length-1&&t>=SY_STEPS[i].d){ t-=SY_STEPS[i].d; i++; } return {i,f:Math.min(1,t/SY_STEPS[i].d),done:p>=100}; }
+function syVals(i,f){ const n=S.sel.github.size||3, full={repos:n,pkgs:n*2,ctx:9,ctr:100,cons:16,uc:46,ch:4,int:20},
+    by=[['repos','pkgs'],['ctx'],['ctr','cons'],['uc'],['ch'],['int']], v={};
+  by.forEach((ks,j)=>ks.forEach(k=>{ v[k]=j<i?full[k]:Math.max(j===0&&k==='repos'?1:0,Math.floor(full[k]*f)); })); return v; }
+/* the ring shows the source being read: GitHub when connected, else the first connected cloud */
+function syLogo(){ const k=S.con.github||!anyCon()?'github':KEYS.find(x=>S.con[x]); return k==='github'?LOGO.github.replace('width="16" height="16"','width="18" height="18"'):logoOf(k); }
+function syStep(x,j,a,v){ const c=a.done||j<a.i?'ok':j===a.i?'cur':'';
+  return '<li><div class="sy-st '+c+'"><span class="n">'+(c==='ok'?I('check',14):j+1)+'</span><span class="s"><b>'+x.t+'</b><small>'+esc(c?x.s(v):x.w)+'</small></span></div></li>'; }
+function syHead(a,p){ return '<b>'+(a.done?esc(S.org||'Square')+' is mapped':'Mapping '+esc(S.org||'Square'))+'</b><small>'+(a.done?'All '+SY_STEPS.length+' steps complete':'Step '+(a.i+1)+' of '+SY_STEPS.length)+' · <span class="sy-pc">'+Math.floor(p)+'%</span></small>'; }
+function syHTML(){ const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
+  return '<div class="sy" role="status" aria-live="polite" data-i="'+a.i+(a.done?'d':'')+'"><div class="sy-h"><span class="sy-rg"><svg class="r" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" id="syFg" cx="20" cy="20" r="17" stroke-dasharray="'+SY_C.toFixed(1)+'" stroke-dashoffset="'+(SY_C*(1-p/100)).toFixed(1)+'" transform="rotate(-90 20 20)"/></svg>'+syLogo()+'</span><span class="tx" id="syTx">'+syHead(a,p)+'</span></div>'+
+    '<ol class="sy-steps">'+SY_STEPS.map((x,j)=>syStep(x,j,a,v)).join('')+'</ol></div>'; }
+function paintScan(){ if(window.scanGalaxy) scanGalaxy(S.progress); const el=$('.sy'); if(!el) return; const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
+  $('#syFg').setAttribute('stroke-dashoffset',(SY_C*(1-p/100)).toFixed(1));
+  const key=a.i+(a.done?'d':'');
+  if(el.dataset.i!==key){ el.dataset.i=key; $('#syTx').innerHTML=syHead(a,p);
+    [...el.querySelectorAll('.sy-st')].forEach((o,j)=>{ const c=a.done||j<a.i?'ok':j===a.i?'cur':''; if(o.className!=='sy-st '+c.trim()){ o.className=('sy-st '+c).trim(); o.querySelector('.n').innerHTML=c==='ok'?I('check',14):j+1; } }); }
+  else { const pc=el.querySelector('.sy-pc'); if(pc&&pc.textContent!==Math.floor(p)+'%') pc.textContent=Math.floor(p)+'%'; }
+  [...el.querySelectorAll('.sy-st')].forEach((o,j)=>{ const c=a.done||j<a.i?'ok':j===a.i?'cur':'', t=c?SY_STEPS[j].s(v):SY_STEPS[j].w, sm=o.querySelector('small'); if(sm.textContent!==t) sm.textContent=t; }); }
 function modal(title,body,label,fn){ const d=$('#dlg');
   d.innerHTML='<h2 style="margin-top:0">'+title+'</h2><p>'+body+'</p><div class="actions"><button type="button" class="btn ghost lg" data-close>Cancel</button><button type="button" class="btn primary lg" id="accept">'+label+'</button></div>';
   d.querySelector('[data-close]').onclick=()=>d.close(); $('#accept').onclick=()=>{ d.close(); fn(); }; d.showModal(); }
@@ -445,15 +531,17 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); i
   if(a==='back') return to('setup',S.step-1); if(a==='goto') return to('setup',+b.dataset.s);
   if(a==='upload') return $('#file').click(); if(a==='rmlogo'){ S.logo=''; return render(false); }
   if(a==='invite') return invite(); if(a==='uninvite'){ S.invites.splice(+b.dataset.i,1); return render(false); }
-  if(a==='cloud'){ if(S.provider!==b.dataset.p){ S.provider=b.dataset.p; S.linked=false; S.accts.clear(); render(false); } return; }
-  if(a==='disconnect'){ if(S.step===2){ S.git=false; S.repos.clear(); } else { S.linked=false; S.accts.clear(); } return render(false); }
-  if(a==='skip'){ if(S.step===1){ S.invites=[]; } else if(S.step===2){ S.git=false; S.repos.clear(); } else { S.linked=false; S.accts.clear(); } return to('setup',S.step+1); }
+  if(a==='connect') return connect(b.dataset.k);
+  if(a==='manage'){ S.src=b.dataset.k; return render(); }
+  if(a==='srcback'){ S.src=null; return render(); }
+  if(a==='disconnect'){ const k=b.dataset.k; S.con[k]=false; S.sel[k].clear(); S.src=null; return render(); }
+  if(a==='skip'){ if(S.step===1) S.invites=[]; return to('setup',S.step+1); }
   if(a==='all'||a==='none'){ $$('[data-pick]').forEach(x=>{ if(!x.closest('label').hidden&&x.checked!==(a==='all')){ x.checked=a==='all'; pick(x); } }); return; }
-  if(a==='cancel') return to('setup',4);
+  if(a==='cancel') return to('setup',REVIEW);
   if(a==='pause'){ S.paused=!S.paused; clearTimeout(S.timer); cancelAnimationFrame(S.raf); b.textContent=S.paused?'Resume scan':'Pause scan'; if(!S.paused) scanTick(); return; }
 });
-function pick(x){ const g=S.step===2, arr=g?REPOS:CLOUDS[S.provider], set=g?S.repos:S.accts, v=arr[+x.dataset.pick]; set[x.checked?'add':'delete'](v);
-  $('#total').textContent=set.size+' of '+arr.length; $('#next').disabled=!set.size; }
+function pick(x){ const k=S.src, arr=SRC[k].items, set=S.sel[k], v=arr[+x.dataset.pick]; set[x.checked?'add':'delete'](v);
+  $('#total').textContent=set.size+' of '+arr.length; }
 document.addEventListener('change',e=>{ const t=e.target;
   if(t.dataset.pick!=null) return pick(t);
   if(t.id==='file'){ const f=t.files[0]; if(!f) return; if(f.size>2097152||!['image/png','image/jpeg','image/webp'].includes(f.type)) return err('Choose a PNG, JPG or WebP file under 2 MB.');
@@ -464,7 +552,7 @@ document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='slug'){ S.custom=true; S.slug=t.value; }
   if(t.id==='q'){ let n=0; $$('.list label').forEach(l=>{ l.hidden=!l.textContent.toLowerCase().includes(t.value.toLowerCase()); if(!l.hidden) n++; }); $('#empty').hidden=!!n; }
   if(t.closest&&t.closest('.otp')){ t.value=t.value.replace(/\D/g,'').slice(-1); if(t.value){ const nx=t.nextElementSibling; if(nx) nx.focus(); } }
-  if(t.id!=='mate') err(''); });
+  err(''); });
 document.addEventListener('keydown',e=>{ const t=e.target;
   if(t.closest&&t.closest('.otp')&&e.key==='Backspace'&&!t.value){ const pv=t.previousElementSibling; if(pv){ pv.focus(); pv.value=''; } } });
 document.addEventListener('paste',e=>{ const t=e.target; if(!(t.closest&&t.closest('.otp'))) return; const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6); if(!d) return; e.preventDefault(); $$('.otp input').forEach((x,i)=>x.value=d[i]||''); });

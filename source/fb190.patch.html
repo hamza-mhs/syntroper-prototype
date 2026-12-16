@@ -1,0 +1,169 @@
+<!-- FB190 · 16 Dec 2026 (Hamza): add-source dialog roomier, every settings click does something, workloads use the V2 business
+     system card (no levels), contracts / consumers breadcrumbs, CI/CD page body = same frame as Stories / Sandboxes / settings.
+     Appended by build_v2.py after fb178; index.html loader block src-fb190 (t.v2). -->
+<style id="fb190">
+/* ---- Add a source: wider card, bigger logos, logo + text + action top aligned ---- */
+html.cv2 .p171dlg:not(.b-dlg) .pn{width:min(94vw,820px)!important;padding:28px!important}
+html.cv2 .p171dlg .p-intg{gap:12px}
+html.cv2 body:not(#_a):not(#_b) .p171dlg .p-ig{align-items:flex-start!important;gap:16px;padding:16px!important;min-height:96px}
+html.cv2 .p171dlg .p-ig .p-logo{width:48px;height:48px;border-radius:12px}
+html.cv2 .p171dlg .p-ig .p-logo svg{width:28px;height:28px}
+html.cv2 .p171dlg .p-ig .p-logo svg[viewBox="0 0 54 32"]{width:36px;height:22px}
+html.cv2 .p171dlg .p-ig .tx{padding-top:2px}
+html.cv2 .p171dlg .p-ig .tx b{font-size:15px;line-height:22px}
+html.cv2 .p171dlg .p-ig .tx small{font-size:13px;line-height:20px;margin-top:2px}
+html.cv2 .p171dlg .p-ig>:last-child{flex:none;align-self:flex-start;margin-top:2px}
+html.cv2 .p171dlg .p-ig .p-btn[disabled]{opacity:.7;cursor:default}
+html.cv2 .p171dlg .p190-none{padding:32px 0 8px;text-align:center;color:var(--v2-text-3)}
+/* ---- small menus for More / Filters / All time / Status ---- */
+.p190m{position:fixed;display:flex;flex-direction:column;z-index:300;min-width:200px;padding:4px;border-radius:12px;background:var(--v2-float,#1C1D21);box-shadow:0 12px 32px rgba(0,0,0,.4),0 0 0 1px var(--v2-border,#24262A);font:400 14px/20px Inter,system-ui,sans-serif;color:var(--v2-text,#F5F5F5)}
+body.light .p190m{background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.12),0 0 0 1px #E3E3E3}
+.p190m button{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.p190m button:hover,.p190m button:focus-visible{background:var(--v2-hover,#2B2D33);outline:none}
+.p190m button.dg{color:#F97066}
+.p190m button .ck{width:16px;flex:none;text-align:center;color:var(--v2-text)}
+.p190m .sep{display:block;align-self:stretch;height:1px;margin:4px 6px;background:var(--v2-border,#24262A)}
+.p171 .p190-hide{display:none!important}
+.p171 .p190-empty{padding:28px 0;text-align:center;color:var(--v2-text-3)}
+/* ---- workloads: no levels on the business system card ---- */
+html.cv2 body.wl-on #fnav .card.wl-sys .v162-lv{display:none!important}
+html.cv2 body.wl-on #fnav .card.wl-sys .sys-h>.ib:not(.bs-gear){display:none!important}
+/* ---- CI/CD (and any #cPage page): same body frame as Stories / Sandboxes ---- */
+html.cv2 body:not(.p171-on) #vCodona.paged #cPage.pagev{border-radius:24px!important;right:auto!important}
+html.cv2 body:not(.p171-on) #vCodona.paged #cPage.pagev>.pg{padding:28px 32px 32px!important}
+</style>
+<script id="fb190js">
+(function(){
+'use strict';
+if(!window.CODONA_V2||window.__p190) return; window.__p190=1;
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const say=m=>{ try{ toast(m); }catch(e){} };
+const st=()=>(window.P171&&P171.state())||{};
+
+/* ================= workloads: the V2 business system card =================
+   Copies every V2 rule written for #cPanel's business system card onto the workloads sidebar card (#fnav .wl-sys), so the
+   two cards stay the same when either changes. Levels and the old refresh button are hidden by the CSS above. */
+function cloneSysRules(){
+  const out=[], want=/\.sys\b|sys-h|v162-sync|bs-gear|lnks/, skip=/p171|es-|v163-lv-on/;
+  const walk=(rules,wrap)=>{ for(const r of rules){
+    if(r.cssRules&&r.media){ walk(r.cssRules,'@media '+r.media.mediaText); continue; }
+    const s=r.selectorText; if(!s||s.indexOf('#cPanel')<0||!want.test(s)||skip.test(s)) continue;
+    const sel=s.replace(/#cPanel/g,'#fnav'); const txt=sel+'{'+r.style.cssText+'}'; out.push(wrap?wrap+'{'+txt+'}':txt); } };
+  for(const sh of document.styleSheets){ let rs; try{ rs=sh.cssRules; }catch(e){ continue; } if(rs) walk(rs,''); }
+  let el=$('#fb190wl'); if(!el){ el=document.createElement('style'); el.id='fb190wl'; document.head.appendChild(el); }
+  el.textContent='/* FB190: V2 business system card rules, copied for the workloads sidebar */\n'+out.join('\n'); }
+if(document.readyState==='complete') cloneSysRules(); else addEventListener('load',()=>setTimeout(cloneSysRules,0));
+
+/* ================= CI/CD page: Stories frame (left = sidebar + 40, right 44, up to 1200 wide, centred) ================= */
+function placePage(){ const pg=$('#cPage'), vc=$('#vCodona'), pn=$('#cPanel');
+  if(!pg||!vc||!pg.offsetWidth||document.body.classList.contains('p171-on')) return;
+  const v=vc.getBoundingClientRect(), p=pn?pn.getBoundingClientRect():null;
+  const L=p&&p.width>40?Math.round(p.right-v.left)+40:44, R=44, av=Math.max(320,Math.round(v.width)-L-R), w=Math.min(1200,av), l=L+Math.floor((av-w)/2);
+  const s=pg.style; if(s.left!==l+'px') s.setProperty('left',l+'px','important'); if(s.width!==w+'px') s.setProperty('width',w+'px','important'); }
+setInterval(placePage,250); addEventListener('resize',placePage);
+
+/* ================= breadcrumbs: Contracts / Consumers instead of "Integration points" ================= */
+function layerName(){ try{ if(S.tab!=='codona'||!S.side||S.side.v!=='layer'||+S.side.n!==5) return null;
+  const f=S.lf&&S.lf[5]||{}; return f.dir&&f.dir.length===1&&f.dir[0]==='out'?'Consumers':'Contracts'; }catch(e){ return null; } }
+function fixCrumb(){ const n=layerName(); if(!n) return;
+  $$('#pbA .pb-trail .pb-i>span, #pbA .pb-trail .pb-i').forEach(e=>{ if(e.children.length) return; if(e.textContent.trim()==='Integration points') e.textContent=n; });
+  $$('#pbA .v167-dd[data-cur="Integration points"]').forEach(d=>d.setAttribute('data-cur',n)); }
+const pb=()=>$('#pbA'); let pbObs=null;
+setInterval(()=>{ const p=pb(); if(p&&!pbObs){ pbObs=new MutationObserver(fixCrumb); pbObs.observe(p,{childList:true,subtree:true,characterData:true}); } fixCrumb(); },300);
+
+/* ================= settings: small menus ================= */
+let menu=null, mAt=0;
+function mClose(){ if(menu){ menu.remove(); menu=null; } }
+function mOpen(btn,items){ mClose(); menu=document.createElement('div'); menu.className='p190m'; menu.setAttribute('role','menu');
+  menu.innerHTML=items.map((it,i)=>it==='-'?'<div class="sep"></div>':'<button type="button" role="menuitem" data-i="'+i+'" class="'+(it.dg?'dg':'')+'">'+(it.ck!=null?'<span class="ck">'+(it.ck?'✓':'')+'</span>':'')+it.t+'</button>').join('');
+  (btn.closest('.p171')||document.body).appendChild(menu); /* inside the page card, so outside-click closers leave the page open */
+  const r=btn.getBoundingClientRect(), mw=menu.offsetWidth, mh=menu.offsetHeight;
+  let x=r.right-mw; if(x<8) x=r.left; let y=r.bottom+6; if(y+mh>innerHeight-8) y=r.top-mh-6;
+  menu.style.left=Math.max(8,x)+'px'; menu.style.top=Math.max(8,y)+'px';
+  menu._items=items;
+  mAt=Date.now(); const f=$('button',menu); f&&f.focus({preventScroll:true}); }
+const rowOf=b=>b.closest('tr,.p-sc,.p-file,.p-sbx');
+const gone=(el,msg)=>{ if(!el) return; el.style.transition='opacity .18s'; el.style.opacity='0'; setTimeout(()=>{ el.remove(); empties(); },180); say(msg); };
+function nameOf(b){ return (b.getAttribute('aria-label')||'').replace(/^More for /,''); }
+function moreItems(b){ const page=st().page, n=nameOf(b), row=rowOf(b);
+  if(page==='members'){ const inv=row&&/Invited/.test(row.textContent);
+    return [{t:'Change role',f:()=>{ const td=row&&row.children[2]; if(!td) return; const R=['Admin','Member','Viewer'], i=(R.indexOf(td.textContent.trim())+1)%R.length; td.textContent=R[i]; say(n+' is now '+R[i]+'.'); }},
+      inv?{t:'Resend invite',f:()=>say('Invite sent again to '+n+'.')}:{t:'Add to a team',f:()=>say('Pick a team on the Teams map to add '+n+'.')},'-',
+      /Owner/.test(row?row.textContent:'')?{t:'The owner can’t be removed',f:()=>{}}:{t:'Remove from organization',dg:1,f:()=>gone(row,n+' was removed.')}]; }
+  if(page==='apps') return [{t:'Sync now',f:()=>say(n+' sync started.')},{t:'Settings',f:()=>say(n+' settings open in the full product.')},'-',{t:'Disconnect',dg:1,f:()=>{ conn.delete(n); gone(row,n+' disconnected.'); }}];
+  if(page==='stories') return [{t:'Open story',f:()=>say('Opening “'+n+'”.')},{t:'Rename',f:()=>{ const t=row&&$('.p-sc-bd>b',row); const v=t&&prompt('Story name',t.textContent); if(v&&v.trim()){ t.textContent=v.trim(); say('Story renamed.'); } }},{t:'Duplicate',f:()=>{ if(!row) return; const c=row.cloneNode(true); const t=$('.p-sc-bd>b',c); if(t) t.textContent+=' (copy)'; row.after(c); say('Story duplicated.'); }},'-',{t:'Delete',dg:1,f:()=>gone(row,'Story deleted.')}];
+  if(page==='snap') return [{t:'Download',f:()=>say('Downloading '+n+'.')},{t:'Open in Galaxy',f:()=>say(n+' opens in the sandbox Galaxy.')},'-',{t:'Remove file',dg:1,f:()=>gone(row,n+' removed.')}];
+  return [{t:'Not available here',f:()=>{}}]; }
+/* filters: each keeps its pick on the button's dataset until the page repaints */
+const FIL={
+  apps:{Filters:['All types','Source code','Cloud','Docs'],'All time':['All time','Last 7 days','Last 30 days']},
+  billing:{Status:['All statuses','Paid','Refunded'],'All time':['All time','This year','Last 90 days']},
+  snap:{Filters:['All teams','Payments','Checkout','Platform']}};
+function filterItems(b,key){ const opts=FIL[st().page][key], cur=b.dataset.p190||opts[0];
+  return opts.map((o,i)=>({t:o,ck:o===cur,f:()=>{ b.dataset.p190=o; const lbl=[...b.childNodes].find(x=>x.nodeType===3); if(lbl) lbl.textContent=i?o:key; b.classList.toggle('on',!!i); applyFilters(); say(i?'Showing: '+o+'.':'Filter cleared.'); }})); }
+function items(){ const c=$('.p171'); if(!c) return []; return $$('tbody tr, .p-sc, .p-sbx',c); }
+function applyFilters(){ const c=$('.p171'); if(!c) return;
+  const q=($('.p-head .srch input, .b-filt .srch input, .p-h2 .srch input',c)||{}).value||'';
+  const picks=$$('[data-p190]',c).map(b=>b.dataset.p190).filter(v=>!/^All /.test(v));
+  const time=picks.find(v=>/days|year/.test(v)); const facets=picks.filter(v=>v!==time);
+  items().forEach(el=>{ const tx=el.textContent.toLowerCase(); let ok=!q||tx.indexOf(q.trim().toLowerCase())>=0;
+    facets.forEach(f=>{ if(tx.indexOf(f.toLowerCase())<0) ok=false; });
+    if(time==='Last 90 days'&&el.matches('tr')&&/ (may|jun|jul|aug) 2026/.test(tx)) ok=false;  /* invoices older than 90 days */
+    el.classList.toggle('p190-hide',!ok); });
+  empties(); }
+function empties(){ const c=$('.p171'); if(!c) return; $$('.p190-empty',c).forEach(e=>e.remove());
+  const groups=[...new Set(items().map(e=>e.parentElement))];
+  groups.forEach(g=>{ const all=[...g.children].filter(e=>e.matches('tr,.p-sc,.p-sbx')); if(all.length&&all.every(e=>e.classList.contains('p190-hide'))){
+    const em=document.createElement(g.tagName==='TBODY'?'tr':'div'); em.className='p190-empty'; em.innerHTML=g.tagName==='TBODY'?'<td colspan="9">Nothing matches.</td>':'Nothing matches.'; if(g.tagName!=='TBODY') em.style.gridColumn='1/-1'; g.appendChild(em); } }); }
+
+/* ================= add a source: search, connect, new rows on the Sources page ================= */
+const conn=new Map();
+function dlgFilter(inp){ const d=inp.closest('.p171dlg'); const q=inp.value.trim().toLowerCase(); let any=0;
+  $$('.p-ig',d).forEach(c=>{ const ok=!q||c.textContent.toLowerCase().indexOf(q)>=0; c.style.display=ok?'':'none'; if(ok) any++; });
+  $$('.p-intg',d).forEach(g=>{ const vis=[...g.children].some(c=>c.style.display!=='none'); g.style.display=vis?'':'none'; const h=g.previousElementSibling; if(h&&h.classList.contains('p-dsec')) h.style.display=vis?'':'none'; });
+  let n=$('.p190-none',d); if(!any&&!n){ n=document.createElement('div'); n.className='p190-none'; n.textContent='No sources match “'+inp.value+'”.'; $('.pn',d).appendChild(n); } else if(any&&n) n.remove(); else if(n) n.textContent='No sources match “'+inp.value+'”.'; }
+function connect(btn){ const card=btn.closest('.p-ig'); if(!card) return; const name=$('.tx b',card).textContent, desc=$('.tx small',card).textContent;
+  const sec=card.parentElement.previousElementSibling; const type=sec?sec.textContent:'Source';
+  btn.disabled=true; btn.textContent='Connecting…';
+  setTimeout(()=>{ conn.set(name,{logo:$('.p-logo',card).innerHTML,type,desc}); const chip=document.createElement('span'); chip.className='p-chip ok'; chip.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Connected'; btn.replaceWith(chip); say(name+' connected. The first sync starts now.'); addRows(); },900); }
+function markDlg(){ const d=$('.p171dlg:not(.b-dlg)'); if(!d||d.dataset.p190) return; d.dataset.p190=1;
+  $$('.p-ig',d).forEach(c=>{ const n=$('.tx b',c).textContent; if(conn.has(n)){ const b=$('[data-act=toast]',c); if(b){ const chip=document.createElement('span'); chip.className='p-chip ok'; chip.textContent='Connected'; b.replaceWith(chip); } } }); }
+function addRows(){ const c=$('.p171[data-page=apps]'); if(!c) return; const tb=$('tbody',c); if(!tb) return;
+  conn.forEach((v,k)=>{ if($$('tr',tb).some(r=>r.dataset.p190===k)) return; const tr=document.createElement('tr'); tr.dataset.p190=k;
+    tr.innerHTML='<td class="w0"><label class="p-ck"><input type="checkbox" aria-label="Select"><i></i></label></td><td><div class="p-who"><span class="p-logo">'+v.logo+'</span><span><b>'+k+'</b><small>'+v.desc+'</small></span></div></td><td><span class="p-chip ok"><span class="dot"></span>Connected</span></td><td>'+v.type+'</td><td>Just now</td><td class="r"><button type="button" class="p-btn ic sm gh" aria-label="More for '+k+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></td>';
+    const ck=$('.p-ck i',tb); if(ck) $('.p-ck i',tr).innerHTML=ck.innerHTML; tb.appendChild(tr); });
+  const em=$('.p-empty',c); if(em&&conn.size){ em.remove(); } }
+new MutationObserver(()=>{ markDlg(); addRows(); }).observe(document.body,{childList:true,subtree:true});
+
+/* ================= events ================= */
+addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) return;
+  /* menu picks are handled here (window capture) so no Codona handler sees a click "outside" the page and closes it */
+  if(t.closest('.p190m')){ e.preventDefault(); e.stopPropagation(); const b=t.closest('button[data-i]'); if(b&&menu){ const it=menu._items[+b.dataset.i]; mClose(); it.f&&it.f(); } return; }
+  if(menu) mClose();
+  /* workloads: the gear opens organization settings over the Galaxy */
+  const wg=t.closest('#fnav .card.wl-sys .bs-gear');
+  if(wg){ e.preventDefault(); e.stopPropagation(); try{ S.tab='codona'; render(); }catch(x){} setTimeout(()=>window.P171&&P171.open('org','teams'),60); return; }
+  /* dialog connect */
+  const cb=t.closest('.p171dlg:not(.b-dlg) .p-ig [data-act=toast]');
+  if(cb){ e.preventDefault(); e.stopPropagation(); connect(cb); return; }
+  if(!t.closest('.p171')) return;
+  if(t.closest('[data-p171],[data-act]')) return;
+  const b=t.closest('button.p-btn');
+  if(b){ const lbl=b.getAttribute('aria-label')||'';
+    if(/^More/.test(lbl)){ e.preventDefault(); e.stopPropagation(); return mOpen(b,moreItems(b)); }
+    const pg=st().page, key=Object.keys((FIL[pg]||{})).find(k=>b.textContent.trim()===k||(b.dataset.p190&&FIL[pg][k].indexOf(b.dataset.p190)>=0));
+    if(key){ e.preventDefault(); e.stopPropagation(); return mOpen(b,filterItems(b,key)); } }
+  /* story card body opens the story */
+  const sc=t.closest('.p-sc'); if(sc&&!t.closest('button')){ say('Opening “'+$('.p-sc-bd>b',sc).textContent+'”.'); return; }
+},true);
+/* select all */
+addEventListener('change',e=>{ const t=e.target; if(!(t instanceof HTMLInputElement)||t.type!=='checkbox') return; const th=t.closest('.p171 thead');
+  if(th){ const tb=t.closest('table').tBodies[0]; if(tb) $$('tr:not(.p190-hide) input[type=checkbox]',tb).forEach(c=>c.checked=t.checked); } },true);
+/* search boxes */
+addEventListener('input',e=>{ const t=e.target; if(!(t instanceof HTMLInputElement)) return;
+  if(t.closest('.p171dlg .srch')) return dlgFilter(t);
+  if(t.closest('.p171 .srch')) applyFilters(); },true);
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&menu){ mClose(); e.stopPropagation(); } },true);
+addEventListener('scroll',e=>{ if(menu&&Date.now()-mAt>400&&!(e.target instanceof Element&&e.target.closest('.p190m'))) mClose(); },true);
+})();
+</script>
