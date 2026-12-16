@@ -49,13 +49,13 @@ html.cv2 body.fn-on #rail .fnr.me.v173-out:not(.on)::after{animation:v173ringOut
 /* ---------- 7 · both pills live in the breadcrumb bar ---------- */
 /* the canvas sits above the bar so the tools pill (inside it) can float up into the bar; the rail and loose menus stay above the canvas */
 html.cv2 body.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona{z-index:61}
-html.cv2 body.fn-on.fn-cv:not(.v2-closed):not(#_a):not(#_b):not(#_c):not(#_d) #rail{z-index:62!important}
+/* FB175: the rail keeps FB156's z-index 80 (above the frame rim at 70, and above the canvas at 61) */
 html.cv2 body:not(#_a) .tb-menu{z-index:8100!important}
 html.cv2 body:not(#_a) #esFloat{z-index:63}
 html.cv2 body:not(#_a) #fnav{z-index:63}
 /* the bar's content row is 36 tall: from the frame inset (12 open, 0 closed) to the crumb height */
 html.cv2{--v173-pill-t:calc(var(--v2-inset,12px) + (var(--v2-crumb-h,50px) - var(--v2-inset,12px) - 36px) / 2)}
-html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona #cDock.dock{position:fixed!important;top:var(--v173-pill-t)!important;right:calc(12px + (1 - var(--v2-open,1)) * 82px)!important;height:36px!important;padding:2px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #vCodona #cDock.dock{position:fixed!important;top:var(--v173-pill-t)!important;right:calc(var(--v2-inset,12px) + 12px + (1 - var(--v2-open,1)) * 82px)!important;height:36px!important;padding:2px!important}
 html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #rail .nvp-rail .bot{top:var(--v173-pill-t)!important;height:36px!important;max-height:36px!important;padding:2px!important}
 html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .tb-menu.fnr-menu,
 html.cv2 body.fn-on.fn-cv.v2-closed:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #pkInbox{top:calc(var(--v2-crumb-h,50px) + 4px)!important}

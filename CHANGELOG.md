@@ -13,6 +13,29 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### FB175 · Fix: business systems rail hidden; right padding on the top pills
+
+Source: `source/fb173.patch.html`.
+
+- The business systems rail (Square, Zapier, Linear) disappeared while the sidebar was open. FB173 had set the rail to z-index 62 so it stayed above the canvas, but FB156 already had it at 80, above the frame rim (70). At 62 the rim's frame-coloured edge painted over it. That override is removed; the rail is back at 80, still above the canvas (61).
+- Tools pill in the breadcrumb bar: right edge now `frame inset + 12px` (24px with the sidebar open, unchanged when collapsed), so it no longer touches the frame edge.
+
+**Not yet seen in a browser** (preview panel not open). Harness: `outputs/pr/t175.html`.
+
+### Design system docs · new page (`Syntroper_Design_System.html`, `/design-system`)
+
+Source: `source/ds_docs/` (`tokens.js`, `components.js`, `app.js`, `style.css`, `shell.html`). Rebuild: `python3 source/ds_docs/build_ds_docs.py`. Not part of the main build chain.
+
+- Docs layout: left sidebar (search, Foundations, Actions, Selection, Inputs, plus "Not imported yet" links to Figma), centre (playground, states grid, anatomy, tokens, Figma notes), right code panel (HTML, CSS, React, TypeScript, Next.js, JSON; copy + download per file).
+- Dark by default. Docs chrome light/dark toggle, and a separate preview switch: Dark / Light / Both.
+- Read live from Figma: Brand collection (core colours, 55), Mapped (dark/light aliases), 40 text styles, size scale; component sets Button 11003:96434, Checkbox 353:314775, Radio 929:33694, Toggle 399:11312, Input/Field 11003:158135, Input/Hint 11003:157948.
+- CSS is generated from the Figma token tables, so preview, code and spec downloads match.
+- Downloads: per page `.md` / `.json` spec (every variant, token names, resolved dark + light hex, layout, notes, CSS), `tokens.css`, everything `.json`.
+- Core colours edit mode: change a colour and the live kit (dark + light) and every page update; alpha variants follow their base; export changes as JSON, reset.
+- Figma gaps flagged on the pages: destructive hover/pressed = default; checkbox/radio unchecked dark border is raw #353b50; checkbox/radio use mode variants; toggle has no light variant and ignores bg/toggle-* tokens.
+- Code panel uses JetBrains Mono (the DS `code/*` style); everything else is Inter.
+- Verified: scripts parse; jsdom smoke test opens all 10 pages, every tab and file, picks a state, edit mode override + alpha follow. Not yet seen in a browser.
+
 ### Galaxy Explorer · stress test by default, live URL
 
 - V1 Rings and V2 Orbits now open on the **Stress test** dataset (it's the first button). `#medusa` opens the real Medusa scan instead.
