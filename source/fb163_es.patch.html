@@ -113,7 +113,7 @@ body.es-on.es-empty #esView{display:flex}
 .es-gc:hover .es-fig .es-tile,.es-gc:focus-within .es-fig .es-tile{transform:translateY(-6px);filter:var(--hf)}
 /* FB171 (16 Dec): cloud card lifts AWS first, Azure 1s later; the darker shadow follows each tile */
 .es-fig .es-tile{transition:transform .32s var(--es-ease),filter 0s;transition-behavior:allow-discrete}
-.es-gc:is(:hover,:focus-within) .es-fig-cloud .es-t2{transition-delay:1s,1s}
+.es-gc:is(:hover,:focus-within) .es-fig-cloud .es-t2{transition-delay:.4s,.4s}
 /* FB171: card background a step lighter on hover */
 .es-gc{transition:box-shadow .3s,transform .3s var(--es-ease),background-color .25s ease}
 .es-gc:hover{background:var(--es-gc-h)}
@@ -179,7 +179,7 @@ body.es-on.es-float #esFloat{display:flex;animation:esIn .4s var(--es-ease) both
 .es-fig linearGradient stop{transition:stop-color .32s var(--es-ease)}
 .es-gc:is(:hover,:focus-within) .es-fig linearGradient stop[stop-color="#191B1F"]{stop-color:#37393F}
 .es-gc:is(:hover,:focus-within) .es-fig linearGradient stop[stop-color="#131317"]{stop-color:#1E1E22}
-.es-gc:is(:hover,:focus-within) .es-fig-cloud linearGradient[id^="paint5"] stop{transition-delay:1s}
+.es-gc:is(:hover,:focus-within) .es-fig-cloud linearGradient[id^="paint5"] stop{transition-delay:.4s}
 #esFloat .es-fl{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s var(--es-ease),opacity .25s ease}
 #esFloat.shut .es-fl{grid-template-rows:0fr;opacity:0}
 #esFloat .es-fl>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:2px 2px 12px}

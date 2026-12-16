@@ -123,7 +123,7 @@ const PAGES={
     const tabs='<div class="p-tabs" role="tablist" aria-label="Story type">'+T.map(t=>'<button type="button" role="tab" class="p-tab '+(cur===t[0]?'on':'')+'" aria-selected="'+(cur===t[0])+'" data-p171="stab" data-arg="'+t[0]+'">'+t[1]+'<span class="p-ct">'+ALL.filter(s=>t[0]==='all'||s[3]===t[0]).length+'</span></button>').join('')+'</div>';
     const access='<span class="p-acc" title="Everyone in the organization · editing locked">'+I('building-07',16)+I('lock-01',16)+'</span>';
     const acts=s=>TOAST(I('share-07',16),'gh ic sm','Link copied.','Share '+s[0])+more(s[0]);
-    const body=window.V173_VAR==='storycards'
+    const body=true /* FB174: cards approved */
       ? '<div class="p-scards">'+S.map(s=>'<article class="p-sc"><div class="p-sc-th '+s[3]+'"><span class="p-sc-play">'+I('play-square',22)+'</span><span class="p-sc-acts">'+acts(s)+'</span></div>'+
           '<div class="p-sc-bd"><b>'+X(s[0])+'</b><span class="p-chip">'+kind(s)+X(s[1])+'</span><div class="p-sc-mt"><span class="p-sc-own">'+avatar(me(),20)+'You</span><span class="p-sc-dot"></span>'+access+'<span class="sp"></span><span class="p-mut">'+s[2]+'</span></div></div></article>').join('')+'</div>'
       : '<div class="p-box">'+table([[ck(),'w0'],['Story'],['Owner'],['Access'],['Last updated'],['','r']],S.map(s=>

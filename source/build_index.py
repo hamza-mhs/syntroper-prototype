@@ -93,10 +93,8 @@ if 'FB173 loader' not in s:  # FB173: V2 tabs only, after FB172; boot cover in <
     a = "  if(t.es2){ const tag='scr'+'ipt';"
     assert s.count(a) == 1
     s = s.replace(a, "  if(t.v2){ const tag='scr'+'ipt'; const LD=JSON.parse(document.getElementById('src-fb173').textContent); const jo=doc.lastIndexOf('</bo'+'dy>'); doc=jo>0?doc.slice(0,jo)+LD+doc.slice(jo):doc+LD; doc=doc.replace('<head>','<head><'+tag+'>(function(){var d=document.documentElement;d.classList.add(\"v173-boot\");var s=document.createElement(\"style\");s.textContent=\"html.v173-boot body{opacity:0!important}html.v173-on body{transition:opacity .2s ease}\";document.head.appendChild(s);setTimeout(function(){d.classList.remove(\"v173-boot\")},5000);})();</'+tag+'>'+(t.v173?'<'+tag+'>window.V173_VAR=\"'+t.v173+'\";</'+tag+'>':'')); }   /* FB173 loader: pages on canvas, rail motion, no load flash */\n" + a, 1)
-if 'v2-sandboxes-backdrop' not in s:  # FB173: two variation tabs after V2 · Empty cards
-    a = "  {id:'onboarding', label:'Onboarding journey'"
-    assert s.count(a) == 1
-    s = s.replace(a, "  /* FB173 (16 Dec): variations to approve. Sandboxes = narrow column with the canvas colour behind it; Stories = cards with type tabs */\n  {id:'v2-sandboxes-backdrop', label:'V2 · Sandboxes backdrop', src:'Codona_V2_Sandboxes_Backdrop.html', fl:1, fv:3, nf:1, v2:1, uui:1, v173:'snapbg', inner:'#/codona'},\n  {id:'v2-stories-cards', label:'V2 · Stories cards', src:'Codona_V2_Stories_Cards.html', fl:1, fv:3, nf:1, v2:1, uui:1, v173:'storycards', inner:'#/codona'},\n" + a, 1)
+# FB174: the two FB173 variation tabs are merged into Codona V2; drop them
+s = re.sub(r"  /\* FB173 \(16 Dec\): variations to approve\..*?\*/\n  \{id:'v2-sandboxes-backdrop'.*?\},\n  \{id:'v2-stories-cards'.*?\},\n", '', s, count=1, flags=re.S)
 for key, fn in pages.items():
     doc = (here / fn).read_text()
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'

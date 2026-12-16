@@ -230,8 +230,8 @@ html.cv2 body.p171-sys.p171-snap:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):no
 .p171.in,.p171side.in{visibility:visible}
 /* pages live on the canvas: no fill, no stroke, no corner; the dots show through */
 html.cv2 body .p171{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-.p171 .p-wrap{max-width:760px;margin:0 auto;min-width:0}
-.p171 .p-wrap.wide{max-width:1080px}
+.p171 .p-wrap{max-width:880px;margin:0 auto;min-width:0}
+.p171 .p-wrap.wide{max-width:1120px}
 .p171 .p-scroll.fill{padding:0;position:relative}
 .p171 .p-scroll.fill>.p-wrap{max-width:none;margin:0;height:100%;display:flex;flex-direction:column}
 /* the page has no fill now, so whatever was drawn on the canvas hides while it's open (the dots stay) */
@@ -262,9 +262,8 @@ body.light{--v173-sh:0 2px 6px rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06)}
 .p-scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .p-sc{display:flex;flex-direction:column;border-radius:16px;background:var(--v2-float);box-shadow:var(--v173-sh);overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .15s}
 .p-sc:hover{transform:translateY(-2px)}
-.p-sc-th{position:relative;height:116px;display:grid;place-items:center;color:var(--v2-text-2);
-  background:radial-gradient(circle at 1px 1px,var(--v2-border-strong,#41444C) 1px,transparent 1.01px) 0 0/16px 16px,linear-gradient(180deg,var(--v2-input),var(--v2-float))}
-.p-sc-th.cloud{background:radial-gradient(circle at 1px 1px,var(--v2-border-strong,#41444C) 1px,transparent 1.01px) 0 0/16px 16px,linear-gradient(180deg,var(--v2-hover),var(--v2-float))}
+.p-sc-th{position:relative;height:116px;display:grid;place-items:center;color:var(--v2-text-2);background:linear-gradient(180deg,var(--v2-input),var(--v2-float))}
+.p-sc-th.cloud{background:linear-gradient(180deg,var(--v2-hover),var(--v2-float))}
 .p-sc-play{display:grid;place-items:center;width:44px;height:44px;border-radius:9999px;background:var(--v2-float);box-shadow:var(--v173-sh)}
 .p-sc-acts{position:absolute;top:8px;right:8px;display:flex;gap:2px;padding:2px;border-radius:9999px;background:var(--v2-float);opacity:0;transform:translateY(-2px);transition:opacity .15s,transform .2s}
 .p-sc:hover .p-sc-acts,.p-sc:focus-within .p-sc-acts{opacity:1;transform:none}
@@ -277,9 +276,10 @@ body.light{--v173-sh:0 2px 6px rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06)}
 .p-sc-own{display:inline-flex;align-items:center;gap:6px}
 .p-sc-dot{width:3px;height:3px;border-radius:50%;background:var(--v2-text-3)}
 .p-sc-mt .p-acc svg{width:14px;height:14px}
-/* sandboxes variation (Codona_V2_Sandboxes_Backdrop.html): the narrow column keeps the canvas colour, no stroke */
-html.v173-snapbg .p171[data-page=snap] .p-scroll{padding-top:12px;padding-bottom:12px}
-html.v173-snapbg .p171[data-page=snap] .p-wrap{background:var(--v2-canvas);border-radius:24px;padding:28px 32px 32px;min-height:100%}
+/* FB174 (Hamza, approved): data pages = a full-height body container in the canvas colour (no stroke), dots only either side.
+   No gap above it; 40px inside left/right, 40px bottom */
+.p171:is([data-page=stories],[data-page=snap],[data-page=billing],[data-page=apps],[data-page=members],[data-page=activity]) .p-scroll{padding:0 32px}
+.p171:is([data-page=stories],[data-page=snap],[data-page=billing],[data-page=apps],[data-page=members],[data-page=activity]) .p-wrap{background:var(--v2-canvas);border-radius:24px;padding:28px 40px 40px;min-height:100%;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.p-sc,.p-sc-acts{transition:none}}
 @media (prefers-reduced-motion:reduce){.p171,.p171side,.p171dlg,.p171dlg .pn,.p-sbx .bd,.p-sw:after{transition:none!important}}
 </style>
@@ -409,7 +409,7 @@ const PAGES={
     const tabs='<div class="p-tabs" role="tablist" aria-label="Story type">'+T.map(t=>'<button type="button" role="tab" class="p-tab '+(cur===t[0]?'on':'')+'" aria-selected="'+(cur===t[0])+'" data-p171="stab" data-arg="'+t[0]+'">'+t[1]+'<span class="p-ct">'+ALL.filter(s=>t[0]==='all'||s[3]===t[0]).length+'</span></button>').join('')+'</div>';
     const access='<span class="p-acc" title="Everyone in the organization · editing locked">'+I('building-07',16)+I('lock-01',16)+'</span>';
     const acts=s=>TOAST(I('share-07',16),'gh ic sm','Link copied.','Share '+s[0])+more(s[0]);
-    const body=window.V173_VAR==='storycards'
+    const body=true /* FB174: cards approved */
       ? '<div class="p-scards">'+S.map(s=>'<article class="p-sc"><div class="p-sc-th '+s[3]+'"><span class="p-sc-play">'+I('play-square',22)+'</span><span class="p-sc-acts">'+acts(s)+'</span></div>'+
           '<div class="p-sc-bd"><b>'+X(s[0])+'</b><span class="p-chip">'+kind(s)+X(s[1])+'</span><div class="p-sc-mt"><span class="p-sc-own">'+avatar(me(),20)+'You</span><span class="p-sc-dot"></span>'+access+'<span class="sp"></span><span class="p-mut">'+s[2]+'</span></div></div></article>').join('')+'</div>'
       : '<div class="p-box">'+table([[ck(),'w0'],['Story'],['Owner'],['Access'],['Last updated'],['','r']],S.map(s=>

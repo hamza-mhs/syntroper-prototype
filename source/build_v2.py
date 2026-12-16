@@ -118,11 +118,7 @@ if 'id="fb173"' not in src:
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
-# FB173 variations: Sandboxes with the canvas colour behind a narrow column; Stories as cards
-for var, fn, title in (('snapbg', 'Codona_V2_Sandboxes_Backdrop.html', 'Codona V2 · Sandboxes backdrop'), ('storycards', 'Codona_V2_Stories_Cards.html', 'Codona V2 · Stories cards')):
-    d = src.replace('<head>', '<head><script>window.V173_VAR="%s";</script>' % var, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)
-    (here.parent / fn).write_text(d, encoding='utf-8')
-print('FB173 variations written')
+# FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
 print('Codona_V2.html written (Untitled UI icons)')
 
 # FB163 (15 Dec, Hamza): Codona V2 empty states = Codona V2 + fb163_es (window.V2_ES='guided'|'cards'), one file each.

@@ -13,6 +13,61 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### Galaxy Explorer · all five galaxy studies in one file, with V2 infinite dots (`Codona_Galaxy_Explorer.html`, new)
+
+Build: `cd source && python3 build_galaxy_radial.py && python3 build_galaxy_explorer.py`
+
+- **Tabs:** V1 Rings · V2 Orbits (ours, from `Codona_Galaxy_Radial.html`) · V3 Classic · V4 Dense · V5 Slim (the team's Galaxy Explorer, kept as-is in `source/ref_Galaxy-Explorer_V3-V5.html`). Arrow keys move between tabs and the URL hash remembers the tab (`#v1`…`#v5`).
+- **No conflicts:** each study is a full page in its own iframe (srcdoc, loaded the first time its tab opens), so CSS, globals and handlers can't touch each other. In the shell, our page hides its own V1/V2 switch (`window.GX_EMBED` / `GX_VIEW`).
+- **Infinite dots:** new `source/galaxy_dots.js` is a standalone copy of FB164 "B · Calm" using the Codona V2 dark values (rgba(255,255,255,.12), 1px dot, 32px gap). It follows each diagram's camera: the svg viewBox in V1/V2, `#pan` in V3–V5. Dots pan with the diagram, and new dots fade in between the old ones as you zoom, looping with no reset. `Codona_Galaxy_Radial.html` gets the same dots when opened on its own.
+
+Verified: every script in all 5 pages parses; the headless card/focus test still passes (0 errors). Not checked by eye: the preview panel was closed, so the dots and tab switching haven't been seen rendered.
+
+### FB174 · Variations approved and merged into Codona V2
+
+Source: `source/fb171.src.html`, `source/fb171_pages.js`, `source/fb163_es.src.html`, `source/build_v2.py`, `source/build_index.py`.
+
+- Data pages (Stories, Sandboxes, Billing, Sources, Members, Activity) use the Sandboxes backdrop style: a full-height body container in the canvas colour, no stroke, dots only either side. No gap above it. Wider (880px, Billing 1120px) with 40px inside left/right and bottom.
+- Stories are cards by default (All / Codebase / Cloud tabs kept). Card covers have no dot pattern.
+- Empty cards: the Azure tile now follows AWS after 0.4 s (was 1 s on the lift and on the colour).
+- `Codona_V2_Sandboxes_Backdrop.html` / `Codona_V2_Stories_Cards.html` and their index tabs are removed; everything is in Codona V2.
+
+**Not yet seen in a browser.**
+
+### Galaxy studies round 2 · version tabs, health, plain-language hover cards (`Codona_Galaxy_Radial.html`)
+
+Source unchanged in place: `source/galaxy_radial.src.html` → `python3 build_galaxy_radial.py`.
+
+- **Tabs** at the top centre switch versions: **V1 Rings** (the radial diagram) and **V2 Orbits** (new). Any future variant gets added as another tab.
+- **V2 Orbits:** each bounded context is a planet. The number inside is its use-case count, the tick ring round it shows its APIs, and the dots inside are its use cases (shape = channel, colour = health). Integrations are curved routes bowed towards the core, so each route has room. Line width = calls per day. Moving dots show live calls in the direction they travel; nothing moves on data links, unknowns or failures, and failures get a red ✕. External services sit on the outer orbit next to the context that calls them.
+- **Colour by Health | Type** switch, for both views. Health: lime = healthy, amber = degraded, red = failing (pulses), grey = unknown. In V2, healthy routes stay grey with lime moving dots, so only problems stand out. Type keeps the neon type palette; Workflow step moved to indigo so it isn't confused with healthy lime. In V1, a status dot appears only on use cases at risk.
+- **Hover cards** follow the cursor, with every element explained in plain words:
+  - **Integration:** a sentence on how the two parts connect, by type (direct request / workflow step / data link / broadcast event / outside call / gRPC), status with last call, what's wrong, the request and response, calls per day, p95, error %, a 24 h sparkline, the use cases that rely on it, and the source file.
+  - **Bounded context:** what it handles, its partner contexts, the data it owns, a health bar of its connections, and its use cases at risk.
+  - **Use case:** who uses it, what's behind it, a verdict ("At risk: payment.captured event is failing…"), its APIs and dependencies.
+  - Externals, channels, the core and legend rows also have cards.
+  - Click pins a card bottom-right; hovering other things still previews them.
+- **Medusa telemetry** is illustrative: payment.captured is failing, inventory adjust and SendGrid are degraded, PAYMENT_SERVICE_ADDR is unknown. Requests and responses were written from the workflow code. The stress set is seeded at random.
+- Share links: `#v2`, `#type`, `#stress`, `#links`, `#focus=ctx:payments`.
+
+Verified: V2 default render in preview. Every card and focus (534 keys × both views × both modes × both datasets) was rendered headless with no errors, NaN or undefined. Not checked by eye: hover-card placement, V1 in Health mode, V2 stress test.
+
+### Galaxy radial study · `Codona_Galaxy_Radial.html` (new, standalone, not in the build chain)
+
+Source: `source/galaxy_radial.src.html` + `source/build_galaxy_radial.py` (copies SNAP…EXTS verbatim from `Codona_V2.html`, so it shows the same Medusa scan). Rebuild: `cd source && python3 build_galaxy_radial.py`.
+
+A clean black-and-white redraw of the 6-layer Galaxy from the 15 Dec Arsalan review and the mapping-studies references. Colour is used only for integration type.
+
+- **Layers, outside → in:** 2 use cases (plain radial text, no chips, spread round the full circle) · 1 channel apps (glyph ring: ■ Storefront, ▲ Admin, ○ Background) · 3 APIs (one tick per operation; long = write, short = GET; 2-digit count) · 4 bounded contexts (solid band = reviewed, dashed = suggested, plus a neon strip showing the mix of integration types) · 5 integration points (dots on 3 platform rings: Calls, Events, External; filled = provides, hollow = consumes) · 6 integrations (straight colour-coded spokes; straight chords appear between both ends on hover).
+- Text never reads upside down: radial labels flip on the left half, context names run clockwise on the upper arc and anticlockwise on the lower arc.
+- Hover traces, click pins. The pinned item shows as a chip in the search bar with × (Google Maps behaviour). An event shows all of its subscribers. Clicking a type in the legend shows every integration of that type.
+- Layer toggles 1–6, "Show all links", zoom with the scroll wheel, drag to pan, double-click to reset.
+- **Stress test** switch: a seeded synthetic bank (20 contexts, ~258 use cases, ~800 APIs, ~230 integrations) for checking density.
+- Built as a small vanilla-JS engine (`render(data)` plus adapters `fromCodona()` / `stress()`). No layout library, because the radial layout is plain trigonometry.
+- Share links: `#stress`, `#focus=uc:checkout`, `#links`.
+
+Verified in preview: default Medusa render, Complete Checkout pinned (chords, chip, info card), stress render. Not verified: dragging and zooming by hand, light mode (it has none).
+
 ### FB173 · Pages on the canvas, rail motion, empty-state polish, two bug fixes
 
 Source: `source/fb173.patch.html` (new, after FB172 in `build_v2.py`; index block `src-fb173` + "FB173 loader"), `source/fb171.src.html` + `source/fb171_pages.js` (pages), `source/fb163_es.src.html` (empty states). New variation files: `Codona_V2_Sandboxes_Backdrop.html`, `Codona_V2_Stories_Cards.html` (index tabs "V2 · Sandboxes backdrop" and "V2 · Stories cards").
