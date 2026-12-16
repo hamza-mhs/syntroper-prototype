@@ -171,6 +171,15 @@ body.es-on.es-float #esFloat{display:flex;animation:esIn .4s var(--es-ease) both
 #esFloat .es-fh .es-btn{width:32px;padding:0}
 #esFloat .es-fh .es-chv{transition:transform .3s var(--es-ease)}
 #esFloat.shut .es-fh .es-chv{transform:rotate(-180deg)}
+#esFloat .es-ff{width:100%;box-sizing:border-box}
+#esFloat .es-ff .es-steps{margin:12px 0}
+#esFloat{gap:12px}
+.es-gc .es-top:has(>span:first-child:empty){justify-content:flex-end}
+/* FB173: the icon tile lightens on card hover (#37393F → #1E1E22, Hamza) */
+.es-fig linearGradient stop{transition:stop-color .32s var(--es-ease)}
+.es-gc:is(:hover,:focus-within) .es-fig linearGradient stop[stop-color="#191B1F"]{stop-color:#37393F}
+.es-gc:is(:hover,:focus-within) .es-fig linearGradient stop[stop-color="#131317"]{stop-color:#1E1E22}
+.es-gc:is(:hover,:focus-within) .es-fig-cloud linearGradient[id^="paint5"] stop{transition-delay:1s}
 #esFloat .es-fl{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s var(--es-ease),opacity .25s ease}
 #esFloat.shut .es-fl{grid-template-rows:0fr;opacity:0}
 #esFloat .es-fl>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:2px 2px 12px}
@@ -266,7 +275,7 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
   /* ---------- state ---------- */
   var REPOS=['checkout-api','storefront','orders-service','payment-worker','inventory','shipping-rates','customer-api','pricing-engine'];
   var CLOUDS={AWS:['Production · us-east-1','Staging · us-west-2','Development · eu-west-1'],Azure:['Production · East US','Staging · West Europe','Development · Central US']};
-  function fresh(){ return {gh:false,repos:[],scan:-1,code:false,cloud:'',accts:[],team:'',invite:'',fold:[false,false],fshut:false,walk:false,img:true}; }
+  function fresh(){ return {gh:false,repos:[],scan:-1,code:false,cloud:'',accts:[],team:'',invite:'',fold:[false,false],ff:{},fshut:false,walk:false,img:true}; }
   var E=fresh();
   var codeOK=function(){ return E.code; }, cloudOK=function(){ return !!E.cloud; }, teamOK=function(){ return !!E.team&&!!E.invite; };
   function doneN(){ return 1+(E.gh?1:0)+(E.repos.length?1:0)+(E.code?1:0)+(E.cloud?1:0)+(E.team?1:0)+(E.invite?1:0); }   /* of 7; "Organization created" is done */
@@ -324,11 +333,11 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
     var C=[['code','01','Map your code','Connect GitHub, choose repositories and run your first scan.',codeOK(),'Start here','code'],
            ['cloud','02','Add cloud resources',cloudOK()?E.cloud+' is connected · '+E.accts.length+' environments.':'Connect AWS or Azure to see where your services run.',cloudOK(),'Optional','cloud'],
            ['team','03','Bring your team in',teamOK()?'Invitation sent to '+E.invite+'.':E.team?'Invite people to '+E.team+'.':'Create a team and invite people to explore your Galaxy.',teamOK(),'Optional','team']];
-    return '<div class="es-in es-cards-v"><h1>Finish setting up Square</h1><p class="es-lead">'+n+' of '+TOTAL+' steps complete · Only the code setup is needed for your first Galaxy.</p><div class="es-meter"><i style="width:'+(n/TOTAL*100)+'%"></i></div>'+
+    return '<div class="es-in es-cards-v"><h1>Finish setting up Square</h1><p class="es-lead">'+n+' of '+TOTAL+' steps complete · Only the code setup is needed for your first Galaxy.</p>'+
       '<div class="es-cards">'+C.map(function(c,i){ var lit={}; lit[c[6]]=c[4];
         var act=c[4]?'<button type="button" class="es-btn sec blk" disabled>'+I('check',16)+'Done</button>':
           '<button type="button" class="es-btn '+(i===0?'pri':'sec')+' blk" data-es="'+(c[0]==='code'?'gh':c[0]==='team'&&E.team?'invite':c[0])+'">'+(c[0]==='code'?GH:'')+(c[0]==='code'?'Connect GitHub':c[0]==='cloud'?'Connect cloud':E.team?'Invite teammates':'Create team')+'</button>';
-        return '<section class="es-gc" id="esgc-'+c[0]+'"><div class="es-top"><span class="es-num">'+c[1]+'</span><span class="es-pill '+(c[4]?'ok':'')+'">'+(c[4]?I('check',12)+'Complete':c[5])+'</span></div>'+figArt(c[6])+'<h2>'+c[2]+'</h2><p>'+esc(c[3])+'</p>'+act+'</section>'; }).join('')+'</div></div>'; }
+        return '<section class="es-gc" id="esgc-'+c[0]+'">'+(c[4]?'<div class="es-top"><span></span><span class="es-pill ok">'+I('check',12)+'Complete</span></div>':'')+figArt(c[6])+'<h2>'+c[2]+'</h2><p>'+esc(c[3])+'</p>'+act+'</section>'; }).join('')+'</div></div>'; }
   function guideHTML(){ var k=nextG();
     var A=[['gh','Connect GitHub',E.gh?'square-dev connected':'Give read access to your code',E.gh],['repos','Select repositories',E.repos.length?E.repos.length+' selected':'Choose what belongs in this system',!!E.repos.length],
            ['cloud','Connect cloud',E.cloud?E.cloud+' · '+E.accts.length+' environments':'Optional · AWS or Azure',cloudOK()],['scan','Run first scan',E.code?'Galaxy ready':'Map services and dependencies',E.code]];
@@ -341,13 +350,17 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
           return '<li><button type="button" class="es-st '+c+'" data-es="'+r[0]+'"><span class="n">'+(r[3]?I('check',14):j+1)+'</span><span class="s"><b>'+r[1]+'</b><small>'+esc(r[2])+'</small></span></button></li>'; }).join('')+'</ol>'+
         (cta?'<button type="button" class="es-btn '+cls+' blk" data-es="'+cur+'">'+(cur==='gh'?GH:'')+LABEL[cur]+'</button>':'')+'</div></div></section>'; }
     return card(0,A,'Your first business system','','layers-three-01',k,true,'pri')+card(1,O,'Organization setup',' · Optional','users-plus',tk,!teamOK(),'sec'); }
-  function floatHTML(){ var R=[];
-    if(!codeOK()) R.push(['gh','Map your code','Unlocks Galaxy, use cases and contracts',(E.gh?1:0)+(E.repos.length?1:0),3,'git-branch-01','Connect']);
-    if(!cloudOK()) R.push(['cloud','Add cloud resources','See where your services run',0,1,'cloud-01','Connect']);
-    if(!teamOK()) R.push([E.team?'invite':'team','Bring your team in',E.team?'Invite people to '+E.team:'Create a team and invite people',E.team?1:0,2,'users-plus',E.team?'Invite':'Create']);
-    if(!R.length) return '';
-    return '<div class="es-fh"><b>Finish setup · '+R.length+' left</b><button type="button" class="es-btn es-gh" data-es="fshut" aria-expanded="'+!E.fshut+'" aria-label="'+(E.fshut?'Show':'Hide')+' setup steps" title="'+(E.fshut?'Show':'Hide')+'"><span class="es-chv">'+I('chevron-down',16)+'</span></button></div>'+
-      '<div class="es-fl"><div>'+R.map(function(r){ return '<div class="es-fc">'+ring(r[3]/r[4],r[5])+'<span class="tx"><b>'+r[1]+'</b><small>'+esc(r[2])+'</small></span><button type="button" class="es-btn sec" data-es="'+r[0]+'">'+r[6]+'</button></div>'; }).join('')+'</div></div>'; }
+  function floatHTML(){ var G=[];
+    if(!codeOK()) G.push(['code','Map your code','git-branch-01',[['gh','Connect GitHub',E.gh?'square-dev connected':'Give read access to your code',E.gh],['repos','Select repositories',E.repos.length?E.repos.length+' selected':'Choose what belongs in this system',!!E.repos.length],['scan','Run first scan','Map services and dependencies',E.code]],'gh','Connect GitHub']);
+    if(!cloudOK()) G.push(['cloud','Add cloud resources','cloud-01',[['cloud','Connect AWS or Azure','See where your services run',false]],'cloud','Connect cloud']);
+    if(!teamOK()) G.push(['team','Bring your team in','users-plus',[['team','Create a team',E.team||'Group people by ownership',!!E.team],['invite','Invite teammates',E.invite||'Choose a role and send an invite',!!E.invite]],E.team?'invite':'team',E.team?'Invite teammates':'Create a team']);
+    if(!G.length) return '';
+    return G.map(function(g,i){ var rows=g[3], n=rows.filter(function(r){ return r[3]; }).length, cur=(rows.filter(function(r){ return !r[3]; })[0]||rows[0])[0], shut=E.ff[g[0]]==null?i>0:E.ff[g[0]];
+      return '<section class="es-card es-ff'+(shut?' shut':'')+'" data-k="'+g[0]+'"><button type="button" class="es-acc-h" data-es="ffold" data-k="'+g[0]+'" aria-expanded="'+!shut+'">'+ring(n/rows.length,g[2])+
+        '<span class="tx"><b>'+g[1]+'</b><small>'+n+' of '+rows.length+' complete'+(g[0]==='code'?'':' · Optional')+'</small></span><span class="es-chv">'+I('chevron-down',16)+'</span></button>'+
+        '<div class="es-acc-b"><div><ol class="es-steps">'+rows.map(function(r,j){ var c=r[3]?'ok':r[0]===cur?'cur':'';
+          return '<li><button type="button" class="es-st '+c+'" data-es="'+r[0]+'"><span class="n">'+(r[3]?I('check',14):j+1)+'</span><span class="s"><b>'+r[1]+'</b><small>'+esc(r[2])+'</small></span></button></li>'; }).join('')+'</ol>'+
+        '<button type="button" class="es-btn '+(g[0]==='code'?'pri':'sec')+' blk" data-es="'+g[4]+'">'+(g[4]==='gh'?GH:'')+g[5]+'</button></div></div></section>'; }).join(''); }
 
   var lastV='', lastL='', lastF='';
   function paint(){ if(!roots()) return;
@@ -355,8 +368,9 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
     var todo=doneN()<TOTAL; B.classList.toggle('es-todo',todo);
     var v=em?(MODE==='guided'?heroHTML():cardsHTML()):''; if(v!==lastV&&!(scanning&&$('#esPc'))){ $('#esView').innerHTML=v; lastV=v; }
     if(MODE==='guided'){ var l=em?guideHTML():''; if(l!==lastL){ morph($('#esL'),l); lastL=l; } }
-    var f=(codeOK()||cloudOK())&&!(em&&onGalaxy())?floatHTML():''; var fl=$('#esFloat'); if(f!==lastF){ fl.innerHTML=f; lastF=f; } fl.classList.toggle('shut',!!E.fshut); B.classList.toggle('es-float',!!f);
+    var f=(codeOK()||cloudOK())&&!(em&&onGalaxy())?floatHTML():''; var fl=$('#esFloat'); if(f!==lastF){ morph(fl,f); lastF=f; } fl.classList.toggle('shut',!!E.fshut); B.classList.toggle('es-float',!!f);
     decorate(); }
+  function fold(b,sh){ var c=b.closest('.es-card'); if(!c) return; c.classList.toggle('shut',!!sh); b.setAttribute('aria-expanded',String(!sh)); }
   /* the checklist cards keep their elements when only their contents change, so fold/unfold animates */
   function morph(host,html){ if(!host) return; var t=document.createElement('div'); t.innerHTML=html; var old=$$(':scope > .es-card',host), nw=$$(':scope > .es-card',t);
     if(old.length!==nw.length){ host.innerHTML=html; return; }
@@ -430,7 +444,8 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
   document.addEventListener('click',function(e){
     var t=e.target;
     var b=t.closest&&t.closest('[data-es]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var a=b.dataset.es;
-    if(a==='fold'){ var i=+b.dataset.i; E.fold[i]=!E.fold[i]; paint(); return; }
+    if(a==='fold'){ var i=+b.dataset.i; E.fold[i]=!E.fold[i]; fold(b,E.fold[i]); lastL=MODE==='guided'&&empty()?guideHTML():lastL; return; }
+    if(a==='ffold'){ var k=b.dataset.k, c0=b.closest('.es-card'), sh=!(c0&&c0.classList.contains('shut')); E.ff[k]=sh; fold(b,sh); lastF=floatHTML(); return; }
     if(a==='fshut'){ E.fshut=!E.fshut; lastF=''; paint(); return; }
     if(a==='close'){ close(); return; }
     if(a==='reset'){ clearInterval(scanT); scanning=false; var w=E.walk,im=E.img; E=fresh(); E.img=im; close(); lastV=lastL=lastF=''; try{ ACT.home(); }catch(err){} paint(); refit(); if(w) tour(0); return; }
@@ -460,27 +475,26 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
   function syncTest(){ var w=$('#esWalk'), i=$('#esImg'), l=$('#esImgL'); if(w) w.checked=!!E.walk; if(i) i.checked=!!E.img; if(l) l.classList.toggle('off',!E.walk); }
 
   /* ---------- walkthrough (test layer) ---------- */
-  var STEPS={
-    guided:[
-      {s:'#esL .es-card[data-i="0"]',art:'code',t:'Your setup checklist',p:'Every step you finish ticks off here. Fold a card away when you do not need it.'},
-      {s:'#esView .es-hero .es-btn.pri',art:'hero',t:'Start with your code',p:'Connect GitHub and pick repositories. Syntroper reads them and draws the Galaxy.',pad:8,r:9999},
-      {s:'#esL .es-card[data-i="1"]',art:'team',t:'Bring your team in later',p:'Teams are optional. Invite people whenever you are ready, before or after the first scan.'},
-      {s:'#rail .nvp-t.on',art:'ring',t:'Progress stays on the rail',p:'The ring around Square fills as you finish setup, so you can leave and come back.',pad:6,r:16},
-      {s:'#v2Hide',art:'hero',t:'Make room',p:'Collapse the business systems rail to give the canvas the full width.',pad:4,r:12}],
-    cards:[
-      {s:'#esView .es-cards',art:'hero',t:'Three ways to fill Square',p:'Code draws the Galaxy. Cloud shows where it runs. Your team brings the owners in.',pad:10,r:28},
-      {s:'#esgc-code',art:'code',t:'Code comes first',p:'Connect GitHub, choose repositories and run the first scan. You land on the Galaxy.'},
-      {s:'#esgc-cloud',art:'cloud',t:'Or start with the cloud',p:'Connect AWS or Azure first and you land on Workloads. The code pages stay locked until GitHub is connected.'},
-      {s:'#cPanel > section:not(.sys)',art:'lock',t:'Locked until connected',p:'Pages with a lock open once their source is connected. Click one to see which step opens it.'},
-      {s:'#rail .nvp-t.on',art:'ring',t:'Progress stays on the rail',p:'The ring around Square fills as you finish setup. Steps still open float top right later.',pad:6,r:16}]
-  }[MODE];
+  /* FB173 (Hamza): the tour explains the shell — switch systems, the sidebar, profile, the setup cards, the business system bar */
+  var SRC={guided:'#esL .es-card[data-i="0"]',cards:'#esgc-code, #esgc-cloud'}[MODE], TEAM={guided:'#esL .es-card[data-i="1"]',cards:'#esgc-team'}[MODE];
+  var STEPS=[
+      {s:'#rail .nvp-t[data-nvp="open"], #rail .nvp-t.add',art:'ring',t:'Switch business systems',p:'Every business system you can open sits on this rail. Click one to switch; + adds another.',pad:6,r:20},
+      {s:'#cPanel > section:not(.sys)',art:'lock',t:'Move around your system',p:'The sidebar holds every part of the business system: Galaxy, stories, use case specs, contracts, code and cloud. Pages with a lock open once their source is connected.'},
+      {s:'#rail .fnr.me',art:'team',t:'Your profile',p:'Open your notifications and settings here: profile, themes, hotkeys and the organization.',pad:6,r:9999},
+      {s:SRC,art:'code',t:'Connect your source of truth',p:'Connect GitHub for your code and AWS or Azure for your cloud. Syntroper reads them to draw the Galaxy and its workloads.',pad:10,r:28},
+      {s:TEAM,art:'team',t:'Bring your team in',p:'Create a team and invite people so they can explore and comment on the Galaxy with you.',pad:10,r:28},
+      {s:'#cPanel > .card.sys',art:'hero',t:'Your business system bar',p:'Sync status, settings and search for the whole business system live here.',pad:6,r:28}];
+  /* a step can point at several elements: the highlight wraps all of them */
+  function tgt(sel){ var L=$$(sel).filter(function(e){ return e.getClientRects().length; }); if(!L.length) return null;
+    var r=L.reduce(function(a,e){ var q=e.getBoundingClientRect(); return a?{left:Math.min(a.left,q.left),top:Math.min(a.top,q.top),right:Math.max(a.right,q.right),bottom:Math.max(a.bottom,q.bottom)}:{left:q.left,top:q.top,right:q.right,bottom:q.bottom}; },null);
+    return {el:L[0],r:{left:r.left,top:r.top,width:r.right-r.left,height:r.bottom-r.top}}; }
   var tIx=0;
   function holeMask(x,y,w,h,r){ var W=innerWidth,H=innerHeight; r=Math.min(r,w/2,h/2);
     var d='M0 0H'+W+'V'+H+'H0Z'+rrect(x,y,w,h,r);
     var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+W+"' height='"+H+"' viewBox='0 0 "+W+" "+H+"'><path fill='black' fill-rule='evenodd' d='"+d+"'/></svg>";
     return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'; }
-  function tour(i){ if(!STEPS.length) return; tIx=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[tIx], el=$(s.s);
-    if(!el||!el.getClientRects().length){ /* target not on screen (e.g. after setup): skip forward, or end */ for(var j=tIx+1;j<STEPS.length;j++){ var x=$(STEPS[j].s); if(x&&x.getClientRects().length){ return tour(j); } } return endTour(); }
+  function tour(i){ if(!STEPS.length) return; tIx=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[tIx], el=tgt(s.s);
+    if(!el){ /* target not on screen (e.g. after setup): skip forward, or end */ for(var j=tIx+1;j<STEPS.length;j++){ if(tgt(STEPS[j].s)){ return tour(j); } } return endTour(); }
     E.walk=true; syncTest(); var T=$('#esTour'); T.classList.add('on'); place();
     var last=tIx===STEPS.length-1;
     T.querySelector('.pop').innerHTML='<div class="es-pin">'+(E.img?'<div class="es-im">'+(FIG170[s.art]?figArt(s.art):art(s.art,{code:true,cloud:s.art==='cloud',team:s.art==='team'}))+'</div>':'')+'<div class="es-tb"><div class="es-k">'+(tIx+1)+' of '+STEPS.length+'</div><h4>'+s.t+'</h4><p>'+s.p+'</p><div class="es-ft">'+
@@ -488,8 +502,8 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
       (last?'':'<button type="button" class="es-btn es-gh" data-es="tend">Skip</button>')+(tIx?'<button type="button" class="es-btn sec" data-es="tback">Back</button>':'')+
       '<button type="button" class="es-btn pri" data-es="'+(last?'tend':'tnext')+'">'+(last?'Got it':'Next')+'</button></div></div></div>';
     place(); var n=T.querySelector('.es-btn.pri'); if(n) n.focus({preventScroll:true}); }
-  function place(){ var T=$('#esTour'); if(!T||!T.classList.contains('on')) return; var s=STEPS[tIx], el=$(s.s); if(!el) return;
-    var q=el.getBoundingClientRect(), pad=s.pad!=null?s.pad:8, rad=s.r!=null?s.r:28;
+  function place(){ var T=$('#esTour'); if(!T||!T.classList.contains('on')) return; var s=STEPS[tIx], g=tgt(s.s); if(!g) return;
+    var q=g.r, pad=s.pad!=null?s.pad:8, rad=s.r!=null?s.r:28;
     var x=Math.max(4,q.left-pad), y=Math.max(4,q.top-pad), w=Math.min(innerWidth-8,q.width+pad*2), h=Math.min(innerHeight-8,q.height+pad*2);
     var m=holeMask(x,y,w,h,rad), dim=T.querySelector('.dim'); dim.style.webkitMaskImage=m; dim.style.maskImage=m;
     var rg=T.querySelector('.ring'); rg.style.left=x+'px'; rg.style.top=y+'px'; rg.style.width=w+'px'; rg.style.height=h+'px'; rg.style.borderRadius=Math.min(rad,w/2,h/2)+'px';

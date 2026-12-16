@@ -106,7 +106,23 @@ FB172 = (here / 'fb172.patch.html').read_text(encoding='utf-8')
 if 'id="fb172"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB172 + src[i:]
+# FB173 (16 Dec, Hamza review): pages on the canvas, rail motion, pills in the breadcrumb bar, no load flash (BOOT hides the
+# page until every layer has run; fb173 reveals it after load, 5 s fallback)
+FB173 = (here / 'fb173.patch.html').read_text(encoding='utf-8')
+BOOT = ('<script>(function(){var d=document.documentElement;d.classList.add("v173-boot");var s=document.createElement("style");'
+        's.textContent="html.v173-boot body{opacity:0!important}html.v173-on body{transition:opacity .2s ease}";document.head.appendChild(s);'
+        'setTimeout(function(){d.classList.remove("v173-boot")},5000);})();</script>')
+if 'id="fb173"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB173 + src[i:]
+if 'v173-boot' not in src.split('</head>', 1)[0]:
+    src = src.replace('<head>', '<head>' + BOOT, 1)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
+# FB173 variations: Sandboxes with the canvas colour behind a narrow column; Stories as cards
+for var, fn, title in (('snapbg', 'Codona_V2_Sandboxes_Backdrop.html', 'Codona V2 · Sandboxes backdrop'), ('storycards', 'Codona_V2_Stories_Cards.html', 'Codona V2 · Stories cards')):
+    d = src.replace('<head>', '<head><script>window.V173_VAR="%s";</script>' % var, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)
+    (here.parent / fn).write_text(d, encoding='utf-8')
+print('FB173 variations written')
 print('Codona_V2.html written (Untitled UI icons)')
 
 # FB163 (15 Dec, Hamza): Codona V2 empty states = Codona V2 + fb163_es (window.V2_ES='guided'|'cards'), one file each.

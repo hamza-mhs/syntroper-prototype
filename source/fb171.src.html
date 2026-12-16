@@ -223,6 +223,64 @@ html.cv2 body.p171-sys.p171-snap:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):no
 .p-ig .tx b{display:block;color:var(--v2-text);font-weight:500}
 .p-ig .tx small{display:block;color:var(--v2-text-3);font-size:12px;line-height:18px}
 .p-dsec{margin:14px 0 8px;font:500 12px/18px var(--p-font);color:var(--v2-text-3)}
+
+/* ================= FB173 (16 Dec 2026, Hamza) ================= */
+/* freeze fix: a closed card (opacity 0) used to stay over the canvas and swallow every click and wheel until a reload */
+.p171:not(.in),.p171side:not(.in){pointer-events:none!important;visibility:hidden}
+.p171.in,.p171side.in{visibility:visible}
+/* pages live on the canvas: no fill, no stroke, no corner; the dots show through */
+html.cv2 body .p171{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.p171 .p-wrap{max-width:760px;margin:0 auto;min-width:0}
+.p171 .p-wrap.wide{max-width:1080px}
+.p171 .p-scroll.fill{padding:0;position:relative}
+.p171 .p-scroll.fill>.p-wrap{max-width:none;margin:0;height:100%;display:flex;flex-direction:column}
+/* the page has no fill now, so whatever was drawn on the canvas hides while it's open (the dots stay) */
+body.p171-on #vCodona :is(#cWorld,#cIde,#esL,.ocw,#gxC){visibility:hidden!important}
+/* Teams: the map is the canvas, the title + buttons float on it */
+.p171[data-page=teams] .p-head{position:relative;z-index:2;margin:0;padding:28px 32px 0;pointer-events:none}
+.p171[data-page=teams] .p-head>*{pointer-events:auto}
+.p171[data-page=teams] .p-map{position:absolute;inset:0;z-index:1;border:0!important;border-radius:0!important;background:transparent!important}
+.p171[data-page=teams] .p-map iframe{color-scheme:normal;background:transparent}
+/* search bars inside pages: one colour (the business system card's search), no second box inside */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .p171 label.p-in.srch{background:var(--v162-search,var(--v2-canvas))!important;box-shadow:inset 0 0 0 1px var(--v2-border)!important;border-radius:9999px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(.p171,.p171dlg) .p-in input{background:transparent!important;background-color:transparent!important;border-radius:0!important;box-shadow:none!important;padding:0!important;-webkit-appearance:none;appearance:none}
+:is(.p171,.p171dlg) .p-in input::-webkit-search-decoration,:is(.p171,.p171dlg) .p-in input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+/* table surfaces keep their fill (they sit on dots), no outline */
+.p171 .p-box{border-color:transparent}
+/* organization / account menu: hugs its items, no strokes, white bar on the active row */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) .p171side{bottom:auto}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) .p171side .cd{border:0!important;outline:0!important;box-shadow:var(--v173-sh)!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) .p171side .nv{flex:0 1 auto}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d) .p171side .it.on{box-shadow:inset 2px 0 0 var(--v2-text)}
+body{--v173-sh:0 8px 20px rgba(0,0,0,.33)}
+body.light{--v173-sh:0 2px 6px rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06)}
+/* stories: type tabs + counts */
+.p171 .p-tab .p-ct{margin-left:6px;color:var(--v2-text-3);font-size:12px}
+.p171 .p-tab.on .p-ct{color:var(--v2-text-2)}
+.p-acc{display:inline-flex;gap:6px;color:var(--v2-text-3)}
+/* stories as cards (variation Codona_V2_Stories_Cards.html) */
+.p-scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.p-sc{display:flex;flex-direction:column;border-radius:16px;background:var(--v2-float);box-shadow:var(--v173-sh);overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .15s}
+.p-sc:hover{transform:translateY(-2px)}
+.p-sc-th{position:relative;height:116px;display:grid;place-items:center;color:var(--v2-text-2);
+  background:radial-gradient(circle at 1px 1px,var(--v2-border-strong,#41444C) 1px,transparent 1.01px) 0 0/16px 16px,linear-gradient(180deg,var(--v2-input),var(--v2-float))}
+.p-sc-th.cloud{background:radial-gradient(circle at 1px 1px,var(--v2-border-strong,#41444C) 1px,transparent 1.01px) 0 0/16px 16px,linear-gradient(180deg,var(--v2-hover),var(--v2-float))}
+.p-sc-play{display:grid;place-items:center;width:44px;height:44px;border-radius:9999px;background:var(--v2-float);box-shadow:var(--v173-sh)}
+.p-sc-acts{position:absolute;top:8px;right:8px;display:flex;gap:2px;padding:2px;border-radius:9999px;background:var(--v2-float);opacity:0;transform:translateY(-2px);transition:opacity .15s,transform .2s}
+.p-sc:hover .p-sc-acts,.p-sc:focus-within .p-sc-acts{opacity:1;transform:none}
+.p-sc-acts .p-btn.ic.sm{border-radius:9999px}
+.p-sc-bd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px 14px}
+.p-sc-bd>b{color:var(--v2-text);font-weight:500;line-height:20px}
+.p-sc-bd .p-chip{height:20px;padding:0 6px;background:none;box-shadow:inset 0 0 0 1px var(--v2-border)}
+.p-sc-mt{display:flex;align-items:center;gap:8px;width:100%;font-size:12px;line-height:18px;color:var(--v2-text-2)}
+.p-sc-mt .sp{flex:1}
+.p-sc-own{display:inline-flex;align-items:center;gap:6px}
+.p-sc-dot{width:3px;height:3px;border-radius:50%;background:var(--v2-text-3)}
+.p-sc-mt .p-acc svg{width:14px;height:14px}
+/* sandboxes variation (Codona_V2_Sandboxes_Backdrop.html): the narrow column keeps the canvas colour, no stroke */
+html.v173-snapbg .p171[data-page=snap] .p-scroll{padding-top:12px;padding-bottom:12px}
+html.v173-snapbg .p171[data-page=snap] .p-wrap{background:var(--v2-canvas);border-radius:24px;padding:28px 32px 32px;min-height:100%}
+@media (prefers-reduced-motion:reduce){.p-sc,.p-sc-acts{transition:none}}
 @media (prefers-reduced-motion:reduce){.p171,.p171side,.p171dlg,.p171dlg .pn,.p-sbx .bd,.p-sw:after{transition:none!important}}
 </style>
 <script type="application/json" id="p171es">"@P171ES@"</script>

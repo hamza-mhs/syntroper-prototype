@@ -37,7 +37,7 @@ const me=()=>safe(()=>ME,'Hamza Mamba'), mail=()=>safe(()=>CXP[ME].mail,'hamza@s
 const noCode=()=>document.body.classList.contains('es-nocode');
 const isLight=()=>document.body.classList.contains('light');
 const PEOPLE=[['Hamza Mamba','hamza@syntroper.com','Owner','Checkout, Platform','Now'],['Oliver Fox','oliver@syntroper.com','Admin','Platform','12 min ago'],['Sarah Reid','sarah@syntroper.com','Member','Checkout','1 hour ago'],['Priya Nair','priya@syntroper.com','Member','Payments','3 hours ago'],['Sara Ahmed','sara@syntroper.com','Member','Checkout','Yesterday'],['Daniel Kim','daniel@syntroper.com','Member','Platform','Yesterday'],['Maya Chen','maya@syntroper.com','Viewer','Payments','2 days ago'],['Leo Grant','leo@syntroper.com','Viewer','No team yet','Invited']];
-const P={area:null,page:null,tab:'plans',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
+const P={area:null,page:null,tab:'plans',stab:'all',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
 const AREAS={
   org:{title:()=>orgName(),sub:()=>'Organization · '+safe(()=>ORG.members,261)+' members',
     logo:()=>{ const sp=curSpace(); if(sp&&typeof spaceAv==='function'){ try{ return spaceAv(sp,32); }catch(e){} } return '<span class="lg">'+I('building-07',18)+'</span>'; },
@@ -53,7 +53,9 @@ function esSrc(){ if(esDoc!=null) return esDoc; let h=''; try{ h=JSON.parse($('#
     '#cv{left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important}'+
     'html.p-dark{--canvas:#000000;--panel:#131417;--surface:#202226;--surface-strong:#2B2D33;--border:#24262A;--border-strong:#34373E;--line:#41444C;--text:#F5F5F5;--text-2:#B4B6BC;--text-3:#92959D;--accent:#FFFFFF;--accent-hover:#E4E4E7}'+
     'html.p-light{--canvas:#EEEEEE;--panel:#FFFFFF;--surface:#F4F4F4;--surface-strong:#E3E3E3;--border:#E3E3E3;--border-strong:#D4D4D8;--line:#D4D4D8;--text:#0A0A0A;--text-2:#52525B;--text-3:#71717A;--accent:#000000;--accent-hover:#1C1C1C}'+
-    'html,body{background:var(--canvas)!important}<\/style>';
+    'html,body{background:var(--canvas)!important}'+
+    /* FB173: the map sits straight on the V2 canvas: no intro card, no frame, no Open Galaxy, transparent background */
+    ':root{color-scheme:normal!important}html,body,#cv,.cv{background:transparent!important;background-image:none!important}.mtop{display:none!important}[data-a=galaxy]{display:none!important}.ft:not(:has(>:not([data-a=galaxy]):not(.sp))){display:none!important}<\/style>';
   return esDoc=h.indexOf('<head>')>=0?h.replace('<head>','<head>'+inj):inj+h; }
 function mapTheme(){ const f=$('.p171 .p-map iframe'); if(!f) return; try{ const d=f.contentDocument; if(!d||!d.documentElement) return; const L=isLight();
   d.documentElement.classList.toggle('p-light',L); d.documentElement.classList.toggle('p-dark',!L); if(d.body) d.body.classList.toggle('light',L); }catch(e){} }
@@ -114,12 +116,21 @@ const PAGES={
       '<button type="button" class="p-th '+(!L?'on':'')+'" aria-pressed="'+!L+'" data-p171="theme" data-arg="dark">'+pv('#000000','#131417','#0B0B0C')+'Dark</button>'+
       '<button type="button" class="p-th '+(L?'on':'')+'" aria-pressed="'+L+'" data-p171="theme" data-arg="light">'+pv('#EEEEEE','#FFFFFF','#F7F7F7')+'Light</button>'+
       '<button type="button" class="p-th" aria-pressed="false" data-p171="theme" data-arg="system"><div class="pv" style="background:linear-gradient(90deg,#000 50%,#EEE 50%)"><i style="width:34%;background:#131417"></i><i style="flex:1;background:#fff"></i></div>System</button></div>'; },
-  stories(){ const S=[['How an order flows end to end','Complete Checkout','2h ago'],['Logistics API for new backend hires','Shipping','Just now'],['Payments: retries and refunds','Payments','Yesterday'],['The storefront in five minutes','Storefront','3 days ago']];
-    return head('Stories','Every architecture story you can open in '+X(orgName())+'.',srch('Search stories')+TOAST(I('plus',16)+'New story','pri','Pick a use case on the Galaxy, then choose Record story.'))+
-      '<div class="p-box">'+table([[ck(),'w0'],['Story'],['Owner'],['Access'],['Last updated'],['','r']],S.map(s=>
-        '<tr><td class="w0">'+ck()+'</td><td><div class="p-who p-story"><span class="p-thumb">'+I('play-square',18)+'</span><span><b>'+X(s[0])+'</b><span class="p-chip">'+I('atom-01',12)+X(s[1])+'</span></span></div></td>'+
-        '<td><div class="p-who">'+avatar(me(),24)+'<span style="color:var(--v2-text)">You</span></div></td><td><span style="display:inline-flex;gap:6px;color:var(--v2-text-3)" title="Everyone in the organization · editing locked">'+I('building-07',16)+I('lock-01',16)+'</span></td><td>'+s[2]+'</td>'+
-        '<td class="r" style="white-space:nowrap">'+TOAST(I('share-07',16),'gh ic sm','Link copied.','Share')+' '+more(s[0])+'</td></tr>'))+pager()+'</div>'; },
+  stories(){ const ALL=[['How an order flows end to end','Complete Checkout','2h ago','code'],['Logistics API for new backend hires','Shipping','Just now','code'],['Payments: retries and refunds','Payments','Yesterday','code'],['The storefront in five minutes','Storefront','3 days ago','code'],
+      ['Where checkout runs on AWS','Checkout workload','Today','cloud'],['Payments failover across regions','Payments workload','Last week','cloud']];
+    const T=[['all','All stories'],['code','Codebase'],['cloud','Cloud']], cur=P.stab||'all', S=ALL.filter(s=>cur==='all'||s[3]===cur);
+    const kind=s=>s[3]==='cloud'?I('cloud-01',12):I('atom-01',12);
+    const tabs='<div class="p-tabs" role="tablist" aria-label="Story type">'+T.map(t=>'<button type="button" role="tab" class="p-tab '+(cur===t[0]?'on':'')+'" aria-selected="'+(cur===t[0])+'" data-p171="stab" data-arg="'+t[0]+'">'+t[1]+'<span class="p-ct">'+ALL.filter(s=>t[0]==='all'||s[3]===t[0]).length+'</span></button>').join('')+'</div>';
+    const access='<span class="p-acc" title="Everyone in the organization · editing locked">'+I('building-07',16)+I('lock-01',16)+'</span>';
+    const acts=s=>TOAST(I('share-07',16),'gh ic sm','Link copied.','Share '+s[0])+more(s[0]);
+    const body=window.V173_VAR==='storycards'
+      ? '<div class="p-scards">'+S.map(s=>'<article class="p-sc"><div class="p-sc-th '+s[3]+'"><span class="p-sc-play">'+I('play-square',22)+'</span><span class="p-sc-acts">'+acts(s)+'</span></div>'+
+          '<div class="p-sc-bd"><b>'+X(s[0])+'</b><span class="p-chip">'+kind(s)+X(s[1])+'</span><div class="p-sc-mt"><span class="p-sc-own">'+avatar(me(),20)+'You</span><span class="p-sc-dot"></span>'+access+'<span class="sp"></span><span class="p-mut">'+s[2]+'</span></div></div></article>').join('')+'</div>'
+      : '<div class="p-box">'+table([[ck(),'w0'],['Story'],['Owner'],['Access'],['Last updated'],['','r']],S.map(s=>
+        '<tr><td class="w0">'+ck()+'</td><td><div class="p-who p-story"><span class="p-thumb">'+I('play-square',18)+'</span><span><b>'+X(s[0])+'</b><span class="p-chip">'+kind(s)+X(s[1])+'</span></span></div></td>'+
+        '<td><div class="p-who">'+avatar(me(),24)+'<span style="color:var(--v2-text)">You</span></div></td><td>'+access+'</td><td>'+s[2]+'</td>'+
+        '<td class="r" style="white-space:nowrap">'+acts(s)+'</td></tr>'))+pager()+'</div>';
+    return head('Stories','Every architecture story you can open in '+X(orgName())+'.',srch('Search stories')+TOAST(I('plus',16)+'New story','pri','Pick a use case on the Galaxy, then choose Record story.'))+tabs+body; },
   snap(){ const F=[['snt-notification-stack.yaml','12 KB'],['snt-dev-stack.yaml','17 KB'],['snt-iam-roles-stack.yaml','73 KB'],['snt-staging-stack.yaml','42 KB'],['snt-networking-stack.yaml','12 KB'],['snt-vpc-stack.yaml','22 KB']];
     const R=[['Payments platform · Q3 backup','Payments','26 Aug 2026, 3:41 PM','9 files · 1,206 items · 1 workload'],['Checkout staging · before the Stripe change','Checkout','2 Sep 2026, 10:12 AM','6 files · 812 items · 2 workloads'],['Platform networking audit','Platform','14 Sep 2026, 4:05 PM','4 files · 318 items · 1 workload']];
     return head('Sandboxes','A sandbox bundles YAML files and gets its own workload classification, separate from the live AWS scan.',TOAST(I('plus',16)+'Create sandbox','pri','Drop CloudFormation or Terraform files to create a sandbox.'))+
@@ -142,7 +153,7 @@ function place(){ if(!P.area||!card) return; const h=host(), pn=$('#cPanel'); if
   const m=Math.max(8,Math.round(pr.left-hr.left)), top=Math.round(pr.top-hr.top), bot=Math.round(hr.bottom-pr.bottom);
   const left=pr.width>40?Math.round(pr.right-hr.left)+8:m;
   const st=card.style; st.left=left+'px'; st.top=top+'px'; st.right=m+'px'; st.bottom=Math.max(8,bot)+'px';
-  if(side){ const s2=side.style; s2.left=Math.round(pr.left-hr.left)+'px'; s2.top=top+'px'; s2.width=Math.round(pr.width)+'px'; s2.bottom=Math.max(8,bot)+'px'; } }
+  if(side){ const s2=side.style; s2.left=Math.round(pr.left-hr.left)+'px'; s2.top=top+'px'; s2.width=Math.round(pr.width)+'px'; s2.bottom='auto'; s2.maxHeight=Math.max(120,Math.round(hr.height-top-Math.max(8,bot)))+'px'; } }
 function sideHTML(){ const A=AREAS[P.area]; if(!A) return '';
   return '<div class="cd"><div class="hd"><button type="button" class="bk" data-p171="close" aria-label="Back to '+X(orgName())+'">'+I('arrow-left',18)+'</button>'+A.logo()+'<span class="tx"><b>'+X(A.title())+'</b><small>'+X(A.sub())+'</small></span></div></div>'+
     '<div class="cd nv"><nav aria-label="'+X(A.title())+'">'+A.nav.map(g=>'<div class="sec">'+X(g[0])+'</div>'+g[1].map(it=>'<button type="button" class="it '+(P.page===it[0]?'on':'')+'" '+(P.page===it[0]?'aria-current="page"':'')+' data-p171="go" data-arg="'+it[0]+'">'+I(it[2],18)+'<span>'+X(it[1])+'</span></button>').join('')).join('')+'</nav></div>'; }
@@ -152,7 +163,7 @@ function paint(focus){ if(!ensure()) return; const B=document.body;
   B.classList.toggle('p171-stories',sys&&P.page==='stories'); B.classList.toggle('p171-snap',sys&&P.page==='snap');
   side.hidden=sys; if(!sys) side.innerHTML=sideHTML();
   const fill=P.page==='teams';
-  card.innerHTML='<div class="p-scroll'+(fill?' fill':'')+'">'+(PAGES[P.page]?PAGES[P.page]():'')+'</div>';
+  card.dataset.page=P.page; card.innerHTML='<div class="p-scroll'+(fill?' fill':'')+'"><div class="p-wrap'+(P.page==='billing'?' wide':'')+'">'+(PAGES[P.page]?PAGES[P.page]():'')+'</div></div>';
   card.setAttribute('aria-label',TITLES[P.page]||'Page');
   if(fill){ const f=$('.p-map iframe',card), src=esSrc(); if(f){ if(src){ f.addEventListener('load',mapTheme); f.srcdoc=src; } else f.replaceWith(Object.assign(document.createElement('div'),{className:'p-empty',innerHTML:'<b>Teams map</b><p>The map is added when the prototype is built.</p>'})); } }
   place(); requestAnimationFrame(()=>{ card.classList.add('in'); if(!sys) side.classList.add('in'); });
@@ -162,7 +173,7 @@ function open(area,page){ closeMenus(); if(P.area!==area||P.page!==page) P.tab='
   clearInterval(P.tick); P.tick=setInterval(place,300); }
 function close(){ if(!P.area) return; P.area=null; P.page=null; clearInterval(P.tick); const B=document.body;
   ['p171-on','p171-side','p171-sys','p171-stories','p171-snap'].forEach(c=>B.classList.remove(c));
-  if(card){ card.classList.remove('in'); card.innerHTML=''; } if(side){ side.classList.remove('in'); side.innerHTML=''; } dlgClose(); }
+  if(card){ card.classList.remove('in'); card.innerHTML=''; delete card.dataset.page; } if(side){ side.classList.remove('in'); side.innerHTML=''; } dlgClose(); }
 addEventListener('resize',place);
 
 /* ---------- dialog: add a source (FB172: Apps/Integrations are called Sources) ---------- */
@@ -183,6 +194,7 @@ addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) retu
     if(a==='close') return close();
     if(a==='go'){ P.page=g; P.tab='plans'; return paint(true); }
     if(a==='btab'){ P.tab=g; return paint(false); }
+    if(a==='stab'){ P.stab=g; return paint(false); }
     if(a==='read'){ P.read=true; return paint(false); }
     if(a==='notif'){ P.notif[+g]=!P.notif[+g]; mine.setAttribute('aria-checked',P.notif[+g]); return; }
     if(a==='sbx'){ P.sbx[+g]=!P.sbx[+g]; const r=mine.closest('.p-sbx'); r.classList.toggle('open',!!P.sbx[+g]); mine.setAttribute('aria-expanded',!!P.sbx[+g]); return; }

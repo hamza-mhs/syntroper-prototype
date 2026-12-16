@@ -13,6 +13,50 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### FB173 · Pages on the canvas, rail motion, empty-state polish, two bug fixes
+
+Source: `source/fb173.patch.html` (new, after FB172 in `build_v2.py`; index block `src-fb173` + "FB173 loader"), `source/fb171.src.html` + `source/fb171_pages.js` (pages), `source/fb163_es.src.html` (empty states). New variation files: `Codona_V2_Sandboxes_Backdrop.html`, `Codona_V2_Stories_Cards.html` (index tabs "V2 · Sandboxes backdrop" and "V2 · Stories cards").
+
+**Bugs**
+
+- Clicks and zoom stopped working after opening any settings / Stories / Sandboxes page once. Cause: the closed page card stayed over the canvas at opacity 0 and caught every click and wheel. A closed card now has `pointer-events:none` + `visibility:hidden`.
+- Old Codona screens flashed before V2 on load. The V2 builds now hide the page in `<head>` (`html.v173-boot`) and fade it in after `load` + 160 ms, once every layer has run (5 s fallback).
+
+**Pages (Organization, Account, Stories, Sandboxes, Sources)**
+
+- No card fill, stroke or radius: pages sit on the dot canvas. Galaxy content under an open page is hidden; the dots stay.
+- Content column max 760px, centred (Billing 1080px).
+- Organization / account menu hugs its items (no full-height card), no strokes, white 2px bar on the active row.
+- Teams: the map is the canvas (no frame, no "Square's map" card, no Open Galaxy button, transparent so the V2 dots show). Title + Invite members / Create team float on top.
+- Page search bars: one colour (business system search colour), the second dark box inside is gone.
+- Stories: All stories / Codebase / Cloud underline tabs with counts; two cloud stories added.
+
+**Variations to approve**
+
+- Sandboxes backdrop: narrow column keeps the canvas colour behind it (no stroke), dots visible only outside it.
+- Stories cards: the same data as cards (thumbnail, title, workload chip, owner, access, updated; share + more on hover).
+
+**Shell**
+
+- Sidebar active row: white 2px bar on the left again (not in Empty cards, where nothing is active).
+- Use case specs icon: ellipse without the inner line.
+- Rail: switching business systems grows the new pip and fades in its ring; the old one shrinks out. The ring is now a `::after` (the old box-shadow ring was `!important` and couldn't animate).
+- Profile (HM): fully round ring that fades in when the menu opens.
+- Collapse button (sidebar open) = the expand icon mirrored.
+- Tools pill (comments, zoom) and the notifications + profile pill sit in the breadcrumb bar (36px, centred in the bar). `#vCodona` z-index 61 so the pill can float above the bar; rail 62, menus and `#esFloat` raised to stay above it.
+
+**Empty states**
+
+- Questions (and the Review heading) hidden while no source is connected.
+- Empty cards: no 01/02/03 or Start here / Optional chips (a Complete chip still shows when done); no progress line under the lead.
+- Icon tile on card hover: gradient #37393F → #1E1E22 (cloud's second tile 1 s later).
+- After the first scan, the open setup steps float top right as accordion cards (Map your code / Add cloud resources / Bring your team in), each folds on its own; folding toggles the live element so it animates. Guided checklist folding uses the same fix.
+- Walkthrough (both modes): 1 switch business systems (rail), 2 the sidebar, 3 profile (notifications + settings), 4 connect your source of truth (code + cloud cards together), 5 bring your team in, 6 the business system bar (sync, settings, search). Steps can now highlight several elements at once.
+
+**Not done:** notifications pop-up from Arcus Desktop Dark — not found by name in Figma; waiting for Hamza to select it.
+
+**Verified:** syntax of every changed script, build chain, index loader. **Not yet seen in a browser:** all of the above (the preview panel wasn't open). Harness: `outputs/pr/t173.html` cycles 12 states every 6 s.
+
 ### FB171 · Codona V2 pages layer (organization, account, stories, sandboxes)
 
 Source: `source/fb171.src.html` (CSS and map holder), `source/fb171_pages.js` (controller and pages), `source/fb171_uui_icons.json` (28 Untitled UI icons exported from the Figma Design System). `build_v2.py` combines these into `source/fb171.patch.html`, which goes into Codona V2, both empty states and `index.html` (block `src-fb171`).
