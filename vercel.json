@@ -11,6 +11,10 @@
     {
       "source": "/galaxy-explorer",
       "destination": "/Codona_Galaxy_Explorer.html"
+    },
+    {
+      "source": "/design-system",
+      "destination": "/Syntroper_Design_System.html"
     }
   ]
 }

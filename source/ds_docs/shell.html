@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-chrome="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syntroper design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>/*@@STYLE@@*/</style>
+<style id="sy-tokens"></style>
+<style id="sy-components"></style>
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#overview">
+    <span class="brand-m"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5.5h10M3 10.5h10M5.5 3v10M10.5 3v10"/></svg></span>
+    <span><b>Syntroper</b> <span>Design system</span></span>
+  </a>
+  <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.33" stroke-linecap="round"><circle cx="7.3" cy="7.3" r="4.7"/><path d="m13.3 13.3-2.6-2.6"/></svg><input id="q" placeholder="Search components" autocomplete="off"><kbd>/</kbd></label>
+  <span id="metaLine"></span>
+  <div class="grow"></div>
+  <div id="editChip" style="display:none"></div>
+  <span class="top-l">Preview</span>
+  <div class="seg"><button data-pv="dark" class="on">Dark</button><button data-pv="light">Light</button><button data-pv="both">Both</button></div>
+  <div id="dlWrap">
+    <button class="btn-d" data-act="menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.7v7.6M4.7 7 8 10.3 11.3 7M3 13.3h10"/></svg>Download</button>
+    <div id="dlMenu">
+      <button data-act="tokens">tokens.css<span>All core, mapped and component tokens, dark and light</span></button>
+      <button data-act="all">Everything .json<span>Tokens, typography and every component variant</span></button>
+      <button data-dl="md">This page .md<span>Full spec of the page you are on</span></button>
+      <button data-dl="json">This page .json<span>Same, as JSON</span></button>
+    </div>
+  </div>
+  <button class="ic" data-chrome="toggle" title="Docs light / dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.33" stroke-linecap="round"><circle cx="8" cy="8" r="5.3"/><path d="M8 2.7v10.6" /><path d="M8 2.7a5.3 5.3 0 0 1 0 10.6z" fill="currentColor"/></svg></button>
+</header>
+<nav id="side"><div id="navList"></div></nav>
+<main id="main"></main>
+<aside id="panel"></aside>
+<div id="toast"></div>
+<script>/*@@TOKENS@@*/</script>
+<script>/*@@COMPONENTS@@*/</script>
+<script>/*@@CATALOG@@*/</script>
+<script>/*@@FIGMA@@*/</script>
+<script>/*@@RENDER@@*/</script>
+<script>/*@@APP@@*/</script>
+</body>
+</html>
