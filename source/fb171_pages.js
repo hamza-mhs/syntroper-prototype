@@ -37,11 +37,11 @@ const me=()=>safe(()=>ME,'Hamza Mamba'), mail=()=>safe(()=>CXP[ME].mail,'hamza@s
 const noCode=()=>document.body.classList.contains('es-nocode');
 const isLight=()=>document.body.classList.contains('light');
 const PEOPLE=[['Hamza Mamba','hamza@syntroper.com','Owner','Checkout, Platform','Now'],['Oliver Fox','oliver@syntroper.com','Admin','Platform','12 min ago'],['Sarah Reid','sarah@syntroper.com','Member','Checkout','1 hour ago'],['Priya Nair','priya@syntroper.com','Member','Payments','3 hours ago'],['Sara Ahmed','sara@syntroper.com','Member','Checkout','Yesterday'],['Daniel Kim','daniel@syntroper.com','Member','Platform','Yesterday'],['Maya Chen','maya@syntroper.com','Viewer','Payments','2 days ago'],['Leo Grant','leo@syntroper.com','Viewer','No team yet','Invited']];
-const P={area:null,page:null,tab:'overview',bill:{seats:18,extra:0,seat:[1,1,1,1,1,0,0,0],credits:{used:18420,total:25000},auto:true,cycle:'mo',card:'4759',exp:'08/2029'},stab:'all',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
+const P={bsync:'daily',bsorg:true,area:null,page:null,tab:'overview',bill:{seats:18,extra:0,seat:[1,1,1,1,1,0,0,0],credits:{used:18420,total:25000},auto:true,cycle:'mo',card:'4759',exp:'08/2029'},stab:'all',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
 const AREAS={
   org:{title:()=>orgName(),sub:()=>'Organization · '+safe(()=>ORG.members,261)+' members',
     logo:()=>{ const sp=curSpace(); if(sp&&typeof spaceAv==='function'){ try{ return spaceAv(sp,32); }catch(e){} } return '<span class="lg">'+I('building-07',18)+'</span>'; },
-    nav:[['Organization',[['teams','Teams','users-01'],['members','Members','user-01'],['billing','Billing','credit-card-02'],['activity','Activity','activity'],['apps','Sources','database-01']]]]},
+    nav:[['Organization',[['teams','Teams','users-01'],['members','Members','user-01'],['billing','Billing','credit-card-02'],['activity','Activity','activity'],['apps','Sources','database-01']]],['Business system',[['bsgen','General','settings-01'],['bsshare','Sharing','share-07']]]]},
   me:{title:()=>'My account',sub:()=>mail(),logo:()=>avatar(me(),32),
     nav:[['Account',[['profile','My profile','user-01'],['notifications','Notifications','bell-01'],['hotkeys','Hotkeys','keyboard-01'],['themes','Themes','palette']]]]}};
 
@@ -78,6 +78,20 @@ function mapTheme(){ const f=$('.p171 .p-map iframe'); if(!f) return; try{ const
 
 /* ---------- pages ---------- */
 const PAGES={
+  /* FB180 (16 Dec, Hamza): the gear on the business system card opens settings in this layer; Square's own settings sit under Business system */
+  bsgen(){ const nm=X(safe(()=>document.querySelector('#cPanel > .card.sys .sys-h b').textContent,'Square'));
+    return head('General','Name, owner and sync schedule for '+nm+'.','')+
+      '<section class="b-card p-set"><label class="p-fd"><span>Name</span><span class="p-fr"><span class="p-in"><input value="'+nm+'" aria-label="Business system name"></span>'+TOAST('Save','pri','Name saved.')+'</span></label>'+
+      '<label class="p-fd"><span>Owner team</span><span class="p-in"><select aria-label="Owner team">'+['Checkout team','Payments team','Platform team','Storefront team'].map(t=>'<option>'+t+'</option>').join('')+'</select></span><small>A business system is always owned by a team.</small></label>'+
+      '<div class="p-fd"><span>Sync schedule</span><span class="b-seg" role="radiogroup" aria-label="Sync schedule">'+[['daily','Daily'],['push','On every push'],['manual','Manual only']].map(c=>'<button type="button" role="radio" aria-checked="'+(P.bsync===c[0])+'" class="'+(P.bsync===c[0]?'on':'')+'" data-p171="bsync" data-arg="'+c[0]+'">'+c[1]+'</button>').join('')+'</span></div></section>'+
+      '<div class="p-h2">Danger zone</div><section class="b-card p-set">'+
+      '<div class="b-line first"><span><b>Archive business system</b><small>Hides it from the list and stops syncing. Nothing is deleted, and you can restore it.</small></span>'+TOAST('Archive','sec','Archiving is not part of this prototype.')+'</div>'+
+      '<div class="b-line"><span><b>Delete business system</b><small>Removes its Galaxy, questions and sync history. Repositories are not changed.</small></span>'+TOAST(I('trash-01',16)+'Delete','gh b-cancel','Deleting is not part of this prototype.')+'</div></section>'; },
+  bsshare(){ const roles=['Owner','Can edit','Can edit','Can view','Can view'];
+    return head('Sharing','Who can open this business system.',TOAST(I('plus',16)+'Invite people','pri','Invites are sent from Members.'))+
+      '<section class="b-card p-set"><div class="b-line first"><span><b>Everyone in '+X(orgName())+'</b><small>Members of the organization can view the Galaxy, stories and specs.</small></span><button type="button" class="p-sw" role="switch" aria-checked="'+!!P.bsorg+'" aria-label="Everyone in the organization can view" data-p171="bsorg"></button></div>'+
+      '<div class="b-line"><span><b>Link</b><small>'+X('app.syntroper.com/square')+'</small></span>'+TOAST(I('link-03',16)+'Copy link','sec','Link copied.')+'</div></section>'+
+      '<div class="p-h2">People with access</div>'+table([['Person'],['Teams'],['Access'],['','r']],PEOPLE.slice(0,5).map((p,i)=>'<tr><td><div class="p-who">'+avatar(p[0],28)+'<span><b>'+X(p[0])+'</b><small>'+X(p[1])+'</small></span></div></td><td>'+X(p[3])+'</td><td>'+roles[i]+'</td><td class="r">'+(i?TOAST('Remove','gh','Access removed for '+p[0]+'.'):'')+'</td></tr>')); },
   teams(){ return head('Teams','Who owns which part of '+X(orgName())+'. Drag to move around, scroll to zoom.',
       TOAST(I('users-plus',16)+'Invite members','sec','Hover a team on the map and choose Add members.')+TOAST(I('plus',16)+'Create team','pri','Hover the organization card on the map and press + to add a team.'))+
       '<div class="p-map"><iframe title="Teams map"></iframe></div>'; },
@@ -181,7 +195,7 @@ const PAGES={
         '<div class="bd"><div><div class="in2"><div><div class="p-h2" style="margin-top:0">Details</div><dl class="p-dl"><dt>Status</dt><dd><span class="p-chip ok">Completed</span></dd><dt>Created by</dt><dd>Nicholas Bailey</dd><dt>Created</dt><dd>'+X(r[2])+'</dd><dt>Workloads</dt><dd>16</dd><dt>Items classified</dt><dd>214</dd><dt>Files</dt><dd>'+F.length+'</dd><dt>Storage</dt><dd>Syntroper Cloud, encrypted</dd></dl></div>'+
         '<div><div class="p-h2" style="margin-top:0">Files ('+F.length+')<span class="sp"></span>'+TOAST(I('plus',16)+'Add files','gh','Drop YAML files to add them.')+'</div><div class="p-files">'+F.map(f=>'<div class="p-file">'+I('file-04',16)+X(f[0])+'<span class="sz">· '+f[1]+'</span><span class="sp"></span>'+more(f[0])+'</div>').join('')+'</div></div></div></div></div></div>').join('')+'</div>'; }
 };
-const TITLES={teams:'Teams',members:'Members',billing:'Billing',activity:'Activity',apps:'Sources',profile:'My profile',notifications:'Notifications',hotkeys:'Hotkeys',themes:'Themes',stories:'Stories',snap:'Sandboxes'};
+const TITLES={bsgen:'General',bsshare:'Sharing',teams:'Teams',members:'Members',billing:'Billing',activity:'Activity',apps:'Sources',profile:'My profile',notifications:'Notifications',hotkeys:'Hotkeys',themes:'Themes',stories:'Stories',snap:'Sandboxes'};
 
 /* ---------- shell ---------- */
 let card=null, side=null;
@@ -195,9 +209,11 @@ function place(){ if(!P.area||!card) return; const h=host(), pn=$('#cPanel'); if
   const m=Math.max(8,Math.round(pr.left-hr.left)), top=Math.round(pr.top-hr.top), bot=Math.round(hr.bottom-pr.bottom);
   const left=pr.width>40?Math.round(pr.right-hr.left)+8:m;
   const st=card.style; st.left=left+'px'; st.top=top+'px'; st.right=m+'px'; st.bottom=Math.max(8,bot)+'px';
-  if(side){ const s2=side.style, q=nr&&nr.width>40?nr:pr; s2.left=Math.round(q.left-hr.left)+'px'; s2.top=Math.round(q.top-hr.top)+'px'; s2.width=Math.round(q.width)+'px'; s2.bottom='auto'; s2.maxHeight=Math.max(120,Math.round(hr.height-top-Math.max(8,bot)))+'px'; } }
+  const sysC=pn&&pn.querySelector(':scope > .sys'), sr=sysC?sysC.getBoundingClientRect():null;
+  if(side&&sr&&sr.height>20&&P.area!=='sys'){ const s2=side.style, t2=Math.round(sr.bottom-hr.top)+10; s2.left=Math.round(sr.left-hr.left)+'px'; s2.top=t2+'px'; s2.width=Math.round(sr.width)+'px'; s2.bottom='auto'; s2.maxHeight=Math.max(120,Math.round(hr.height-t2-Math.max(8,bot)))+'px'; }
+  else if(side){ const s2=side.style, q=nr&&nr.width>40?nr:pr; s2.left=Math.round(q.left-hr.left)+'px'; s2.top=Math.round(q.top-hr.top)+'px'; s2.width=Math.round(q.width)+'px'; s2.bottom='auto'; s2.maxHeight=Math.max(120,Math.round(hr.height-top-Math.max(8,bot)))+'px'; } }
 function sideHTML(){ const A=AREAS[P.area]; if(!A) return '';
-  return '<div class="cd nv"><button type="button" class="it bk2" data-p171="close">'+I('arrow-left',18)+'<span>Back to Galaxy</span></button><nav aria-label="'+X(A.title())+'">'+A.nav.map(g=>'<div class="sec">'+X(g[0])+'</div>'+g[1].map(it=>'<button type="button" class="it '+(P.page===it[0]?'on':'')+'" '+(P.page===it[0]?'aria-current="page"':'')+' data-p171="go" data-arg="'+it[0]+'">'+I(it[2],18)+'<span>'+X(it[1])+'</span></button>').join('')).join('')+'</nav></div>'; }
+  return '<div class="cd nv"><nav aria-label="'+X(A.title())+'">'+A.nav.map(g=>'<div class="sec">'+X(g[0])+'</div>'+g[1].map(it=>'<button type="button" class="it '+(P.page===it[0]?'on':'')+'" '+(P.page===it[0]?'aria-current="page"':'')+' data-p171="go" data-arg="'+it[0]+'">'+I(it[2],18)+'<span>'+X(it[1])+'</span></button>').join('')).join('')+'</nav></div>'; }
 function paint(focus){ if(!ensure()) return; const B=document.body;
   const sys=P.area==='sys';
   B.setAttribute('data-p171page',P.page||'');
@@ -275,6 +291,8 @@ addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) retu
     if(a==='close') return close();
     if(a==='go'){ P.page=g; P.tab='overview'; return paint(true); }
     if(a==='btab'){ P.tab=g; return paint(false); }
+    if(a==='bsync'){ P.bsync=g; return paint(false); }
+    if(a==='bsorg'){ P.bsorg=!P.bsorg; mine.setAttribute('aria-checked',P.bsorg); return; }
     if(a==='stab'){ P.stab=g; return paint(false); }
     if(billAct(a,g)) return;
     if(a==='read'){ P.read=true; return paint(false); }
@@ -286,6 +304,8 @@ addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) retu
     return; }
   if(dlg&&t===dlg){ dlgClose(); return; }
   if(t.closest('.p171,.p171side,.p171dlg')) return;
+  const gear=t.closest('#cPanel > .card.sys .bs-gear');
+  if(gear){ e.preventDefault(); e.stopPropagation(); return P.area&&P.area!=='sys'?close():open('org','teams'); }
   const org=t.closest('[data-nvp="org"]'), apps=t.closest('[data-fnv="apps"]'), acc=t.closest('[data-nvp="me"]');
   if(org||apps||acc){ e.preventDefault(); e.stopPropagation(); return open(acc?'me':'org',acc?'profile':apps?'apps':'teams'); }
   const row=t.closest('#cPanel .row.fnv-i');

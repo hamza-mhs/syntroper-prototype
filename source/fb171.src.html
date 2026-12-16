@@ -418,6 +418,33 @@ body.light .p-btn.gh.b-cancel:hover{background:rgba(217,45,32,.08)}
 .p-sbxs .p-sbx .in2{background:var(--v2-canvas);margin:0 16px 16px 44px;min-width:0}
 .p-sbxs .p-sbx .in2>div{min-width:0}
 .p-sbxs .p-sbx .in2 .p-h2 .p-btn{margin:-6px -8px -6px 0;flex:none}
+
+/* ================= FB180 · 16 Dec 2026 (Hamza): settings from the business system card ================= */
+/* the card stays, its gear becomes an X that closes settings; only the menu below switches to the settings menu */
+html.cv2 body.p171-side:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #cPanel>.card.sys .bs-gear>svg{display:none!important}
+html.cv2 body.p171-side:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) #cPanel>.card.sys .bs-gear::after{content:"";width:16px;height:16px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center/16px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center/16px no-repeat}
+html.cv2 body.p171-side #cPanel>.card.sys .bs-gear{cursor:pointer}
+/* the old business system settings panel no longer opens from the gear */
+.p171side .cd.nv{padding-top:8px}
+.p171side .nv>nav>.sec:first-child{padding-top:4px}
+/* settings forms */
+.p-set{display:flex;flex-direction:column;gap:20px}
+.p-fd{display:flex;flex-direction:column;gap:8px;margin:0}
+.p-fd>span:first-child{font:500 14px/20px var(--p-font);color:var(--v2-text)}
+.p-fd>small{color:var(--v2-text-3);font-size:12px;line-height:18px}
+.p-fd .p-in{height:36px}
+.p-fr{display:flex;gap:8px;align-items:center}
+.p-fr .p-in{flex:1}
+.p-fd .b-seg{align-self:flex-start}
+.p-set .b-line.first{border-top:0;margin-top:0;padding-top:0}
+.p-set .b-line+.b-line{margin-top:0;padding-top:16px}
+.p-set{gap:16px}
+.p-who>span b{display:block;color:var(--v2-text);font-weight:500}
+.p-who>span small{display:block;color:var(--v2-text-3);font-size:12px;line-height:18px}
+/* FB180: the comments + zoom pill sits 12px below the frame edge (same as its 12px right gap); the breadcrumbs don't move */
+html.cv2:root{--v173-pill-t:calc(var(--v2-inset,12px) + 12px)}
 </style>
 <script type="application/json" id="p171es">"@P171ES@"</script>
 <script id="fb171js"></script>

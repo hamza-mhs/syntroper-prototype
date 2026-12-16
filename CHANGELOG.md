@@ -13,6 +13,17 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### FB180 · Settings from the business system card, pill spacing, sandbox details options
+
+Source: `source/fb171_pages.js`, `source/fb171.src.html`; new study `Sandbox_Snapshot_Details_Options.html` (standalone, not in the chain).
+
+- The gear on the Square card now opens settings in the pages layer, not the old General/Sharing overlay. The Square card stays with its search, the gear turns into an X that closes settings, and only the menu card below switches to the settings menu, placed under the card (it used to sit on top of it). "Back to Galaxy" is gone because the X does that job. This also applies when settings open from the profile menu.
+- The settings menu adds a Business system group: General (name + Save, owner team, sync schedule, Archive, red Delete) and Sharing (everyone in the organization switch, copy link, people with access).
+- The comments + zoom pill sits 12px below the frame edge, matching its 12px right gap. The breadcrumbs don't move (`--v173-pill-t`). The collapsed-rail button that lines up with it moves too.
+- `Sandbox_Snapshot_Details_Options.html`: three ways to show a snapshot's details and files, dark + light: A summary strip + one files list (recommended), B facts column + drop zone, C tabs (Files / Workloads / Details).
+
+**Seen in a headless browser:** gear open → Teams, General page, X closes, pill position, options page dark + light. **Not seen:** settings with the sidebar collapsed.
+
 ### FB179 · First sync builds the Galaxy, empty-state fixes, billing and sandbox polish
 
 Source: `source/fb163_es.src.html`, `source/build_fb178.py` (→ `fb178_galaxy.patch.html`), `source/fb171.src.html`, `source/fb171_pages.js`, `source/onboarding_journey.src.html`.
