@@ -13,6 +13,15 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ## 16 Dec 2026
 
+### FB197 · Walkthrough motion in Codona V2 (empty states + index tab)
+
+- The FB195 walkthrough films are now in the chain. `build_v2.py` imports `motion_patch()` from `build_fb195.py` and adds it to the empty-state layer (`fb163_es.patch.html`), so the films appear in Codona V2 · Empty · Cards, Empty · Guided and the V2 · Empty cards tab in `index.html`. `Codona_V2.html` itself is unchanged, because the tour only exists in the empty states.
+- `build_fb195.py` on its own still refreshes `Codona_V2_Walkthrough_Motion.html`, which opens the walkthrough on load.
+- `.gitignore` was saved as UTF-16 by PowerShell, so git ignored nothing in it. It is now plain `__pycache__/`.
+- Numbered FB197 because another chat used FB196 for the sandbox page in `fb171_pages.js`.
+
+**Verified:** headless Chromium 1440×900, dark. Codona V2, Empty · Cards, Empty · Guided and Walkthrough Motion all load with no page errors, and every tour step plays its film (Cards 6 steps, Guided 5). This was checked after the other chat's FB196 rebuild.
+
 ### FB195 · Walkthrough motion (`Codona_V2_Walkthrough_Motion.html`)
 
 Standalone file, not in the chain. It is Codona V2 · Empty · Cards plus `source/fb195_tour_motion.src.html`. The walkthrough opens on load. Rebuild with `cd source && python3 build_fb195.py` after the chain.

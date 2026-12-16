@@ -418,6 +418,30 @@ body.light .p-btn.gh.b-cancel:hover{background:rgba(217,45,32,.08)}
 .p-sbxs .p-sbx .in2{background:var(--v2-canvas);margin:0 16px 16px 44px;min-width:0}
 .p-sbxs .p-sbx .in2>div{min-width:0}
 .p-sbxs .p-sbx .in2 .p-h2 .p-btn{margin:-6px -8px -6px 0;flex:none}
+/* FB196: final open sandbox. Actions sit beside the header button (no buttons inside a button); well is edge to edge, no radius */
+.p-sbxs .p-sbx.p196{position:relative}
+.p-sbx.p196>.hd .tx b{display:flex;align-items:center;gap:8px}
+.p-sbx.p196>.hd .tx b .p-chip,.p-sbx.p196>.hd .tx small .op{display:none}
+.p-sbx.p196.open>.hd .tx b .p-chip{display:inline-flex}
+.p-sbx.p196.open>.hd .tx small .op{display:inline}
+.p-sbx.p196.open>.hd .mt{visibility:hidden}
+.p-sbx.p196.open>.hd:hover{background:none}
+.p-sbx.p196>.acts{display:none;position:absolute;top:11px;right:16px;align-items:center;gap:4px}
+.p-sbx.p196.open>.acts{display:flex}
+.p-sbx.p196>.acts .p-btn:not(.ic){height:28px;padding:0 10px}
+.p-sbx.p196 .p-well{padding:12px 16px 8px 44px;background:#0B0B0D}
+body.light .p-sbx.p196 .p-well{background:#FAFAFA}
+.p-sbx.p196 .p-well .p-h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;height:28px}
+.p-sbx.p196 .p-well .p-h2 .ct{color:var(--v2-text-3);font-weight:400}
+.p-sbx.p196 .p-well .p-h2 .p-btn{height:28px;padding:0 10px;margin-right:-10px}
+.p-sbx.p196 .p-file{height:40px;gap:10px;padding:0 8px;margin:0 -8px;font-size:14px}
+.p-sbx.p196 .p-file>svg{color:var(--v2-text-3);flex:none}
+.p-sbx.p196 .p-file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-sbx.p196 .p-file .sz{font-size:12px;white-space:nowrap}
+.p-sbx.p196 .p-file .p-btn{opacity:0}
+.p-sbx.p196 .p-file:hover .p-btn,.p-sbx.p196 .p-file .p-btn:focus-visible{opacity:1}
+html.cv2 .p-sbx.p196 .p-file:hover{background:#1C1D21}
+html.cv2 body.light .p-sbx.p196 .p-file:hover{background:#F0F0F0}
 
 /* ================= FB180 · 16 Dec 2026 (Hamza): settings from the business system card ================= */
 /* the card stays, its gear becomes an X that closes settings; only the menu below switches to the settings menu */

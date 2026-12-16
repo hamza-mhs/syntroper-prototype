@@ -159,6 +159,9 @@ es = (here / 'fb163_es.src.html').read_text(encoding='utf-8')
 assert es.count('/*@ESICONS@*/') == 1
 es = es.replace('/*@ESICONS@*/', 'window.ES_IC=' + json.dumps(_icons(ES_NAMES), separators=(',', ':')) + ';')
 assert '</script' not in es.split('<script id="fb163esjs">', 1)[1].rsplit('</script>', 1)[0].lower()
+# FB197 (16 Dec, Hamza): the walkthrough motion films (FB195) ride on the empty-state layer: both empty files + the index tab
+from build_fb195 import motion_patch
+es = es + motion_patch()
 (here / 'fb163_es.patch.html').write_text(es, encoding='utf-8')
 for mode, fn, title in (('guided', 'Codona_V2_Empty_Guided.html', 'Codona V2 · Empty · Guided'), ('cards', 'Codona_V2_Empty_Cards.html', 'Codona V2 · Empty · Cards')):
     d = src.replace('<head>', '<head><script>window.V2_ES="%s";</script>' % mode, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)
