@@ -13,6 +13,15 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ## 16 Dec 2026
 
+### FB198 · Walkthrough: all 7 steps, Back works
+
+Source: `source/fb163_es.src.html` (`STEPS`, `tour()`, `place()`). Full chain built, plus `build_fb195.py`.
+
+- The tour used to skip any step whose target wasn't on screen, and it only skipped forward. The sidebar step never matched (the sidebar is now `#cPanel .fnv-card` inside a `display:contents` div, not `#cPanel > section`). The code, cloud and team steps disappeared once setup was done, because the setup cards are gone. Back landed on a skipped step and jumped forward again, so it looked dead.
+- Now no step is skipped. The sidebar step points at `#cPanel .fnv-card`. A step with nothing on screen shows centred with no highlight and keeps its film. Next and Back always move by one, and "N of 7" and the dots match what you see.
+
+**Verified (headless, 1440×900, dark):** Empty · Cards and Empty · Guided, both empty and with the setup cards hidden (setup done). Next goes 1 → 7 in order with a film on every step, Back goes 6 → 1, no page errors. Screenshots checked for the sidebar highlight and a centred step.
+
 ### FB196 · Sandboxes page in Codona V2 = the final open sandbox (FB185–186)
 
 Source: `source/fb171_pages.js` (`snap()`), `source/fb171.src.html` (new `.p-sbx.p196` rules after the `.p-sbxs` block). Full chain built.

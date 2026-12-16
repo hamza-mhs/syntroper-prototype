@@ -28735,7 +28735,7 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
   var SRC={guided:'#esL .es-card[data-i="0"]',cards:'#esgc-code'}[MODE], CLD={guided:'#esL .es-card[data-i="0"]',cards:'#esgc-cloud'}[MODE], TEAM={guided:'#esL .es-card[data-i="1"]',cards:'#esgc-team'}[MODE];
   var STEPS=[
       {s:'#rail .nvp-t[data-nvp="open"], #rail .nvp-t.add',art:'ring',t:'Switch business systems',p:'Every business system you can open sits on this rail. Click one to switch; + adds another.',pad:6,r:20},
-      {s:'#cPanel > section:not(.sys)',art:'lock',t:'Move around your system',p:'The sidebar holds every part of the business system: Galaxy, stories, use case specs, contracts, code and cloud. Pages with a lock open once their source is connected.'},
+      {s:'#cPanel .fnv-card, #cPanel > section:not(.sys)',art:'lock',t:'Move around your system',p:'The sidebar holds every part of the business system: Galaxy, stories, use case specs, contracts, code and cloud. Pages with a lock open once their source is connected.'},
       {s:'#rail .fnr.me',art:'team',t:'Your profile',p:'Open your notifications and settings here: profile, themes, hotkeys and the organization.',pad:6,r:9999},
       {s:SRC,art:'code',t:'Connect your codebases',p:'Connect GitHub and pick the repositories that run this business system. Syntroper reads them to draw the Galaxy.',pad:10,r:28},
       {s:CLD,art:'cloud',t:'Connect your cloud environments',p:'Connect AWS or Azure to see where your services run. Workloads and snapshots open once a cloud account is connected.',pad:10,r:28},
@@ -28751,7 +28751,7 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
     var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+W+"' height='"+H+"' viewBox='0 0 "+W+" "+H+"'><path fill='black' fill-rule='evenodd' d='"+d+"'/></svg>";
     return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'; }
   function tour(i){ if(!STEPS.length) return; tIx=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[tIx], el=tgt(s.s);
-    if(!el){ /* target not on screen (e.g. after setup): skip forward, or end */ for(var j=tIx+1;j<STEPS.length;j++){ if(tgt(STEPS[j].s)){ return tour(j); } } return endTour(); }
+    /* FB198 (Hamza): never skip. A step whose target isn't on screen (setup cards after setup) shows centred with no highlight, so Back/Next move one step and N of 7 is true */
     E.walk=true; syncTest(); var T=$('#esTour'); T.classList.add('on'); place();
     var last=tIx===STEPS.length-1;
     T.querySelector('.pop').innerHTML='<div class="es-pin">'+(E.img?'<div class="es-im">'+(FIG170[s.art]?figArt(s.art):art(s.art,{code:true,cloud:s.art==='cloud',team:s.art==='team'}))+'</div>':'')+'<div class="es-tb"><div class="es-k">'+(tIx+1)+' of '+STEPS.length+'</div><h4>'+s.t+'</h4><p>'+s.p+'</p><div class="es-ft">'+
@@ -28759,12 +28759,14 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
       (last?'':'<button type="button" class="es-btn es-gh" data-es="tend">Skip</button>')+(tIx?'<button type="button" class="es-btn sec" data-es="tback">Back</button>':'')+
       '<button type="button" class="es-btn pri" data-es="'+(last?'tend':'tnext')+'">'+(last?'Got it':'Next')+'</button></div></div></div>';
     place(); var n=T.querySelector('.es-btn.pri'); if(n) n.focus({preventScroll:true}); }
-  function place(){ var T=$('#esTour'); if(!T||!T.classList.contains('on')) return; var s=STEPS[tIx], g=tgt(s.s); if(!g) return;
+  function place(){ var T=$('#esTour'); if(!T||!T.classList.contains('on')) return; var s=STEPS[tIx], g=tgt(s.s), dim=T.querySelector('.dim'), rg=T.querySelector('.ring'), p=T.querySelector('.pop');
+    if(!g){ dim.style.webkitMaskImage='none'; dim.style.maskImage='none'; rg.style.display='none'; var cw=320, ch=p.offsetHeight||300; p.style.left=Math.round((innerWidth-cw)/2)+'px'; p.style.top=Math.round(Math.max(12,(innerHeight-ch)/2))+'px'; return; }
+    rg.style.display='';
     var q=g.r, pad=s.pad!=null?s.pad:8, rad=s.r!=null?s.r:28;
     var x=Math.max(4,q.left-pad), y=Math.max(4,q.top-pad), w=Math.min(innerWidth-8,q.width+pad*2), h=Math.min(innerHeight-8,q.height+pad*2);
-    var m=holeMask(x,y,w,h,rad), dim=T.querySelector('.dim'); dim.style.webkitMaskImage=m; dim.style.maskImage=m;
-    var rg=T.querySelector('.ring'); rg.style.left=x+'px'; rg.style.top=y+'px'; rg.style.width=w+'px'; rg.style.height=h+'px'; rg.style.borderRadius=Math.min(rad,w/2,h/2)+'px';
-    var p=T.querySelector('.pop'), pw=320, ph=p.offsetHeight||260, gap=16, px, py;
+    var m=holeMask(x,y,w,h,rad); dim.style.webkitMaskImage=m; dim.style.maskImage=m;
+    rg.style.left=x+'px'; rg.style.top=y+'px'; rg.style.width=w+'px'; rg.style.height=h+'px'; rg.style.borderRadius=Math.min(rad,w/2,h/2)+'px';
+    var pw=320, ph=p.offsetHeight||260, gap=16, px, py;
     if(x+w+gap+pw<innerWidth-12){ px=x+w+gap; py=y; } else if(x-gap-pw>12){ px=x-gap-pw; py=y; } else { px=x+w/2-pw/2; py=y+h+gap; if(py+ph>innerHeight-12) py=y-gap-ph; }
     px=Math.max(12,Math.min(innerWidth-pw-12,px)); py=Math.max(12,Math.min(innerHeight-ph-12,py)); p.style.left=px+'px'; p.style.top=py+'px'; }
   function endTour(){ var T=$('#esTour'); if(T) T.classList.remove('on'); E.walk=false; syncTest(); }
