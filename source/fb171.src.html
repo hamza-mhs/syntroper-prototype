@@ -445,6 +445,59 @@ html.cv2 body.p171-side #cPanel>.card.sys .bs-gear{cursor:pointer}
 .p-who>span small{display:block;color:var(--v2-text-3);font-size:12px;line-height:18px}
 /* FB180: the comments + zoom pill sits 12px below the frame edge (same as its 12px right gap); the breadcrumbs don't move */
 html.cv2:root{--v173-pill-t:calc(var(--v2-inset,12px) + 12px)}
+
+/* ================= FB183 · 16 Dec 2026 (Hamza): settings layout A is final =================
+   FB181 panel (#131417 body on the black canvas, cards a step up) + FB182 A (no Square card on settings, Back to Galaxy row,
+   Square / Settings / page breadcrumbs, 1200px body). FB183: the body's top lines up with the menu's top on every page
+   (stories, sandboxes, organization and account), the same gap the menu has under the breadcrumbs. */
+
+html.cv2 .p171:not([data-page=teams]) .p-scroll{padding:0 32px 32px!important;display:block!important}
+html.cv2 .p171:not([data-page=teams]) .p-wrap{background:#131417!important;border-radius:24px!important;padding:28px 32px 32px!important;
+  min-height:0!important;flex:none!important;max-width:880px!important;margin:0 auto!important;box-sizing:border-box;
+  --v2-float:#1C1D21;--v2-input:#26282D;--v2-hover:#2B2D33;--v2-nav-on:#2B2D33;--v162-search:#202226}
+html.cv2 body.light .p171:not([data-page=teams]) .p-wrap{background:#FFFFFF!important;--v2-float:#F5F5F5;--v2-input:#EBEBEB;--v2-hover:#EBEBEB;--v2-nav-on:#E4E4E7;--v162-search:#F5F5F5}
+/* the canvas-coloured insides (sandbox details, source tiles) keep the black so they stay a level down */
+html.cv2 .p171:not([data-page=teams]) .p-wrap :is(.p-sbx .in2,.p-ig){background:#0B0B0D}
+html.cv2 body.light .p171:not([data-page=teams]) .p-wrap :is(.p-sbx .in2,.p-ig){background:#FAFAFA}
+html.cv2 .p171:not([data-page=teams]) .p-wrap .b-seg button.on{background:#34373E}
+html.cv2 body.light .p171:not([data-page=teams]) .p-wrap .b-seg button.on{background:#FFFFFF}
+
+/* no business system card on settings pages */
+html.cv2 body.p171-side:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #vCodona #cPanel>.sys{visibility:hidden!important;pointer-events:none!important}
+/* body 1200 */
+html.cv2 .p171:not([data-page=teams]) .p-wrap{max-width:1200px!important}
+html.cv2 body.v182-center .p171:not([data-page=teams]) .p-wrap{max-width:var(--v182-w,1200px)!important;margin-left:var(--v182-ml,auto)!important;margin-right:0!important}
+html.cv2 body.v182-center .p171{background:transparent!important;border-color:transparent!important}
+/* back row */
+.p171side .it.bk2{color:var(--v2-text-2)}
+.p171side .it.bk2:hover{color:var(--v2-text)}
+.p171side .v182-sep{height:1px;margin:6px 12px 2px;background:var(--v2-border)}
+/* breadcrumbs: own trail while settings are open */
+html.cv2 body.p171-on #pbA .pb-trail{display:none!important}
+#pbA .v182-crumb{display:none;align-items:center;gap:8px;font:500 13px/20px Inter,system-ui,sans-serif;color:var(--v2-text-2,#B4B6BC);white-space:nowrap}
+html.cv2 body.p171-on #pbA .v182-crumb{display:inline-flex}
+#pbA .v182-crumb button{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 6px;margin:0 -6px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
+#pbA .v182-crumb button:hover{background:var(--v2-hover,#24262A);color:var(--v2-text,#F5F5F5)}
+#pbA .v182-crumb i{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;background:#fff;flex:none}
+#pbA .v182-crumb .sl{color:var(--v2-text-3,#92959D)}
+#pbA .v182-crumb b{font-weight:600;color:var(--v2-text,#F5F5F5)}
+body.light #pbA .v182-crumb i{background:transparent}
 </style>
 <script type="application/json" id="p171es">"@P171ES@"</script>
 <script id="fb171js"></script>
+<script id="fb183js">/* FB183: settings breadcrumbs (Square / Settings / page) + layout A defaults */
+(function(){
+  if(window.P171_BACK==null) window.P171_BACK=1; if(window.P171_LAYOUT==null) window.P171_LAYOUT='top';
+  if(window.P171_LAYOUT==='center') document.body.classList.add('v182-center');
+  var GEAR='<svg viewBox="0 0 24 24" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="4" fill="#000"/><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2.4" fill="#fff"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx=".8" fill="#000"/></svg>';
+  function crumb(){ var nav=document.getElementById('pbA'); if(!nav) return; var c=nav.querySelector('.v182-crumb');
+    if(!c){ c=document.createElement('div'); c.className='v182-crumb'; var tr=nav.querySelector('.pb-trail'); if(tr) tr.after(c); else nav.appendChild(c); }
+    var on=document.body.classList.contains('p171-on'); if(!on) return;
+    var h=document.querySelector('.p171 h1'), pg=h?h.textContent.trim():'', st=(window.P171&&P171.state())||{};
+    var sec=st.area==='me'?'My account':st.area==='sys'?'':'Settings';   /* FB183: stories + sandboxes are business system pages: Square / Stories */
+    var html='<button type="button" data-p171="close" title="Back to Galaxy"><i>'+GEAR+'</i>Square</button>'+(sec?'<span class="sl">/</span><span>'+sec+'</span>':'')+(pg?'<span class="sl">/</span><b>'+pg.replace(/</g,'&lt;')+'</b>':'');
+    if(c.innerHTML!==html) c.innerHTML=html; }
+  new MutationObserver(function(){ crumb(); }).observe(document.body,{attributes:true,attributeFilter:['class','data-p171page']});
+  setInterval(crumb,400);
+})();
+</script>

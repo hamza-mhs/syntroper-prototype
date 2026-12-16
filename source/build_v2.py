@@ -126,6 +126,7 @@ if 'v173-boot' not in src.split('</head>', 1)[0]:
 # FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
 # FB177: the FB176 org-plain variation is approved and is now the default (no separate file)
 print('Codona_V2.html written (Untitled UI icons)')
+# FB181–182 variations retired: layout A is merged into fb171 as FB183 (16 Dec, Hamza); B and the dotted panel are no longer built
 
 # FB163 (15 Dec, Hamza): Codona V2 empty states = Codona V2 + fb163_es (window.V2_ES='guided'|'cards'), one file each.
 # The layer's Untitled UI icons are copied out of the two exported icon sets (never hand-drawn).

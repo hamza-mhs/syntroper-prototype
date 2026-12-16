@@ -13,6 +13,69 @@ python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 
 ## 16 Dec 2026
 
+### FB183 · Settings layout A is final, in Codona V2
+
+Source: `source/fb171.src.html` (FB181 panel CSS without dots, FB182 A CSS, `fb183js` breadcrumbs), `source/fb171_pages.js` (layout hooks default to A), `source/build_v2.py` (variation files no longer built).
+
+- Codona V2 and both empty-state files now have layout A: a #131417 body panel up to 1200px wide; no Square card on organization and account pages; Back to Galaxy above Organization; the menu sits where the card was.
+- The body panel's top lines up with the menu's top on every page (stories, sandboxes, organization, account), so it sits the same distance under the breadcrumbs as the menu. The old 48px top padding is gone.
+- Breadcrumbs: "Square / Settings / page" for organization pages, "Square / My account / page" for account pages, "Square / Stories" and "Square / Sandboxes" for business system pages. In light mode the crumb logo has no tile behind it.
+- `Codona_V2_Org_Panel.html`, `_Org_Settings_A.html` and `_Org_Settings_B.html` are no longer built; the files on disk are out of date.
+
+**Seen in a headless browser:** Members, Stories, Sandboxes (dark), Billing (light) at 1920px.
+
+### FB182 · Variation: fast Galaxy (`Codona_V2_Galaxy_Fast.html`)
+
+Source: `source/build_fb182.py` (new) → `source/fb182_galaxy_fast.patch.html`. It reads `Codona_V2.html` and swaps the FB178 block for FB182. Codona V2 itself doesn't change. Rerun `python3 build_fb182.py` after `build_v2.py`.
+
+- Same Galaxy (V5 Slim), with the same data, colours, hover cards, route arcs, zoom pill, light mode and dots. It's drawn on a canvas instead of ~7,000 SVG nodes, so the Galaxy is now 4 elements.
+- Hover dims the whole diagram with one opacity and redraws only the related items on a small top canvas. The hover hit is worked out from the pointer's angle and distance from the centre, with no DOM lookup. It picks the same item as the SVG at 200 of 202 test points (the other 2 are neighbouring hairline spokes). Thin spokes now also catch the pointer within 3px.
+- Pan redraws once per frame. While the wheel is turning, the last image is scaled and goes sharp 140 ms after it stops. Labels are set in screen pixels. Nothing runs while idle.
+- Headless Chromium, software rendering, input → next frame (median / p90): hover 18.2 / 24.2 → 4.3 / 5.0 ms, pan 12.1 / 13.5 → 7.2 / 9.7 ms (worst case 146 → 19 ms), wheel 20.0 / 22.6 → 3.3 / 4.0 ms.
+- `FB182.exportSVG()` in the console rebuilds the SVG markup, for Figma import.
+- Not wired: the FB179 first-sync build-in (empty-state files). It hides SVG groups, and there are none here.
+
+**Seen in a headless browser:** default view, hover card + route arc, zoom 383%, light mode + hover. **Not seen:** on a real GPU or a HiDPI screen, the pages layer over the Galaxy.
+
+### FB183 · Open sandbox, round 2: four hierarchy options (`Sandbox_Snapshot_Details_Options_v2.html`)
+
+Standalone study, not in the chain. Round 1 (FB180) stays in `Sandbox_Snapshot_Details_Options.html`.
+
+- Fixes the current layout's problems: three boxes inside each other, seven facts at the same weight, status hidden in that list, the open header repeating the body's numbers (with different values), a menu button on every file.
+- A · Numbers first (recommended): status + workloads/items/files strip, files table with an items column, who/when/storage as one grey footer line, Open in Galaxy.
+- B · Files first: files take the wide column with a drop zone; status, two big numbers and small facts in a right rail split by one divider.
+- C · Actions in the header: the open header shows status next to the name plus Open in Galaxy, Add files and more; body is one summary sentence and file tiles.
+- D · Quiet table: one facts line, table with items/workloads/size per file, actions at the foot with Delete in red.
+- All options: no inner box, file menus show on hover, header numbers hide while open (A, B, D) or turn into actions (C). Numbers agree everywhere (per-file items add up to the total).
+
+**Seen in a headless browser:** all four open, dark; C in light. **Not seen:** narrow widths (B's rail and C's 3 tiles will need to wrap under ~640px).
+
+### FB182 · Two org settings layouts (`Codona_V2_Org_Settings_A.html`, `_B.html`)
+
+Source: `source/fb182_org_layouts.patch.html` (new), hooks in `source/fb171_pages.js` (`window.P171_LAYOUT`, `window.P171_BACK`; nothing changes when they aren't set), `source/build_v2.py`.
+
+Both are built on the FB181 #131417 panel without dots:
+
+- No Square card on settings pages. A "Back to Galaxy" row with an arrow sits above Organization, with a divider under it.
+- Breadcrumbs change to "Square / Settings / Members" (the current page name, from the page heading). "Square" goes back to the Galaxy. Account pages read "Square / My account / …".
+- Body up to 1200px wide.
+- **A:** the menu moves up into the card's old spot, top left; the body is centred in the space to its right.
+- **B:** the menu (280px) sits 12px left of the body, level with the panel top, and the two are centred together in the frame.
+- Both open on Members.
+
+**Seen in a headless browser:** A and B at 1920px, dark. **Not seen:** light, narrow windows.
+
+### FB181 · Variation: org settings body in a #131417 panel (`Codona_V2_Org_Panel.html`)
+
+Source: `source/fb181_org_panel.patch.html` (new), `source/build_v2.py` writes the variation file. Codona V2 itself doesn't change.
+
+- Every settings page except Teams puts its body in a #131417 panel with a 24px radius on the black canvas, 48px from the top, 880px wide, like the Figma "12 · Codona V2 · Galaxy (main screen)" frame.
+- Inside the panel, cards step up one level (#1C1D21, inputs #26282D, selected toggle #34373E) so they still separate. Sandbox details and source tiles drop to #0B0B0D. Light: white panel, #F5F5F5 cards.
+- Opens straight on Billing.
+- Dots behind the panel: a still V2 grid (2px dots, 32px apart) across the whole frame, under the menu too. It's pinned to the window so the page card and the frame line up. Light uses black dots.
+
+**Seen in a headless browser:** Billing overview + seats, dark + light.
+
 ### FB180 · Settings from the business system card, pill spacing, sandbox details options
 
 Source: `source/fb171_pages.js`, `source/fb171.src.html`; new study `Sandbox_Snapshot_Details_Options.html` (standalone, not in the chain).
