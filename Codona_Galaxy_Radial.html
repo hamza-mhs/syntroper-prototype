@@ -41,6 +41,14 @@ svg.links .chord{display:inline;opacity:.2}
 svg.focus [data-k]{opacity:.08;transition:opacity .16s}
 svg.focus [data-k].on{opacity:1}
 svg.focus .chord.on{display:inline;opacity:1}
+/* FB191: degrees of connection. on = direct, d2 = through integrations, d3 = next hop */
+svg.focus [data-k].d2{opacity:.5}svg.focus [data-k].d3{opacity:.22}svg.focus .chord.d2{display:inline;opacity:.5}
+#howto{display:block;width:100%;text-align:left;padding:7px 8px 2px;font-size:12px;color:#cfcfd3}#howto:hover{color:#fff}
+.lg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid #ffffff10}.lg svg{width:40px;height:24px;display:block}
+.lg b{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:550;color:#f2f2f3;margin:0 0 3px}.lg p{margin:0;color:#b5b5ba;font-size:11.5px;line-height:1.45}
+.tag{font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:9px;background:#2a2a2d;color:#ddd;white-space:nowrap;height:fit-content}.tag.g{background:none;color:#77777d;box-shadow:inset 0 0 0 1px #ffffff1a}
+.lgh{font-size:16px;font-weight:600;margin:2px 0 4px}.lgs{color:#8b8b91;font-size:12px;margin:0 0 10px;line-height:1.45}.lgr{color:#8b8b91;font-size:11.5px;line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff10}
+.deg{display:flex;gap:12px;margin-top:12px;font-size:11px;color:#8b8b91}.deg i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px}
 svg.focus .uc.on{fill:#fff}
 .L{}
 @keyframes grow{from{opacity:0;transform:scale(.9) rotate(-6deg)}to{opacity:1;transform:none}}
@@ -214,6 +222,7 @@ svg.focus .uc.on{fill:#fff}
   <div class="hd" id="lghd">Health</div>
   <div id="legend"></div>
   <div class="keys" id="keys"></div>
+  <button id="howto">How to read this</button>
 </div>
 
 <div id="info" class="panel card gc"></div>
@@ -609,7 +618,6 @@ function core(r){
   const nApi=D.useCases.reduce((s,u)=>s+u.apis.length,0), bad=D.integrations.filter(i=>i.health==='fail').length, slow=D.integrations.filter(i=>i.health==='warn').length;
   const hc=bad?HEALTH.fail.c:slow?HEALTH.warn.c:HEALTH.ok.c, ht=bad?`${bad} failing`:slow?`${slow} degraded`:'All healthy';
   return `<g data-h="sys:1"><circle cx="${CX}" cy="${CY}" r="${r}" fill="#0b0b0c" stroke="#fff" stroke-opacity=".55"/>
-    <circle cx="${CX}" cy="${CY}" r="${r-8}" fill="none" stroke="#fff" stroke-opacity=".08"/>
     <text class="t" x="${CX}" y="${CY-34}" text-anchor="middle" font-size="14" font-weight="600">${esc(D.name)}</text>
     <text class="m mute" x="${CX}" y="${CY-17}" text-anchor="middle" font-size="8.5">${esc(D.branch||'')}</text>
     ${[[X.ctxs.length,'contexts'],[D.useCases.length,'use cases'],[nApi,'APIs'],[D.integrations.length,'integrations']].map((s,k)=>`<text class="m" x="${CX+(k%2?8:-8)}" y="${CY+6+Math.floor(k/2)*17}" text-anchor="${k%2?'start':'end'}" font-size="9.5"><tspan fill="#fff">${s[0]}</tspan><tspan class="mute" dx="4">${s[1]}</tspan></text>`).join('')}
@@ -732,22 +740,28 @@ function legend(){
 
 /* ---------- focus / trace ---------- */
 function related(key){
-  const S=new Set([key]), t=key.slice(0,key.indexOf(':')), id=key.slice(key.indexOf(':')+1);
-  const addInt=(i,ucs)=>{S.add('int:'+i.id); S.add('ctx:'+i.from); S.add((i.toExt?'ext:':'ctx:')+i.to);
-    if(i.ev) D.integrations.forEach(j=>{if(j.ev&&j.from===i.from&&j.label===i.label){S.add('int:'+j.id);S.add((j.toExt?'ext:':'ctx:')+j.to)}});
-    if(ucs) D.useCases.forEach(u=>{if(u.ints.includes(i.id))S.add('uc:'+u.id)})};
-  if(t==='uc'){const u=X.ucById[id]; S.add('ctx:'+u.ctx); u.ints.forEach(k=>addInt(X.intById[k],false))}
-  if(t==='ctx'){X.ctxById[id].ucs.forEach(u=>S.add('uc:'+u.id)); D.integrations.forEach(i=>{if(i.from===id||i.to===id)addInt(i,false)})}
-  if(t==='int') addInt(X.intById[id],true);
-  if(t==='ext') X.extById[id].ints.forEach(i=>addInt(i,true));
-  if(t==='ch') D.useCases.forEach(u=>{if(u.ch.includes(id)){S.add('uc:'+u.id);S.add('ctx:'+u.ctx)}});
-  if(t==='type') D.integrations.forEach(i=>{if((i.trust==='clarify'?'_u':i.type)===id)addInt(i,false)});
-  if(t==='health') D.integrations.forEach(i=>{if(i.health===id)addInt(i,true)});
-  return S;
+  /* FB191: returns key -> degree. 1 = direct (the thing, its use cases, channels, context),
+     2 = reached through an integration, 3 = the next integration hop after that */
+  const M=new Map(), put=(k,d)=>{if(!M.has(k)||M.get(k)>d)M.set(k,d)}, t=key.slice(0,key.indexOf(':')), id=key.slice(key.indexOf(':')+1);
+  const addInt=(i,d,ucs)=>{put('int:'+i.id,d); put('ctx:'+i.from,d); put((i.toExt?'ext:':'ctx:')+i.to,d);
+    if(i.ev) D.integrations.forEach(j=>{if(j.ev&&j.from===i.from&&j.label===i.label){put('int:'+j.id,d);put((j.toExt?'ext:':'ctx:')+j.to,d)}});
+    if(ucs) D.useCases.forEach(u=>{if(u.ints.includes(i.id))put('uc:'+u.id,d)})};
+  const at=d=>new Set([...M].filter(([k,v])=>v===d&&k.startsWith('ctx:')).map(([k])=>k.slice(4)));
+  const hop=(S,d)=>D.integrations.forEach(i=>{if(S.has(i.from)||(!i.toExt&&S.has(i.to)))addInt(i,d,false)});
+  put(key,1);
+  if(t==='uc'){const u=X.ucById[id]; put('ctx:'+u.ctx,1); u.ch.forEach(c=>put('ch:'+c,1)); u.ints.forEach(k=>addInt(X.intById[k],2,false)); hop(at(2),3)}
+  if(t==='ctx'){X.ctxById[id].ucs.forEach(u=>put('uc:'+u.id,1)); D.integrations.forEach(i=>{if(i.from===id||i.to===id)addInt(i,2,false)}); hop(at(2),3)}
+  if(t==='ch'){D.useCases.forEach(u=>{if(u.ch.includes(id)){put('uc:'+u.id,1);put('ctx:'+u.ctx,1);u.ints.forEach(k=>addInt(X.intById[k],2,false))}}); hop(at(2),3)}
+  if(t==='int'){addInt(X.intById[id],1,true); hop(at(1),2)}
+  if(t==='ext'){X.extById[id].ints.forEach(i=>addInt(i,1,true)); hop(new Set([...at(1)]),2)}
+  if(t==='type') D.integrations.forEach(i=>{if((i.trust==='clarify'?'_u':i.type)===id)addInt(i,1,false)});
+  if(t==='health') D.integrations.forEach(i=>{if(i.health===id)addInt(i,1,true)});
+  return M;
 }
 function applyFocus(key){
-  if(!key||key==='sys:1'){svg.classList.remove('focus'); ELS.forEach(([el])=>el.classList.remove('on')); return}
-  const S=related(key); svg.classList.add('focus'); ELS.forEach(([el,ks])=>el.classList.toggle('on',ks.some(k=>S.has(k))));
+  if(!key||key==='sys:1'){svg.classList.remove('focus'); ELS.forEach(([el])=>el.classList.remove('on','d2','d3')); return}
+  const M=related(key); svg.classList.add('focus');
+  ELS.forEach(([el,ks])=>{let d=9; ks.forEach(k=>{const v=M.get(k); if(v&&v<d)d=v}); el.classList.toggle('on',d===1); el.classList.toggle('d2',d===2); el.classList.toggle('d3',d===3)});
 }
 
 /* =====================================================================
@@ -835,9 +849,10 @@ function card(key){
       <div class="sec">Integrations</div>${list.slice(0,8).map(irow).join('')}${list.length>8?`<div class="more">+${list.length-8} more</div>`:''}`}
   return '';
 }
+const LEGEND_V1="<div class=\"lgh\">How to read V1 Rings</div><p class=\"lgs\">Outside to inside: use cases, channel apps, APIs, contexts, integration points, then the Calls, Events and External rings.</p><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><text x=\"3\" y=\"15\" font-size=\"8\" fill=\"#eee\">Aa</text></svg><div><b>Use cases (outer labels)<span class=\"tag\">Meaning</span></b><p>One label per use case, reading outwards. The thin line in front of it is a leader that ties the label to its channel marks.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"8\" width=\"7\" height=\"7\" fill=\"#f2f2f3\"/><path d=\"M20 15l4-7 4 7z\" fill=\"#f2f2f3\"/><path d=\"M33 8l4 4-4 4-4-4z\" fill=\"#f2f2f3\"/></svg><div><b>Channel apps (shapes)<span class=\"tag\">Meaning</span></b><p>Shape = the app that exposes the use case. Two shapes side by side = the use case is in both apps.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M12 18v-6\" stroke=\"#7d7d84\"/><path d=\"M20 18v-12\" stroke=\"#f2f2f3\"/><text x=\"27\" y=\"15\" font-size=\"7\" fill=\"#8b8b91\">03</text></svg><div><b>APIs (ticks and count)<span class=\"tag\">Meaning</span></b><p>One tick per API. Short grey = read (GET). Long white = write. The number is how many APIs the use case has.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"34\" height=\"5\" fill=\"#f2f2f3\"/><rect x=\"3\" y=\"15\" width=\"16\" height=\"2\" fill=\"#3FE4FF\"/><rect x=\"19\" y=\"15\" width=\"10\" height=\"2\" fill=\"#FF4FD8\"/><rect x=\"29\" y=\"15\" width=\"8\" height=\"2\" fill=\"#FFC53D\"/></svg><div><b>Context band and strip<span class=\"tag\">Meaning</span></b><p>Solid band = reviewed by a person; faint dashed band = suggested by Syntroper. The strip under it shows the mix of that context’s integration points by type (or health).</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M4 12h30\" stroke=\"#71deff\"/><circle cx=\"34\" cy=\"12\" r=\"3\" fill=\"#71deff\"/></svg><div><b>Integration points (spokes and dots)<span class=\"tag\">Meaning</span></b><p>Spoke from the context to the ring of its kind. Filled dot = this context provides, hollow = consumes. Dashed = suggested, dotted = needs clarification.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"26\" r=\"9\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".3\"/><circle cx=\"20\" cy=\"26\" r=\"14\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".3\"/><circle cx=\"20\" cy=\"26\" r=\"19\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".3\"/></svg><div><b>Calls, Events, External rings<span class=\"tag\">Meaning</span></b><p>Outer = calls, middle = events, inner = external partners (diamonds). Straight chords between dots on a ring are the actual links, shown on focus or with Show all links.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M3 12h34\" stroke=\"#3c3c42\"/></svg><div><b>Base circle under the ticks<span class=\"tag g\">Guide</span></b><p>Baseline for the API ticks.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"12\" r=\"9\" fill=\"#0b0b0c\" stroke=\"#fff\" stroke-opacity=\".55\"/></svg><div><b>Core<span class=\"tag g\">Guide</span></b><p>System name and totals. Its inner decorative ring was removed.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"12\" r=\"4\" fill=\"#3FE4FF\"/><circle cx=\"20\" cy=\"12\" r=\"4\" fill=\"#FF4FD8\"/><circle cx=\"32\" cy=\"12\" r=\"4\" fill=\"#FFC53D\"/></svg><div><b>Colour<span class=\"tag\">Meaning</span></b><p>Type mode: one colour per integration type (see the key). Health mode: green ok, amber slow, red failing, grey unknown. Health is illustrative.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\"/><circle cx=\"20\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".5\"/><circle cx=\"32\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".22\"/></svg><div><b>Click to see three degrees<span class=\"tag\">Meaning</span></b><p>Bright = direct: its own use cases, personas, apps and context. Half = reached through an integration. Faint = the next integration hop after that. Everything else fades.</p></div></div><div class=\"lgr\"><b style=\"color:#cfcfd3;font-weight:550\">Removed this round, because it meant nothing:</b> the decorative inner ring inside the core.</div>";const LEGEND_V2="<div class=\"lgh\">How to read V2 Orbits</div><p class=\"lgs\">Each bounded context is a planet. Routes between planets are integrations.</p><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"12\" r=\"9\" fill=\"#0b0b0c\" stroke=\"#f2f2f3\"/><text x=\"20\" y=\"15\" font-size=\"8\" fill=\"#fff\" text-anchor=\"middle\">12</text></svg><div><b>Planets = bounded contexts<span class=\"tag\">Meaning</span></b><p>Size grows with the number of use cases (the number inside). Faint outline = suggested, not yet reviewed.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M10 4v5M16 3v6M22 4v5M28 3v6\" stroke=\"#d9d9dc\"/></svg><div><b>Ticks around a planet<span class=\"tag\">Meaning</span></b><p>One tick per API. Long = write, short = read.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><rect x=\"10\" y=\"9\" width=\"5\" height=\"5\" fill=\"#f2f2f3\"/><path d=\"M22 14l3-5 3 5z\" fill=\"#f2f2f3\"/></svg><div><b>Shapes inside a planet<span class=\"tag\">Meaning</span></b><p>One mark per use case. Shape = its first channel app.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M3 16 Q20 2 37 16\" fill=\"none\" stroke=\"#cfcfd3\" stroke-width=\"3\" opacity=\".6\"/></svg><div><b>Routes<span class=\"tag\">Meaning</span></b><p>One route per integration. Width = traffic. Faint = suggested. Colour = health or type. The bow towards the centre only keeps routes apart.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M20 6l5 6-5 6-5-6z\" fill=\"#FFC53D\"/></svg><div><b>Diamonds on the outer orbit<span class=\"tag\">Meaning</span></b><p>External partners, placed next to the context that calls them.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><path d=\"M2 18 A30 30 0 0 1 38 18\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".2\"/></svg><div><b>Orbit lines<span class=\"tag g\">Guide</span></b><p>Where planets and partners sit.</p></div></div><div class=\"lg\"><svg viewBox=\"0 0 40 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\"/><circle cx=\"20\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".5\"/><circle cx=\"32\" cy=\"12\" r=\"4\" fill=\"#f2f2f3\" opacity=\".22\"/></svg><div><b>Click to see three degrees<span class=\"tag\">Meaning</span></b><p>Bright = direct: its own use cases, personas, apps and context. Half = reached through an integration. Faint = the next integration hop after that. Everything else fades.</p></div></div>";
 const tip=document.getElementById('tip'), infoEl=document.getElementById('info');
 function showInfo(key){if(!key){infoEl.classList.remove('open');return}
-  infoEl.innerHTML=`<button class="x" id="infox" aria-label="Close">✕</button>`+card(key); infoEl.classList.add('open');
+  infoEl.innerHTML=`<button class="x" id="infox" aria-label="Close">✕</button>`+card(key)+(/^(sys|type|health):/.test(key)?'':'<div class="deg"><span><i></i>Direct</span><span><i style="opacity:.5"></i>Through integrations</span><span><i style="opacity:.22"></i>Next hop</span></div>'); infoEl.classList.add('open');
   document.getElementById('infox').onclick=clearLock}
 function placeTip(e){const w=tip.offsetWidth,h=tip.offsetHeight; let x=e.clientX+18,y=e.clientY+18;
   if(x+w>innerWidth-12)x=e.clientX-w-18; if(y+h>innerHeight-12)y=Math.max(12,innerHeight-h-12); tip.style.left=x+'px'; tip.style.top=y+'px'}
@@ -854,6 +869,8 @@ svg.addEventListener('mousemove',e=>{
 svg.addEventListener('mouseleave',()=>{hoverKey=null; tip.classList.remove('open'); if(!lock)applyFocus(null)});
 svg.addEventListener('click',e=>{if(drag.moved)return; const h=e.target.closest('[data-h]');
   if(h){lock=h.dataset.h; tip.classList.remove('open'); applyFocus(lock); setPin(lock); showInfo(lock); legend()} else clearLock()});
+function showLegend(){lock=null; setPin(null); applyFocus(null); legend(); infoEl.innerHTML=`<button class="x" id="infox" aria-label="Close">✕</button>`+(VIEW==='v2'?LEGEND_V2:LEGEND_V1); infoEl.classList.add('open'); document.getElementById('infox').onclick=()=>infoEl.classList.remove('open')}
+document.getElementById('howto').onclick=showLegend;
 function clearLock(){lock=null; setPin(null); applyFocus(hoverKey); showInfo(null); legend()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearLock();closeSugg()}});
 
@@ -997,6 +1014,7 @@ load();
 if(window.GX_DOTS) window.GX_DOTS(()=>{const m=svg.getScreenCTM(); return m?{x:m.e,y:m.f,k:m.a}:null});
 if(HF){lock=decodeURIComponent(HF); if(validKey(lock)||lock==='sys:1'){applyFocus(lock);setPin(lock);showInfo(lock);legend()}else lock=null}
 if(H.includes('links')&&!VIEWINFO.noLinks) document.getElementById('links').click();
+if(!lock) showLegend();
 </script>
 </body>
 </html>

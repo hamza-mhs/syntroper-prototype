@@ -482,6 +482,19 @@ html.cv2 body.p171-on #pbA .v182-crumb{display:inline-flex}
 #pbA .v182-crumb .sl{color:var(--v2-text-3,#92959D)}
 #pbA .v182-crumb b{font-weight:600;color:var(--v2-text,#F5F5F5)}
 body.light #pbA .v182-crumb i{background:transparent}
+/* FB187 (16 Dec 2026, Hamza): billing Overview + Invoices = the body card is locked to full height and only the invoices table scrolls
+   (header sticks, pager pinned under it). Beats FB183's hug-content rule. min-height:min-content keeps a 220px table area on
+   short windows; below that the page scrolls as before */
+html.cv2 .p171[data-page=billing]:is([data-btab=overview],[data-btab=invoices]) .p-scroll{display:flex!important;flex-direction:column}
+html.cv2 .p171[data-page=billing]:is([data-btab=overview],[data-btab=invoices]) .p-wrap{flex:1 0 0!important;min-height:min-content!important;width:100%;display:flex;flex-direction:column}
+.p171[data-page=billing] .b-invs{flex:1 1 0;min-height:220px;display:flex;flex-direction:column}
+.p171[data-page=billing] .b-invsc{flex:1 1 0;height:0;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--v2-border) transparent}
+.p171[data-page=billing] .b-invsc .p-tbl thead th{position:sticky;top:0;z-index:1;background:#131417}
+body.light .p171[data-page=billing] .b-invsc .p-tbl thead th{background:#FFFFFF}
+.p171[data-page=billing] .b-invs .p-foot{flex:none}
+/* Overview: the title shares the filter row (saves a line so more rows show) */
+.p171[data-page=billing] .b-filt.ttl{margin-top:24px}
+.p171[data-page=billing] .b-filt.ttl>b{font:600 14px/22px var(--p-font);color:var(--v2-text)}
 </style>
 <script type="application/json" id="p171es">"@P171ES@"</script>
 <script id="fb171js"></script>

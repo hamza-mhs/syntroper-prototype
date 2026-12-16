@@ -1,10 +1,12 @@
 """Build Codona_Galaxy_Explorer.html: every galaxy study in one file, one tab each.
 
   V1 Rings, V2 Orbits  <- Codona_Galaxy_Radial.html (run build_galaxy_radial.py first)
-  V3 Classic, V4 Dense, V5 Slim  <- source/ref_Galaxy-Explorer_V3-V5.html (team's Galaxy Explorer, unchanged)
+  V3 Classic  <- source/ref_Galaxy-Explorer_V3-V5.html (team's page, plus a legend)
+  V4 Dense, V5 Slim, V6 Bundled  <- source/galaxy_v5.js (FB191 engine) inside the team's V5 page shell
 
 Each study runs in its own iframe (srcdoc), so no CSS, globals or event handlers can clash.
-Every study gets the Codona V2 infinite dot background (source/galaxy_dots.js), locked to its own camera.
+Every study gets the Codona V2 infinite dot background (source/galaxy_dots.js), locked to its own camera,
+and the FB186 speed layer (source/galaxy_fast.js).
 Run from source/:  python3 build_galaxy_radial.py && python3 build_galaxy_explorer.py
 """
 import json
@@ -13,12 +15,17 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 root = here.parent
 dots = (here / 'galaxy_dots.js').read_text(encoding='utf-8')
+# FB186 (16 Dec 2026, Hamza): speed layer for every study (compositor pan/zoom + one-opacity hover with an overlay copy)
+fast = '<script id="gxfast">' + (here / 'galaxy_fast.js').read_text(encoding='utf-8') + '</script>'
+assert '</script' not in fast[len('<script id="gxfast">'):-len('</script>')].lower()
 
 # ---- ours: one page, two preset views ----
 radial = (root / 'Codona_Galaxy_Radial.html').read_text(encoding='utf-8')
 assert 'window.GX_DOTS' in radial, 'rebuild Codona_Galaxy_Radial.html first'
 def ours(view):
-    return radial.replace('<body>', f"<body><script>window.GX_EMBED=1;window.GX_VIEW='{view}'</script>", 1)
+    page = radial.replace('<body>', f"<body><script>window.GX_EMBED=1;window.GX_VIEW='{view}'</script>", 1)
+    j = page.rfind('</body>'); assert j > 0
+    return page[:j] + fast + page[j:]
 
 # ---- team's: pull the three pages out of their wrapper ----
 ref = (here / 'ref_Galaxy-Explorer_V3-V5.html').read_text(encoding='utf-8')
@@ -43,14 +50,48 @@ inter = ("<style>*,svg text{font-family:Inter,'SF Pro Text',system-ui,'Segoe UI'
          "document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})()</script>")
 def theirs(page):
     assert page.rstrip().endswith('</html>') and 'id="pan"' in page
-    return page.rstrip()[:-len('</html>')] + inter + hook + '</html>'
+    return page.rstrip()[:-len('</html>')] + inter + hook + fast + '</html>'
+
+# ---- FB191: V5 engine rewrite (source/galaxy_v5.js) drives V4, V5 and V6. V3 keeps the team code + a legend. ----
+import galaxy_legends as LG
+v5page = team[2]
+cut = v5page.rindex('<script>')
+v5js = (here / 'galaxy_v5.js').read_text(encoding='utf-8')
+def grab(a, b, src=v5page):
+    i = src.index(a); return src[i:src.index(b, i + len(a)) + len(b)]
+v5js = (v5js.replace('@GROUPS@', grab('const groups=`', '`'))
+             .replace('@ROLES@', grab('const roles={', '}'))
+             .replace('@DETAILS@', grab('const details={', "receipt could not be queued.']}")))
+LEGCSS = ('<style>#howto{background:none;color:#ccc;font-size:12px;padding:5px 0;display:block}#howto:hover{color:#fff}'
+  '.lg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid #ffffff10}.lg svg{width:40px;height:24px;display:block}'
+  '.lg b{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:550;color:#f2f2f3;margin:0 0 3px}.lg p{margin:0;color:#b5b5ba;font-size:11.5px;line-height:1.45}'
+  '.tag{font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:9px;background:#2a2a2d;color:#ddd;white-space:nowrap;height:fit-content}.tag.g{background:none;color:#77777d;box-shadow:inset 0 0 0 1px #ffffff1a}'
+  '.lgh{font-size:16px;font-weight:600;margin:2px 0 4px}.lgs{color:#8b8b91;font-size:12px;margin:0 0 10px;line-height:1.45}.lgr{color:#8b8b91;font-size:11.5px;line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff10}'
+  '.deg{display:flex;gap:12px;margin-top:12px;font-size:11px;color:#aaa}.deg i{background:#fff;margin-right:5px}'
+  '.beta{display:block;margin:8px 0 0;font-size:11.5px;color:#aaa}.beta span{display:flex;justify-content:space-between}.beta b{font-weight:500;color:#ddd}'
+  '.beta input{width:100%;padding:0;border:0;height:18px;accent-color:#f2f2f3;background:none;cursor:pointer}</style>')
+def engine(legend, flags='', bg=None):
+    page = v5page[:cut]
+    page = page.replace('06 LAYERS　 /　 DEMO', '7 layers · demo')
+    page = page.replace('<button id="try">Explore Messaging ↗</button>', '<button id="try">Explore Messaging ↗</button><button id="howto">How to read this</button>')
+    page = page.replace('</style><svg', '</style>' + LEGCSS + ('<style>body{background:%s}</style>' % bg if bg else '') + '<svg', 1)
+    assert 'id="howto"' in page and '7 layers' in page
+    return page + '<script>' + flags + '</script><script>' + v5js.replace('@LEGEND@', LG.js('LEGEND', legend)) + '</script></html>'
+def v3page():
+    p = team[0]; i = p.rindex('</html>')
+    add = (LEGCSS + '<script>addEventListener("load",function(){var b=document.createElement("button");b.id="howto";b.textContent="How to read this";'
+           'var a=document.querySelector("aside");a.append(b);var pn=document.querySelector("article");'
+           'b.onclick=function(){pn.innerHTML=\'<div class="actions"><button id="lgx">Close ×</button></div>\'+LEGEND;document.getElementById("lgx").onclick=function(){pn.innerHTML=""}};b.click()});'
+           + LG.js('LEGEND', LG.V3) + '</script>')
+    return p[:i] + add + p[i:]
 
 TABS = [
-    ('v1', 'V1', 'Rings',   'Hover for details · click to pin · Health / Type colours', ours('v1')),
-    ('v2', 'V2', 'Orbits',  'Line width is traffic · filled red is failing',             ours('v2')),
-    ('v3', 'V3', 'Classic', 'Hover to preview · click to pin',                          theirs(team[0])),
-    ('v4', 'V4', 'Dense',   'Hover to preview · click to pin',                          theirs(team[1])),
-    ('v5', 'V5', 'Slim',    'Hover to preview · click to pin',                          theirs(team[2])),
+    ('v1', 'V1', 'Rings',   'Hover for details · click to pin · three degrees on click', ours('v1')),
+    ('v2', 'V2', 'Orbits',  'Line width is traffic · click for three degrees',            ours('v2')),
+    ('v3', 'V3', 'Classic', 'The team’s first version, kept for comparison',            theirs(v3page())),
+    ('v4', 'V4', 'Dense',   'Same rules as Slim, brighter strokes',                     theirs(engine(LG.V4, 'window.GX_DENSE=1', '#080809'))),
+    ('v5', 'V5', 'Slim',    'Personas, channel apps, three degrees on click',           theirs(engine(LG.V5))),
+    ('v6', 'V6', 'Bundled', 'V5 with hierarchical edge bundling',                       theirs(engine(LG.V6, 'window.GX_BUNDLE=1'))),
 ]
 
 def js(o):  # JSON that is safe inside <script>

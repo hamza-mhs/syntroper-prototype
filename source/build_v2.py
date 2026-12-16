@@ -120,6 +120,11 @@ FB178 = (here / 'fb178_galaxy.patch.html').read_text(encoding='utf-8')
 if 'id="fb178"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB178 + src[i:]
+# FB190 (16 Dec, Hamza): add-source dialog, settings menus/filters, V2 card on workloads (no levels), contracts/consumers crumbs, CI/CD frame
+FB190 = (here / 'fb190.patch.html').read_text(encoding='utf-8')
+if 'id="fb190"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB190 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')

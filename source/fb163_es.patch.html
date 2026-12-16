@@ -9,11 +9,11 @@
    Built by build_v2.py into fb163_es.patch.html (icons injected from onb_uui_icons.js + fb157_uui_icons.js). */
 body.es-on{--es-float:var(--v2-float,#131417);--es-in:var(--v2-input,#202226);--es-pick:var(--v2-pick,#24262A);--es-bd:#2B2D33;--es-bd2:#41444C;
   --es-t:var(--v2-text,#F5F5F5);--es-t2:var(--v2-text-2,#B4B6BC);--es-t3:var(--v2-text-3,#92959D);--es-pri:#FFFFFF;--es-pri-h:#E4E4E7;--es-pri-t:#000000;
-  --es-ok:#34C759;--es-ok-sub:rgba(52,199,89,.16);--es-ok-t:#B3EFBD;--es-sh:var(--v2-shadow,0 8px 20px rgba(0,0,0,.33));--es-ov:rgba(0,0,0,.64);
+  --es-ok:#1FF2A0;--es-ok-sub:rgba(31,242,160,.14);--es-ok-t:#1FF2A0;--es-sh:var(--v2-shadow,0 8px 20px rgba(0,0,0,.33));--es-ov:rgba(0,0,0,.64);
   --es-g:rgba(255,255,255,.06);--es-side:#0E0F11;--es-edge:#50535B;--es-top:#1D1F23;--es-hi:#92959D;--es-ic:#F5F5F5;--es-link:#50535B;
   --es-ease:cubic-bezier(.22,1,.36,1);--es-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 body.es-on.light{--es-bd:#E4E7F0;--es-bd2:#D4D4D8;--es-t:#141414;--es-t2:#52525B;--es-t3:#71717A;--es-pri:#141414;--es-pri-h:#2B2B2B;--es-pri-t:#FFFFFF;
-  --es-ok-t:#00400B;--es-sh:var(--v163-card-sh,0 1px 3px rgba(0,0,0,.08));--es-ov:rgba(6,11,21,.40);
+  --es-ok:#00A86B;--es-ok-sub:rgba(0,168,107,.12);--es-ok-t:#00704A;--es-sh:var(--v163-card-sh,0 1px 3px rgba(0,0,0,.08));--es-ov:rgba(6,11,21,.40);
   --es-g:rgba(0,0,0,.06);--es-side:#E4E4E7;--es-edge:#A1A1AA;--es-top:#FFFFFF;--es-hi:#71717A;--es-ic:#141414;--es-link:#C4C4CC}
 .es-ic{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -106,6 +106,13 @@ body.es-on.es-empty #esView{display:flex}
 .es-cards{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:12px;margin:32px auto 0;justify-content:center;text-align:left;width:max-content;max-width:100%}
 .es-gc{display:flex;flex-direction:column;padding:20px;border-radius:24px;background:var(--es-float);box-shadow:var(--es-sh);transition:box-shadow .3s,transform .3s var(--es-ease)}
 .es-gc .es-top{display:flex;align-items:center;justify-content:space-between}
+/* FB191: cards line up at the top; the Complete pill floats in the corner, buttons share one baseline */
+.es-gc{position:relative}.es-gc .es-top{position:absolute;top:16px;right:16px}.es-gc>.es-btn.blk{margin-top:auto}.es-cards{align-items:stretch}
+#esFloat .es-skip{display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;padding:4px 4px 4px 14px;border-radius:9999px;background:var(--es-float);box-shadow:var(--es-sh);font:500 12px/18px var(--es-font);color:var(--es-t2)}
+#esFloat .es-skip label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#esFloat .es-skip input{appearance:none;width:16px;height:16px;margin:0;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--es-bd2);display:grid;place-items:center;cursor:pointer}
+#esFloat .es-skip input:checked{background:var(--es-pri);box-shadow:none}
+#esFloat .es-skip input:checked::after{content:'';width:8px;height:4px;border:2px solid var(--es-pri-t);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 .es-gc .es-art{height:150px;margin:8px 0 12px}
 /* FB170: Figma card art + running glow */
 .es-gc .es-art.es-fig{height:168px;width:100%;margin:4px 0 12px}
@@ -302,6 +309,12 @@ html.cv2 body.es-on.es-build:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_
 .es-sync .es-st .s small{font-variant-numeric:tabular-nums}
 .es-sync .es-st .n{transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
 .es-sync .es-st:not(.ok):not(.cur) .s b{color:var(--es-t3)}
+/* FB188 (16 Dec, Hamza): ring centre (20px) and step-circle centre (6+14) on one vertical axis; step text starts at 52px like the title */
+.es-sync .es-sy-steps .es-st{padding-left:6px;gap:18px}
+.es-sync .es-sy-steps>li:not(:last-child)>.es-st::after{left:19.5px}
+/* FB188: same axis for every checklist card (floating cards top right, guided column) */
+.es-card .es-steps .es-st{padding-left:6px;gap:18px}
+.es-card .es-steps>li:not(:last-child)>.es-st::after{left:19.5px}
 /* sidebar rows whose step has started: no lock, live count, still waiting for the sync to finish */
 .row.fnv-i.es-lock.es-live .es-lk{display:none!important}
 .row.fnv-i.es-lock.es-live .nm{color:var(--v2-text,var(--es-t))!important}
@@ -385,8 +398,8 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
     var cta='<button type="button" class="es-btn pri es-lg" data-es="'+k+'">'+(k==='gh'?GH:'')+LABEL[k]+'</button>';
     return '<div class="es-in es-hero">'+art('hero',{code:E.gh,cloud:cloudOK()})+'<h1>'+T[0]+'</h1><p class="es-lead">'+esc(T[1])+'</p><div class="es-row">'+cta+'</div></div>'; }
   function cardsHTML(){ var n=doneN();
-    var C=[['code','01','Map your code','Connect GitHub, choose repositories and run your first scan.',codeOK(),'Start here','code'],
-           ['cloud','02','Add cloud resources',cloudOK()?E.cloud+' is connected · '+E.accts.length+' environments.':'Connect AWS or Azure to see where your services run.',cloudOK(),'Optional','cloud'],
+    var C=[['code','01','Connect your codebases','Connect GitHub, choose repositories and run your first scan.',codeOK(),'Start here','code'],
+           ['cloud','02','Connect your cloud environments',cloudOK()?E.cloud+' is connected · '+E.accts.length+' environments.':'Connect AWS or Azure to see where your services run.',cloudOK(),'Optional','cloud'],
            ['team','03','Bring your team in',teamOK()?'Invitation sent to '+E.invite+'.':E.team?'Invite people to '+E.team+'.':'Create a team and invite people to explore your Galaxy.',teamOK(),'Optional','team']];
     return '<div class="es-in es-cards-v"><h1>Finish setting up Square</h1><p class="es-lead">'+n+' of '+TOTAL+' steps complete · Only the code setup is needed for your first Galaxy.</p>'+
       '<div class="es-cards">'+C.map(function(c,i){ var lit={}; lit[c[6]]=c[4];
@@ -406,8 +419,8 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
         (cta?'<button type="button" class="es-btn '+cls+' blk" data-es="'+cur+'">'+(cur==='gh'?GH:'')+LABEL[cur]+'</button>':'')+'</div></div></section>'; }
     return card(0,A,'Your first business system','','layers-three-01',k,true,'pri')+card(1,O,'Organization setup',' · Optional','users-plus',tk,!teamOK(),'sec'); }
   function floatHTML(){ var G=[];
-    if(!codeOK()) G.push(['code','Map your code','git-branch-01',[['gh','Connect GitHub',E.gh?'square-dev connected':'Give read access to your code',E.gh],['repos','Select repositories',E.repos.length?E.repos.length+' selected':'Choose what belongs in this system',!!E.repos.length],['scan','Run first scan','Map services and dependencies',E.code]],'gh','Connect GitHub']);
-    if(!cloudOK()) G.push(['cloud','Add cloud resources','cloud-01',[['cloud','Connect AWS or Azure','See where your services run',false]],'cloud','Connect cloud']);
+    if(!codeOK()) G.push(['code','Connect your codebases','git-branch-01',[['gh','Connect GitHub',E.gh?'square-dev connected':'Give read access to your code',E.gh],['repos','Select repositories',E.repos.length?E.repos.length+' selected':'Choose what belongs in this system',!!E.repos.length],['scan','Run first scan','Map services and dependencies',E.code]],'gh','Connect GitHub']);
+    if(!cloudOK()) G.push(['cloud','Connect your cloud environments','cloud-01',[['cloud','Connect AWS or Azure','See where your services run',false]],'cloud','Connect cloud']);
     if(!teamOK()) G.push(['team','Bring your team in','users-plus',[['team','Create a team',E.team||'Group people by ownership',!!E.team],['invite','Invite teammates',E.invite||'Choose a role and send an invite',!!E.invite]],E.team?'invite':'team',E.team?'Invite teammates':'Create a team']);
     if(!G.length) return '';
     return G.map(function(g,i){ var rows=g[3], n=rows.filter(function(r){ return r[3]; }).length, cur=(rows.filter(function(r){ return !r[3]; })[0]||rows[0])[0], shut=E.ff[g[0]]==null?i>0:E.ff[g[0]];
@@ -415,7 +428,8 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
         '<span class="tx"><b>'+g[1]+'</b><small>'+n+' of '+rows.length+' complete'+(g[0]==='code'?'':' · Optional')+'</small></span><span class="es-chv">'+I('chevron-down',16)+'</span></button>'+
         '<div class="es-acc-b"><div><ol class="es-steps">'+rows.map(function(r,j){ var c=r[3]?'ok':r[0]===cur?'cur':'';
           return '<li><button type="button" class="es-st '+c+'" data-es="'+r[0]+'"><span class="n">'+(r[3]?I('check',14):j+1)+'</span><span class="s"><b>'+r[1]+'</b><small>'+esc(r[2])+'</small></span></button></li>'; }).join('')+'</ol>'+
-        '<button type="button" class="es-btn '+(g[0]==='code'?'pri':'sec')+' blk" data-es="'+g[4]+'">'+(g[4]==='gh'?GH:'')+g[5]+'</button></div></div></section>'; }).join(''); }
+        '<button type="button" class="es-btn '+(g[0]==='code'?'pri':'sec')+' blk" data-es="'+g[4]+'">'+(g[4]==='gh'?GH:'')+g[5]+'</button></div></div></section>'; }).join('')+
+      '<div class="es-skip"><label><input type="checkbox" id="esNoMore">Don’t show me again</label><button type="button" class="es-btn es-gh" data-es="fskip">Skip</button></div>'; }
 
   var lastV='', lastL='', lastF='';
   function paint(){ if(!roots()) return;
@@ -423,7 +437,7 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
     var todo=doneN()<TOTAL; B.classList.toggle('es-todo',todo);
     var v=em?(MODE==='guided'?heroHTML():cardsHTML()):''; if(v!==lastV&&!(scanning&&$('#esPc'))){ $('#esView').innerHTML=v; lastV=v; }
     if(MODE==='guided'){ var l=em?guideHTML():''; if(l!==lastL){ morph($('#esL'),l); lastL=l; } }
-    var f=(codeOK()||cloudOK())&&!(em&&onGalaxy())?floatHTML():''; var fl=$('#esFloat'); if(f!==lastF){ morph(fl,f); lastF=f; } fl.classList.toggle('shut',!!E.fshut); B.classList.toggle('es-float',!!f);
+    var f=(codeOK()||cloudOK())&&!(em&&onGalaxy())&&!E.fgone?floatHTML():''; var fl=$('#esFloat'); if(f!==lastF){ morph(fl,f); lastF=f; } fl.classList.toggle('shut',!!E.fshut); B.classList.toggle('es-float',!!f);
     decorate(); }
   function fold(b,sh){ var c=b.closest('.es-card'); if(!c) return; c.classList.toggle('shut',!!sh); b.setAttribute('aria-expanded',String(!sh)); }
   /* the checklist cards keep their elements when only their contents change, so fold/unfold animates */
@@ -575,6 +589,8 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
     if(a==='fold'){ var i=+b.dataset.i; E.fold[i]=!E.fold[i]; fold(b,E.fold[i]); lastL=MODE==='guided'&&empty()?guideHTML():lastL; return; }
     if(a==='ffold'){ var k=b.dataset.k, c0=b.closest('.es-card'), sh=!(c0&&c0.classList.contains('shut')); E.ff[k]=sh; fold(b,sh); lastF=floatHTML(); return; }
     if(a==='fshut'){ E.fshut=!E.fshut; lastF=''; paint(); return; }
+    if(a==='fskip'){ var nm=$('#esNoMore'), forever=!!(nm&&nm.checked); E.fgone=forever?'forever':'visit'; lastF=''; paint();
+      toast(forever?'Setup cards hidden for good. Connect cloud from Integrations and invite people from Teams.':'Setup cards hidden for now. They come back next time you open Square.'); return; }
     if(a==='close'){ close(); return; }
     if(a==='reset'){ clearInterval(scanT); scanning=false; syStop(); var w=E.walk,im=E.img; E=fresh(); E.img=im; close(); lastV=lastL=lastF=''; try{ ACT.home(); }catch(err){} paint(); refit(); if(w) tour(0); return; }
     if(a==='org'){ toast('Square is your organization and business system'); return; }
@@ -605,12 +621,13 @@ window.ES_IC={"lock-01":[[4,3,"M 0 11.8 C 0 10.12 0 9.28 0.33 8.64 C 0.61 8.07 1
 
   /* ---------- walkthrough (test layer) ---------- */
   /* FB173 (Hamza): the tour explains the shell — switch systems, the sidebar, profile, the setup cards, the business system bar */
-  var SRC={guided:'#esL .es-card[data-i="0"]',cards:'#esgc-code, #esgc-cloud'}[MODE], TEAM={guided:'#esL .es-card[data-i="1"]',cards:'#esgc-team'}[MODE];
+  var SRC={guided:'#esL .es-card[data-i="0"]',cards:'#esgc-code'}[MODE], CLD={guided:'#esL .es-card[data-i="0"]',cards:'#esgc-cloud'}[MODE], TEAM={guided:'#esL .es-card[data-i="1"]',cards:'#esgc-team'}[MODE];
   var STEPS=[
       {s:'#rail .nvp-t[data-nvp="open"], #rail .nvp-t.add',art:'ring',t:'Switch business systems',p:'Every business system you can open sits on this rail. Click one to switch; + adds another.',pad:6,r:20},
       {s:'#cPanel > section:not(.sys)',art:'lock',t:'Move around your system',p:'The sidebar holds every part of the business system: Galaxy, stories, use case specs, contracts, code and cloud. Pages with a lock open once their source is connected.'},
       {s:'#rail .fnr.me',art:'team',t:'Your profile',p:'Open your notifications and settings here: profile, themes, hotkeys and the organization.',pad:6,r:9999},
-      {s:SRC,art:'code',t:'Connect your source of truth',p:'Connect GitHub for your code and AWS or Azure for your cloud. Syntroper reads them to draw the Galaxy and its workloads.',pad:10,r:28},
+      {s:SRC,art:'code',t:'Connect your codebases',p:'Connect GitHub and pick the repositories that run this business system. Syntroper reads them to draw the Galaxy.',pad:10,r:28},
+      {s:CLD,art:'cloud',t:'Connect your cloud environments',p:'Connect AWS or Azure to see where your services run. Workloads and snapshots open once a cloud account is connected.',pad:10,r:28},
       {s:TEAM,art:'team',t:'Bring your team in',p:'Create a team and invite people so they can explore and comment on the Galaxy with you.',pad:10,r:28},
       {s:'#cPanel > .card.sys',art:'hero',t:'Your business system bar',p:'Sync status, settings and search for the whole business system live here.',pad:6,r:28}];
   /* a step can point at several elements: the highlight wraps all of them */

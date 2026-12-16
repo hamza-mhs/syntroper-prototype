@@ -41,18 +41,19 @@ const P={bsync:'daily',bsorg:true,area:null,page:null,tab:'overview',bill:{seats
 const AREAS={
   org:{title:()=>orgName(),sub:()=>'Organization · '+safe(()=>ORG.members,261)+' members',
     logo:()=>{ const sp=curSpace(); if(sp&&typeof spaceAv==='function'){ try{ return spaceAv(sp,32); }catch(e){} } return '<span class="lg">'+I('building-07',18)+'</span>'; },
-    nav:[['Organization',[['teams','Teams','users-01'],['members','Members','user-01'],['billing','Billing','credit-card-02'],['activity','Activity','activity'],['apps','Sources','database-01']]],['Business system',[['bsgen','General','settings-01'],['bsshare','Sharing','share-07']]]]},
+    nav:[['Organization',[['teams','Teams','users-01'],['members','Members','user-01'],['billing','Billing','credit-card-02'],['activity','Activity','activity'],['apps','Sources','database-01']]]] /* FB190 (16 Dec, Hamza): Business system › General + Sharing removed */},
   me:{title:()=>'My account',sub:()=>mail(),logo:()=>avatar(me(),32),
     nav:[['Account',[['profile','My profile','user-01'],['notifications','Notifications','bell-01'],['hotkeys','Hotkeys','keyboard-01'],['themes','Themes','palette']]]]}};
 
 
 /* FB177 (Hamza): Teams stress test — a big, logical hierarchy (6 top teams, sub-teams two levels deep, 64 people) */
 const P171_STRESS='<script>addEventListener("load",function(){ try{'+
+  'var ES=window.__es; if(!ES) return; var ST=ES.ST,COLORS=ES.COLORS,paint=ES.paint;'+
   'var F=["Sarah","Omar","Priya","Liam","Amy","Noah","Zoe","Ryan","Mia","Ethan","Hana","Lucas","Grace","Ben","Aisha","Daniel","Elena","Felix","Ines","Jonas","Kofi","Lena","Marco","Nadia","Oscar","Paula","Quinn","Rosa","Sven","Tara","Umar","Vera"],'+
   'L=["Reed","Haddad","Nair","Carter","Nguyen","Brooks","Kim","Shah","Lopez","Wu","Sato","Silva","Obi","Ito","Khan","Meyer","Rossi","Novak"],M=[];'+
   'for(var k=0;k<64;k++){ var n=F[k%F.length]+" "+L[(k*7)%L.length]; M.push({id:"s"+k,n:n,e:n.split(" ")[0].toLowerCase()+"."+n.split(" ")[1].toLowerCase()+"@square.com",role:k%9===0?"Admin":"Member",c:COLORS[k%COLORS.length]}); }'+
   'ST.set.members=M; var q=0, mem=function(c){ var r=[]; for(var j=0;j<c;j++){ r.push(["s"+(q%64),j===0?"Team admin":j===1?"Architect":j%4===3?"Viewer":"Contributor"]); q++; } return r; };'+
-  'var T=[], add=function(n,c,owns,par,cnt){ T.push({n:n,c:c,owns:owns,parent:par,mem:mem(cnt)}); return T.length-1; };'+
+  /* FB191: each sub-team is owned by one member of its parent (rotates through the parent's first members) */'var T=[], kidN={}, add=function(n,c,owns,par,cnt){ var o=null; if(par!=null){ var k=kidN[par]=(kidN[par]||0)+1, pm=T[par].mem; o=pm[(k-1)%Math.min(pm.length,3)][0]; } T.push({n:n,c:c,owns:owns,parent:par,own:o,mem:mem(cnt)}); return T.length-1; };'+
   'var com=add("Commerce","#0d9488","Storefront, Checkout",null,4), co=add("Checkout","#0d9488","Cart, Orders",com,6); add("Payments","#db2777","Payments, Refunds",co,5); add("Fraud and risk","#e11d48","Risk",co,3);'+
   'var sf=add("Storefront","#14b8a6","Catalog, Search",com,5); add("Search","#0891b2","Search",sf,4); add("Catalog","#0284c7","Catalog, Pricing",sf,4);'+
   'var ful=add("Fulfilment","#ea580c","Warehouse, Shipping",null,3); add("Warehouse","#f97316","Warehouse, Stock",ful,6); add("Shipping","#d97706","Shipping",ful,4); add("Returns","#ca8a04","Returns",ful,3);'+
@@ -105,10 +106,14 @@ const PAGES={
     const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
     const bar=(p,warn)=>'<div class="b-bar'+(warn?' warn':'')+'"><i style="width:'+Math.min(100,p)+'%"></i></div>';
     const tabs='<div class="p-tabs" role="tablist" aria-label="Billing">'+[['overview','Overview'],['plans','Plans'],['seats','Seats'],['invoices','Invoices']].map(x=>'<button type="button" role="tab" class="p-tab '+(t===x[0]?'on':'')+'" aria-selected="'+(t===x[0])+'" data-p171="btab" data-arg="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
-    const INV=[['INV-2026-0012','4 Dec 2026','Founding Live Context · Dec',249,'Paid'],['INV-2026-0011','4 Nov 2026','Founding Live Context · Nov',249,'Paid'],['INV-2026-0010','24 Oct 2026','AI credits · 10,000',20,'Paid'],['INV-2026-0009','4 Oct 2026','Founding Live Context · Oct',249,'Paid'],['INV-2026-0008','18 Sep 2026','2 extra seats',38,'Paid'],['INV-2026-0007','4 Sep 2026','Founding Live Context · Sep',249,'Refunded']];
+    const INV=[['INV-2026-0012','4 Dec 2026','Founding Live Context · Dec',249,'Paid'],['INV-2026-0011','4 Nov 2026','Founding Live Context · Nov',249,'Paid'],['INV-2026-0010','24 Oct 2026','AI credits · 10,000',20,'Paid'],['INV-2026-0009','4 Oct 2026','Founding Live Context · Oct',249,'Paid'],['INV-2026-0008','18 Sep 2026','2 extra seats',38,'Paid'],['INV-2026-0007','4 Sep 2026','Founding Live Context · Sep',249,'Refunded'],
+      ['INV-2026-0006','4 Aug 2026','Founding Live Context · Aug',249,'Paid'],['INV-2026-0005','21 Jul 2026','AI credits · 10,000',20,'Paid'],['INV-2026-0004','4 Jul 2026','Founding Live Context · Jul',249,'Paid'],['INV-2026-0003','4 Jun 2026','Founding Live Context · Jun',249,'Paid'],['INV-2026-0002','12 May 2026','3 extra seats',57,'Paid'],['INV-2026-0001','4 May 2026','Founding Live Context · May',249,'Paid']];
     const invRows=L=>L.map(r=>'<tr><td><div class="b-inv">'+I('file-04',16)+'<span><b>'+r[0]+'</b><small>'+X(r[2])+'</small></span></div></td><td>'+r[1]+'</td><td>'+money(r[3])+'</td><td><span class="p-chip '+(r[4]==='Paid'?'ok':'')+'">'+(r[4]==='Paid'?I('check',12):'')+r[4]+'</span></td>'+
       '<td class="r" style="white-space:nowrap">'+TOAST(I('eye',16),'gh ic sm','Opening '+r[0]+'.','View '+r[0])+TOAST(I('download-01',16),'gh ic sm','Downloading '+r[0]+'.pdf','Download '+r[0])+'</td></tr>');
+    /* FB187: one invoices block on Overview and Invoices. The billing card stays full height; only the table scrolls (header sticks), pager pinned under it */
     const invTable=L=>table([['Invoice'],['Date'],['Amount'],['Status'],['','r']],invRows(L));
+    const invBlock=ttl=>'<div class="b-invs"><div class="b-filt'+(ttl?' ttl':'')+'">'+(ttl?'<b>Invoices</b><span class="sp"></span>'+srch('Search invoices'):srch('Search invoices')+'<span class="sp"></span>')+B(I('calendar',16)+'All time','sec')+B(I('filter-lines',16)+'Status','sec')+TOAST(I('download-01',16)+'Download all','sec','Preparing a zip of '+INV.length+' invoices.')+'</div>'+
+      '<div class="b-invsc">'+invTable(INV)+'</div>'+pager()+'</div>';
     let h=head('Billing','Your plan, AI credits, seats and invoices for '+X(orgName())+'.','')+tabs;
     if(t==='overview'){
       h+='<section class="b-card b-plan"><div class="b-ph"><div><div class="b-k">Current plan</div><h2>Founding Live Context <span class="p-chip">'+(P.bill.cycle==='yr'?'Yearly':'Monthly')+'</span></h2><p>Live context for your AWS accounts, refreshed on a schedule. For small teams.</p></div>'+
@@ -124,7 +129,7 @@ const PAGES={
           '<div class="b-cc"><span class="p-visa">VISA</span><span><b>Visa ending in '+B2.card+'</b><small>Expires '+B2.exp+' · Default</small></span></div>'+
           '<div class="b-line"><span><b>Billing email</b><small>'+X(mail())+'</small></span>'+TOAST('Edit','gh','Billing email can be changed in the full product.')+'</div>'+
           '<div class="b-line"><span><b>Billing address</b><small>'+X(orgName())+' Inc. · 1955 Broadway, Oakland CA 94612 · VAT US-82-1234567</small></span>'+TOAST('Edit','gh','Billing address can be changed in the full product.')+'</div></section></div>'+
-        '<div class="p-h2">Recent invoices<span class="sp"></span>'+ACTB('View all','gh','btab','invoices')+'</div>'+invTable(INV.slice(0,3)); }
+        invBlock(true); }
     if(t==='plans'){ const yr=B2.cycle==='yr';
       const PL=[['free','Free','Context snapshot',0,0,'Prove first value',['1 AWS account snapshot','1 workload, up to 3 envs','50 agent calls','1 user']],
         ['live','Founding Live Context','For small teams',249,2390,'Most teams start here',['Up to 3 AWS accounts','Unlimited workloads (fair use)','Scheduled refresh','25,000 AI credits / month','Up to 20 seats']],
@@ -146,7 +151,7 @@ const PAGES={
           const act=i===0?'<span class="p-mut">You</span>':invd?ACTB('Revoke invite','gh','bseat',i):on?ACTB('Remove seat','gh','bseat',i):ACTB('Assign seat','sec','bseat',i);
           return '<tr><td>'+who(p[0],p[1])+'</td><td>'+X(p[2])+'</td><td>'+st+'</td><td>'+X(p[4])+'</td><td class="r">'+act+'</td></tr>'; })); }
     if(t==='invoices'){
-      h+='<div class="b-filt">'+srch('Search invoices')+'<span class="sp"></span>'+B(I('calendar',16)+'All time','sec')+B(I('filter-lines',16)+'Status','sec')+TOAST(I('download-01',16)+'Download all','sec','Preparing a zip of '+INV.length+' invoices.')+'</div>'+invTable(INV)+pager(); }
+      h+=invBlock(); }
     return h; },
   activity(){ const E=[['Oliver Fox','github','connected the <b>acme/shipping-rates</b> repository','12 min ago'],['Sarah Reid','users-01','invited <b>3 people</b> to the Checkout team','1 hour ago'],['Hamza Mamba','refresh-cw-01','started a scan of <b>'+X(orgName())+'</b>','3 hours ago'],['Priya Nair','message-text-square-01','commented on <b>Complete Checkout</b>','Yesterday'],['Daniel Kim','play-square','created the story <b>How an order flows end to end</b>','Yesterday'],['Maya Chen','calendar','changed the scan schedule to <b>every night</b>','2 days ago'],['Leo Grant','user-plus-01','joined <b>'+X(orgName())+'</b>','3 days ago']];
     return head('Activity','Everything that changed in '+X(orgName())+'.',ACTB(I('check',16)+'Mark all as read','sec','read'))+
@@ -228,7 +233,7 @@ function paint(focus){ if(!ensure()) return; const B=document.body;
   B.classList.toggle('p171-stories',sys&&P.page==='stories'); B.classList.toggle('p171-snap',sys&&P.page==='snap');
   side.hidden=sys; if(!sys) side.innerHTML=sideHTML();
   const fill=P.page==='teams';
-  card.dataset.page=P.page; card.innerHTML='<div class="p-scroll'+(fill?' fill':'')+'"><div class="p-wrap'+(P.page==='billing'?' wide':'')+'">'+(PAGES[P.page]?PAGES[P.page]():'')+'</div></div>';
+  card.dataset.page=P.page; card.dataset.btab=P.page==='billing'?(P.tab||'overview'):''; card.innerHTML='<div class="p-scroll'+(fill?' fill':'')+'"><div class="p-wrap'+(P.page==='billing'?' wide':'')+'">'+(PAGES[P.page]?PAGES[P.page]():'')+'</div></div>';
   card.setAttribute('aria-label',TITLES[P.page]||'Page');
   if(fill){ const f=$('.p-map iframe',card), src=esSrc(); if(f){ if(src){ f.addEventListener('load',mapTheme); f.srcdoc=src; } else f.replaceWith(Object.assign(document.createElement('div'),{className:'p-empty',innerHTML:'<b>Teams map</b><p>The map is added when the prototype is built.</p>'})); } }
   place(); requestAnimationFrame(()=>{ card.classList.add('in'); if(!sys) side.classList.add('in'); });

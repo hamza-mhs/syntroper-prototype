@@ -18,7 +18,7 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'fb166': 'fb166.patch.html',
          'fb167': 'fb167.patch.html',
          'fb168': 'fb168.patch.html',
-         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html', 'fb178': 'fb178_galaxy.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
+         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html', 'fb178': 'fb178_galaxy.patch.html', 'fb190': 'fb190.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
   # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
@@ -102,9 +102,20 @@ if 'FB178 loader' not in s:  # FB178: V2 tabs, after FB173
     a = "  if(t.es2){ const tag='scr'+'ipt';"
     assert s.count(a) == 1
     s = s.replace(a, "  if(t.v2){ const LE=JSON.parse(document.getElementById('src-fb178').textContent); const jp=doc.lastIndexOf('</bo'+'dy>'); doc=jp>0?doc.slice(0,jp)+LE+doc.slice(jp):doc+LE; }   /* FB178 loader: V5 Slim galaxy */\n" + a, 1)
+if 'id="src-fb190"' not in s:  # FB190: right after src-fb178
+    k = s.find('<script type="application/json" id="src-fb178">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb190">""</script>' + s[e:]
+if 'FB190 loader' not in s:  # FB190: V2 tabs, after FB178
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const LF=JSON.parse(document.getElementById('src-fb190').textContent); const jq=doc.lastIndexOf('</bo'+'dy>'); doc=jq>0?doc.slice(0,jq)+LF+doc.slice(jq):doc+LF; }   /* FB190 loader: settings clicks, workloads card, CI/CD frame */\n" + a, 1)
 # FB177 (Hamza): only Codona V2 — the old Codona tab goes; the default tab is Codona V2
 s = re.sub(r"\n  \{id:'codona',  label:'Codona',[^\n]*\}," , "", s, count=1)
 s = s.replace("if(/^#\\//.test(h)) return {id:'codona',inner:h};", "if(/^#\\//.test(h)) return {id:'codona-v2',inner:h};", 1)
+# FB188 (16 Dec, Hamza): drop the tabs V2 · Empty guided, Empty state · Guide, Empty state · Map and Decisions. V2 · Empty cards stays. Page blocks stay so the build keeps working.
+for _id in ('v2-empty-guided', 'empty-guide', 'empty-map', 'decisions'):
+    s = re.sub(r"\n  \{id:'%s',[^\n]*\}(,|(?=\n\]))" % re.escape(_id), "", s, count=1)
+s = re.sub(r",(\n\];\n\nconst nav=)", r"\1", s, count=1)  # no trailing comma after the last tab
 for key, fn in pages.items():
     doc = (here / fn).read_text()
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'

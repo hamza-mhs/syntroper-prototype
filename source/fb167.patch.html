@@ -63,7 +63,7 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
     if(g.length) G.push(g);
     return G; }
   /* group names: the sidebar headings when they're on screen, else the five V2 groups */
-  const HEADS=['Review','Business domain','Integrations','Code','Cloud'];
+  const HEADS=['Business domain','Integrations','Code','Cloud','Review'];   /* FB187: Review last */
   function allLabels(){ const L={}; layers().forEach(g=>g.forEach(x=>{ L[norm(x.lab)]=x; })); return L; }
 
   /* ---------- the menu ---------- */

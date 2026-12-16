@@ -1,0 +1,251 @@
+/* =====================================================================
+   Syntroper Diagram Kit · theme + states
+   Tokens: Codona V2 "Black Graphite" (Figma Mapped Dark / V2 light).
+   Selection is charcoal / white, not purple (14 Dec review).
+   ===================================================================== */
+:root, .dk-theme-dark {
+  --canvas: #000000; --frame: #131417; --node: #131417; --panel: #131417; --raised: #202226;
+  --bd-soft: #2B2D33; --bd: #41444C; --text: #F5F5F5; --text-2: #B4B6BC; --text-3: #92959D;
+  --line: #5C5F66; --rel: #B4B6BC; --hov: rgba(255,255,255,.62); --sel: #FFFFFF; --on-sel: #000000;
+  --dim-fill: #0B0C0E; --dim-bd: #1A1B1F; --dim-op: .14;
+  --chip-bd: #50535B; --chip-rel: #FFFFFF;
+  --warn: #FFCC4D; --ok: #34C759; --danger: #EA4D44;
+  --dot: rgba(255,255,255,.12); --shadow: 0 8px 20px rgba(0,0,0,.33);
+  --lane: #0A0B0D; --lane-head: #101114; --code-bg: #0B0C0E;
+  --k-channel: #A8DAFF; --k-usecase: #B4A7FF; --k-api: #6FD6C8; --k-context: #F59AC3; --k-point: #FFB27A; --k-int: #A3A7B5;
+  color-scheme: dark;
+}
+body.light {
+  --canvas: #EEEEEE; --frame: #FFFFFF; --node: #FFFFFF; --panel: #FFFFFF; --raised: #F4F4F4;
+  --bd-soft: #E3E3E3; --bd: #D0D0D4; --text: #0A0A0A; --text-2: #52525B; --text-3: #71717A;
+  --line: #A1A1AA; --rel: #3F3F46; --hov: rgba(0,0,0,.55); --sel: #141414; --on-sel: #FFFFFF;
+  --dim-fill: #F8F8F8; --dim-bd: #EDEDED; --dim-op: .16;
+  --chip-bd: #C9C9CE; --chip-rel: #141414;
+  --warn: #C98A00; --ok: #1F9D45; --danger: #D93A31;
+  --dot: rgba(0,0,0,.12); --shadow: 0 0 0 1px #F9F9F9, 0 2px 6px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.06);
+  --lane: #F6F6F6; --lane-head: #FFFFFF; --code-bg: #F7F7F8;
+  --k-channel: #1F6FB2; --k-usecase: #5B45D6; --k-api: #0E8577; --k-context: #C53C7F; --k-point: #C2570F; --k-int: #5C6070;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--frame); color: var(--text); font: 400 13px/20px "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ---------- app shell ---------- */
+.app { display: grid; grid-template-rows: 56px 1fr; height: 100vh; }
+.bar { display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--frame); }
+.bar .brand { display: flex; align-items: center; gap: 10px; font: 600 14px/20px inherit; white-space: nowrap; }
+.bar .brand i { width: 22px; height: 22px; border-radius: 6px; background: var(--text); display: grid; place-items: center; }
+.bar .brand i::after { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--frame); }
+.bar .brand small { font-weight: 400; color: var(--text-3); }
+.tabs { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--raised); overflow-x: auto; scrollbar-width: none; }
+.tabs button { height: 28px; padding: 0 12px; border-radius: 7px; font-weight: 500; font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
+.tabs button:hover { color: var(--text); }
+.tabs button.on { background: var(--sel); color: var(--on-sel); font-weight: 600; }
+.bar .sp { flex: 1; }
+.iconbtn { height: 32px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-weight: 500; font-size: 12.5px; }
+.iconbtn:hover { background: var(--raised); color: var(--text); }
+.qa { height: 24px; padding: 0 9px; border-radius: 12px; font: 600 11px/24px inherit; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); white-space: nowrap; }
+.qa.bad { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.stage { position: relative; margin: 0 12px 12px; border-radius: 20px; overflow: hidden; background: var(--canvas); }
+body.light .stage { box-shadow: inset 0 0 0 1px var(--bd-soft); }
+
+/* floating panels on the canvas */
+.float { position: absolute; z-index: 20; background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); }
+body:not(.light) .float { box-shadow: var(--shadow), inset 0 0 0 1px var(--bd-soft); }
+.head { left: 16px; top: 16px; padding: 12px 14px; max-width: 520px; }
+.head h1 { margin: 0; font: 600 15px/22px inherit; }
+.head p { margin: 2px 0 0; color: var(--text-3); font-size: 12px; line-height: 18px; }
+.tools { left: 16px; top: 92px; padding: 4px; display: flex; gap: 2px; align-items: center; flex-wrap: wrap; max-width: calc(100% - 32px); }
+.tools .lab { padding: 0 6px 0 8px; color: var(--text-3); font-size: 11.5px; font-weight: 500; }
+.tools button { height: 28px; padding: 0 10px; border-radius: 8px; color: var(--text-2); font-weight: 500; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.tools button:hover { color: var(--text); background: var(--raised); }
+.tools button.on { background: var(--sel); color: var(--on-sel); font-weight: 600; }
+.tools .div { width: 1px; height: 18px; background: var(--bd-soft); margin: 0 4px; }
+.tools .step { padding: 0 8px; font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 12px; min-width: 44px; text-align: center; }
+.story { left: 16px; bottom: 16px; max-width: 420px; padding: 12px 14px; font-size: 12.5px; line-height: 19px; color: var(--text-2); }
+.story b { color: var(--text); font-weight: 600; }
+.legend { left: 16px; bottom: 16px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; max-width: 640px; font-size: 11.5px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 1.5px solid var(--line); }
+.legend i.dash { border-top-style: dashed; } .legend i.dot { border-top-style: dotted; border-top-width: 2px; }
+.legend i.warn { border-color: var(--warn); }
+.legend i.sq { width: 12px; height: 12px; border: 1.5px solid; border-radius: 3px; }
+.legend i.ci { width: 8px; height: 8px; border: 0; border-radius: 50%; }
+
+/* ---------- diagram host ---------- */
+.dk-host { position: absolute; inset: 0; }
+.dk-cv { position: absolute; inset: 0; cursor: grab; outline: none; background-color: var(--canvas);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.2px); background-size: 32px 32px; }
+.dk-cv.drag { cursor: grabbing; }
+.dk-svg { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
+.dk-zoom { position: absolute; right: 16px; bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); }
+body:not(.light) .dk-zoom { box-shadow: var(--shadow), inset 0 0 0 1px var(--bd-soft); }
+.dk-zoom button { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; color: var(--text-2); }
+.dk-zoom button:hover { background: var(--raised); color: var(--text); }
+.dk-zoom .pct { min-width: 44px; text-align: center; font: 500 12px/18px inherit; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.dk-zoom i { width: 1px; height: 16px; background: var(--bd-soft); margin: 0 2px; }
+.dk-detail { position: absolute; right: 16px; top: 16px; z-index: 21; width: 300px; max-height: calc(100% - 96px); overflow: auto; padding: 14px 16px 16px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
+body:not(.light) .dk-detail { box-shadow: var(--shadow), inset 0 0 0 1px var(--bd-soft); }
+.dk-detail .k { font: 500 11px/16px inherit; color: var(--text-3); text-transform: none; }
+.dk-detail h3 { margin: 2px 0 8px; font: 600 15px/22px inherit; }
+.dk-detail .where { color: var(--text-2); font-size: 12px; margin-bottom: 10px; }
+.dk-detail ul { margin: 0; padding: 0; list-style: none; }
+.dk-detail li { padding: 7px 0; border-top: 1px solid var(--bd-soft); color: var(--text-2); font-size: 12.5px; line-height: 18px; }
+.dk-detail .src { margin-top: 10px; font: 500 11.5px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-2); background: var(--raised); padding: 6px 8px; border-radius: 6px; display: inline-block; }
+.dk-detail .conn { margin-top: 12px; }
+.dk-detail .conn b { display: block; font: 600 11px/16px inherit; color: var(--text-3); margin-bottom: 4px; }
+.dk-detail .conn button { display: flex; width: 100%; text-align: left; padding: 6px 8px; border-radius: 6px; font-size: 12.5px; color: var(--text-2); gap: 8px; }
+.dk-detail .conn button:hover { background: var(--raised); color: var(--text); }
+.dk-detail .conn button em { font-style: normal; color: var(--text-3); margin-left: auto; }
+
+/* ---------- SVG text ---------- */
+.dk-svg text { font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text); }
+.nt { font-size: 13px; font-weight: 600; } .nt.sm { font-size: 12px; }
+.ns { font-size: 11px; fill: var(--text-3) !important; }
+.nk { font-size: 11px; font-weight: 500; fill: var(--text-3) !important; }
+.nd { font-size: 12px; fill: var(--text-2) !important; }
+.nm { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: 11px; fill: var(--text-3) !important; }
+.n14 { font-size: 14px; font-weight: 600; }
+.dk-svg { color: var(--text-2); }
+.gti { color: #fff; }
+
+/* ---------- groups, lanes: never change state ---------- */
+.dk-g .gb { fill: none; stroke-width: 1.25; }
+.dk-g .gl { font-size: 12px; font-weight: 600; }
+.dk-g .gs { font-size: 11px; font-weight: 400; fill: var(--text-3); }
+.dk-g.boundary .gb { stroke-dasharray: 6 5; fill: color-mix(in srgb, var(--text) 2.5%, transparent); }
+.dk-lane .lb { fill: var(--lane); stroke: var(--bd-soft); }
+.dk-lane .lh { fill: var(--lane-head); stroke: var(--bd-soft); }
+.dk-lane .lt, .dk-lane .lt2 { font-size: 12px; font-weight: 600; fill: var(--text-2); }
+
+/* ---------- pills, avatars ---------- */
+.pill rect { fill: var(--raised); }
+.pill text { font-size: 10.5px; font-weight: 600; fill: var(--text-2); }
+.pill.warn rect { fill: color-mix(in srgb, var(--warn) 16%, transparent); } .pill.warn text { fill: var(--warn); }
+.pill.ok rect { fill: color-mix(in srgb, var(--ok) 14%, transparent); } .pill.ok text { fill: var(--ok); }
+.pill.bad rect { fill: color-mix(in srgb, var(--danger) 16%, transparent); } .pill.bad text { fill: var(--danger); }
+.av circle { fill: var(--raised); stroke: var(--bd-soft); } .av text { font-size: 8.5px; font-weight: 600; fill: var(--text-2); }
+.chg circle { fill: var(--k-point); stroke: var(--node); stroke-width: 2; }
+
+/* =====================================================================
+   The five states. One rule set per state, nothing else touches them.
+   ===================================================================== */
+/* nodes · rest */
+.dk-n { cursor: pointer; outline: none; transition: none; }
+.dk-host.dk-anim .dk-n { transition: transform .34s cubic-bezier(.25,.8,.25,1); }
+.dk-n .card { fill: var(--node); stroke: var(--rest, var(--bd)); stroke-width: 1; }
+.dk-n .ring { fill: none; stroke: var(--sel); stroke-width: 2; opacity: 0; }
+.dk-n.s-ghost .card { stroke: var(--warn); stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.dk-n.s-suggested .card { stroke-dasharray: 6 4; }
+/* hover: dashed border, nothing else */
+.dk-n.is-hov .card { stroke: var(--hov); stroke-dasharray: 5 3.5; stroke-width: 1.25; }
+/* selected: solid border + 2px ring */
+.dk-n.is-sel .card { stroke: var(--sel); stroke-dasharray: none; stroke-width: 1.5; }
+.dk-n.is-sel .ring { opacity: 1; }
+/* connected: looks like rest (full opacity while the rest dims) */
+/* dimmed: card stays solid, content fades */
+.dk-n.is-dim .card { fill: var(--dim-fill); stroke: var(--dim-bd); stroke-dasharray: none; }
+.dk-n.is-dim .ct { opacity: var(--dim-op); }
+.dk-n.is-dim.is-hov .ct { opacity: 1; }
+.dk-n.is-dim.is-hov .card { stroke: var(--hov); stroke-dasharray: 5 3.5; }
+
+/* edges · rest */
+.dk-e { color: var(--line); cursor: pointer; }
+.dk-e .hit { fill: none; stroke: transparent; stroke-width: 14; }
+.dk-e .ln { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.dk-e .ah { fill: currentColor; }
+.dk-e.s-event .ln { stroke-dasharray: 2 4; stroke-linecap: round; }
+.dk-e.s-return .ln { stroke-dasharray: 6 4; }
+.dk-e.s-suggested { color: var(--warn); } .dk-e.s-suggested .ln { stroke-dasharray: 5 4; }
+.dk-e.s-ghost { color: var(--warn); } .dk-e.s-ghost .ln { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.dk-e.s-branch { color: var(--rest, var(--line)); }
+.dk-e.imp, .dk-c.imp { display: none; }
+.dk-host.show-imp .dk-e.imp, .dk-host.show-imp .dk-c.imp, .dk-e.imp.is-vis, .dk-c.imp.is-vis { display: inline; }
+/* hover */
+.dk-e.is-hov { color: var(--hov); } .dk-e.is-hov .ln { stroke-width: 3.5; stroke-dasharray: 7 5; stroke-linecap: butt; }
+/* selected */
+.dk-e.is-sel { color: var(--sel); } .dk-e.is-sel .ln { stroke-width: 3.5; stroke-dasharray: none; }
+/* connected: solid --rel; suggested keeps its warn dashes */
+.dk-e.is-rel { color: var(--rel); } .dk-e.is-rel .ln { stroke-dasharray: none; stroke-width: 2; }
+.dk-e.s-suggested.is-rel, .dk-e.s-ghost.is-rel { color: var(--warn); } .dk-e.s-suggested.is-rel .ln { stroke-dasharray: 5 4; } .dk-e.s-ghost.is-rel .ln { stroke-dasharray: 1.5 3.5; }
+.dk-e.is-rel.is-hov { color: var(--hov); } .dk-e.is-rel.is-hov .ln { stroke-width: 3.5; stroke-dasharray: 7 5; }
+/* dimmed */
+.dk-e.is-dim { opacity: var(--dim-op); }
+.dk-e.is-dim.is-hov { opacity: 1; }
+
+/* label chips follow their edge */
+.dk-c { cursor: pointer; }
+.dk-c rect { fill: var(--panel); stroke: var(--chip-bd); stroke-width: 1; }
+.dk-c text { font-size: 11px; font-weight: 500; fill: var(--text-2); }
+.dk-c.s-suggested rect, .dk-c.s-ghost rect { stroke: color-mix(in srgb, var(--warn) 60%, transparent); } .dk-c.s-suggested text, .dk-c.s-ghost text { fill: var(--warn); }
+.dk-c.is-hov rect { stroke: var(--sel); stroke-dasharray: 3 2.5; }
+.dk-c.is-sel rect { fill: var(--sel); stroke: var(--sel); } .dk-c.is-sel text { fill: var(--on-sel); font-weight: 600; }
+.dk-c.is-rel rect { stroke: var(--chip-rel); } .dk-c.is-rel text { fill: var(--chip-rel); }
+.dk-c.is-dim { opacity: var(--dim-op); }
+
+.dk-fadein { animation: dkfade .32s ease both; animation-delay: .14s; }
+@keyframes dkfade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dk-host.dk-anim .dk-n { transition: none; } .dk-fadein { animation: none; } }
+
+/* ---------- preset details ---------- */
+.dk-n .card { stroke-width: var(--rest-w, 1); }
+.sep { stroke: var(--bd-soft); stroke-width: 1; }
+.stepn circle { fill: var(--raised); stroke: var(--bd-soft); } .stepn text { font-size: 11px; font-weight: 700; fill: var(--text) !important; }
+.stepn.sm text { font-size: 9.5px; }
+.drill { cursor: pointer; } .drill rect { fill: transparent; } .drill:hover rect { fill: var(--raised); }
+.dr { font-size: 12px; font-weight: 600; fill: var(--text-2) !important; } .drill:hover .dr { fill: var(--text) !important; }
+.drc { color: var(--text-3); }
+.dk-n.is-sel .drill rect, .dk-n.is-hov .drill rect { fill: transparent; }
+/* flowchart / swim lane */
+.fct { font-size: 11.5px; font-weight: 600; text-anchor: middle; }
+.fcs { font-size: 12.5px; font-weight: 600; }
+/* bpmn */
+.bt { font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+.bl { font-size: 11px; font-weight: 500; text-anchor: middle; fill: var(--text-2) !important; }
+.dk-n.is-dim .bl { opacity: var(--dim-op); }
+.bpi { color: var(--text-3); }
+.gwm { stroke: var(--text-2); stroke-width: 2.25; stroke-linecap: round; fill: none; }
+.evo { fill: none; stroke: var(--text-2); stroke-width: 1.3; stroke-linejoin: round; }
+.evf { fill: var(--text-2); stroke: var(--node); stroke-width: .8; stroke-linejoin: round; }
+.evr { fill: none; stroke-width: 1.25; }
+.compm { fill: var(--k-point); }
+.qmark circle { fill: color-mix(in srgb, var(--warn) 18%, transparent); } .qmark text { font-size: 11px; font-weight: 700; fill: var(--warn) !important; }
+.phead { fill: var(--raised); }
+.dk-lane.pool .lb { fill: transparent; stroke: var(--bd); }
+.dk-lane.pool .lh { fill: var(--lane-head); stroke: var(--bd); }
+.dk-lane .lh2 { fill: transparent; stroke: var(--bd-soft); }
+.dk-lane:not(.pool) .lb { fill: var(--lane); }
+.dk-lane .ui { color: var(--text-3); }
+.dk-e.s-msg .ln { stroke-dasharray: 6 4; }
+.dk-e.s-assoc .ln { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+/* code cards */
+.codebg { fill: var(--code-bg); }
+.dk-n.is-dim .codebg { fill: var(--dim-fill); }
+.hot { fill: color-mix(in srgb, var(--k-api) 13%, transparent); }
+.lno { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--text-3) !important; opacity: .7; }
+.code { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace !important; fill: var(--text-2) !important; white-space: pre; }
+.code .tk { fill: var(--k-usecase); } .code .ts { fill: var(--k-api); } .code .tf { fill: var(--text); } .code .tc { fill: var(--text-3); font-style: italic; }
+.fold { font: 12px ui-monospace, monospace; fill: var(--text-3) !important; }
+/* sequence */
+.sq-life { stroke: var(--bd); stroke-width: 1; stroke-dasharray: 4 4; }
+.sq-act { fill: var(--raised); stroke: var(--bd); }
+.sq-step { stroke: var(--bd-soft); stroke-width: 1; }
+.sq-sn { font-size: 12px; font-weight: 700; fill: var(--text) !important; } .sq-st { font-size: 12px; font-weight: 600; fill: var(--text-2) !important; }
+.sq-frag rect { fill: none; stroke: var(--text-3); stroke-width: 1; } .sq-frag path { fill: var(--raised); stroke: var(--text-3); }
+.sq-frag text { font-size: 11px; font-weight: 600; fill: var(--text-2) !important; } .sq-frag .k { fill: var(--text) !important; font-weight: 700; }
+.dk-c.sq rect { fill: transparent; stroke: transparent; }
+.dk-c.sq text { font-size: 11.5px; fill: var(--text) ; }
+.dk-c.sq.is-hov rect { stroke: var(--hov); stroke-dasharray: 3 2.5; fill: var(--canvas); }
+.dk-c.sq.is-sel rect { fill: var(--sel); stroke: var(--sel); } .dk-c.sq.is-sel text { fill: var(--on-sel); font-weight: 600; }
+.dk-c.sq.is-rel rect { stroke: transparent; } .dk-c.sq.is-rel text { fill: var(--chip-rel); }
+/* tone at rest for branch lines (flowchart, swim lane) */
+.dk-c.tone rect { stroke: color-mix(in srgb, var(--rest) 60%, transparent); } .dk-c.tone text { fill: var(--rest); }
+/* org */
+.org-ln { fill: none; stroke: var(--bd); stroke-width: 1.25; stroke-linejoin: round; }
+.orgic { fill: var(--raised); } .orgi { color: var(--text); }
+.pn { font-size: 12px; font-weight: 500; }
+.plus { cursor: pointer; } .plus rect { fill: var(--raised); } .plus .dk-svg { color: var(--text-2); }
+.plus:hover rect { fill: var(--bd-soft); } .plus:hover .ui { color: var(--text); }
+.dk-n.is-hov .plus rect { stroke: var(--hov); stroke-dasharray: 3 2.5; }

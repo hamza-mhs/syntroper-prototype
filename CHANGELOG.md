@@ -6,12 +6,142 @@ Build chain after any source change:
 
 ```
 cd source
-python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
+python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 ```
 
 ---
 
 ## 16 Dec 2026
+
+### FB195 · Walkthrough motion (`Codona_V2_Walkthrough_Motion.html`)
+
+Standalone file, not in the chain. It is Codona V2 · Empty · Cards plus `source/fb195_tour_motion.src.html`. The walkthrough opens on load. Rebuild with `cd source && python3 build_fb195.py` after the chain.
+
+- Each tour step's picture is now a short looping film (320×200) with a drawn cursor and a camera that zooms and pans.
+- Switch business systems: the camera zooms into the rail, then the cursor clicks Zapier, Linear, Notion and Square. The tooltip, selected bar, sidebar name and status change on each click. Then it hovers +.
+- Your profile: the cursor opens the avatar menu and hovers Organization, Sources, My Account and Dark Mode, then closes the menu.
+- Connect your codebases: the cursor clicks Connect GitHub, a dotted line draws from GitHub to Syntroper, then commerce-api, storefront-web and shipping-rates travel along it. The film ends on "3 repositories mapped".
+- Connect your cloud environments: Syntroper sits in the middle with AWS on the left and Azure on the right. Two dotted lines join it, and EKS, Lambda, AKS and Functions flow in.
+- Bring your team in: the real Teams map runs inside the film, and the film clicks the map's own buttons. It invites sarah@ and omar@ from the People card, creates Payments from the organization card's +, then adds both people to the team.
+- Your business system bar: the camera stays close while the cursor goes over the status, search, settings and sync.
+- How it reuses the code: shell steps clone the live DOM into a shadow root with the page's own CSS. `:hover` is rewritten to a class so the film can hover. The source steps reuse the setup cards' Figma tiles and the onboarding Syntroper mark. The team step loads the same srcdoc as the Teams page, without the stress data, with its state reset and its focus disabled.
+- The TEST pill's "Images" toggle is now called "Motion".
+
+**Seen in a headless browser:** every step at several timestamps, dark mode in full; light mode for profile, codebases and team.
+**Not seen:** guided mode; light mode for switch, cloud and bar.
+**Found:** the live Teams map in V2 dark shows primary buttons (Create team, Invite) as white text on white, and still uses purple for selection. The film overrides both, but `fb171` doesn't yet.
+
+### FB191 · Galaxy review #2: every mark explained, personas + many-to-many apps, three degrees, bundled tab; teams owned by a member; empty-card fixes
+
+From Arsalan's 16 Dec review. Galaxy Explorer only for the Galaxy work: **Codona V2's own Galaxy is untouched** (`build_fb178.py` still reads the team's original V5 in `ref_Galaxy-Explorer_V3-V5.html`).
+
+**Galaxy Explorer** (`Codona_Galaxy_Explorer.html`, now 6 tabs)
+- New `source/galaxy_v5.js`: rewrite of the V5 engine. `build_galaxy_explorer.py` drops it into the team's V5 page shell for V4 (`GX_DENSE`), V5, and the new V6 (`GX_BUNDLE`). Demo data (groups, roles, details) is still pulled from the ref page.
+- Model: use case → one bounded context + one actor persona; use case ↔ channel app and persona ↔ app are many-to-many. 8 personas, 6 apps, rules in `CTX_PERSONA` / `UC_PERSONA` / `ONLY` / `appsOf()`.
+- New outer **persona band** (use cases grouped by persona inside each context) and **six channel-app tracks** (dot = use case is in that app; names in a 10° gap at 12 o'clock). The channel-app arcs are gone (they implied 1:1).
+- Removed decoration: 360-tick dial, empty inner ring, rings framing the API ticks, the duplicate tick after each label. Spoke length was a hash (`154+((i*37+j*53+j*j*11)%88)`); it's now traffic, log scale (`spoke()`).
+- **Three degrees on click** (`degrees()`): 1 direct = 100%, 2 through integrations = 50%, 3 next hop = 22%, rest 6%. Routes for degree 1–2 drawn. Key shown in the detail card.
+- **V6 Bundled**: hierarchical edge bundling (`bundle()`, Holten beta straightening). Bands at r 78/56/34 for calls/events/partners; depth grows with angular distance. Bundling slider.
+- **How to read this** card in every tab, auto-open on load. Wording in `source/galaxy_legends.py` (V1–V6), tags Meaning / Guide / Decoration plus a "removed this round" list.
+- V1/V2 (`galaxy_radial.src.html`): `related()` now returns key → degree; `applyFocus` sets `.on/.d2/.d3`. Core's inner decorative ring removed. V3 unchanged apart from the legend.
+- Answers for Arsalan: `Galaxy_Visual_Rules.md`.
+
+**Teams map: a member owns a sub-team, not the whole team** (`source/apply_fb191_teams.py` → `Syntroper_Org_Empty_States.html`, `fb171_pages.js`)
+- Team field `own` = person id in the parent team (default: parent's Team admin). Seed: Payments owned by Sarah Reed (Checkout architect). Stress data rotates owners through each parent's first three members.
+- The wire starts at the owner's row in the parent's people card, rises in the gap, runs along a bus above the row and drops into the sub-team. Owner row reads "Owns Payments"; sub-team card reads "Owned by <avatar> Sarah Reed · Checkout".
+
+**V2 empty cards** (`source/apply_fb191_es.py` → `fb163_es.src.html`)
+- Floating setup cards: "Don't show me again" checkbox + Skip in a pill under them. Skip hides for this visit; ticked = gone for good, toast points to Integrations and Teams.
+- Copy: "Connect your codebases" and "Connect your cloud environments" (cards, floating cards, and the walkthrough, which now has a separate cloud step instead of "Connect your source of truth").
+- Neon green: `--es-ok` #1FF2A0 dark / #00A86B light (same neon as FB187 sidebar).
+- Cards top-aligned: Complete pill sits in the corner, buttons share one baseline.
+
+**Verified** (headless Chromium 1600×1000 / 1440×900, dark): all 6 Explorer tabs load with no page errors; selections on app, persona, use case, context, integration point give degree counts and screenshots checked (V4, V5, V6, V1, V2); V6 bundled default + selected; teams map seed + stress screenshots; empty cards view, floating cards via the cloud flow, Skip with the box ticked hides them and shows the toast. Full chain built. **Not seen:** light mode of any of this; walkthrough tour step for cloud on screen; Teams map inside Codona V2 (tested the map page standalone with the same stress script).
+
+### FB190 · Settings clean-up: no General/Sharing, roomier Add a source, every click does something, V2 card on Workloads, CI/CD frame, crumbs
+
+Source: `source/fb190.patch.html` (new; build_v2 appends it after fb178, index block `src-fb190` + "FB190 loader"), `source/fb171_pages.js`, `source/Syntroper_Org_Empty_States.html`.
+
+- Organization settings menu: the "Business system" group (General, Sharing) is gone. The menu is Teams, Members, Billing, Activity, Sources. The gear still opens Teams.
+- Add a source: the card is 820px wide (was 640). Logos are 48px tiles with 28px marks. Logo, text and the Connect/Connected action are top aligned. Search filters the cards and hides empty groups. Connect shows "Connecting…", then Connected, and the source is added to the Sources table.
+- Clicks that did nothing now work: every ⋮ menu (Members: change role / add to team or resend invite / remove; Sources: sync, settings, disconnect; Stories: open, rename, duplicate, delete; Sandbox files: download, open in Galaxy, remove), Filters / All time / Status menus (Sources, Invoices, Sandboxes), every search box on settings pages, select-all checkboxes, clicking a story card. Menus live inside the page card, so the outside-click closers don't close the page.
+- Workloads: the business system card is now the V2 one (name, sync chip, gear, search). No levels, no repositories/packages line, no second sync date, no refresh icon. Done by copying every V2 `#cPanel` business-system-card rule onto `#fnav .wl-sys` at load, so the two cards stay in step. The gear on Workloads goes back to the Galaxy and opens organization settings.
+- CI/CD and tests: the body panel uses the same frame as Stories and Sandboxes: starts 40px right of the sidebar, 44px from the right, up to 1200px wide and centred, 24px radius, 28/32/32 padding. Same top and left as Sandboxes at 1600px (460, 62, 1084 wide).
+- Breadcrumbs: Contracts and Consumers both said "Integration points". Now they say "Square / Contracts" and "Square / Consumers".
+- Teams map stress test (FB177) never ran: its script used `ST` / `COLORS`, which sit inside the empty-state map's closure. The map now exposes `window.__es` and the stress script reads from it. Teams now shows the large hierarchy.
+
+**Seen in a headless browser (1600×960):** settings menu, Add a source dark + light, connect + search, ⋮ menus on Sources and Stories, Filters menu, member search + select all, Workloads dark + light, gear from Workloads → Teams, CI/CD dark + light, crumbs for Settings/Teams → Billing → Galaxy → CI/CD → Sandboxes → Contracts → Consumers, Teams stress map. **Not seen:** narrow windows, CI/CD with the sidebar collapsed, index.html tab (block present, not opened).
+
+### FB190 · Fast Galaxy everywhere: Codona V2 (main + empty states + index tab) and every Galaxy Explorer tab
+
+**Codona V2.** The FB182 canvas Galaxy is now the shipped Galaxy, not a separate file.
+- `source/build_fb178.py` writes the SVG version to `fb178_galaxy_svg.patch.html` (kept as the reference) and then runs `build_fb182.py`, which writes the fast canvas version into `fb178_galaxy.patch.html`. `build_v2.py` and `build_index.py` didn't change; they pick it up as before.
+- The first-sync build-in in the empty states works on the canvas. The Galaxy has 1,413 empty stand-ins `#fb178map > g[data-l]`; `fb163_es` adds and removes `.es-hid` on them, and the canvas fades each item over 0.5 s. The Galaxy still fires `fb178:render` after every redraw.
+- I checked that only the Galaxy block changed in `Codona_V2.html`, `_Empty_Cards`, `_Empty_Guided` and `index.html`.
+- `Codona_V2_Galaxy_Fast.html` is now the same as Codona V2 and can be deleted.
+
+**Galaxy Explorer.** New `source/galaxy_fast.js`, which `build_galaxy_explorer.py` adds to all 6 tabs. The tabs' own code isn't edited.
+- *Pan and zoom:* writes to the camera (`#pan` transform, or the `svg#g` viewBox) are caught. The diagram moves as a CSS transform on its own layer, and the real camera is written 140 ms after the gesture stops, or straight away when the move gets bigger than 2× zoom or 40% of the screen.
+- *Hover:* runs the tab's own highlight code, reads what it changed, and puts the big diagram back in the same task, so nothing is painted. The diagram then fades with one opacity and the changed items are copied onto an overlay. This works for any highlight rule (one hop, the FB185 three degrees, filters). If the result isn't a "fade the rest" hover, it falls back to the tab's own way.
+- *Self-check per tab:* the first ~12 frames are timed both ways, and the faster way is kept with a 10% bias to the new one. In headless Chromium, V2 Orbits keeps its own hover and V6 its own camera.
+
+**Headless Chromium, software rendering, input → next frame median (p90):**
+
+| Tab | Pan | Wheel | Hover |
+|---|---|---|---|
+| V1 | 10.7 → 9.9 | 13.8 → 15.4 | 25.8 (42) → 20.4 (24) |
+| V3 | 3.5 → 1.7 | 7.1 → 2.5 | ≈ same |
+| V4 | 6.4 → 2.1 | 17.5 → 10.6 | 12.7 → 11.2 |
+| V5 | 5.5 → 2.2 | 14.5 → 9.6 | 14.6 → 11.7 |
+
+- *Hover cards:* the same card and the same faded/not-faded state as without the layer at every test point. The one exception is the first point on V3–V6, where the tab's own 0.1 s fade hadn't finished when it was read.
+- *Known cost:* a long wheel zoom past 2× has one heavier frame, up to ~45–80 ms, when the real camera is written.
+
+**Seen in a headless browser:** Codona V2 hover, first sync at 3 s / 6 s / 10.5 s / done, all 6 Explorer tabs load with no errors (with and without the layer), hover after zoom on V1. **Not seen:** a real GPU (the CSS path should do better there than in these numbers).
+
+### FB189 · V2 empty states: checklist cards' icon and step numbers on one axis (`source/fb163_es.src.html`)
+
+- FB188 lined up the first-sync card only. The same fix now covers every checklist card: the floating cards top right once GitHub is connected ("Add cloud resources", "Bring your team in", "Map your code") and the guided setup column.
+- Step circles move 6px right so their centre sits under the 40px header ring's centre. The connector line moves with them (left 19.5px), and step text starts in line with the card title (gap 18px).
+- Rules: `.es-card .es-steps .es-st` and its `::after`, under the FB188 block.
+
+**Verified:** full chain built. Headless browser, dark, 1440×900: guided column measured ring centre = circle centre and title x = step text x on all 7 rows; floating cards checked by putting copies of the column cards into `#esFloat`, same result, screenshot checked. **Not seen:** light mode, and the floating cards reached through the real GitHub flow.
+
+### FB188 · Onboarding: #131417 cards, scan uses the V2 sync component; ring and steps on one axis
+
+- Onboarding source cards (GitHub, AWS, Azure) and the "Your Galaxy is ready" card now use bg/panel #131417 in dark (`--src-bg`, was #202226). Light unchanged.
+- Onboarding scan: the % / progress bar / 4 phases are replaced by the same component as the V2 empty-state first sync (ring with the source logo, "Mapping Square · Step N of 6 · %", six numbered steps with live counts), without the card. Same six steps and pacing weights as `fb163_es` SY_STEPS. Ring shows GitHub, or the first connected cloud if GitHub isn't connected.
+- Alignment, both places: ring centre and step-circle centre now sit on the same vertical line (steps shifted 6px right), and the step text starts where the title text starts.
+- Ready card counts now match the scan (selected repositories, 2 packages each) instead of a fixed "3 repositories · 217 packages".
+- Source: `source/onboarding_journey.src.html` (scan CSS, `syHTML()` / `paintScan()`), `source/fb163_es.src.html` (FB188 alignment rules).
+
+**Seen in a headless browser:** onboarding sources hub, scan at 32%, Galaxy ready (dark); V2 empty cards sync card. Measured: ring centre = circle centre and title x = step text x in both. **Not seen:** light mode of the new scan, the done state on screen (built, not screenshotted).
+
+### FB188 · Tabs removed: V2 · Empty guided, Empty state · Guide, Empty state · Map, Decisions (`source/build_index.py`, `index.html`)
+
+- These four tabs are gone from the top bar. V2 · Empty cards stays. Tabs now: Codona V2, V2 · Empty cards, Onboarding journey, Dashboard, Website.
+- Only the `TABS` entries were removed. The embedded page blocks (`src-es`, `src-decisions`) and the `Codona_V2_Empty_Guided.html` file are left in place, so `build_index.py` still finds every block it expects and nothing else moves.
+- `build_index.py` has a FB188 step that drops the four entries on every rebuild (it can run more than once safely). `index.html` was patched directly with the same step, not rebuilt, so in-progress source work elsewhere wasn't pulled in.
+- Old links like `#decisions` or `#empty-map` now open Codona V2 (the default tab).
+- Verified: the diff is just those tab lines, the tab script passes `node --check`, and the build step leaves the file unchanged when run twice. Not checked in a browser, because Playwright isn't installed in the sandbox right now.
+
+### FB187 · Billing: full invoices table on Overview, full-height card on Overview + Invoices (`source/fb171_pages.js`, `source/fb171.src.html`)
+
+- Overview's "Recent invoices" (3 rows + View all) is replaced by the same invoices block as the Invoices tab: search, All time, Status, Download all, every invoice, pager. On Overview the "Invoices" title sits in the filter row to save a line.
+- On Overview and Invoices the billing body card is locked to the window height. Only the table scrolls; its header sticks and the pager stays pinned under it. Plans and Seats still hug their content (FB183).
+- Invoice history extended to 12 rows (May–Dec 2026) so the scroll shows.
+- The table area never goes below 220px. On windows shorter than ~1080px the Overview content above it is taller than the space left, so the page scrolls as before.
+- Card fill/hug is set with `data-btab` on `.p171` (set in `paint()`).
+
+**Seen in a headless browser:** dark, 1440×1080 and 1440×900, both tabs. Light mode not checked.
+
+### FB187 · Sidebar: neon layer colours, Review moves to the bottom (all Codona tabs + V2)
+
+- Brighter, neon-like icon colours (dark / light): Channel apps #2FA8FF / #0077E6, Use case specs #B15CFF / #8B2CF5, Bounded contexts #FF3DC8 / #E6009E, Contracts #1FF2A0 / #00A86B, Consumers #FF8A1A / #F06A00. Connections stays grey.
+- Group order is now Business domain, Integrations, Code, Cloud, Review. The collapsed toolbar and the breadcrumb layer menu (FB167) follow the same order.
+- Source: `source/Codona_Prototype_final.html` (`sysMenu()` groups, `<style id="fb149">`), `source/fb167.patch.html` (HEADS). The Galaxy's own layer colours are unchanged.
+
+**Verified:** full chain built (build_flat_light → build_v2 → build_onboarding → build_index), new values and order present in Codona_Prototype_final.html, Codona_V2.html and index.html. **Not yet seen in a browser.**
 
 ### FB186 · Open sandbox: files area edge to edge, counts in the subtitle (`Sandbox_Snapshot_Final.html`)
 

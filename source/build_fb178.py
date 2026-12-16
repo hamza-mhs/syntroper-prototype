@@ -7,7 +7,7 @@ preview(). Left out on purpose: search, legend/key, health mode, side article, n
 Changes for V2: Inter only, no all-caps, transparent so the V2 dots show, own pan + wheel zoom centred right of the
 sidebar, V2 zoom pill hooked, light mode (black and white, type colours darkened, no shadows).
 
-Run from source/:  python3 build_fb178.py   (then append the output before </body> of Codona V2, after all layers)
+Run from source/:  python3 build_fb178.py   (writes fb178_galaxy_svg.patch.html, then build_fb182.py → fast fb178_galaxy.patch.html)
 """
 import json
 from pathlib import Path
@@ -325,5 +325,8 @@ JS = r'''<script id="fb178js">
 
 out = CSS + JS.replace('@@GROUPS@@', GROUPS).replace('@@ROLES@@', ROLES).replace('@@DETAILS@@', DETAILS)
 assert out.count('</script>') == 1 and '@@' not in out
-(here / 'fb178_galaxy.patch.html').write_text(out, encoding='utf-8')
-print('wrote fb178_galaxy.patch.html', len(out.encode('utf-8')), 'bytes')
+# FB186 (16 Dec 2026, Hamza): this SVG build is kept as the reference/source; the Galaxy that ships is the fast canvas
+# version that build_fb182.py makes from it (same data, cards and camera) into fb178_galaxy.patch.html.
+(here / 'fb178_galaxy_svg.patch.html').write_text(out, encoding='utf-8')
+print('wrote fb178_galaxy_svg.patch.html (SVG reference)', len(out.encode('utf-8')), 'bytes')
+import runpy; runpy.run_path(str(here / 'build_fb182.py'), run_name='__main__')
