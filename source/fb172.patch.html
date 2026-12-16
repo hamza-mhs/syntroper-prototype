@@ -1,0 +1,154 @@
+<!-- FB172 (16 Dec 2026, Hamza + Arsalan review): edge-to-edge sidebar selection without the white bar, stronger light selection,
+     grey ring on the active business system, use case ▾ on every level, the search chip stays on levels 1–4, four new icons
+     (bounded context = puzzle, sandbox = cloud in a box, contract = socket, consumer = plug on a cable, connection = live wire),
+     "Use cases" → "Use case specs", Apps → Sources -->
+<style id="fb172">
+html.cv2 body:not(.light){--v172-sel:#2B2D33;--v172-ring:#5C5F66}
+html.cv2 body.light{--v172-sel:#EBEBEB;--v172-ring:#B4B6BC}
+
+/* ---------- 1 · sidebar navigation rows: edge to edge, square, no margins (Arsalan: rounded + inset reads as an input) ---------- */
+/* icon stays where it was: old 4px margin + 12px padding = 16px from the card edge */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .row.fnv-i:not(.v167-li){width:100%!important;margin:0!important;border-radius:0!important;padding:6px 12px 6px 16px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .row.fnv-i.ind:not(.v167-li){padding-left:32px!important}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock){background:var(--v172-sel)!important;box-shadow:none!important}
+
+/* ---------- 2 · list rows (the item lists): same fill, no white left bar ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) :is(#cPanel,#cBody,#cxItem,#fnav) .row:not(.fnv-i):is(.on,.sel,.active,[aria-current=true]){background:var(--v172-sel)!important;box-shadow:none!important}
+
+/* ---------- 3 · organization / account menu (FB171 side card): same rule ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c) .p171side .nv{margin-left:-8px;margin-right:-8px}
+html.cv2 body:not(#_a):not(#_b):not(#_c) .p171side .sec{padding-left:24px}
+html.cv2 body:not(#_a):not(#_b):not(#_c) .p171side .it{width:100%;margin:0;border-radius:0;padding-left:24px;padding-right:16px}
+html.cv2 body:not(#_a):not(#_b):not(#_c) .p171side .it.on{background:var(--v172-sel)}
+
+/* ---------- 4 · rail: the active business system gets a grey ring (was white in dark, black in light) ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #rail .nvp-t.on :is(.nvp-av,.nv-av){box-shadow:0 0 0 2px var(--v2-frame,#141414),0 0 0 4px var(--v172-ring)!important}
+
+/* ---------- 5 · search chip on levels 1–4 (same look as the FB162 chip) ---------- */
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cPanel .sys label.field.v172-pinned{gap:8px!important;cursor:text}
+html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #cPanel .sys label.field.v172-pinned input#cq{flex:1 1 0!important;min-width:24px!important;width:auto!important;margin:0!important;padding:0!important}
+html.cv2 #cPanel .sys label.field.v172-pinned input#cq::placeholder{color:transparent!important;opacity:0!important}
+html.cv2 #cPanel .sys label.field.v172-pinned>#cqX{display:none!important}
+#v172Pin{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;height:24px;max-width:calc(100% - 64px);min-width:0;box-sizing:border-box;padding:0 4px 0 8px;margin:0;border-radius:9999px;
+  background:var(--v162-chip);color:var(--text);font:400 14px/20px Inter,system-ui,sans-serif;white-space:nowrap}
+body.light #v172Pin{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#v172Pin .v172-ic{flex:none;display:grid;place-items:center;width:16px;height:16px;color:var(--text-2)}
+#v172Pin .v172-ic>*{width:16px!important;height:16px!important;display:block;margin:0!important}
+#v172Pin .v172-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#v172Pin .v172-x{flex:none;display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--text-2);cursor:pointer}
+#v172Pin .v172-x:hover{background:var(--v2-sel-soft,rgba(255,255,255,.11));color:var(--text)}
+#v172Pin .v172-x svg{width:12px;height:12px;display:block}
+
+/* ---------- 6 · use case ▾ on levels 1–4: list of every use case spec ---------- */
+.v172-menu .v172-li{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:6px 12px;min-height:32px;border:0;border-radius:8px;background:transparent;color:var(--v2-text,var(--text));
+  font:500 13px/18px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.v172-menu .v172-li:hover,.v172-menu .v172-li:focus-visible{background:var(--v2-hover);outline:0}
+.v172-menu .v172-li.on{background:var(--v2-input);font-weight:600}
+.v172-menu .v172-li .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v172-menu .v172-li small{flex:none;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--v2-text-3,var(--text-3));font:400 12px/16px Inter,system-ui,sans-serif}
+.v172-menu .v172-li .ck{flex:none;display:grid;place-items:center;color:var(--v2-text-2,var(--text-2))}
+</style>
+<script id="fb172js">
+(function(){
+  if(window.__fb172) return; window.__fb172=1;
+  const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+  const st=()=>{ try{ return S; }catch(e){ return null; } };
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+
+  /* ---------- icons: drawn on the Untitled UI grid (24, stroke 2, round), marked .uui so the FB157 swap leaves them alone ---------- */
+  const NEW={
+    /* bounded context: a classic jigsaw piece, knobs out on top and right, a hole on the left */
+    ctx:'<path transform="translate(-.9 .8)" d="M4 7h5a2.6 2.6 0 1 1 3 0h5v5a2.6 2.6 0 1 1 0 3v5H4v-5a2.6 2.6 0 1 0 0-3z"/>',
+    /* sandbox: a cloud inside a box */
+    snap:'<rect x="3" y="3" width="18" height="18" rx="4"/><g transform="translate(6.5 8.4) scale(.55)" stroke-width="3.64"><path d="M4.5 14C2.01 14 0 11.99 0 9.5 0 7.16 1.79 5.23 4.08 5.02 4.55 2.17 7.02 0 10 0s5.45 2.17 5.92 5.02C18.21 5.23 20 7.16 20 9.5 20 11.99 17.99 14 15.5 14z"/></g>',
+    /* contract: a wall socket (the shape a plug must fit) */
+    ctr:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9.5 9v3.5M14.5 9v3.5M12 16v.5"/>',
+    /* consumer: a plug on a cable */
+    cons:'<path d="M9 2.5v4M15 2.5v4"/><path d="M6 6.5h12V10a4.5 4.5 0 0 1-4.5 4.5h-3A4.5 4.5 0 0 1 6 10z"/><path d="M12 14.5V17a4 4 0 0 1-4 4H4.5"/>',
+    /* connection (integration): a live wire */
+    int:'<path d="M2 12h4M18 12h4"/><path d="M13 4 8 12.5h4l-1 7.5 5-8.5h-4z"/>'
+  };
+  /* Sources (was Apps): Untitled UI database-01, copied from the exported set */
+  const DB='<path transform="translate(3 2)" d="M 9 6 C 13.97 6 18 4.66 18 3 C 18 1.34 13.97 0 9 0 C 4.03 0 0 1.34 0 3 C 0 4.66 4.03 6 9 6 Z"/><path transform="translate(3 2)" d="M 18 10 C 18 11.66 14 13 9 13 C 4 13 0 11.66 0 10"/><path transform="translate(3 2)" d="M 0 3 L 0 17 C 0 18.66 4 20 9 20 C 14 20 18 18.66 18 17 L 18 3"/>';
+  const svg=(k,z,body,uui)=>'<svg class="uui" data-uui="'+uui+'" data-v172="'+k+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+  /* FB162 forces puzzle-piece-01 on the bounded-context row unless that's already the data-uui, so ours carries that name */
+  const UUI={ctx:'puzzle-piece-01',snap:'v172-sandbox',ctr:'v172-socket',cons:'v172-plug',int:'v172-wire'};
+  function put(host,k,body,uui){ if(!host) return; const sv=host.querySelector(':scope > svg'); if(sv&&sv.getAttribute('data-v172')===k) return;
+    const z=sv?(+sv.getAttribute('width')||18):18; const h=svg(k,z,body,uui); if(sv) sv.outerHTML=h; else host.insertAdjacentHTML('afterbegin',h); }
+  function icons(){
+    $$('.row.fnv-i,.tbb').forEach(r=>{ const k=r.dataset.nvp||r.dataset.fnv; if(!NEW[k]) return; put(r.classList.contains('tbb')?r:$('.fic',r),k,NEW[k],UUI[k]); });
+    $$('.fnr-menu > button[data-fnv="apps"]').forEach(b=>put(b,'src',DB,'database-01'));
+  }
+
+  /* ---------- names: Use cases → Use case specs (the layer), Apps → Sources ---------- */
+  try{ if(LAYERS[2]&&LAYERS[2].name==='Use cases') LAYERS[2].name='Use case specs'; }catch(e){}
+  const RE=/\bUse cases\b/g;
+  const ROOTS='#cPanel,#pbA,#fnav,#fnTb,#cxItem,.v167-menu,.ld-pop,.pb-menu,.fnr-menu,#rail';
+  function names(){
+    $$(ROOTS).forEach(root=>{
+      const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null); let n;
+      while((n=w.nextNode())){ const v=n.nodeValue; if(v.indexOf('Use cases')>=0&&!(n.parentElement&&n.parentElement.closest('input,textarea'))) n.nodeValue=v.replace(RE,'Use case specs'); }
+      $$('[data-fnt],[aria-label],[title]',root).forEach(el=>{ ['data-fnt','aria-label','title'].forEach(a=>{ const v=el.getAttribute(a); if(v&&v.indexOf('Use cases')>=0) el.setAttribute(a,v.replace(RE,'Use case specs')); }); });
+    });
+    $$('.fnr-menu > button[data-fnv="apps"]').forEach(b=>{ [...b.childNodes].forEach(t=>{ if(t.nodeType===3&&t.nodeValue.trim()==='Apps') t.nodeValue=t.nodeValue.replace('Apps','Sources'); });
+      if(b.getAttribute('aria-label')==='Apps') b.setAttribute('aria-label','Sources'); });
+  }
+
+  /* ---------- the use case spec ▾ on levels 1–4 (FB154 only gave the item an arrow on level 0) ---------- */
+  const CK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const DOWN0='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const M=document.createElement('div'); M.className='v167-menu v172-menu'; M.hidden=true; M.setAttribute('role','listbox'); M.setAttribute('aria-label','Use case specs');
+  let btn=null;
+  function ucs(){ try{ return UC.map(u=>({id:u.id,t:u.name,g:((typeof CTB!=='undefined'&&CTB[u.ctx])||{}).name||''})); }catch(e){ return []; } }
+  function curId(){ return 'checkout'; }   /* levels are modelled for Complete Checkout only */
+  function open(b){ const L=ucs(); if(!L.length) return; const c=curId();
+    M.innerHTML='<div class="v167-h">Use case specs</div>'+L.map(x=>'<button type="button" class="v172-li '+(x.id===c?'on':'')+'" role="option" aria-selected="'+(x.id===c)+'" data-v172uc="'+esc(x.id)+'"><span class="nm">'+esc(x.t)+'</span>'+(x.id===c?'<span class="ck">'+CK+'</span>':(x.g?'<small>'+esc(x.g)+'</small>':''))+'</button>').join('');
+    if(!M.isConnected) document.body.appendChild(M);
+    M.hidden=false; btn=b; b.setAttribute('aria-expanded','true');
+    const r=b.getBoundingClientRect(), w=M.offsetWidth; M.style.left=Math.min(Math.max(8,r.left-12),innerWidth-w-8)+'px'; M.style.top=(r.bottom+8)+'px';
+    const on=$('.v172-li.on',M); (on||$('.v172-li',M)||M).focus({preventScroll:true}); if(on) on.scrollIntoView({block:'nearest'}); }
+  function close(){ if(M.hidden) return; M.hidden=true; if(btn) btn.setAttribute('aria-expanded','false'); btn=null; }
+  function down(){ const d=$('#pbA .pb-dd'); return d&&d.innerHTML.trim()?d.innerHTML:DOWN0; }
+  function crumb(){ const s=st(); if(!s||!(s.level>0)) return; const tr=$('#pbA .pb-trail'); if(!tr) return;
+    const it=[...tr.children].find(n=>n.classList.contains('pb-i')&&!n.classList.contains('pb-pick')&&!n.classList.contains('pb-more')&&n.textContent.trim()==='Complete Checkout'); if(!it) return;
+    const nx=it.nextElementSibling; if(nx&&nx.classList.contains('pb-pick')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='pb-i pb-pick v172-pk'; b.setAttribute('aria-haspopup','listbox'); b.setAttribute('aria-expanded',String(!M.hidden));
+    b.setAttribute('aria-label','All use case specs'); b.title='All use case specs'; b.innerHTML='<span class="pb-dd">'+down()+'</span>'; it.after(b);
+    if(!M.hidden&&btn&&!btn.isConnected) btn=b; }
+  window.addEventListener('click',e=>{ const t=e.target; if(!t.closest) return;
+    const pk=t.closest('#pbA .v172-pk'); if(pk){ e.preventDefault(); e.stopPropagation(); if(btn===pk&&!M.hidden) close(); else open(pk); return; }
+    const li=t.closest('.v172-menu .v172-li'); if(li){ e.preventDefault(); e.stopPropagation(); const id=li.dataset.v172uc; close(); if(id&&id!==curId()){ try{ ACT.lvl('0'); }catch(x){} setTimeout(()=>{ try{ ACT.gsel('uc:'+id); }catch(x){ console.error('fb172',x); } },60); } return; }
+    if(!M.hidden&&!t.closest('.v172-menu')) close();
+    const x=t.closest('#v172Pin .v172-x'); if(x){ e.preventDefault(); e.stopPropagation(); try{ ACT.lvl('0'); }catch(y){} setTimeout(()=>{ try{ ACT.home(); }catch(y){} },60); return; }
+  },true);
+  addEventListener('keydown',e=>{ if(M.hidden) return; const rows=$$('.v172-li',M);
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); const b=btn; close(); if(b) b.focus(); return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!rows.length) return; const i=rows.indexOf(document.activeElement); rows[(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus(); }
+  },true);
+  addEventListener('resize',close);
+
+  /* ---------- the search chip stays on levels 1–4 (FB7 only pins on level 0) ---------- */
+  let UCIC='';
+  function ucIcon(){ const f=$('.row.fnv-i[data-nvp="uc"] .fic, .row.fnv-i[data-fnv="uc"] .fic'); if(f&&f.innerHTML.trim()) UCIC=f.innerHTML;
+    if(!UCIC){ try{ UCIC=FNV.ic('uc',16); }catch(e){} } return UCIC; }
+  const XI='<svg class="uui" data-uui="v172-x" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  function pin(){ const f=$('#cPanel .sys label.field'), q=$('#cq'); if(!f||!q) return; const s=st();
+    const want=!!(s&&s.tab==='codona'&&s.level>0&&!s.pk&&!s.ap&&!$('#cqPins',f));
+    let p=$('#v172Pin',f);
+    if(f.classList.contains('v172-pinned')!==want) f.classList.toggle('v172-pinned',want);
+    if(!want){ if(p) p.remove(); return; }
+    if(p&&p.nextElementSibling!==q){ q.before(p); }
+    if(!p){ const d=document.createElement('span'); d.innerHTML=ucIcon(); $$('svg',d).forEach(v=>{ v.classList.add('uui'); if(!v.getAttribute('data-uui')) v.setAttribute('data-uui','v172-uc'); });
+      q.insertAdjacentHTML('beforebegin','<span class="v172-pin" id="v172Pin" title="Complete Checkout"><span class="v172-ic">'+d.innerHTML+'</span><span class="v172-t">Complete Checkout</span><button type="button" class="v172-x" aria-label="Clear Complete Checkout" title="Clear">'+XI+'</button></span>'); }
+  }
+  document.addEventListener('mousedown',e=>{ const f=e.target.closest&&e.target.closest('#cPanel .sys label.field.v172-pinned'); if(!f) return;
+    if(e.target.closest('.v172-x,button,input')) return; const i=f.querySelector('input#cq'); if(!i) return; e.preventDefault(); i.focus(); });
+
+  /* ---------- run after every change ---------- */
+  function tick(){ try{ icons(); }catch(e){ console.error('fb172 icons',e); } try{ names(); }catch(e){ console.error('fb172 names',e); }
+    try{ crumb(); }catch(e){ console.error('fb172 crumb',e); } try{ pin(); }catch(e){ console.error('fb172 pin',e); } }
+  let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=1; queueMicrotask(()=>{ q=0; tick(); }); });
+  function boot(){ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); try{ render(); }catch(e){} tick(); }
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>

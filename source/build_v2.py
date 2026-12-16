@@ -100,6 +100,12 @@ FB171 = _p
 if 'id="fb171"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB171 + src[i:]
+# FB172 (16 Dec, Arsalan review): edge-to-edge selection, grey rail ring, use case ▾ + search chip on levels 1–4,
+# new icons (puzzle, cloud in a box, socket, plug, live wire), Use case specs, Sources
+FB172 = (here / 'fb172.patch.html').read_text(encoding='utf-8')
+if 'id="fb172"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB172 + src[i:]
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 print('Codona_V2.html written (Untitled UI icons)')
 

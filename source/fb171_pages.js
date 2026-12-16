@@ -41,7 +41,7 @@ const P={area:null,page:null,tab:'plans',sbx:{0:true},read:false,notif:[true,tru
 const AREAS={
   org:{title:()=>orgName(),sub:()=>'Organization · '+safe(()=>ORG.members,261)+' members',
     logo:()=>{ const sp=curSpace(); if(sp&&typeof spaceAv==='function'){ try{ return spaceAv(sp,32); }catch(e){} } return '<span class="lg">'+I('building-07',18)+'</span>'; },
-    nav:[['Organization',[['teams','Teams','users-01'],['members','Members','user-01'],['billing','Billing','credit-card-02'],['activity','Activity','activity'],['apps','Apps','puzzle-piece-01']]]]},
+    nav:[['Organization',[['teams','Teams','users-01'],['members','Members','user-01'],['billing','Billing','credit-card-02'],['activity','Activity','activity'],['apps','Sources','database-01']]]]},
   me:{title:()=>'My account',sub:()=>mail(),logo:()=>avatar(me(),32),
     nav:[['Account',[['profile','My profile','user-01'],['notifications','Notifications','bell-01'],['hotkeys','Hotkeys','keyboard-01'],['themes','Themes','palette']]]]}};
 
@@ -94,10 +94,10 @@ const PAGES={
     return head('Activity','Everything that changed in '+X(orgName())+'.',ACTB(I('check',16)+'Mark all as read','sec','read'))+
       '<div class="p-feed">'+E.map((e,i)=>'<div class="p-ev '+(P.read||i>3?'read':'')+'"><span class="p-av">'+avatar(e[0],32)+'<span class="src">'+(e[1]==='github'?gh(12):I(e[1],12))+'</span></span><div class="tx"><b>'+X(e[0])+'</b> '+e[2]+'<span class="tm">'+e[3]+'</span></div><span class="un" aria-label="Unread"></span></div>').join('')+'</div>'; },
   apps(){ const none=noCode();
-    const cols=[[ck(),'w0'],['Integration'],['Status'],['Type'],['Last activity'],['','r']];
+    const cols=[[ck(),'w0'],['Source'],['Status'],['Type'],['Last activity'],['','r']];
     const rows=[['github','GitHub','square-dev · 3 repositories','Source code','12 min ago'],['aws','AWS','Production · us-east-1','Cloud','1 hour ago']];
-    return head('Integrations','The tools Syntroper reads to map '+X(orgName())+'.',B(I('calendar',16)+'All time','sec')+B(I('filter-lines',16)+'Filters','sec')+srch('Search integrations')+ACTB(I('plus',16)+'Add integration','pri','addint'))+
-      '<div class="p-box">'+(none?table(cols,[])+'<div class="p-empty"><span class="ei">'+I('puzzle-piece-01',22)+'</span><b>No integrations yet</b><p>Connect GitHub, AWS or Azure so Syntroper can map your system.</p>'+ACTB(I('plus',16)+'Add integration','pri','addint')+'</div>'
+    return head('Sources','The tools Syntroper reads to map '+X(orgName())+'.',B(I('calendar',16)+'All time','sec')+B(I('filter-lines',16)+'Filters','sec')+srch('Search sources')+ACTB(I('plus',16)+'Add source','pri','addint'))+
+      '<div class="p-box">'+(none?table(cols,[])+'<div class="p-empty"><span class="ei">'+I('database-01',22)+'</span><b>No sources connected yet</b><p>Connect GitHub, AWS or Azure so Syntroper can map your system.</p>'+ACTB(I('plus',16)+'Add source','pri','addint')+'</div>'
         :table(cols,rows.map(r=>'<tr><td class="w0">'+ck()+'</td><td><div class="p-who"><span class="p-logo">'+LOGO[r[0]]+'</span><span><b>'+r[1]+'</b><small>'+r[2]+'</small></span></div></td><td><span class="p-chip ok"><span class="dot"></span>Connected</span></td><td>'+r[3]+'</td><td>'+r[4]+'</td><td class="r">'+more(r[1])+'</td></tr>')))+pager()+'</div>'; },
   profile(){ return head('My profile','How you appear to people in '+X(orgName())+'.',TOAST('Save changes','pri','Profile saved.'))+
       '<div class="p-fld" style="margin-bottom:24px"><label>Profile photo</label><div style="display:flex;align-items:center;gap:12px">'+avatar(me(),64)+TOAST(I('upload-01',16)+'Upload photo','sec','Choose a PNG or JPG under 2 MB.')+TOAST('Remove','gh','Photo removed.')+'</div></div>'+
@@ -128,7 +128,7 @@ const PAGES={
         '<div class="bd"><div><div class="in2"><div><div class="p-h2" style="margin-top:0">Details</div><dl class="p-dl"><dt>Status</dt><dd><span class="p-chip ok">Completed</span></dd><dt>Created by</dt><dd>Nicholas Bailey</dd><dt>Created</dt><dd>'+X(r[2])+'</dd><dt>Workloads</dt><dd>16</dd><dt>Items classified</dt><dd>214</dd><dt>Files</dt><dd>'+F.length+'</dd><dt>Storage</dt><dd>Syntroper Cloud, encrypted</dd></dl></div>'+
         '<div><div class="p-h2" style="margin-top:0">Files ('+F.length+')<span class="sp"></span>'+TOAST(I('plus',16)+'Add files','gh','Drop YAML files to add them.')+'</div><div class="p-files">'+F.map(f=>'<div class="p-file">'+I('file-04',16)+X(f[0])+'<span class="sz">· '+f[1]+'</span><span class="sp"></span>'+more(f[0])+'</div>').join('')+'</div></div></div></div></div></div>').join('')+'</div>'; }
 };
-const TITLES={teams:'Teams',members:'Members',billing:'Billing',activity:'Activity',apps:'Integrations',profile:'My profile',notifications:'Notifications',hotkeys:'Hotkeys',themes:'Themes',stories:'Stories',snap:'Sandboxes'};
+const TITLES={teams:'Teams',members:'Members',billing:'Billing',activity:'Activity',apps:'Sources',profile:'My profile',notifications:'Notifications',hotkeys:'Hotkeys',themes:'Themes',stories:'Stories',snap:'Sandboxes'};
 
 /* ---------- shell ---------- */
 let card=null, side=null;
@@ -165,12 +165,12 @@ function close(){ if(!P.area) return; P.area=null; P.page=null; clearInterval(P.
   if(card){ card.classList.remove('in'); card.innerHTML=''; } if(side){ side.classList.remove('in'); side.innerHTML=''; } dlgClose(); }
 addEventListener('resize',place);
 
-/* ---------- dialog: available integrations ---------- */
+/* ---------- dialog: add a source (FB172: Apps/Integrations are called Sources) ---------- */
 let dlg=null;
-function dlgOpen(){ dlgClose(); dlg=document.createElement('div'); dlg.className='p171dlg'; dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true'); dlg.setAttribute('aria-label','Available integrations');
+function dlgOpen(){ dlgClose(); dlg=document.createElement('div'); dlg.className='p171dlg'; dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true'); dlg.setAttribute('aria-label','Add a source');
   const L=[['github','GitHub','Repositories, branches and dependency files','Source code'],['aws','AWS','Accounts, workloads and regions','Cloud'],['azure','Azure','Subscriptions and resource groups','Cloud'],['confluence','Confluence','Architecture docs linked to the Galaxy','Docs']];
   const on=k=>!noCode()&&(k==='github'||k==='aws');
-  dlg.innerHTML='<div class="pn"><div class="dh"><h3>Available integrations</h3><span class="sp"></span>'+srch('Search integrations')+'<button type="button" class="p-btn ic gh" data-p171="dclose" aria-label="Close">'+I('x-close',18)+'</button></div>'+
+  dlg.innerHTML='<div class="pn"><div class="dh"><h3>Add a source</h3><span class="sp"></span>'+srch('Search sources')+'<button type="button" class="p-btn ic gh" data-p171="dclose" aria-label="Close">'+I('x-close',18)+'</button></div>'+
     [['Source code',['github']],['Cloud',['aws','azure']],['Docs',['confluence']]].map(g=>'<div class="p-dsec">'+g[0]+'</div><div class="p-intg">'+g[1].map(k=>{ const r=L.find(x=>x[0]===k);
       return '<div class="p-ig"><span class="p-logo">'+LOGO[k]+'</span><span class="tx"><b>'+r[1]+'</b><small>'+r[2]+'</small></span>'+(on(k)?'<span class="p-chip ok">'+I('check',12)+'Connected</span>':TOAST('Connect','sec',r[1]+' connection opens in a new window.'))+'</div>'; }).join('')+'</div>').join('')+'</div>';
   document.body.appendChild(dlg); requestAnimationFrame(()=>dlg&&dlg.classList.add('in')); const i=$('input',dlg); if(i) i.focus(); }

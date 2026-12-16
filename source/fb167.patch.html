@@ -57,7 +57,7 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
     [...body.children].forEach(n=>{ if(n.classList.contains('tbsep')){ if(g.length) G.push(g); g=[]; return; }
       const bs=n.matches('.tbb')?[n]:[...n.querySelectorAll('.tbb')];
       bs.forEach(b=>{ const k=b.dataset.nvp||b.dataset.fnv; if(!k||k==='col'||k==='swr'||k==='ws'||k==='sw'||b.closest('.tbft')) return;
-        const lab=(b.dataset.fnt||b.getAttribute('aria-label')||'').replace(/\bSnapshots\b/,'Sandboxes'); if(!lab||k==='specs') return;   /* FB162 names; Change specifications is hidden in V2 */
+        const lab=(b.dataset.fnt||b.getAttribute('aria-label')||'').replace(/\bSnapshots\b/,'Sandboxes').replace(/^Use cases$/,'Use case specs');   /* FB172: Arsalan, 16 Dec */ if(!lab||k==='specs') return;   /* FB162 names; Change specifications is hidden in V2 */
         const at=[...b.attributes].filter(a=>/^data-(nvp|fnv|a)$/.test(a.name)).map(a=>`${a.name}="${a.value.replace(/"/g,'&quot;')}"`).join(' ');
         const sv=b.querySelector('svg'); g.push({lab,at,k,icon:sv?sv.outerHTML:''}); }); });
     if(g.length) G.push(g);
