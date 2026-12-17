@@ -28122,18 +28122,68 @@ html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
 /* FB199: page titles take focus when a settings page opens (screen readers start there); no ring on them */
 html body:not(#_a):not(#_b):not(#_c) .p171 h1[tabindex="-1"]:focus{outline:none!important;box-shadow:none!important}
 </style>
-<!-- FB202 · 17 Dec 2026 (Hamza): active nav link = the same short half-pill as the active business system tile on the rail
-     (no full-height 2px line); both pills 3px wide. Walkthrough card never taller than the window. Appended last by build_v2.py,
+<!-- FB202 · 17 Dec 2026 (Hamza): active nav link = a 3px bar with a rounded right end, full row height (top to bottom edge of the
+     active row), and it springs from link to link (FB203, same day). Rail tile pill 3px. Walkthrough card never taller than the window. Appended last by build_v2.py,
      loaded by build_index.py ("FB202 loader"). -->
 <style id="fb202">
-/* nav links: full-height bar off, half pill on (rows use ::before already, so the pill is ::after) */
+/* nav links: the old inset line off, the bar is ::after (rows use ::before already). These rules decide WHICH row is active;
+   the FB203 script below reads them and draws one moving bar per menu, so the row's own bar is made invisible (--v202-o:0). */
 html.cv2 body:not(.p171-sys):not(.es-empty):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock),html.cv2 body.es-on.es-guided.es-empty:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock),html.cv2 body.p171-sys.p171-stories:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) #cPanel .row.fnv-i[data-nvp=stories],html.cv2 body.p171-sys.p171-snap:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) #cPanel .row.fnv-i[data-nvp=snap],html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .p171side .it.on{box-shadow:none!important}
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .p171side .it.on{position:relative}
-html.cv2 body:not(.p171-sys):not(.es-empty):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock)::after,html.cv2 body.es-on.es-guided.es-empty:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock)::after,html.cv2 body.p171-sys.p171-stories:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) #cPanel .row.fnv-i[data-nvp=stories]::after,html.cv2 body.p171-sys.p171-snap:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) #cPanel .row.fnv-i[data-nvp=snap]::after,html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .p171side .it.on::after{content:""!important;display:block!important;position:absolute!important;left:0!important;top:50%!important;width:3px!important;height:18px!important;border-radius:0 3px 3px 0!important;background:var(--v2-text,#F5F5F5)!important;transform:translateY(-50%)!important;pointer-events:none!important;z-index:1!important}
+html.cv2 body:not(.p171-sys):not(.es-empty):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock)::after,html.cv2 body.es-on.es-guided.es-empty:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .row.fnv-i:not(.v167-li):is(.on,[aria-current=page]):not(.es-lock)::after,html.cv2 body.p171-sys.p171-stories:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) #cPanel .row.fnv-i[data-nvp=stories]::after,html.cv2 body.p171-sys.p171-snap:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) #cPanel .row.fnv-i[data-nvp=snap]::after,html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) .p171side .it.on::after{content:""!important;display:block!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:3px!important;height:auto!important;border-radius:0 3px 3px 0!important;background:var(--v2-text,#F5F5F5)!important;transform:none!important;opacity:var(--v202-o,1)!important;pointer-events:none!important;z-index:1!important}
 /* rail tile pill: 4px → 3px, same shape */
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t):not(#_u) #rail .nvp-t::before{width:3px!important;border-radius:0 3px 3px 0!important}
 /* walkthrough card fits the window (step 3 sits at the bottom of the rail) */
 #esTour .pop{max-height:calc(100vh - 24px);overflow:auto}
+
+/* FB203 · 17 Dec 2026 (Hamza): the active bar jumps from link to link like a spring. One bar per menu (Business domain sidebar,
+   settings menu). The CSS above stays the source of truth for which row is active: the row whose ::after is the 3px bar. Each
+   edge of the bar has its own spring: the edge in the direction of travel leads, the other follows, so the bar stretches on the
+   way and settles onto the new row with a small overshoot. The menus are redrawn on every click, so the last position is kept
+   per menu and the new bar starts there. Reduced motion = no travel. */
+html.v202-js{--v202-o:0}
+.v202-bar{position:absolute;left:0;top:0;width:3px;height:0;border-radius:0 3px 3px 0;background:var(--v2-text,#F5F5F5);pointer-events:none;z-index:3;will-change:transform,height;opacity:0;transition:opacity .16s ease}
+.v202-bar.on{opacity:1}
 </style>
+<script id="fb203">
+(function(){
+  if(window.__fb203) return; window.__fb203=1;
+  var H=document.documentElement; H.classList.add('v202-js');
+  var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LEAD={k:640,c:40}, LAG={k:330,c:27};   /* spring stiffness / damping: lead edge snappy, trailing edge softer */
+  var M={};                                     /* per menu: {box, bar, t, b, vt, vb, tt, tb, raf, last} */
+  function activeIn(box){ var rows=box.querySelectorAll('.row.fnv-i,.it'); for(var i=0;i<rows.length;i++){ var r=rows[i];
+      if(!r.getClientRects().length) continue; var a=getComputedStyle(r,'::after'); if(a.display==='block'&&a.width==='3px'&&a.position==='absolute') return r; } return null; }
+  function boxes(){ var out=[]; var p=document.querySelector('#cPanel .fnv-sc'); if(p) out.push(['side',p]);
+    var s=document.querySelector('.p171side nav'); if(s) out.push(['set',s]); return out; }
+  function step(key){ var m=M[key]; m.raf=0; if(!m.bar.isConnected) return;
+    var now=performance.now(), dt=Math.min(.032,(now-(m.ts||now))/1000)||.016; m.ts=now;
+    var down=m.tt>=m.t, A=down?LAG:LEAD, Bb=down?LEAD:LAG;   /* moving down: bottom edge leads */
+    m.vt+=(-A.k*(m.t-m.tt)-A.c*m.vt)*dt; m.t+=m.vt*dt;
+    m.vb+=(-Bb.k*(m.b-m.tb)-Bb.c*m.vb)*dt; m.b+=m.vb*dt;
+    if(m.b<m.t+3) m.b=m.t+3;
+    draw(m);
+    if(Math.abs(m.t-m.tt)+Math.abs(m.b-m.tb)+Math.abs(m.vt)+Math.abs(m.vb)>.4) m.raf=requestAnimationFrame(function(){ step(key); });
+    else { m.t=m.tt; m.b=m.tb; m.vt=m.vb=0; m.ts=0; draw(m); } }
+  function draw(m){ m.bar.style.transform='translate3d('+m.x+'px,'+m.t.toFixed(2)+'px,0)'; m.bar.style.height=(m.b-m.t).toFixed(2)+'px'; }
+  function sync(){ q=0;
+    boxes().forEach(function(e){ var key=e[0], box=e[1], m=M[key]||(M[key]={t:0,b:0,vt:0,vb:0,tt:0,tb:0,x:0,have:false});
+      if(getComputedStyle(box).position==='static') box.style.position='relative';
+      if(!m.bar||m.box!==box||!m.bar.isConnected){ m.box=box; m.bar=document.createElement('i'); m.bar.className='v202-bar'; m.bar.setAttribute('aria-hidden','true'); box.appendChild(m.bar); if(m.have) draw(m); }
+      var r=activeIn(box);
+      if(!r){ m.bar.classList.remove('on'); return; }
+      var br=box.getBoundingClientRect(), rr=r.getBoundingClientRect();
+      var tt=rr.top-br.top+box.scrollTop, tb=tt+rr.height; m.x=rr.left-br.left+box.scrollLeft;
+      if(!m.have||RM){ m.t=m.tt=tt; m.b=m.tb=tb; m.vt=m.vb=0; m.have=true; draw(m); m.bar.classList.add('on'); return; }
+      m.bar.classList.add('on');
+      if(Math.abs(tt-m.tt)<.5&&Math.abs(tb-m.tb)<.5){ if(!m.raf) draw(m); return; }
+      m.tt=tt; m.tb=tb; if(!m.raf){ m.ts=0; m.raf=requestAnimationFrame(function(){ step(key); }); } }); }
+  var q=0; function soon(){ if(q) return; q=requestAnimationFrame(sync); }
+  new MutationObserver(function(list){ for(var i=0;i<list.length;i++){ var t=list[i].target; if(t.classList&&t.classList.contains('v202-bar')) continue; return soon(); } })
+    .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-current','data-p171page']});
+  addEventListener('resize',soon); document.addEventListener('click',function(){ setTimeout(soon,0); },true);
+  soon();
+})();
+</script>
 </body>
 </html>

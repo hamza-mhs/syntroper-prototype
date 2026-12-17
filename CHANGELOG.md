@@ -11,6 +11,19 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB203 · Active nav bar full height + springs between links (17 Dec, Hamza)
+
+- The active nav bar (Business domain sidebar, Stories/Sandboxes, org/account settings menu) is now full row height: it touches the top and bottom edge of the active row. Still 3px wide with a rounded right end.
+- Moving from one link to another, the bar travels to the new row instead of jumping. Each end has its own spring: the end in the direction of travel leads and the other follows, so the bar stretches on the way and settles with a small overshoot. Damping tuned so long jumps (Galaxy ↔ Sandboxes) don't bounce far. Reduced motion = no travel.
+- The CSS rules still decide which row is active; a small script (`<script id="fb203">` in `source/fb202.patch.html`) draws one moving bar per menu and remembers its last position, because the menus are redrawn on each click.
+- The rail tile pill is unchanged (3px, short).
+
+Source: `source/fb202.patch.html`. Built `build_v2.py` + `build_index.py`.
+
+**Verified (headless Chromium):** bar height = row height (34px sidebar, 36px settings); mid-travel frames show the stretch (e.g. 125 → 72 → 37 → 34px from Galaxy to Sandboxes); settings menu Billing → Teams travels and lands on the row.
+
+---
+
 ### FB202 · Integrate AWS (organization), Galaxy build-in in onboarding, nav pill, onboarding fixes (17 Dec, Hamza)
 
 - **Integrate AWS · Organization.** New shared flow `source/aws_connect.js` (`window.AwsConnect.open({onDone,onClose})`), read from Figma *Syntroper - Product › Arcus Desktop Dark › AWS Integration › AWS Organizationl Account > Auto / > Manual* (7583:62842, 7583:63265) and redrawn on the V2 design system (panel #131417, inputs on canvas + border/input, white pill primary, monochrome progress, success/warning/danger subtle banners). Steps: connect account → deploy CloudFormation (Auto recommended / Manual StackSet instructions) → connection verified → deploy SyntroperTemp → pick member accounts (Dev, UAT, Prod, Security) → deploying → N of N active → delete SyntroperTemp → connected. Choosing "Individual" shows the Figma account-type-mismatch error with Start over. Nothing is validated; "Deploy in AWS" buttons only mark the step as opened.
