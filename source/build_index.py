@@ -18,7 +18,7 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'fb166': 'fb166.patch.html',
          'fb167': 'fb167.patch.html',
          'fb168': 'fb168.patch.html',
-         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html', 'fb178': 'fb178_galaxy.patch.html', 'fb190': 'fb190.patch.html', 'fb199': 'fb199.patch.html', 'fb202': 'fb202.patch.html', 'fb205': 'fb205.patch.html', 'fb206': 'fb206.patch.html', 'fb207': 'fb207.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
+         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html', 'fb178': 'fb178_galaxy.patch.html', 'fb190': 'fb190.patch.html', 'fb199': 'fb199.patch.html', 'fb202': 'fb202.patch.html', 'fb205': 'fb205.patch.html', 'fb206': 'fb206.patch.html', 'fb207': 'fb207.patch.html', 'fb210': 'fb210.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
   # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
@@ -153,6 +153,14 @@ if 'FB207 loader' not in s:  # FB207: V2 tabs
     a = "  if(t.es2){ const tag='scr'+'ipt';"
     assert s.count(a) == 1
     s = s.replace(a, "  if(t.v2){ const L7=JSON.parse(document.getElementById('src-fb207').textContent); const j7=doc.lastIndexOf('</bo'+'dy>'); doc=j7>0?doc.slice(0,j7)+L7+doc.slice(j7):doc+L7; }   /* FB207 loader: workload tabs, deploy, share */\n" + a, 1)
+# FB210 (17 Dec, Hamza): Workloads inside the rounded V2 canvas, no stroke on the workload panels (V2 tabs)
+if 'id="src-fb210"' not in s:
+    k = s.find('<script type="application/json" id="src-fb207">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb210">""</script>' + s[e:]
+if 'FB210 loader' not in s:
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const L10=JSON.parse(document.getElementById('src-fb210').textContent); const j10=doc.lastIndexOf('</bo'+'dy>'); doc=j10>0?doc.slice(0,j10)+L10+doc.slice(j10):doc+L10; }   /* FB210 loader: workloads in the rounded canvas */\n" + a, 1)
 a = "document.getElementById('src-'+(t.jr||t.pb||t.fl||t.bc?'codona':t.es?'es':t.id))"
 if a in s:
     s = s.replace(a, "document.getElementById('src-'+(t.key||(t.jr||t.pb||t.fl||t.bc?'codona':t.es?'es':t.id)))", 1)
@@ -163,6 +171,15 @@ if "id:'onboarding-free'" not in s:
 if "id:'codona-v2-free'" not in s:
     m = re.search(r"\n  \{id:'codona-v2', label:[^\n]*\},", s); assert m
     s = s[:m.end()] + "\n  {id:'codona-v2-free', label:'Codona V2 · Free', src:'Codona_V2.html?free', fl:1, fv:3, nf:1, v2:1, uui:1, v2free:1, inner:'#/codona'}," + s[m.end():]
+# FB212 (17 Dec, Hamza): Edge cases tab = Codona_V2_Edge_Cases.html, built here from edge_cases.src.html + plans.js.
+import build_edge_cases; build_edge_cases.build()
+pages['edge'] = '../Codona_V2_Edge_Cases.html'
+if 'id="src-edge"' not in s:
+    k = s.find('<script type="application/json" id="src-fb207">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-edge">""</script>' + s[e:]
+if "label:'Edge cases'" not in s:
+    m = re.search(r"\n  \{id:'onboarding-free', label:[^\n]*\},", s); assert m
+    s = s[:m.end()] + "\n  {id:'edge', label:'Edge cases', src:'Codona_V2_Edge_Cases.html'}," + s[m.end():]
 import scrollbars as SB
 for key, fn in pages.items():
     doc = (here / fn).read_text()

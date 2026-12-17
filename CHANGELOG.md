@@ -11,6 +11,38 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB213 · Sources detail, disconnect flow and Activity cleaned up, no shadow on the Founding plan card (17 Dec, Hamza)
+
+- **Source detail · Overview (GitHub + AWS):** the four metric cards are gone. Connection and Settings are stacked in one column (max 760px), with no fill and one divider between them. The "no tokens stored" callout is now a plain row (Access tokens / Access keys · None stored). AWS gets a Member accounts row. "Receiving" on Webhooks no longer wraps.
+- **Save only when something changed:** Save on Settings and Permissions starts disabled. Any edit turns it on: a segment, a toggle, the branch select, typing in Ignore paths, adding or removing a region, or a permission toggle. Saving turns it off again.
+- **Permissions:** the table is gone. Each row has a long name that explains itself, with a toggle on the right. GitHub has 5 rows (Actions runs is off) and AWS has 5 (Config history is off). The CloudWatch row shows "Denied in Production" under its name, and the fix note stays.
+- **Sync history:** now uses the Activity feed. Rows are grouped by day, with an avatar and badge, a sentence, then the time, "Took …" and a Needs attention tag. Rows don't open.
+- **AWS:** the Accounts tab is removed (Overview · Permissions · Sync history).
+- **John Smith** replaces Hamza Mamba as the installer/connector and in the Activity events.
+- **Header logos:** a 48px quiet tile (text at 6%) holds the GitHub mark at 26px and the AWS wordmark in currentColor. The white box and the 1.25 scale are gone.
+- **Disconnect:** step 1 is a plain list with dividers and bare icons. In step 2 both options have a raised fill and the selected one gets a 1px ring; the radio is drawn with borders, so it shows in light theme too. Step 4 shows a short "When you disconnect" icon list instead of the boxed key/value table.
+- **Activity:** the "28 events · 9 people · 5 teams / Times in Karachi" row is removed. The meta line is just the time plus the Mentions you / Needs attention tags (no type, team or "Square"). Events no longer expand, and there's no chevron and no hover fill.
+- **Plans:** `.spl-glow` has no shadow in dark or light, so the Founding Live Context card and the Free upgrade card match.
+
+Source: `source/fb205_pages.js` (SRCH5/PERM5 rewritten, PAGES.srcd, hist5, dirty5/saveB, evRow, step 1/4 markup, new actions s5perm/s5save), `source/fb205.patch.html` (FB213 block at the end), `source/plans.js`. Full chain built.
+
+**Verified (headless Chromium 1440×900):** screenshots of the GitHub overview, AWS permissions, AWS history, disconnect steps 1/2/4, Activity and Plans in dark, plus the AWS overview and disconnect step 2 in light. Save is disabled → enabled by a toggle → disabled after Save → enabled by typing. No page errors. **Not checked:** the GitHub Repositories tab (unchanged) and narrow widths.
+**Heads-up:** the FB211 upgrade-card values (#000 bg, #3C3E43 chip, 64% stroke) are not in `source/fb206.patch.html` / `plans.js` any more. The card is #131417 again, so a parallel edit probably overwrote them. Only the shadow was fixed here.
+
+---
+
+### FB212 · Edge cases tab, batch 1: billing, onboarding, Galaxy (17 Dec, Hamza)
+
+- **New tab "Edge cases"** (after Onboarding · Free) = `Codona_V2_Edge_Cases.html`. Each item has its name from the 17 Dec list (same numbers), the pattern tags, a one-line behaviour note for devs, and the UI on a dotted canvas stage. There's a left index, a Dark/Light switch and a "Next batches" list.
+- **Batch 1 = 43 of 91:** Billing 1–20 (declined card, past-due banner, grace countdown, read-only lock, expiring card, 3D Secure, cancel, cancelled-but-active, blocked downgrade checklist, pending downgrade, seat limit on invite, 80%/100% usage, trial ending/ended/converted, promo errors, VAT states, invoice generating/failed, refunds, non-owner billing, contact sales sent, late webhook). Onboarding 21–33 (resume, GitHub cancelled/denied, zero repos, admin approval, AWS role + CloudFormation errors, no resources, Azure consent, partial first sync, long sync + notify, unsupported/empty repo, wrong-account/expired invites, unverified email). Galaxy 45–54 (load failure, simplified view, deleted deep link, no results, locked results, stale map, source conflict, deleted under you, empty level, lens without metrics).
+- **One escalation rule for payments:** toast → banner (owners only) → read-only workspace. Canvas problems stay on the canvas (centred state, crumb chip or left detail card).
+- **Aligned with the product:** plans.js is bundled in, so buttons, the paywall dialog values (#131417, r20), Stripe checkout boxes, the gradient meter and the moving `.spl-glow` stroke are the same code. Tokens = Mapped Dark/Light. Icons = Untitled UI via plans_build.
+- Source: `source/edge_cases.src.html` (content + CSS), `source/build_edge_cases.py` (writes the root file). `build_index.py` calls it, adds `src-edge` and the tab, so the normal chain covers it.
+
+**Verified (headless Chromium 1440×900):** all 43 render with no page errors, no element overflows its stage, the tab loads inside index.html, spot screenshots dark (1, 2, 4, 7, 9, 12, 13, 21, 25, 28, 46, 48, 50) and light (7, 54). **Not checked:** light theme for the rest, narrow widths (index hides under 1100px).
+
+---
+
 ### FB210 · Workloads inside the rounded canvas, no stroke on the workload panels (17 Dec, Hamza)
 
 - **Same shell as the Galaxy:** opening Workloads no longer drops the V2 frame. Rail, crumb bar, the 24px rounded canvas (#v2Rim) and the collapse button all stay; the workloads sidebar sits 12px inside the canvas under the crumb bar, exactly where the Galaxy sidebar sits (80,62 → 420,876 at 1440×900). Collapsing the sidebar goes full bleed as on the Galaxy.
@@ -18,6 +50,8 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 - **No stroke:** the Data Pipeline bottom panel (and the other `.wl-c` workload panels) lose their 1px #2B2D33 border in dark; fill + shadow only, like the rest of V2.
 
 Source: `source/fb210.patch.html` (new), appended in `source/build_v2.py` after FB207. Full chain built.
+
+**Fix (same day):** the first build only reached `Codona_V2.html`. The index's Codona V2 tabs put the prototype together from their own patch blocks, so FB210 was missing there. `source/build_index.py` now has a `src-fb210` block and an "FB210 loader" (t.v2). Checked in index.html › Codona V2 › Workloads: rounded canvas, panel border transparent.
 
 **Verified (headless Chromium 1440×900):** Galaxy and Workloads frame edges match (rim 68,12 → 1428,888; sidebar 80,62); bottom panel border transparent; collapse goes full bleed; Workloads → Go back → Galaxy restores the Galaxy shell; no page errors. **Not checked:** light theme (stroke rule is dark only), Workloads proposals file visually.
 
