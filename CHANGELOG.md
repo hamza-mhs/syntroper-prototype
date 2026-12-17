@@ -11,6 +11,16 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB214 · Edge cases tab complete: all 91 (17 Dec, Hamza)
+
+- **Batches 2–4 added to the Edge cases tab** (`Codona_V2_Edge_Cases.html`), so every item from the 17 Dec list now has a UI, in number order: Integrations and sources 34–44 (reconnect, lowered permissions, rate limit/outage, duplicate account, disconnect impact + type to confirm, greyed stale data, failing webhook, stuck sync, renamed/moved/archived/deleted repo, branch gone). Workloads, sandboxes, packages, code 55–64 (partly deployed, sandbox AWS limit + plan quota, expiry, restore failure, yanked/deprecated versions, publish rejected, revoked share link, embed without access, file too big, branch not found). Teams, roles and access 65–74 (no-access page + request, role changed, last owner, removed member, duplicate/bounced invites, SSO enforced/broken, 2FA recovery, delete team with reassign). Account, org and general 75–91 (session expired, signed out elsewhere, offline, 500, 404, maintenance, unsaved changes, edit conflict, delete org + billing, pending deletion, export, switching orgs, no org, deleted notification target, chat failure, long names, phone).
+- The "Next batches" list is gone. The header reads "All 91 edge cases". Demo person = John Smith across the page (FB213 rule), and the visible text says "check"/"sync", not "scan".
+- Source: `source/edge_cases.src.html` only (new `S2` sections + CSS for the code view, phone and truncation). `index.html`: only the `src-edge` block was swapped, not a full rebuild, so other chats' uncommitted source changes aren't pulled into it.
+
+**Verified (headless Chromium 1440×900):** 91 items render, no page errors, nothing overflows its stage, the tab loads in index.html. Spot screenshots dark (34, 38, 39, 55, 63, 65, 75, 90, 91) and light (73, 84). **Not checked:** light theme for the rest.
+
+---
+
 ### FB213 · Sources detail, disconnect flow and Activity cleaned up, no shadow on the Founding plan card (17 Dec, Hamza)
 
 - **Source detail · Overview (GitHub + AWS):** the four metric cards are gone. Connection and Settings are stacked in one column (max 760px), with no fill and one divider between them. The "no tokens stored" callout is now a plain row (Access tokens / Access keys · None stored). AWS gets a Member accounts row. "Receiving" on Webhooks no longer wraps.
