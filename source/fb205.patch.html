@@ -349,4 +349,49 @@ body:not([data-p171page=teams]) .p205map{display:none}
 .p171.cv5 .p-wrap{position:relative;z-index:2;pointer-events:auto;box-shadow:var(--pop-sh)}
 .p171[data-page=teams] .p-wrap{transition:box-shadow .3s ease}
 @media (prefers-reduced-motion:reduce){.tb5w,.tb5i,.p205map{transition:none!important}}
+
+/* ===== FB213 (17 Dec, Hamza): de-slop sources detail, disconnect flow, activity ===== */
+/* header logo: no white tile, the mark itself on a quiet tile */
+.lg5{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--v2-text) 6%,transparent);color:var(--v2-text)}
+.lg5 svg{display:block}
+/* overview: Connection and Settings stacked, no fill, one divider */
+.sk5w{margin-top:8px;max-width:760px}
+.p171 .sk5w>section.c5{background:none;border-radius:0;padding:0}
+.sk5w>.c5+.c5{margin-top:24px;padding-top:24px!important;border-top:1px solid var(--v2-border)}
+.sk5w .ch5{align-items:center;margin-bottom:4px}
+.sk5w .f5 .p-in{max-width:420px}
+.sd5+.p-tabs+.note5,.p-tabs+.note5{margin:16px 0 8px}
+.p171 .k5 .v .ok5{display:inline-flex}
+/* permissions: name left, toggle right */
+.pm5{max-width:760px}
+.tb5:has(+.pm5){max-width:760px}
+.pr5r{display:flex;align-items:center;gap:24px;min-height:52px;padding:12px 0;border-top:1px solid var(--v2-border)}
+.pr5r:first-child{border-top:0}
+.pr5r>span{flex:1;min-width:0}
+.pr5r b{display:block;color:var(--v2-text);font:500 14px/20px var(--p-font)}
+.pr5r small.wn5{margin-top:2px;font:400 12px/18px var(--p-font);gap:4px}
+.pm5+.note5{max-width:760px;box-sizing:border-box}
+/* sync history uses the Activity feed; rows are not clickable */
+.hs5{max-width:760px}
+.hs5 .dh5:first-child{padding-top:4px}
+/* activity: one-time information, no hover fill */
+.ev5:hover,.ev5.op{background:none}
+.ev5:hover .eb5,.ev5.op .eb5{background:var(--p5-panel);box-shadow:0 0 0 2px var(--p5-panel)}
+.eh5{padding:10px 0}
+/* disconnect · what stops: a plain list */
+.im5{gap:0}
+.im5>div{background:none;border-radius:0;padding:12px 0;border-top:1px solid var(--v2-border)}
+.im5>div:first-child{border-top:0;padding-top:4px}
+.im5 .ii5{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--v2-text-2)}
+/* disconnect · your data: inactive option raised too, selected gets the ring */
+.op5 button{background:color-mix(in srgb,var(--v2-text) 5%,var(--v2-float))}
+.op5 button:hover{background:color-mix(in srgb,var(--v2-text) 8%,var(--v2-float))}
+.op5 button.on{background:color-mix(in srgb,var(--v2-text) 8%,var(--v2-float));outline:1px solid var(--v2-text);outline-offset:-1px}
+/* light theme strips box-shadows, so the radio is drawn with borders */
+.op5 i{box-sizing:border-box;box-shadow:none!important;border:1.5px solid var(--v2-text-3)}
+.op5 .on i{border:5px solid var(--v2-text)}
+/* disconnect · confirm: a list, no table, no fill */
+.sl5{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:10px}
+.sl5 li{display:flex;gap:10px;align-items:flex-start;color:var(--v2-text);font:400 14px/20px var(--p-font)}
+.sl5 li svg{flex:none;margin-top:2px;color:var(--v2-text-3)}
 </style>

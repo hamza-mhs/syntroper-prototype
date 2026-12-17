@@ -88,14 +88,14 @@ const CSS=`
 /* FB206b (Hamza): the suggested plan and the sidebar upgrade card share one moving gradient stroke + soft violet glow */
 @property --spl-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes splRun{to{--spl-a:360deg}}
-.spl-glow{position:relative;box-shadow:0 0 32px 4px rgba(231,209,250,.12),0 12px 32px 4px rgba(98,78,213,.18)!important}
+.spl-glow{position:relative;box-shadow:none!important}   /* FB213: no shadow on the Founding plan card or the upgrade card */
 .spl-glow::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:conic-gradient(from var(--spl-a),#4345CC 0deg,#4345CC 150deg,#8673F2 200deg,#E7D1FA 245deg,#C58BE6 280deg,#624ED5 320deg,#4345CC 360deg);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   animation:splRun 6s linear infinite}
 .spl-glow>*{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.spl-glow::before{animation:none}}
-:is(html.light,body.light) .spl-glow{box-shadow:0 0 32px 4px rgba(98,78,213,.10),0 12px 32px 4px rgba(98,78,213,.12)!important}
+:is(html.light,body.light) .spl-glow{box-shadow:none!important}
 .spl-pt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 8px;min-height:22px}
 .spl-pt b{flex:0 1 auto}
 .spl-pt .spl-chip{margin-top:0}

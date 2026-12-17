@@ -40,13 +40,30 @@ EXT.esc=()=>{ if(M5){ m5Close(); return true; } return false; };
 
 /* ================= 1 · Sources ================= */
 const SRC5={
-  github:{on:true,name:'GitHub',kind:'Source code',scope:'square-dev · 3 repositories',by:'Hamza Mamba',since:'14 Oct 2026',last:'12 min ago',sync:'push',branch:'main',prs:true,ignore:'docs/**, *.md',
+  github:{on:true,name:'GitHub',kind:'Source code',scope:'square-dev · 3 repositories',by:'John Smith',since:'14 Oct 2026',last:'12 min ago',sync:'push',branch:'main',prs:true,branch:'main',ignore:'docs/**, *.md',
     repos:[['checkout-api','main','TypeScript','12 min ago','ok'],['storefront','main','TypeScript','3 hours ago','ok'],['orders-service','main','Go','Yesterday','warn']]},
-  aws:{on:true,name:'AWS',kind:'Cloud',scope:'Organization · 4 accounts · 3 regions',by:'Hamza Mamba',since:'5 Dec 2026',last:'1 hour ago',sched:'6h',auto:true,regions:['us-east-1','ap-southeast-2','eu-west-1'],ext:false,
+  aws:{on:true,name:'AWS',kind:'Cloud',scope:'Organization · 4 accounts · 3 regions',by:'John Smith',since:'5 Dec 2026',last:'1 hour ago',sched:'6h',auto:true,regions:['us-east-1','ap-southeast-2','eu-west-1'],ext:false,
     accts:[['Management','1515 6722 9428','Prod','ok',412,'1 hour ago'],['Production','2231 0098 4417','Prod','warn',618,'1 hour ago'],['UAT','8890 1123 0045','Uat','ok',161,'1 hour ago'],['Development','5521 7730 9912','Dev','ok',93,'1 hour ago']]}};
-const SRCH5={github:[['Today 14:08','Push to checkout-api/main','38 s','ok','14 files · 2 contracts updated'],['Today 11:30','Push to checkout-api/main','41 s','ok','23 files · 1 endpoint changed'],['Yesterday 02:00','Scheduled','2 min 10 s','ok','No changes'],['15 Dec 02:00','Scheduled','2 min 02 s','warn','orders-service: go.sum could not be read'],['14 Dec 16:12','Manual · Sarah Reid','1 min 48 s','ok','3 repositories · first full read']],
-  aws:[['Today 13:00','Scheduled','4 min 12 s','warn','1,284 resources · CloudWatch denied in Production'],['Today 07:00','Scheduled','4 min 03 s','warn','1,281 resources · CloudWatch denied in Production'],['Yesterday 17:05','Account added · Oliver Fox','1 min 30 s','ok','Security account: 0 resources yet'],['Yesterday 13:00','Scheduled','3 min 58 s','ok','1,279 resources'],['5 Dec 10:40','First scan · Hamza Mamba','9 min 21 s','ok','4 accounts · 1,270 resources']]};
-const srcLogo=(k,n)=>'<span class="p-logo'+(n?' lg5':'')+'">'+LOGO[k]+'</span>';
+/* FB213 (17 Dec, Hamza): detail page de-slopped. No metric cards, Connection + Settings stacked on one column with a divider and no fill,
+   permissions = a long self-explaining name + a toggle, Sync history = the Activity feed look, AWS has no Accounts tab,
+   Save stays disabled until something is edited. */
+const SYS='Syntroper';
+const SRCH5={github:[[0,'14:08',SYS,'synced <b>checkout-api</b> after a push to <b>main</b>: 14 files changed, 2 contracts updated','38 s',''],[0,'11:30',SYS,'synced <b>checkout-api</b> after a push to <b>main</b>: 23 files changed, 1 endpoint updated','41 s',''],[1,'02:00',SYS,'ran the daily sync of <b>3 repositories</b>: no changes','2 min 10 s',''],[2,'02:00',SYS,'ran the daily sync of <b>3 repositories</b> but couldn’t read <b>go.sum</b> in <b>orders-service</b>','2 min 02 s','a'],[3,'16:12','Sarah Reid','started a manual sync: the first full read of <b>3 repositories</b>','1 min 48 s','']],
+  aws:[[0,'13:00',SYS,'scanned <b>4 accounts</b> and found <b>1,284 resources</b>, but CloudWatch was denied in <b>Production</b>','4 min 12 s','a'],[0,'07:00',SYS,'scanned <b>4 accounts</b> and found <b>1,281 resources</b>, but CloudWatch was denied in <b>Production</b>','4 min 03 s','a'],[1,'17:05','Oliver Fox','added the <b>Security</b> account and scanned it: no resources yet','1 min 30 s',''],[1,'13:00',SYS,'scanned <b>4 accounts</b> and found <b>1,279 resources</b>','3 min 58 s',''],[12,'10:40','John Smith','ran the first scan: <b>4 accounts</b> and <b>1,270 resources</b>','9 min 21 s','']]};
+/* [permission, granted, note shown under the name (problems only)] */
+const PERM5={github:[['Read repository contents, including source code and dependency files',1],['Read repository names, branches and languages',1],['Read open pull requests and show them on the Galaxy as pending changes',1],['Receive push and pull request webhooks so a sync starts when code changes',1],['Read GitHub Actions workflow runs to show deployments on workloads',0]],
+  aws:[['Assume the read-only Syntroper role in every member account',1],['Read resources, tags and the relationships between them',1],['Read CloudWatch metrics for workload analytics',1,'Denied in Production · 2231 0098 4417'],['Read actual and estimated cost from Cost Explorer',1],['Read AWS Config history to show changes made outside Syntroper',0]]};
+const AWS_LG='<svg width="34" height="21" viewBox="0 0 54 32" aria-hidden="true"><text x="4" y="19" font-size="23" font-family="Inter,Arial,sans-serif" font-weight="700" fill="currentColor">aws</text><path d="M3 23Q24 35 48 22" stroke="#FF9900" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M42 19l7 3-4 6" stroke="#FF9900" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const srcLogo=(k,n)=>n?'<span class="lg5" aria-hidden="true">'+(k==='aws'?AWS_LG:gh(26))+'</span>':'<span class="p-logo">'+LOGO[k]+'</span>';
+const saveB=k=>B('Save','pri sv5',(SRC5[k].dirty?'':'disabled ')+'data-p171="s5save" data-arg="'+k+'"');
+function dirty5(k){ const s=SRC5[k]; if(!s) return; s.dirty=true; if(card) card.querySelectorAll('.sv5').forEach(b=>b.disabled=false); }
+function hist5(k){ let last=null, h='<div class="fd5 hs5">';
+  SRCH5[k].forEach(r=>{ const d=new Date(NOW); d.setDate(d.getDate()-r[0]); if(r[0]!==last){ if(last!=null) h+='</div>'; last=r[0];
+      h+='<div class="dh5">'+(r[0]===0?'Today':r[0]===1?'Yesterday':DAY[d.getDay()]+' '+fmtD(d))+'</div><div class="dg5">'; }
+    const sys=r[2]===SYS;
+    h+='<div class="ev5'+(r[5]?' at':'')+'"><div class="eh5"><span class="ea5">'+(sys?'<span class="p-av sy5">'+I('stars-02',16)+'</span>':avatar(r[2],32))+'<span class="eb5">'+I(r[5]?'alert-triangle':'refresh-cw-01',12)+'</span></span>'+
+      '<div class="et5"><div class="es5"><b>'+X(r[2])+'</b> '+r[3]+'</div><div class="em5"><span>'+r[1]+'</span><span>Took '+r[4]+'</span>'+(r[5]?'<span class="tg5 wn">'+I('alert-triangle',12)+'Needs attention</span>':'')+'</div></div></div></div>'; });
+  return h+'</div></div>'; }
 PAGES.apps=function(){ const none=noCode();
   const cols=[[ck(),'w0'],['Source'],['Status'],['Type'],['Last sync'],['','r']];
   const rows=Object.keys(SRC5).map(k=>{ const s=SRC5[k];
@@ -57,8 +74,9 @@ PAGES.apps=function(){ const none=noCode();
     '<div class="p-box">'+(none?table(cols,[])+'<div class="p-empty"><span class="ei">'+I('database-01',22)+'</span><b>No sources connected yet</b><p>Connect GitHub, AWS or Azure so Syntroper can map your system.</p>'+ACTB(I('plus',16)+'Add source','pri','addint')+'</div>'
       :table(cols,rows))+pager()+'</div>'; };
 TITLES.srcd='Source';
-PAGES.srcd=function(){ const k=P.srck||'github', s=SRC5[k], gh5=k==='github', t=P.tab&&P.tab!=='overview'?P.tab:'overview';
-  const T=gh5?[['overview','Overview'],['items','Repositories',s.repos.length],['perm','Permissions'],['hist','Sync history']]:[['overview','Overview'],['items','Accounts',s.accts.length],['perm','Permissions'],['hist','Scan history']];
+PAGES.srcd=function(){ const k=P.srck||'github', s=SRC5[k], gh5=k==='github';
+  const T=gh5?[['overview','Overview'],['items','Repositories',s.repos.length],['perm','Permissions'],['hist','Sync history']]:[['overview','Overview'],['perm','Permissions'],['hist','Scan history']];
+  const t=T.some(x=>x[0]===P.tab)?P.tab:'overview';
   const st=!s.on?chipS(['off','Disconnected']):gh5?chipS(['ok','Connected']):chipS(['warn','Needs attention']);
   let h='<button type="button" class="bk5" data-p171="go" data-arg="apps">'+I('arrow-left',16)+'Sources</button>'+
     '<div class="p-head sd5"><div class="tx"><div class="tt5">'+srcLogo(k,1)+'<span><span class="h15"><h1 tabindex="-1">'+(gh5?'GitHub':'Amazon Web Services')+'</h1>'+st+'</span><p>'+(gh5?'GitHub App on the <b>square-dev</b> organization · read only':'AWS Organization · management account <b>1515 6722 9428</b> · read only')+'</p></span></div></div>'+
@@ -67,49 +85,45 @@ PAGES.srcd=function(){ const k=P.srck||'github', s=SRC5[k], gh5=k==='github', t=
   h+=tabs5(t,'stab5',T,s.name);
   if(t==='overview'){
     if(gh5){
-      h+='<div class="st5">'+[['Repositories',s.repos.length],['Branches tracked',s.repos.length],['Last sync',s.last],['Next sync',s.sync==='push'?'On next push':s.sync==='daily'?'Tonight 02:00':'Manual']].map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'+
-        '<div class="g5"><section class="c5"><div class="ch5"><b>Connection</b></div>'+
+      h+='<div class="sk5w"><section class="c5"><div class="ch5"><b>Connection</b></div>'+
           kv('GitHub organization','<b>square-dev</b>',TOAST(I('link-external-01',16),'gh ic sm','Opens github.com/square-dev.','Open on GitHub'))+
           kv('Connected with','GitHub App · Syntroper')+kv('Installed by',X(s.by)+' · '+s.since)+kv('Installation ID','<span class="mono5">48210377</span>',copyB('Installation ID'))+
-          kv('Webhooks','<span class="ok5">'+I('check-circle',14)+'Receiving</span> · last event 3 min ago')+
-          '<div class="note5">'+I('key-01',16)+'<span>No personal tokens are stored. GitHub gives Syntroper a short-lived installation token every hour, limited to the repositories you picked.</span></div></section>'+
-        '<section class="c5"><div class="ch5"><b>Settings</b><span class="sp"></span>'+TOAST('Save','pri','GitHub settings saved.')+'</div>'+
+          kv('Webhooks','<span class="ok5">'+I('check-circle',14)+'Receiving</span><span>· last event 3 min ago</span>')+
+          kv('Access tokens','None stored<small>GitHub issues a short-lived installation token every hour, limited to the repositories you picked.</small>')+'</section>'+
+        '<section class="c5 set5" data-s5="github"><div class="ch5"><b>Settings</b><span class="sp"></span>'+saveB(k)+'</div>'+
           '<div class="f5"><label>Sync</label>'+seg(s.sync,'gsync',[['push','On every push'],['daily','Daily'],['manual','Manual']],'Sync')+'<small>On every push uses the GitHub webhook. Daily runs at 02:00 Karachi time.</small></div>'+
-          '<div class="f5"><label for="g5b">Default branch</label><span class="p-in"><select id="g5b"><option>main</option><option>develop</option><option>release</option></select></span><small>Used for repositories that don’t set their own branch.</small></div>'+
+          '<div class="f5"><label for="g5b">Default branch</label><span class="p-in"><select id="g5b" data-s5f="branch">'+['main','develop','release'].map(b=>'<option'+(s.branch===b?' selected':'')+'>'+b+'</option>').join('')+'</select></span><small>Used for repositories that don’t set their own branch.</small></div>'+
           '<div class="f5 rw"><span><label>Show open pull requests</label><small>Open PRs appear on the Galaxy as pending changes.</small></span>'+sw(s.prs,'gprs',null,'Show open pull requests')+'</div>'+
-          '<div class="f5"><label for="g5i">Ignore paths</label><span class="p-in"><input id="g5i" value="'+X(s.ignore)+'"></span><small>Comma separated. Matching files are never read.</small></div></section></div>'; }
+          '<div class="f5"><label for="g5i">Ignore paths</label><span class="p-in"><input id="g5i" data-s5f="ignore" value="'+X(s.ignore)+'"></span><small>Comma separated. Matching files are never read.</small></div></section></div>'; }
     else {
-      h+='<div class="st5">'+[['Accounts','4 of 4 active'],['Regions',s.regions.length],['Resources','1,284'],['Last scan',s.last]].map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'+
-        '<div class="note5 warn">'+I('alert-triangle',16)+'<span><b>CloudWatch metrics can’t be read in Production.</b> Workload analytics stay empty for that account until the role gets CloudWatch read access. <button type="button" class="lk5" data-p171="stab5" data-arg="perm">See permissions</button></span></div>'+
-        '<div class="g5"><section class="c5"><div class="ch5"><b>Connection</b></div>'+
+      h+='<div class="note5 warn">'+I('alert-triangle',16)+'<span><b>CloudWatch metrics can’t be read in Production.</b> Workload analytics stay empty for that account until the role gets CloudWatch read access. <button type="button" class="lk5" data-p171="stab5" data-arg="perm">See permissions</button></span></div>'+
+        '<div class="sk5w"><section class="c5"><div class="ch5"><b>Connection</b></div>'+
           kv('Account type','Organization (management account)')+kv('Management account','<span class="mono5">1515 6722 9428</span>',copyB('Account ID'))+
+          kv('Member accounts','Management, Production, UAT, Development')+
           kv('Deployed with','CloudFormation StackSet · <b>Syntroper Integration</b> · us-east-1')+
           kv('IAM role','<span class="mono5 tr5">arn:aws:iam::&lt;account&gt;:role/SyntroperReadOnly</span>',copyB('Role ARN'))+
           kv('External ID','<span class="mono5">'+(s.ext?'syn-7c1e94b2-a6f0-4f2a':'syn-••••••••-••••-4f2a')+'</span>','<span class="ac5">'+ACTB(I(s.ext?'eye-off':'eye',16),'gh ic sm','awsext')+copyB('External ID')+'</span>')+
           kv('Connected by',X(s.by)+' · '+s.since)+
-          '<div class="note5">'+I('key-01',16)+'<span>Syntroper stores no AWS access keys. It assumes a read-only role in each account, and the External ID proves the request comes from '+X(orgName())+'.</span></div></section>'+
-        '<section class="c5"><div class="ch5"><b>Settings</b><span class="sp"></span>'+TOAST('Save','pri','AWS settings saved.')+'</div>'+
+          kv('Access keys','None stored<small>Syntroper assumes a read-only role in each account. The External ID proves the request comes from '+X(orgName())+'.</small>')+'</section>'+
+        '<section class="c5 set5" data-s5="aws"><div class="ch5"><b>Settings</b><span class="sp"></span>'+saveB(k)+'</div>'+
           '<div class="f5"><label>Scan</label>'+seg(s.sched,'asched',[['6h','Every 6 hours'],['daily','Daily'],['manual','Manual']],'Scan schedule')+'</div>'+
           '<div class="f5"><label>Regions</label><div class="chips5">'+s.regions.map(r=>'<span class="p-chip">'+r+'<button type="button" data-p171="areg" data-arg="'+r+'" aria-label="Remove '+r+'">'+I('x-close',12)+'</button></span>').join('')+'<button type="button" class="p-chip add5" data-p171="aregadd">'+I('plus',12)+'Add region</button></div><small>Only these regions are scanned. Global services (IAM, CloudFront, Route 53) are always read.</small></div>'+
           '<div class="f5 rw"><span><label>Add new member accounts automatically</label><small>The StackSet deploys the role to accounts that join the Organization.</small></span>'+sw(s.auto,'aauto',null,'Add new member accounts automatically')+'</div>'+
           '<div class="f5 rw"><span><label>Rotate External ID</label><small>Creates a new ID. You then update the StackSet parameter in AWS within 24 hours.</small></span>'+TOAST(I('refresh-cw-05',16)+'Rotate','sec','New External ID created. Update the Syntroper Integration StackSet within 24 hours.')+'</div></section></div>'; } }
-  if(t==='items'){
-    if(gh5) h+='<div class="tb5"><span class="p-mut">Repository access is chosen on GitHub. Syntroper reads only what the app can see.</span><span class="sp"></span>'+TOAST(I('link-external-01',16)+'Manage on GitHub','sec','Opens github.com › square-dev › Settings › GitHub Apps › Syntroper.')+'</div>'+
+  if(t==='items'&&gh5){
+    h+='<div class="tb5"><span class="p-mut">Repository access is chosen on GitHub. Syntroper reads only what the app can see.</span><span class="sp"></span>'+TOAST(I('link-external-01',16)+'Manage on GitHub','sec','Opens github.com › square-dev › Settings › GitHub Apps › Syntroper.')+'</div>'+
       table([['Repository'],['Branch'],['Language'],['Last sync'],['Status'],['','r']],s.repos.map((r,i)=>'<tr><td><div class="p-who"><span class="ib5">'+I('git-branch-01',16)+'</span><span><b>'+r[0]+'</b><small>square-dev/'+r[0]+'</small></span></div></td>'+
         '<td><span class="p-in sm5"><select aria-label="Branch for '+r[0]+'"><option>'+r[1]+'</option><option>develop</option></select></span></td><td>'+r[2]+'</td><td>'+r[3]+'</td>'+
         '<td>'+(r[4]==='ok'?chipS(['ok','Synced']):chipS(['warn','go.sum not read']))+'</td><td class="r">'+more5('repo:'+i,r[0])+'</td></tr>'));
-    else h+='<div class="tb5"><span class="p-mut">Member accounts get the role from the StackSet. Excluding an account stops scans there; the role stays until the StackSet removes it.</span></div>'+
-      table([['Account'],['Environment'],['Role'],['Resources'],['Last scan'],['','r']],s.accts.map((a,i)=>'<tr><td><div class="p-who"><span class="ib5">'+I('cloud-01',16)+'</span><span><b>'+a[0]+'</b><small class="mono5">'+a[1]+'</small></span></div></td>'+
-        '<td><span class="p-chip env5">'+a[2]+'</span></td><td>'+(a[3]==='ok'?chipS(['ok','Active']):chipS(['warn','No CloudWatch']))+'</td><td>'+a[4]+'</td><td>'+a[5]+'</td><td class="r">'+more5('acct:'+i,a[0])+'</td></tr>'));
   }
   if(t==='perm'){
-    const PR=gh5?[['Repository contents','Read','Source code, dependency files','ok'],['Metadata','Read','Repository names, branches, languages','ok'],['Pull requests','Read','Open PRs shown as pending changes','ok'],['Webhooks','push, pull_request','Starts a sync when code changes','ok'],['Write access','None','Syntroper never changes your code','ok']]
-      :[['sts:AssumeRole','4 of 4 accounts','Syntroper can enter each account','ok'],['ReadOnlyAccess','4 of 4 accounts','Resources, tags, relationships','ok'],['CloudWatch read','3 of 4 accounts','Workload analytics · denied in Production','warn'],['Cost Explorer read','Management account','Actual and estimated cost','ok'],['Write access','None','Syntroper never changes your infrastructure','ok']];
-    h+='<div class="tb5"><span class="p-mut">What Syntroper is allowed to do, checked on the last '+(gh5?'sync':'scan')+'.</span><span class="sp"></span>'+ACTB(I('shield-tick',16)+'Test connection','sec','srctest',k)+'</div>'+
-      table([['Permission'],['Granted'],['Used for'],['Check','r']],PR.map(p=>'<tr><td><b class="t5">'+p[0]+'</b></td><td>'+p[1]+'</td><td>'+p[2]+'</td><td class="r">'+(p[3]==='ok'?'<span class="ok5">'+I('check-circle',16)+'Passed</span>':'<span class="wn5">'+I('alert-triangle',16)+'Missing</span>')+'</td></tr>'));
+    h+='<div class="tb5"><span class="p-mut">What Syntroper is allowed to read. '+(gh5?'Changes are applied to the GitHub App on the next sync.':'Changes update the Syntroper Integration StackSet.')+'</span><span class="sp"></span>'+saveB(k)+'</div>'+
+      '<div class="pm5">'+PERM5[k].map((p,i)=>'<div class="pr5r"><span><b>'+p[0]+'</b>'+(p[2]?'<small class="wn5">'+I('alert-triangle',12)+p[2]+'</small>':'')+'</span>'+sw(p[1],'s5perm',k+':'+i,p[0])+'</div>').join('')+'</div>';
     if(!gh5) h+='<div class="note5 warn">'+I('alert-triangle',16)+'<span><b>Fix CloudWatch in Production:</b> in the management account open CloudFormation › StackSets › Syntroper Integration › Edit StackSet details, keep the template, and set <span class="mono5">EnableCloudWatch</span> to <b>true</b>. The change rolls out to every account in about 5 minutes. '+TOAST('Open StackSets in AWS','lk5','Opens the AWS Console in a new tab.')+'</span></div>'; }
-  if(t==='hist') h+=table([['When'],['Trigger'],['Duration'],['Result'],['Changes']],SRCH5[k].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]==='ok'?chipS(['ok','Finished']):chipS(['warn','With warnings']))+'</td><td>'+r[4]+'</td></tr>'));
+  if(t==='hist') h+=hist5(k);
   return h; };
+/* settings fields that don't repaint: typing or picking enables Save */
+['input','change'].forEach(ev=>addEventListener(ev,e=>{ const t=e.target; if(!(t instanceof Element)) return; const sec=t.closest('.set5[data-s5]'); if(!sec) return; const k=sec.dataset.s5, f=t.dataset&&t.dataset.s5f; if(f) SRC5[k][f]=t.value; dirty5(k); },true));
 
 /* test connection: checks run one by one */
 function testDlg(k){ dlgClose(); const gh5=k==='github';
@@ -132,7 +146,7 @@ function discDlg(k){ dlgClose(); const s=SRC5[k], gh5=k==='github'; if(!P.dc||P.
   if(D.step===0){
     const L=gh5?[['refresh-cw-01','Syncing stops','3 repositories stop syncing. Scheduled and push-triggered syncs are cancelled.'],['atom-01','The Galaxy stops updating','9 bounded contexts, 100 contracts and 46 use case specs read from code stay as they are now.'],['users-01','Teams lose live code context','Checkout, Payments and Platform see “last synced 12 min ago” in chat answers.'],['git-branch-01','Pull requests disappear','Open PRs are no longer shown as pending changes.']]
       :[['refresh-cw-01','Scans stop','4 accounts in 3 regions stop being scanned. The 6-hourly schedule is cancelled.'],['cloud-01','Workloads freeze','42 workloads and 1,284 resources keep their last known state, marked as out of date.'],['zap','Cost and analytics stop','Actual cost and CloudWatch analytics are no longer collected.'],['dataflow-03','Deployments stop reporting','Pipelines that report to Syntroper keep running but nothing is recorded.']];
-    b+='<p class="ds5">Disconnecting '+(gh5?'GitHub':'AWS')+' affects everyone in '+X(orgName())+'. Here is what changes.</p><div class="im5">'+L.map(x=>'<div><span class="ib5">'+I(x[0],16)+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></div>').join('')+'</div>';
+    b+='<p class="ds5">Disconnecting '+(gh5?'GitHub':'AWS')+' affects everyone in '+X(orgName())+'. Here is what changes.</p><div class="im5">'+L.map(x=>'<div><span class="ii5">'+I(x[0],16)+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></div>').join('')+'</div>';
     b+='<div class="b-da"><span class="fx5">'+I('lock-01',14)+'Only owners and admins can disconnect. It is recorded in Activity.</span>'+ACTB('Cancel','gh','dclose')+ACTB('Continue','pri','dcgo','1')+'</div>'; }
   if(D.step===1){
     b+='<p class="ds5">What should happen to what Syntroper has already read from '+(gh5?'GitHub':'AWS')+'?</p><div class="op5" role="radiogroup" aria-label="Your data">'+
@@ -148,7 +162,7 @@ function discDlg(k){ dlgClose(); const s=SRC5[k], gh5=k==='github'; if(!P.dc||P.
       '<label class="ck5"><input type="checkbox" data-p171="dclater" '+(D.later?'checked':'')+'><span><b>I’ll delete the StackSet later</b><small>Syntroper checks once a day and tells you when the role is gone from every account.</small></span></label>';
     b+='<div class="b-da">'+ACTB('Back','gh','dcgo','1')+ACTB('Continue','pri','dcgo','3')+'</div>'; }
   if(D.step===3){ const word=gh5?'square-dev':'1515 6722 9428', ok=D.typed.trim()===word;
-    b+='<div class="sm5">'+[['Syncing',gh5?'Stops for 3 repositories':'Stops for 4 accounts'],['Data',D.keep?'Last snapshot kept, read-only':'Deleted, can’t be undone'],['On '+(gh5?'GitHub':'AWS'),gh5?(D.un?'App uninstalled by Syntroper':'App stays installed until you remove it'):(D.later?'You delete the StackSet later':'You delete the StackSet now')]].map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'+
+    b+='<p class="ds5">When you disconnect '+(gh5?'GitHub':'AWS')+':</p><ul class="sl5">'+[['refresh-cw-01',gh5?'Syncing stops for 3 repositories':'Scans stop for 4 accounts in 3 regions'],D.keep?['archive','The last snapshot stays visible, read-only and marked as out of date']:['trash-01','Everything read from '+(gh5?'GitHub':'AWS')+' is deleted. This can’t be undone.'],gh5?(D.un?['x-circle','Syntroper uninstalls its app from square-dev']:['info-circle','The Syntroper app stays installed on square-dev until you remove it']):(D.later?['clock','You delete the Syntroper Integration StackSet later']:['info-circle','You delete the Syntroper Integration StackSet now'])].map(x=>'<li>'+I(x[0],16)+'<span>'+x[1]+'</span></li>').join('')+'</ul>'+
       '<div class="f5"><label for="dc5in">Type <b class="mono5">'+word+'</b> to confirm</label><span class="p-in"><input id="dc5in" autocomplete="off" value="'+X(D.typed)+'" data-dc5="1"></span></div>'+
       '<div class="b-da">'+ACTB('Back','gh','dcgo','2')+B('Disconnect '+(gh5?'GitHub':'AWS'),'pri b-danger dcok5',(ok?'':'disabled ')+'data-p171="dcdo"')+'</div>'; }
   if(D.step===4){
@@ -165,7 +179,6 @@ addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target instanceof Element)
 
 /* ================= 2 · Activity ================= */
 const CAT={code:['Code','git-branch-01'],cloud:['Cloud','cloud-01'],galaxy:['Galaxy','atom-01'],comments:['Comments','message-text-square-01'],people:['People & teams','users-01'],access:['Access & security','shield-tick'],sources:['Sources','database-01'],billing:['Billing','credit-card-02']};
-const SYS='Syntroper';
 /* [days ago, time, who, category, sentence, team, business system, changes, flags (m = mentions you, a = needs attention)] */
 const EV=[
   [0,'14:08','Oliver Fox','code','merged pull request <b>#482 Add retry to refunds</b> in <b>payment-worker</b>','Payments','Square',[['Contract RefundRequested','v2','v3'],['Use case spec Refund order','4 steps','6 steps'],['Files','—','6 changed, +184 −41']],''],
@@ -173,28 +186,28 @@ const EV=[
   [0,'13:30','Priya Nair','comments','mentioned <b>you</b> on <b>Complete Checkout · step 4</b>: “Can we confirm the tax call is idempotent?”','Checkout','Square',null,'m'],
   [0,'12:10','Sarah Reid','people','added <b>Maya Chen</b> and <b>Leo Grant</b> to <b>Checkout</b>','Checkout','',[['Members','6','8']],''],
   [0,'11:45','Daniel Kim','cloud','changed <b>snt-ui-cluster-snt-ui-service</b> in <b>Prod · ap-southeast-2</b>','Platform','Square',[['Desired tasks','2','4'],['CPU units','512','1024'],['Memory','1 GB','2 GB']],''],
-  [0,'10:02','Hamza Mamba','access','changed <b>Sara Ahmed</b>’s role from <b>Member</b> to <b>Admin</b>','','',[['Role','Member','Admin']],''],
+  [0,'10:02','John Smith','access','changed <b>Sara Ahmed</b>’s role from <b>Member</b> to <b>Admin</b>','','',[['Role','Member','Admin']],''],
   [0,'09:15',SYS,'cloud','found a change made outside Syntroper in <b>Prod</b>: security group <b>sg-0a91 checkout-alb</b> now allows port 22 from anywhere','Checkout','Square',[['Inbound rule','—','22/tcp from 0.0.0.0/0'],['Changed in','—','AWS Console by role AdminSSO']],'a'],
   [1,'18:40','Maya Chen','galaxy','accepted use case spec <b>Create Cart</b>','Checkout','Square',[['Status','In review','Accepted']],''],
   [1,'17:05','Oliver Fox','sources','added account <b>Security · 4410 2231 9087</b> to AWS','Security','',null,''],
-  [1,'16:20','Hamza Mamba','comments','replied to <b>Priya Nair</b> on <b>Payments · Authorize payment</b>','Payments','Square',null,''],
+  [1,'16:20','John Smith','comments','replied to <b>Priya Nair</b> on <b>Payments · Authorize payment</b>','Payments','Square',null,''],
   [1,'15:00','Leo Grant','access','signed in from a new device: <b>Safari on iPhone · Lahore, PK</b>','','',null,'a'],
   [1,'11:30','Daniel Kim','code','pushed <b>8 commits</b> to <b>checkout-api/main</b>','Checkout','Square',[['POST /cart/items body','{ sku, qty }','{ sku, qty, giftWrap }'],['Files','—','23 changed, +412 −96']],''],
   [1,'10:12','Priya Nair','galaxy','renamed bounded context <b>Promotions</b> to <b>Pricing &amp; Promotions</b>','Payments','Square',[['Name','Promotions','Pricing & Promotions']],''],
   [2,'19:22','Sara Ahmed','billing','bought <b>10,000 AI credits</b> for <b>$20.00</b>','','',[['Credits left','6,580','16,580']],''],
   [2,'16:48','Oliver Fox','people','created team <b>Fraud and risk</b> under <b>Checkout</b>','Checkout','',null,''],
   [2,'14:03',SYS,'code','flagged <b>OrderPlaced v3</b> as a breaking change for <b>3 consumers</b>','Checkout','Square',[['Field order.discountCode','present','removed'],['Consumers','—','Shipping, Loyalty, Analytics']],'am'],
-  [2,'09:41','Hamza Mamba','access','invited <b>leo@syntroper.com</b> as <b>Viewer</b>','','',null,''],
+  [2,'09:41','John Smith','access','invited <b>leo@syntroper.com</b> as <b>Viewer</b>','','',null,''],
   [3,'17:30','Maya Chen','galaxy','recorded the story <b>How an order flows end to end</b>','Checkout','Square',null,''],
   [3,'13:12','Daniel Kim','cloud','deployed <b>v14</b> of <b>snt-webapp</b> to <b>UAT</b>','Platform','Square',[['Version','v13','v14'],['Pipeline','—','GitHub Actions · 6 min 12 s']],''],
   [3,'10:00','Sarah Reid','sources','changed the GitHub sync from <b>Daily</b> to <b>On every push</b>','Platform','',[['Sync','Daily','On every push']],''],
-  [4,'15:15','Priya Nair','comments','mentioned <b>you</b> in <b>Refund order</b>: “Hamza, does the new flow need a design?”','Payments','Square',null,'m'],
-  [4,'11:20','Hamza Mamba','billing','changed the plan to <b>Founding Live Context · Monthly</b>','','',[['Plan','Free','Founding Live Context']],''],
+  [4,'15:15','Priya Nair','comments','mentioned <b>you</b> in <b>Refund order</b>: “John, does the new flow need a design?”','Payments','Square',null,'m'],
+  [4,'11:20','John Smith','billing','changed the plan to <b>Founding Live Context · Monthly</b>','','',[['Plan','Free','Founding Live Context']],''],
   [5,'16:30','Oliver Fox','access','turned on <b>two-step verification</b> for everyone in '+X(orgName()),'','',[['Two-step verification','Optional','Required']],''],
   [6,'12:00',SYS,'sources','couldn’t read CloudWatch metrics in <b>Production · 2231 0098 4417</b>: access denied','Platform','',null,'a'],
   [8,'10:30','Sara Ahmed','people','moved team <b>Search</b> from <b>Platform</b> to <b>Storefront</b>','Storefront','',[['Parent team','Platform','Storefront']],''],
   [9,'09:00','Daniel Kim','code','connected the repository <b>shipping-rates</b>','Platform','Square',null,''],
-  [12,'14:44','Hamza Mamba','sources','connected <b>AWS Organization · 4 accounts</b>','Platform','',null,''],
+  [12,'14:44','John Smith','sources','connected <b>AWS Organization · 4 accounts</b>','Platform','',null,''],
   [20,'11:11','Leo Grant','people','joined '+X(orgName()),'','',null,'']].map((e,i)=>{ const d=new Date(NOW); d.setDate(d.getDate()-e[0]); const hm=e[1].split(':'); d.setHours(+hm[0],+hm[1],0,0);
     return {i,d,who:e[2],cat:e[3],tx:e[4],team:e[5],sys:e[6],ch:e[7],m:e[8].indexOf('m')>=0,a:e[8].indexOf('a')>=0}; });
 const AF={tab:'all',q:'',cats:new Set(),ppl:new Set(),teams:new Set(),from:null,to:null,preset:'all',t0:'00:00',t1:'23:59',open:new Set([0])};
@@ -209,14 +222,11 @@ function evOk(e,skip){ if(AF.tab==='m'&&!e.m) return false; if(AF.tab==='a'&&!e.
   return true; }
 const dateLbl=()=>{ if(AF.preset!=='custom') return (PRESETS.find(p=>p[0]===AF.preset)||PRESETS[0])[1]; if(!AF.from) return 'All time'; return fmtD(AF.from)+(AF.to&&!sameD(AF.from,AF.to)?' – '+fmtD(AF.to):'')+(AF.t0!=='00:00'||AF.t1!=='23:59'?' · '+AF.t0+'–'+AF.t1:''); };
 const fBtn=(key,ic,lbl,n)=>'<button type="button" class="p-btn sec fb5'+(n?' on':'')+'" data-p171="af" data-arg="'+key+'" aria-haspopup="'+(key==='date'?'dialog':'menu')+'" aria-expanded="false">'+I(ic,16)+lbl+(n?'<span class="fn5">'+n+'</span>':'')+I('chevron-down',14)+'</button>';
-function evRow(e){ const op=AF.open.has(e.i), c=CAT[e.cat], sys=e.who===SYS;
-  return '<div class="ev5'+(op?' op':'')+(e.a?' at':'')+'"><div class="eh5"'+(e.ch?' role="button" tabindex="0" aria-expanded="'+op+'" data-p171="evx" data-arg="'+e.i+'"':'')+'>'+
+function evRow(e){ const c=CAT[e.cat], sys=e.who===SYS;   /* FB213: one-time information, not clickable; meta = time + tags */
+  return '<div class="ev5'+(e.a?' at':'')+'"><div class="eh5">'+
     '<span class="ea5">'+(sys?'<span class="p-av sy5">'+I('stars-02',16)+'</span>':avatar(e.who,32))+'<span class="eb5">'+I(c[1],12)+'</span></span>'+
-    '<div class="et5"><div class="es5"><b>'+X(sys?SYS:e.who)+'</b> '+e.tx+'</div><div class="em5"><span>'+c[0]+'</span>'+(e.team?'<span>'+X(e.team)+' team</span>':'')+(e.sys?'<span>'+X(e.sys)+'</span>':'')+'<span>'+(e.d.getHours()+'').padStart(2,'0')+':'+(e.d.getMinutes()+'').padStart(2,'0')+'</span>'+
-      (e.m?'<span class="tg5">'+I('at-sign',12)+'Mentions you</span>':'')+(e.a?'<span class="tg5 wn">'+I('alert-triangle',12)+'Needs attention</span>':'')+'</div></div>'+
-    (e.ch?'<span class="ex5">'+e.ch.length+' change'+(e.ch.length>1?'s':'')+I('chevron-down',16)+'</span>':'')+'</div>'+
-    (e.ch?'<div class="ed5"><div><table class="cg5"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>'+e.ch.map(c2=>'<tr><td>'+X(c2[0])+'</td><td class="bf">'+X(c2[1])+'</td><td class="af">'+X(c2[2])+'</td></tr>').join('')+'</tbody></table>'+
-      '<div class="ef5">'+TOAST(I('arrow-up-right',16)+'Open in '+(e.cat==='cloud'?'Workloads':e.cat==='people'||e.cat==='access'||e.cat==='billing'?'settings':'the Galaxy'),'gh','Opening.')+(e.cat==='code'?TOAST(I('link-external-01',16)+'View on GitHub','gh','Opens GitHub in a new tab.'):'')+'</div></div></div>':'')+'</div>'; }
+    '<div class="et5"><div class="es5"><b>'+X(sys?SYS:e.who)+'</b> '+e.tx+'</div><div class="em5"><span>'+(e.d.getHours()+'').padStart(2,'0')+':'+(e.d.getMinutes()+'').padStart(2,'0')+'</span>'+
+      (e.m?'<span class="tg5">'+I('at-sign',12)+'Mentions you</span>':'')+(e.a?'<span class="tg5 wn">'+I('alert-triangle',12)+'Needs attention</span>':'')+'</div></div></div></div>'; }
 PAGES.activity=function(){
   const L=EV.filter(e=>evOk(e)), nm=EV.filter(e=>e.m).length, na=EV.filter(e=>e.a).length;
   const fil=AF.cats.size+AF.ppl.size+AF.teams.size+(AF.preset!=='all'?1:0)+(AF.q?1:0);
@@ -227,7 +237,7 @@ PAGES.activity=function(){
       (fil?'<button type="button" class="p-btn gh" data-p171="aclr">Clear all</button>':'')+'</div>';
   const chips=[...AF.cats].map(c=>['cat',c,CAT[c][0]]).concat([...AF.ppl].map(p=>['ppl',p,p]),[...AF.teams].map(t=>['team',t,t+' team']));
   if(chips.length) h+='<div class="chips5 ac5">'+chips.map(c=>'<span class="p-chip">'+X(c[2])+'<button type="button" data-p171="arm" data-arg="'+c[0]+'|'+X(c[1])+'" aria-label="Remove filter '+X(c[2])+'">'+I('x-close',12)+'</button></span>').join('')+'</div>';
-  h+='<div class="sum5"><b>'+L.length+'</b> event'+(L.length===1?'':'s')+' · '+(n=>n+(n===1?' person':' people'))(new Set(L.map(e=>e.who)).size)+' · '+(n=>n+(n===1?' team':' teams'))(new Set(L.map(e=>e.team).filter(Boolean)).size)+'<span class="sp"></span><span class="p-mut">Times in Karachi (GMT+5)</span></div>';
+  /* FB213: summary row removed */
   if(!L.length) return h+'<div class="p-empty"><span class="ei">'+I('activity',22)+'</span><b>Nothing matches these filters</b><p>Try a longer date range or fewer filters.</p>'+ACTB('Clear all filters','sec','aclr')+'</div>';
   let last=null; h+='<div class="fd5">';
   L.forEach(e=>{ const k=sd(e.d).getTime(); if(k!==last){ if(last!=null) h+='</div>'; last=k; const dd=Math.round((sd(NOW)-sd(e.d))/864e5);
@@ -364,13 +374,15 @@ EXT.act=function(a,g,el,e){
   if(a==='srctest'||a==='tcfix'){ if(a==='tcfix'){ dlgClose(); P.page='srcd'; P.srck=g; P.tab='perm'; paint(false); return true; } testDlg(g); return true; }
   if(a==='srcsync'){ say5((g==='github'?'GitHub sync':'AWS scan')+' started. It usually takes '+(g==='github'?'under a minute.':'about 4 minutes.')); return true; }
   if(a==='srcre'){ reconnect(g); return true; }
-  if(a==='gsync'){ SRC5.github.sync=g; paint(false); return true; }
-  if(a==='gprs'){ SRC5.github.prs=!SRC5.github.prs; el.setAttribute('aria-checked',SRC5.github.prs); return true; }
-  if(a==='asched'){ SRC5.aws.sched=g; paint(false); return true; }
-  if(a==='aauto'){ SRC5.aws.auto=!SRC5.aws.auto; el.setAttribute('aria-checked',SRC5.aws.auto); return true; }
+  if(a==='gsync'){ SRC5.github.sync=g; SRC5.github.dirty=true; paint(false); return true; }
+  if(a==='gprs'){ SRC5.github.prs=!SRC5.github.prs; el.setAttribute('aria-checked',SRC5.github.prs); dirty5('github'); return true; }
+  if(a==='asched'){ SRC5.aws.sched=g; SRC5.aws.dirty=true; paint(false); return true; }
+  if(a==='aauto'){ SRC5.aws.auto=!SRC5.aws.auto; el.setAttribute('aria-checked',SRC5.aws.auto); dirty5('aws'); return true; }
+  if(a==='s5perm'){ const [k,i]=String(g).split(':'), p=PERM5[k][+i]; p[1]=p[1]?0:1; el.setAttribute('aria-checked',!!p[1]); dirty5(k); return true; }
+  if(a==='s5save'){ SRC5[g].dirty=false; if(card) card.querySelectorAll('.sv5').forEach(b=>b.disabled=true); say5((g==='github'?'GitHub':'AWS')+' settings saved.'); return true; }
   if(a==='awsext'){ SRC5.aws.ext=!SRC5.aws.ext; paint(false); return true; }
-  if(a==='areg'){ SRC5.aws.regions=SRC5.aws.regions.filter(r=>r!==g); paint(false); return true; }
-  if(a==='aregadd'){ const AV=['us-west-2','eu-central-1','ap-south-1','me-central-1'].filter(r=>SRC5.aws.regions.indexOf(r)<0); menu5(el,[{h:'Add a region'}].concat(AV.map(r=>({t:r,f:()=>{ SRC5.aws.regions.push(r); paint(false); }}))),'left'); return true; }
+  if(a==='areg'){ SRC5.aws.regions=SRC5.aws.regions.filter(r=>r!==g); SRC5.aws.dirty=true; paint(false); return true; }
+  if(a==='aregadd'){ const AV=['us-west-2','eu-central-1','ap-south-1','me-central-1'].filter(r=>SRC5.aws.regions.indexOf(r)<0); menu5(el,[{h:'Add a region'}].concat(AV.map(r=>({t:r,f:()=>{ SRC5.aws.regions.push(r); SRC5.aws.dirty=true; paint(false); }}))),'left'); return true; }
   /* disconnect flow */
   if(a==='dcgo'){ P.dc.step=+g; discDlg(P.dc.k); return true; }
   if(a==='dckeep'){ P.dc.keep=g==='1'; discDlg(P.dc.k); return true; }
