@@ -762,7 +762,7 @@ function paintSel(){ const c=$('#mcv'); if(!c) return; let R=null, onE=null;
   c.querySelectorAll('.wg').forEach(g=>{ const i=+g.dataset.e; g.classList.toggle('on',onE===i||(!!R&&MSEL.startsWith('n:')&&R.es.has(i))); g.classList.toggle('hot',!!H&&H.es.has(i)); }); }
 function bounds(){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; $('#mw').querySelectorAll('.nd').forEach(el=>{ const x=el.offsetLeft-el.offsetWidth/2, y=el.offsetTop-24; x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x+el.offsetWidth); y1=Math.max(y1,el.offsetTop+el.offsetHeight); }); return {x0,y0,x1,y1:y1+40}; }
 function apply(){ const mw=$('#mw'); if(!mw) return; mw.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`; const g=18*Math.max(.5,Math.min(2,Z.k)); const cv=$('#cv'); cv.style.backgroundSize=`${g}px ${g}px`; cv.style.backgroundPosition=`${Z.x%g}px ${Z.y%g}px`; const p=$('#zpct'); if(p) p.textContent=Math.round(Z.k*100)+'%'; }
-function room(){ return {L:12+320+32,T:24,R:innerWidth-64-24,B:innerHeight-72}; }
+function room(){ const M=window.ES_ROOM; if(M) return {L:M.l,T:M.t,R:innerWidth-M.r,B:innerHeight-M.b}; /* FB205: Teams canvas view sets the free area around the settings panel */ return {L:12+320+32,T:24,R:innerWidth-64-24,B:innerHeight-72}; }
 function fit(){ const b=bounds(), R=room(); const k=Math.min(1,(R.R-R.L)/(b.x1-b.x0),(R.B-R.T)/(b.y1-b.y0)); Z.k=Math.max(.3,k); Z.x=R.L+((R.R-R.L)-(b.x1-b.x0)*Z.k)/2-b.x0*Z.k; Z.y=R.T+((R.B-R.T)-(b.y1-b.y0)*Z.k)/2-b.y0*Z.k; Z.user=false; apply(); }
 function zoomAt(f,cx,cy){ const k=Math.max(.3,Math.min(2.5,Z.k*f)), wx=(cx-Z.x)/Z.k, wy=(cy-Z.y)/Z.k; Z.k=k; Z.x=cx-wx*k; Z.y=cy-wy*k; Z.user=true; apply(); }
 function bindMap(){ const c=$('#mcv'); if(!c||c.__b) return; c.__b=1; let d=null;
@@ -985,7 +985,7 @@ OV.addEventListener('click',e=>{ if(e.target===OV) close(); });
 addEventListener('resize',()=>{ if(MODE==='map'){ if(!Z.user) fit(); } else { placeArt(); placeSync(); } });
 paint();
 /* FB190: hook for the Codona V2 Teams stress test (fb171_pages.js), which runs outside this closure */
-window.__es={get ST(){ return ST; },COLORS,paint};
+window.__es={get ST(){ return ST; },COLORS,paint,fit};
 })();
 </script>
 </body>

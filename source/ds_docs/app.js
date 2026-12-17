@@ -437,7 +437,7 @@
         (ca ? ca.options : [null]).forEach(cc => {
           const vv = Object.assign({}, v, { [rk]: r }); if (ck) vv[ck] = cc;
           const on = Object.keys(vv).every(k => vv[k] === v[k]);
-          h += '<td><button class="cell' + (on ? ' on' : '') + '" data-pick=\'' + JSON.stringify(vv) + '\' title="' + Object.values(vv).map(cap).join(' / ') + '"><span class="cell-in" inert>' + c.html(vv, o, true) + '</span></button></td>';
+          h += '<td><div role="button" tabindex="0" class="cell' + (on ? ' on' : '') + '" data-pick=\'' + JSON.stringify(vv) + '\' title="' + Object.values(vv).map(cap).join(' / ') + '"><span class="cell-in" inert>' + c.html(vv, o, true) + '</span></div></td>';
         });
         h += '</tr>';
       });
@@ -544,7 +544,7 @@
     return out.join('');
   }
   function cellBtn(setId, i, inner, on, wide) {
-    return '<button class="cell' + (on ? ' on' : '') + (wide ? ' wide' : '') + '" data-fv="' + setId + '|' + i + '"><span class="cell-in" inert>' + inner + '</span></button>';
+    return '<div role="button" tabindex="0" class="cell' + (on ? ' on' : '') + (wide ? ' wide' : '') + '" data-fv="' + setId + '|' + i + '"><span class="cell-in" inert>' + inner + '</span></div>';
   }
   function setGrid(set, sel) {
     const plan = FR.gridPlan(set);
@@ -824,7 +824,7 @@
 
   /* ------------------------------------------------------------ events */
   document.addEventListener('click', e => {
-    const t = e.target.closest('button, a, [data-color], [data-type]');
+    const t = e.target.closest('.cell, button, a, [data-color], [data-type]');
     if (!t) return;
     const d = t.dataset;
     if (d.pv) { S.preview = d.pv; render(); return; }
@@ -883,6 +883,7 @@
     if (t.dataset.hex) { let v = t.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (setColor(t.dataset.hex, v)) render(); else toast('Use a 6-digit hex like #624ed5'); }
   });
   document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('cell')) { e.preventDefault(); e.target.click(); return; }
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName))) { e.preventDefault(); $('#q').focus(); }
   });
   function openPanel() { document.body.classList.remove('no-panel'); }

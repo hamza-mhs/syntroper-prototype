@@ -83,8 +83,21 @@ def _icon_sets():
                     if d == 0: break
             try: out[n] = _ast.literal_eval(t[i:j+1])
             except Exception: pass
+    # FB205: any other Untitled UI icon straight from the Figma library dump (ds_docs/figma/icon_library.json, translate-only paths)
+    try:
+        lib = _json.loads((here / 'ds_docs' / 'figma' / 'icon_library.json').read_text(encoding='utf-8'))
+        for v in lib.values():
+            n = v.get('nm'); svg = v.get('svg', '')
+            if not n or n in out or 'stroke="currentColor"' not in svg: continue
+            ps = []
+            for m in _re.finditer(r'<path d="([^"]+)" transform="matrix\(1 0 0 1 ([-\d.]+) ([-\d.]+)\)"', svg):
+                ps.append([float(m.group(2)), float(m.group(3)), m.group(1)])
+            if ps: out[n] = ps
+    except FileNotFoundError: pass
     return out
 _js = (here / 'fb171_pages.js').read_text(encoding='utf-8')
+assert _js.count('/*@P205@*/') == 1, 'P205 marker'
+_js = _js.replace('/*@P205@*/', (here / 'fb205_pages.js').read_text(encoding='utf-8'), 1)  # FB205: Sources detail, Activity, Profile, Themes, Teams
 _need = sorted(set(_re.findall(r"I\('([a-z0-9-]+)'", _js)))
 _all = _icon_sets(); _miss = [n for n in _need if n not in _all]; assert not _miss, ('fb171 icons missing', _miss)
 _need = sorted(set(_need) | {k for k in _all if ("'%s'" % k) in _js})
@@ -95,6 +108,9 @@ _p = (here / 'fb171.src.html').read_text(encoding='utf-8')
 assert _p.count('"@P171ES@"') == 1
 _p = _p.replace('"@P171ES@"', _json.dumps(_es).replace('<', '\\u003c'), 1)
 _p = _p.replace('<script id="fb171js">', '<script id="fb171js">' + _js, 1)
+# FB206 (17 Dec, Hamza): shared plan cards + Stripe checkout + paid-feature modal (source/plans.js), loaded before the pages layer
+import plans_build as _PB
+_p = _p.replace('<script id="fb171js">', '<script id="splans">' + _PB.bundle(open(here / 'fb206.patch.html', encoding='utf-8').read()) + '</script><script id="fb171js">', 1)
 (here / 'fb171.patch.html').write_text(_p, encoding='utf-8')
 FB171 = _p
 if 'id="fb171"' not in src:
@@ -130,13 +146,50 @@ FB199 = (here / 'fb199.patch.html').read_text(encoding='utf-8')
 if 'id="fb199"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB199 + src[i:]
+# FB202 (17 Dec, Hamza): nav active pill like the rail tile, 3px pills, walkthrough card fits the window
+FB202 = (here / 'fb202.patch.html').read_text(encoding='utf-8')
+if 'id="fb202"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB202 + src[i:]
+# FB205 (17 Dec, Hamza): one popup component, account menu, Sources detail + disconnect, Activity, My profile, Themes, Teams canvas view
+FB205 = (here / 'fb205.patch.html').read_text(encoding='utf-8')
+if 'id="fb205"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB205 + src[i:]
+# FB206 (17 Dec, Hamza): Free plan layer (sidebar upgrade card, paid-feature modal at the Free limits); only on when
+# window.V2_FREE / ?free is set (Codona V2 · Free tab, end of Onboarding · Free)
+FB206 = (here / 'fb206.patch.html').read_text(encoding='utf-8')
+if 'id="fb206"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB206 + src[i:]
+# FB207 (17 Dec, Hamza): workload tabs as in the dev environment + Deploy/Share/Embed dialogs; W6_PROP=1 = proposals file
+_w6 = (here / 'fb207.src.html').read_text(encoding='utf-8')
+_ic6 = _icon_sets(); _need6 = sorted({k for k in _ic6 if ("'%s'" % k) in _w6})
+_aws_all = _json.loads((here.parent / 'diagram-kit' / 'assets' / 'aws_icons.json').read_text(encoding='utf-8'))
+_aws6 = {k: {'c': v['c'], 'g': v['g']} for k, v in _aws_all.items() if ("'%s'" % k) in _w6}
+for _k in ('api-gateway', 'lambda', 'simple-storage-service', 'simple-queue-service', 'cloudwatch', 'secrets-manager', 'application-auto-scaling', 'certificate-manager', 'cloudfront'):
+    assert _k in _aws6, ('fb207 aws icon', _k)
+assert '/*@W6ICONS@*/{}' in _w6 and '/*@W6AWS@*/{}' in _w6
+_w6 = _w6.replace('/*@W6ICONS@*/{}', _json.dumps({n: _ic6[n] for n in _need6}, separators=(',', ':')), 1)
+_w6 = _w6.replace('/*@W6AWS@*/{}', _json.dumps(_aws6, separators=(',', ':')).replace('</', '<\\/'), 1)
+(here / 'fb207.patch.html').write_text(_w6, encoding='utf-8')
+if 'id="fb207"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + _w6 + src[i:]
+# FB210 (17 Dec, Hamza): Workloads inside the same rounded canvas as the Galaxy; no stroke on the workload panels
+FB210 = (here / 'fb210.patch.html').read_text(encoding='utf-8')
+if 'id="fb210"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB210 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
+import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults
+src = SB.apply(src)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
-# FB199 (16 Dec, Hamza): variation to look at — the organization pages on the dotted canvas (Codona V2 keeps them plain)
-_dots = src.replace('<head>', '<head><script>window.V199_DOTS=1;(function go(n){if(window.P171&&document.querySelector("#cPanel .row.fnv-i")){try{P171.open("org","billing");return}catch(e){}}if(n<60)setTimeout(function(){go(n+1)},200)})(0);</script>', 1).replace('<title>Codona V2</title>', '<title>Codona V2 · Organization on dots</title>', 1)
-(here.parent / 'Codona_V2_Org_Dots.html').write_text(_dots, encoding='utf-8')
-print('Codona_V2_Org_Dots.html written')
+# FB207: the same build opened on Workloads with the proposed tab designs (pill switches to the dev version)
+_prop = src.replace('<head>', '<head><script>window.W6_PROP=1;</script>', 1).replace('<title>Codona V2</title>', '<title>Codona V2 · Workload tabs proposals</title>', 1)
+(here.parent / 'Codona_V2_Workloads_Proposals.html').write_text(_prop, encoding='utf-8')
+# FB201 (17 Dec, Hamza): org-on-dots variation approved and made the default (no separate file)
 # FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
 # FB177: the FB176 org-plain variation is approved and is now the default (no separate file)
 print('Codona_V2.html written (Untitled UI icons)')
@@ -171,9 +224,12 @@ assert '</script' not in es.split('<script id="fb163esjs">', 1)[1].rsplit('</scr
 # FB197 (16 Dec, Hamza): the walkthrough motion films (FB195) ride on the empty-state layer: both empty files + the index tab
 from build_fb195 import motion_patch
 es = es + motion_patch()
+# FB202 (17 Dec, Hamza): Integrate AWS organization flow, shared with the onboarding journey
+_aws = (here / 'aws_connect.js').read_text(encoding='utf-8'); assert '</script' not in _aws.lower()
+es = es + '<script id="fb202aws">' + _aws + '</script>'
 (here / 'fb163_es.patch.html').write_text(es, encoding='utf-8')
 for mode, fn, title in (('guided', 'Codona_V2_Empty_Guided.html', 'Codona V2 · Empty · Guided'), ('cards', 'Codona_V2_Empty_Cards.html', 'Codona V2 · Empty · Cards')):
     d = src.replace('<head>', '<head><script>window.V2_ES="%s";</script>' % mode, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)
     i = d.rfind('</body>'); d = d[:i] + es + d[i:]
-    (here.parent / fn).write_text(d, encoding='utf-8')
+    (here.parent / fn).write_text(SB.apply(d), encoding='utf-8')
 print('Codona_V2_Empty_Guided.html + Codona_V2_Empty_Cards.html written')

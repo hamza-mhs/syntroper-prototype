@@ -5,6 +5,7 @@ Writes:
                                        pink numbers, click to jump), newest handoff day on top
   ../../CODONA_V2_HANDOFF.md           15 Dec 2026 spec (the first 29 items + colour tables)
   ../../CODONA_V2_HANDOFF_16_DEC.md    16 Dec 2026 spec (settings pages, sandboxes, shell updates, empty state, not in this handoff)
+  ../../CODONA_V2_HANDOFF_17_DEC.md    17 Dec 2026 spec (settings nav bar, workloads, Integrate AWS, repositories sidebar, scrollbars)
 Run after build_v2.py:   cd source && python3 build_v2.py && python3 dev/build_dev.py
 To build from the last commit instead of the working tree:  DEV_SRC=<folder with git-show copies of the two HTML files> python3 dev/build_dev.py
 Items live in dev/entries.py (15 Dec) and dev/entries_16dec.py (16 Dec). Add a new day as a new entries_<day>.py and import it below.
@@ -15,6 +16,7 @@ root = here.parent.parent
 sys.path.insert(0, str(here))
 from entries import E
 import entries_16dec  # noqa: F401  (appends to E)
+import entries_17dec  # noqa: F401  (appends to E)
 
 TABS = [('v2', 'Codona V2', 'Codona_V2.html'), ('es', 'V2 · Empty cards', 'Codona_V2_Empty_Cards.html')]
 DAYS = sorted({e['date'] for e in E}, key=lambda d: datetime.datetime.strptime(d, '%d %b %Y'), reverse=True)
@@ -134,7 +136,7 @@ html.lt .st{color:#4A3500}
       <label class="q"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Filter" aria-label="Filter the list"></label></div>
   </div>
   <div class="ls" id="ls" role="list"></div>
-  <div class="ft">Built __DATE__ from the prototype as it is now. Values are the source of truth; the prototype's own code is reference only. Specs: CODONA_V2_HANDOFF_16_DEC.md (16 Dec) and CODONA_V2_HANDOFF.md (15 Dec).</div>
+  <div class="ft">Built __DATE__ from the prototype as it is now. Values are the source of truth; the prototype's own code is reference only. Specs: CODONA_V2_HANDOFF_17_DEC.md (17 Dec), CODONA_V2_HANDOFF_16_DEC.md (16 Dec) and CODONA_V2_HANDOFF.md (15 Dec).</div>
 </aside>
 <div class="frames">__FRAMES__</div>
 __DOCS__
@@ -432,3 +434,46 @@ w('All motion is off when `prefers-reduced-motion: reduce`.')
 w('')
 (root / 'CODONA_V2_HANDOFF_16_DEC.md').write_text('\n'.join(md), encoding='utf-8')
 print('CODONA_V2_HANDOFF_16_DEC.md written,', len(md), 'lines')
+
+# ---------- 17 Dec
+D17 = '17 Dec 2026'
+md = []; w = md.append
+w('# Codona V2 — handoff for development · 17 Dec 2026')
+w('')
+w(f'_Generated {date} from the prototype (`source/dev/entries_17dec.py`). These items sit at the top of the review guide in `Codona_V2_Dev.html`, under "17 Dec 2026". The 16 Dec items are in `CODONA_V2_HANDOFF_16_DEC.md`, the 15 Dec items in `CODONA_V2_HANDOFF.md`._')
+w('')
+w('## How to read this')
+w('')
+w('- **Open the design:** the `development` branch deploy (Vercel). Pick a tab at the top (Codona V2 or V2 · Empty cards), then click **Review guide** (top right). The 17 Dec items are on top; click a row or a pink number and the prototype goes to that state for you (opens the settings menu, the workload tab, or walks the AWS flow to that step).')
+w('- **What to build from today, and only this:** (1) the active bar that moves between links in the organization settings and My account menus, (2) the workload screens (frame, panel and every tab, Share, Deploy), (3) the Integrate AWS flow from the empty state, (4) the repositories list sidebar (the list only, not the repository page), (5) the scrollbar style.')
+w('- **Not in today\'s handoff,** even though it is in the prototype build: everything else changed on 17 Dec (Free plan, plan cards, Sources detail and disconnect, Activity, My profile, Themes, Teams, popups, status icons, Edge cases, Galaxy lenses). The "Not in this handoff" list in the 16 Dec file still applies.')
+w('- **Values were read from the built prototype** (headless Chromium, 1440×900, dark) on 17 Dec. Light values are given where they were designed.')
+w('- **AWS diagram:** the workload diagram is also available as a package, `@syntroper/diagram-kit` 0.1.0 (handed over separately as a zip with its own README).')
+w('')
+w('## Contents')
+w('')
+ci = 0
+for t, nm, _ in TABS:
+    its = [x for x in LISTS[t] if x['date'] == D17 and x['scope'] == 'in']
+    if not its: continue
+    ci += 1; w(f'{ci}. **{nm}**')
+    for g in groups_of(its): w(f'   - [{g}](#{anchor(nm + " " + g)})')
+w('')
+for t, nm, _ in TABS:
+    its = [x for x in LISTS[t] if x['date'] == D17 and x['scope'] == 'in']
+    for g in groups_of(its):
+        w(f'## {nm} · {g}'); w('')
+        for x in [y for y in its if y['group'] == g]: item(w, x, t)
+w('## Motion added today')
+w('')
+w('| What | Duration | Easing | Notes |')
+w('|---|---|---|---|')
+w('| Settings menu active bar | ≈250ms for a 3-row move | two springs: leading end k 640 / c 40, trailing end k 330 / c 27 | bar stretches on the way, small overshoot; fades in 160ms the first time |')
+w('| Integrate AWS dialog in | 300ms | cubic-bezier(.22,1,.36,1) | opacity + 8px + scale .98; overlay fades 200ms |')
+w('| Integrate AWS step change | 280ms | cubic-bezier(.22,1,.36,1) | body slides in 12px from the right |')
+w('| Integrate AWS progress bar | 450ms | cubic-bezier(.65,0,.35,1) | width = step / 7 |')
+w('')
+w('All motion is off when `prefers-reduced-motion: reduce`.')
+w('')
+(root / 'CODONA_V2_HANDOFF_17_DEC.md').write_text('\n'.join(md), encoding='utf-8')
+print('CODONA_V2_HANDOFF_17_DEC.md written,', len(md), 'lines')

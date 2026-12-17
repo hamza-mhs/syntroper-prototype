@@ -1,0 +1,47 @@
+{
+  "name": "@syntroper/diagram-kit",
+  "version": "0.1.0",
+  "description": "Syntroper diagrams as code: spec \u2192 automatic layout and orthogonal routing \u2192 SVG. Server-safe, framework-free, with a browser controller and a React adapter. Starts with the AWS infrastructure diagram.",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./browser": "./dist/diagram-kit.iife.js",
+    "./schema.json": "./schema/aws-diagram.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "schema",
+    "README.md",
+    "CLAUDE.md",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/postbuild.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "example:svg": "node examples/node-render.mjs"
+  }
+}

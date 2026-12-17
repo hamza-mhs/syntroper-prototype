@@ -51,6 +51,17 @@ body.light #dgMarks .dgm{box-shadow:0 0 0 2px #fff,0 4px 10px rgba(255,79,196,.3
     async rail(open){ const closed=document.body.classList.contains('v2-closed'); if(open&&closed) click('#v2Show'); if(!open&&!closed) click('#v2Hide'); await wait(420); },
     async theme(m){ const isL=document.body.classList.contains('light'); if((m==='light')!==isL){ try{ ACT.theme(); }catch(e){ document.body.classList.toggle('light'); } } await wait(250); },
     isLight(){ return document.body.classList.contains('light'); },
+    /* ---------- 17 Dec: workloads + Integrate AWS ---------- */
+    async wl(tab){ $$('.w6dlg.in [data-w6=dlx]').forEach(b=>b.click()); await wait(150); await DG.reset();
+      if(!document.body.classList.contains('wl-on')){ await DG.nav('work'); await wait(900); }
+      if(tab){ const b=$$('#vWl .wl-tabs button').find(n=>n.textContent.trim()===tab); if(b) b.click(); await wait(500); } },
+    /* n = how many steps to move forward from step 1 (0 = step 1 … 7 = step 7) */
+    async aws(n){ if(window.AwsConnect) try{ AwsConnect.close(); }catch(e){} await DG.esReset(); await DG.es('cloud',600);
+      click('[data-es=prov][data-p=AWS]'); await wait(300); await DG.es('cloudgo',800);
+      const seq=['next','verify','next','next','deploymem','next','next'];
+      const lab=()=>{ const s=$('.awc-st'); return s?s.textContent:''; };
+      for(let i=0;i<(n||0)&&i<seq.length;i++){ const before=lab(), b=$('.awc-d [data-a="'+seq[i]+'"]'); if(!b) break; b.click();
+        for(let k=0;k<60;k++){ await wait(100); const now=lab(); if(now!==before&&!$('.awc-d [data-a=x][disabled]')) break; } await wait(250); } },
     /* ---------- pink numbers ---------- */
     on:false, list:[], active:null,
     setList(L){ DG.list=L; DG.paint(); },

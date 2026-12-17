@@ -11,7 +11,316 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB216 · Review guide 17 Dec handoff: settings nav bar, workloads, Integrate AWS, repositories sidebar, scrollbars (17 Dec, Hamza)
+
+- **Development branch:** the review guide (`Codona_V2_Dev.html`, served as `index.html` on `development`) gets a "17 Dec 2026" day on top. Hamza set the scope, and only these items are in it: Codona V2 tab (17): the active bar moving between links in the organization settings and My account menus (FB203), workloads (frame FB210, panel, all 9 tabs, Share/Embed and Deploy, FB207/207b), the repositories list sidebar only (FB208), and scrollbars (FB204). V2 · Empty cards tab (9): Connect cloud → AWS and the Integrate AWS flow, step by step (FB202/204).
+- **Not in the guide** (even though the build is the full 17 Dec version): Free plan, plan cards, Sources/Activity/profile/Themes/Teams, popups, status icons, Edge cases, Galaxy lenses. In the 16 Dec "Not in this handoff" list: "Connecting a cloud" is now "Connecting Azure", My account notes that the menu bar is in, and "Other studies" says the diagram kit is handed over separately.
+- **New spec:** `CODONA_V2_HANDOFF_17_DEC.md`. The 15/16 Dec specs were regenerated, so their numbers follow the guide (the newer day sits on top).
+- **New guide helpers** in `source/dev/dev_inner.html`: `DG.wl(tab)` opens Workloads on a tab, and `DG.aws(n)` walks the AWS flow n steps from the empty state.
+- **Diagram kit hand-off:** `handoff/Syntroper_AWS_Diagram_Kit_0.1.0.zip` (source, tarball, demo, START_HERE.md). It is not committed.
+- Source: `source/dev/entries_17dec.py` (new), `source/dev/entries_16dec.py` (OUT texts), `source/dev/build_dev.py`, `source/dev/dev_inner.html`. Built with `DEV_SRC` = the committed Codona_V2.html / Codona_V2_Empty_Cards.html from main f80998c, so other chats' uncommitted work (FB213 sources) is not in it.
+
+**Verified (headless Chromium 1440×900):** all 26 new rows clicked from the guide. Every one finishes, and its target is on screen (the AWS steps land on Step 1 to Step 7 of 7). No page errors. **Not checked:** light theme of the new items, and the Vercel deploy itself.
+
+---
+
+### FB215 · Galaxy V7 Lenses tab, from Arsalan's 17 Dec review (17 Dec, Hamza)
+
+- **New Explorer tab "V7 Lenses"** (`/galaxy-explorer#v7`), built on V6 Bundled. V1–V6 are byte-identical to before.
+- **Purple (#8673F2, DS accent) = selected, nothing else.** A selected persona's whole arc, an app's whole orbit line, a context's arc and name, or a use case's label + tick + its dots on every app line all turn purple. First degree white, second 55%, third 30%. Unrelated items are 16% with grey regular-weight text, so contexts no longer outshine the use cases. The old white selection circle is gone.
+- **Lenses replace "Connection type / Health":** Structure / Performance, with a three-line colour key under the toggle.
+  - **Structure:** the integration rings move out to r150/196/242 (were 96/118/140), spokes become short stubs, and the bundled routes get the room. Context arcs + use-case ticks = strategic health (green modern/golden path · orange obsolete or off-standard · red critical risk). Dummy stacks: Ledger WCF/.NET 4.5, Shipping BizTalk 2013, Payments unpatched token library = red; Search, Loyalty, Tax, Analytics, Gift cards = orange.
+  - **Performance:** V6's spokes come back (length = traffic on a log scale). Spokes, context arcs (running/degraded/down) and use-case ticks use SLA colours. The bundled background is off.
+- **Interaction:** while something is selected, hover does nothing. Hold Shift to peek (the card says "let go of Shift to return to …"). Esc clears. Ctrl+scroll steps through 4 zoom levels around the selection and keeps it selected, with a toast (wheel throttled to 1 step / 420 ms). Selecting from search, the sidebar or Back flies the map there; canvas clicks don't move it. A pin button replaces "Locate ↗", and a purple map pin (constant ~17px) marks the selection. Click an app line = the app; click a dot on it = that use case.
+- **Sidebar:** Owned by (team), Stack, Strategic + reason, Runtime, Personas, Channel apps for contexts. Persona, Channel apps, Context, Team, API for use cases. Owner team for apps, sender/receiver teams for connections.
+- **Map:** the centre shows the system name, every orbit is named in the 12 o'clock gap (inner rings included: API calls / Events / Partner APIs), and the gap widens to 12°. Every bundled route now dips to its type's band; in V6 near neighbours bundled shallow, which is why some skipped the dotted ring.
+- **Colours button** (next to ◐): live hex inputs for selected, the three health colours, the three types and the unrelated text. Kept until reload.
+- **Type colours changed** so they don't read as health: event pink #FF86C8 (was #FF778D, too close to red), partner silver #D6DAE0 (was amber, the same as orange).
+
+Source: `source/galaxy_v7.js` (new engine; doesn't define `window.show`, so `galaxy_fast.js` keeps the camera speed-up but leaves hover alone), `source/galaxy_legends.py` (V7 card), `source/build_galaxy_explorer.py` (v7js + tab; `engine()` takes `src`). Build: `cd source; python3 build_galaxy_explorer.py`.
+
+**Verified (headless Chromium 1440×900, dark):** both lenses, persona/app/use-case/context selection, the Shift peek changes the view and releasing it restores the selection exactly, plain hover doesn't change anything while selected, the selection survives a lens switch, Ctrl+wheel goes 2.7 → 4.4 with the selection kept, Esc clears, clicking an app dot selects its use case, colours panel and legend render, no page errors. **Not checked:** light mode (the Explorer is dark only), narrow widths, real trackpad pinch.
+**Heads-up:** trackpad pinch sends Ctrl+wheel, so in V7 pinching steps levels instead of zooming smoothly. Use the scroll wheel or the +/− buttons to zoom.
+
+---
+
+### FB215 · Teams table: no sub-teams, Owner column, expandable member list (17 Dec, Hamza)
+
+- **No sub-teams in the table.** Every team is now a flat row: no indent, no "in Checkout / Top-level team" line, and no Sub-teams column. This follows Arsalan's rule from 15/16/17 Dec that a team never owns a team; a *person* owns a team.
+- **Columns:** Team · Owner · Members · Owns. "Lead" is renamed Owner. Members shows a user-group icon and "N members" only (the avatar stack and "x direct" are gone).
+- **Click a row to expand** its member list inline (the chevron rotates, and you can open more than one). Each person shows an avatar, name and email, plus status chips: **Owner** (outlined, star) or **Member**, and an **Owns X** chip with the team colour square when they own other teams (e.g. Priya Nair in Checkout: Member · Owns Payments). Expand all / Collapse all opens or closes every row.
+- **Data:** the former parent→child links are now people. Each former sub-team's owner is a member of the former parent team. Fulfilment went from 3 to 4 members so all three owners fit. Other members are unique generated names.
+- **Copy:** the row menu's "Add a sub-team" is now "Change owner". Archive says "Its members stay in the organization." Create team says "Name the new team and pick its owner."
+- Source: `source/fb205_pages.js` (Teams section, `tmx`/`tmall` actions, team menu), `source/fb205.patch.html` (FB215 CSS after `.st5k em`). Full chain built.
+
+**Verified (headless Chromium 1440×900):** headers read Team|Owner|Members|Owns, 23 rows, 2 rows expanded on click, no page errors. Screenshots taken dark and light. **Not changed:** the Canvas view map (`Syntroper_Org_Empty_States.html`) still draws sub-teams. The Owner chip's outline doesn't show in light (star + no fill still tell it apart).
+
+---
+
+### FB214 · Edge cases tab complete: all 91 (17 Dec, Hamza)
+
+- **Batches 2–4 added to the Edge cases tab** (`Codona_V2_Edge_Cases.html`), so every item from the 17 Dec list now has a UI, in number order: Integrations and sources 34–44 (reconnect, lowered permissions, rate limit/outage, duplicate account, disconnect impact + type to confirm, greyed stale data, failing webhook, stuck sync, renamed/moved/archived/deleted repo, branch gone). Workloads, sandboxes, packages, code 55–64 (partly deployed, sandbox AWS limit + plan quota, expiry, restore failure, yanked/deprecated versions, publish rejected, revoked share link, embed without access, file too big, branch not found). Teams, roles and access 65–74 (no-access page + request, role changed, last owner, removed member, duplicate/bounced invites, SSO enforced/broken, 2FA recovery, delete team with reassign). Account, org and general 75–91 (session expired, signed out elsewhere, offline, 500, 404, maintenance, unsaved changes, edit conflict, delete org + billing, pending deletion, export, switching orgs, no org, deleted notification target, chat failure, long names, phone).
+- The "Next batches" list is gone. The header reads "All 91 edge cases". Demo person = John Smith across the page (FB213 rule), and the visible text says "check"/"sync", not "scan".
+- Source: `source/edge_cases.src.html` only (new `S2` sections + CSS for the code view, phone and truncation). `index.html`: only the `src-edge` block was swapped, not a full rebuild, so other chats' uncommitted source changes aren't pulled into it.
+
+**Verified (headless Chromium 1440×900):** 91 items render, no page errors, nothing overflows its stage, the tab loads in index.html. Spot screenshots dark (34, 38, 39, 55, 63, 65, 75, 90, 91) and light (73, 84). **Not checked:** light theme for the rest.
+
+---
+
+### FB213 · Sources detail, disconnect flow and Activity cleaned up, no shadow on the Founding plan card (17 Dec, Hamza)
+
+- **Source detail · Overview (GitHub + AWS):** the four metric cards are gone. Connection and Settings are stacked in one column (max 760px), with no fill and one divider between them. The "no tokens stored" callout is now a plain row (Access tokens / Access keys · None stored). AWS gets a Member accounts row. "Receiving" on Webhooks no longer wraps.
+- **Save only when something changed:** Save on Settings and Permissions starts disabled. Any edit turns it on: a segment, a toggle, the branch select, typing in Ignore paths, adding or removing a region, or a permission toggle. Saving turns it off again.
+- **Permissions:** the table is gone. Each row has a long name that explains itself, with a toggle on the right. GitHub has 5 rows (Actions runs is off) and AWS has 5 (Config history is off). The CloudWatch row shows "Denied in Production" under its name, and the fix note stays.
+- **Sync history:** now uses the Activity feed. Rows are grouped by day, with an avatar and badge, a sentence, then the time, "Took …" and a Needs attention tag. Rows don't open.
+- **AWS:** the Accounts tab is removed (Overview · Permissions · Sync history).
+- **John Smith** replaces Hamza Mamba as the installer/connector and in the Activity events.
+- **Header logos:** a 48px quiet tile (text at 6%) holds the GitHub mark at 26px and the AWS wordmark in currentColor. The white box and the 1.25 scale are gone.
+- **Disconnect:** step 1 is a plain list with dividers and bare icons. In step 2 both options have a raised fill and the selected one gets a 1px ring; the radio is drawn with borders, so it shows in light theme too. Step 4 shows a short "When you disconnect" icon list instead of the boxed key/value table.
+- **Activity:** the "28 events · 9 people · 5 teams / Times in Karachi" row is removed. The meta line is just the time plus the Mentions you / Needs attention tags (no type, team or "Square"). Events no longer expand, and there's no chevron and no hover fill.
+- **Plans:** `.spl-glow` has no shadow in dark or light, so the Founding Live Context card and the Free upgrade card match.
+
+Source: `source/fb205_pages.js` (SRCH5/PERM5 rewritten, PAGES.srcd, hist5, dirty5/saveB, evRow, step 1/4 markup, new actions s5perm/s5save), `source/fb205.patch.html` (FB213 block at the end), `source/plans.js`. Full chain built.
+
+**Verified (headless Chromium 1440×900):** screenshots of the GitHub overview, AWS permissions, AWS history, disconnect steps 1/2/4, Activity and Plans in dark, plus the AWS overview and disconnect step 2 in light. Save is disabled → enabled by a toggle → disabled after Save → enabled by typing. No page errors. **Not checked:** the GitHub Repositories tab (unchanged) and narrow widths.
+**Heads-up:** the FB211 upgrade-card values (#000 bg, #3C3E43 chip, 64% stroke) are not in `source/fb206.patch.html` / `plans.js` any more. The card is #131417 again, so a parallel edit probably overwrote them. Only the shadow was fixed here.
+
+---
+
+### FB212 · Edge cases tab, batch 1: billing, onboarding, Galaxy (17 Dec, Hamza)
+
+- **New tab "Edge cases"** (after Onboarding · Free) = `Codona_V2_Edge_Cases.html`. Each item has its name from the 17 Dec list (same numbers), the pattern tags, a one-line behaviour note for devs, and the UI on a dotted canvas stage. There's a left index, a Dark/Light switch and a "Next batches" list.
+- **Batch 1 = 43 of 91:** Billing 1–20 (declined card, past-due banner, grace countdown, read-only lock, expiring card, 3D Secure, cancel, cancelled-but-active, blocked downgrade checklist, pending downgrade, seat limit on invite, 80%/100% usage, trial ending/ended/converted, promo errors, VAT states, invoice generating/failed, refunds, non-owner billing, contact sales sent, late webhook). Onboarding 21–33 (resume, GitHub cancelled/denied, zero repos, admin approval, AWS role + CloudFormation errors, no resources, Azure consent, partial first sync, long sync + notify, unsupported/empty repo, wrong-account/expired invites, unverified email). Galaxy 45–54 (load failure, simplified view, deleted deep link, no results, locked results, stale map, source conflict, deleted under you, empty level, lens without metrics).
+- **One escalation rule for payments:** toast → banner (owners only) → read-only workspace. Canvas problems stay on the canvas (centred state, crumb chip or left detail card).
+- **Aligned with the product:** plans.js is bundled in, so buttons, the paywall dialog values (#131417, r20), Stripe checkout boxes, the gradient meter and the moving `.spl-glow` stroke are the same code. Tokens = Mapped Dark/Light. Icons = Untitled UI via plans_build.
+- Source: `source/edge_cases.src.html` (content + CSS), `source/build_edge_cases.py` (writes the root file). `build_index.py` calls it, adds `src-edge` and the tab, so the normal chain covers it.
+
+**Verified (headless Chromium 1440×900):** all 43 render with no page errors, no element overflows its stage, the tab loads inside index.html, spot screenshots dark (1, 2, 4, 7, 9, 12, 13, 21, 25, 28, 46, 48, 50) and light (7, 54). **Not checked:** light theme for the rest, narrow widths (index hides under 1100px).
+
+---
+
+### FB210 · Workloads inside the rounded canvas, no stroke on the workload panels (17 Dec, Hamza)
+
+- **Same shell as the Galaxy:** opening Workloads no longer drops the V2 frame. Rail, crumb bar, the 24px rounded canvas (#v2Rim) and the collapse button all stay; the workloads sidebar sits 12px inside the canvas under the crumb bar, exactly where the Galaxy sidebar sits (80,62 → 420,876 at 1440×900). Collapsing the sidebar goes full bleed as on the Galaxy.
+- **Why it broke:** the V2 shell is keyed on `body.fn-cv`, which the legacy code only sets on the Codona tab; Workloads (#vWl, FB130) is its own tab. FB210 keeps `fn-cv` on while `wl-on` is set and places #vWl / #fnav on the V2 frame variables.
+- **No stroke:** the Data Pipeline bottom panel (and the other `.wl-c` workload panels) lose their 1px #2B2D33 border in dark; fill + shadow only, like the rest of V2.
+
+Source: `source/fb210.patch.html` (new), appended in `source/build_v2.py` after FB207. Full chain built.
+
+**Fix (same day):** the first build only reached `Codona_V2.html`. The index's Codona V2 tabs put the prototype together from their own patch blocks, so FB210 was missing there. `source/build_index.py` now has a `src-fb210` block and an "FB210 loader" (t.v2). Checked in index.html › Codona V2 › Workloads: rounded canvas, panel border transparent.
+
+**Verified (headless Chromium 1440×900):** Galaxy and Workloads frame edges match (rim 68,12 → 1428,888; sidebar 80,62); bottom panel border transparent; collapse goes full bleed; Workloads → Go back → Galaxy restores the Galaxy shell; no page errors. **Not checked:** light theme (stroke rule is dark only), Workloads proposals file visually.
+
+---
+
+### FB209 · Process and success icons use the chip colours (17 Dec, Hamza)
+
+- **One look for status icons in processes:** green check = bg/success-subtle (#34C759 at 16%) with text/success #B3EFBD; red cross = bg/danger-subtle (#EA4D44 at 16%) with text/danger #FFAFA3. Filled circle, plain check or x glyph, no outline ring. Light theme uses #00400B / #4D0A00 on the same backgrounds.
+- **Where:** sync log on the repository page and the History tab of a sync (`tlIcon`, check-circle/x-circle → filled circle); Sync history sidebar rows (both `scansHTML` versions + `scanIcon`); the orchestration replay step numbers (`.sn.ok/.bad`); onboarding mapping steps (`.sy-st.ok .n`, the tick was #34C759, now #B3EFBD); V2 first-sync and checklist steps + scan phases (`.es-st.ok .n`, `.es-ph.ok b`, were mint #1FF2A0); AWS deploy ticks (`.awc-ok-i`); Sources › test connection results and stepper (`.tci5.ok`, `.sp5 li.dn`).
+- **Not touched:** menu/popup ticks (`.ck`, checkboxes `.cx-cb`), plan feature lists, buttons, chips, callout banners, the yellow "Since #47" row and grey skipped steps.
+
+Source: `source/Codona_Prototype_final.html` (`<style id="fb209">` before `</body>`, `tlIcon`, `scanIcon`, `stIc`, FB scansHTML row), `source/onboarding_journey.src.html`, `source/fb163_es.src.html`, `source/aws_connect.js`, `source/fb205.patch.html`, `source/fb205_pages.js`. Full chain built.
+
+**Verified (headless Chromium, computed styles + screenshots):** Codona V2 repository sync log, Sync #45 History and Sync history list (green #B3EFBD on 16% green, red #FFAFA3 on 16% red); `.es-st.ok`, `.es-ph.ok`, `.sy-st.ok` computed colours. **Not checked visually:** AWS deploy list, Sources test connection, light theme.
+
+---
+
+### FB208 · Repositories sidebar: count, Add repository in the title row, "Updated …" lines (17 Dec, Hamza)
+
+- **Title row:** "Repositories (3)" with the count in brackets (grey), and **Add repository** with a plus icon on the right of the same row. The "3 repositories make up Commerce platform." subtitle and the footer Add repository button are gone.
+- **First repository selected by default:** opening Repositories selects medusajs/medusa and shows its page on the right.
+- **Row second line:** replaced "branch, language, commit · CI" with when the repository was last updated, GitHub style: "Updated 23 minutes ago", "Updated last week", "Updated on 13 Nov". The FB139 wrapper no longer appends the CI label. "2 new commits" chip kept.
+
+Source: `source/Codona_Prototype_final.html` (`REPOS` gets `updated`, `reposHTML()`, `ACT.repos`, CI wrapper, `.rcount` / `.radd` CSS). Full chain built.
+
+**Verified (headless Chromium):** Codona V2 › Repositories: title row, first row selected, three update lines, no page errors. **Not checked:** light theme, other Codona tabs.
+
+---
+
+### FB206b · Upgrade card + plan cards restyled, moving gradient stroke, Save 20% chip (17 Dec, Hamza)
+
+- **Moving gradient stroke** (`.spl-glow` in `source/plans.js`): 1px conic stroke, mostly #4345CC with one lilac highlight (#8673F2 → #E7D1FA → #C58BE6) that travels round the card once every 6 s, plus Hamza's glow (`0 0 32px 4px rgba(231,209,250,.12), 0 12px 32px 4px rgba(98,78,213,.18)`). Used on the suggested plan (Founding Live Context) in onboarding and Billing › Plans, and on the sidebar upgrade card. Stops for reduced motion.
+- **Sidebar upgrade card** (Hamza's spec): #131417, 16 radius, 16 padding, 12 gap; "Upgrade to Founding" + $249 chip, "Connect Azure, create unlimited workloads and invite up to 20 people with unlimited teams.", white 38px Upgrade plan with the filled bolt he sent. The chevron still collapses it to the title row for the rest of the visit.
+- **Plan cards:** background #131417 with a 1px border/default stroke (so they stay visible on the #131417 billing panel), radius 16, more padding (24/20) and row gap. Price in Geist Mono 400 at 28px with "/ month", "Free forever" or "Talk to us" next to it on the same line. Only the suggested plan's button is white; every other card has a secondary button. Plan name and chip wrap instead of squeezing the name into three lines.
+- **Yearly · Save 20%:** "Save 20%" is a green success chip inside the Yearly option.
+- **Choose your plan is centred** without the two-column grid (flex column, auto margins).
+
+Source: `source/plans.js`, `source/fb206.patch.html`, `source/onboarding_journey.src.html`. Full chain built.
+
+**Verified (headless Chromium):** onboarding plan view at 1384×1172 (centred, 132px each side); Billing › Plans on Free; sidebar card expanded + collapsed; stroke angle advances 90° in 1.5 s. **Not checked:** light theme.
+
+---
+
+### FB207b · Workload tabs: final picks (17 Dec, Hamza)
+
+- Codona V2 › Workloads now uses: **Overview, Cost, Pipeline, Deployments, Environments = dev design**; **History + Analytics = the proposal design**; **Sync = empty** (no content).
+- **Totems (dev design, changed):** Totems and Connections are two equal halves of one card, no gap, a thin line between them. Each totem row has a chevron: open = an edge-to-edge dark well like the open sandbox card (#0B0B0D, light #FAFAFA) with Details (service, region, team, ARN), Settings by environment (Dev / Uat / Prod) and Edges (40px rows, actions on hover). The left table keeps a 660px minimum and scrolls sideways in its half.
+- `Codona_V2_Workloads_Proposals.html` is unchanged in behaviour (pill still compares Proposal and Dev today; Dev today has the new Totems).
+
+Source: `source/fb207.src.html` (FIN map in `body()`). Built `build_v2.py` + `build_index.py`.
+
+**Verified (headless Chromium):** Totems equal halves, a row opened, History, empty Sync, Analytics + drawer on dev, Cost.
+
+---
+
+### FB207 · Workload tabs as in dev, Deploy / Share / Embed, and a proposals file (17 Dec, Hamza)
+
+- **Numbering:** started as FB206, renumbered to FB207 because FB206 is the Free plan layer from a parallel chat. My first build overwrote that chat's `source/fb206.patch.html`; it was restored from the built Codona_V2.html straight away (same 7,862 characters, untracked file, worth a glance from that chat).
+- **Codona V2 › Workloads** (`source/fb207.src.html` → `fb207.patch.html`): every tab of the workload panel now has content, laid out like the dev environment screenshots (Figma *Arcus Desktop Dark › Workloads (Core / New Features)* used for the dialogs and wording), on the V2 tokens. Tabs = dev's: Overview, Totems, History, Sync, Analytics, Cost, Pipeline, Deployments, Environments (Thresholds removed). Opens on Overview.
+  - Overview: 4 stats, workload info, AZ distribution, instances + recent activity with View All. Totems: totem table (service, name, connections, envs, ↙in ↗out, Deployed?) + connections pane for the selected totem, Filters + list/tree/grid toggle. History: timeline with Show N changes (before → after). Sync: last sync + scan history (Clean / Needs review). Analytics: env filter, service cards → right drawer per env, Prod = “We can’t read metrics for this account” → Review integration opens Sources › AWS › Permissions. Cost: Actual / Estimated, monthly total, expandable rows with inputs and line items, Enter values. Pipeline: callback webhook + Manage token (Deploy token dialog → Regenerate → token shown once), payload, trigger URL, secret with show/hide, Test connection, Save; empty state “No pipelines exist yet”. Deployments: expandable versions with stages, In Progress + Cancel Deployment. Environments: Environments / Detection Rules.
+  - Title row: **Share** (Share this Workload: who can view = only invited / only me / anyone with link, info banner, people with roles, invite; Embed → iframe code, Copy Iframe, public-only warning; on “Shared by Steve” workloads the viewer version with Request edit access). **Deploy** → “Deploy this workload · Freeze & deploy v13” → v13 In Progress in Deployments; ▾ = Preview changes (3 changes) / Deployment history. Panel has a drag grip to resize (240px to window − 160).
+- **New file `Codona_V2_Workloads_Proposals.html`** (same build, `window.W6_PROP=1`, opens on Workloads; pink pill top centre switches Proposal ↔ Dev today):
+  - Overview: health strip, Needs attention queue (drift, undeployed changes, CloudWatch), service × environment matrix, real AZ split.
+  - Totems: one table grouped by service with cost and state, env chips, bulk-action bar on selection.
+  - History: grouped by day, filters, inline diffs. Sync: a drift review queue with Accept into design / Ignore.
+  - Analytics: one missing-permission banner instead of per drawer, metrics table with sparklines.
+  - Cost: 6-month actual vs estimate, budget bar, biggest costs.
+  - **Pipeline = validated setup**: 1 trigger (Validate → reachable, token accepted, workflow_dispatch), 2 callback (snippet for the workflow; validated when the first stage event arrives, Send a test event), 3 per-environment branch + approval; status Not validated → Waiting for first callback → Ready to deploy.
+  - **Deployments**: the current version as stage cards (Triggered → Build → dev → uat → Approve prod → prod) with live log lines, Cancel / Redeploy / Roll back, and a version × environment grid.
+  - Environments: env cards (account, regions, totems, drift), new-environment banner, live “how resources are matched” preview.
+
+Source: `source/fb207.src.html` (new; icons from the Untitled UI set + `diagram-kit/assets/aws_icons.json`), `source/build_v2.py` (writes fb207.patch.html + the proposals file), `source/build_index.py` (FB207 loader). Full chain built.
+
+**Verified (headless Chromium):** every tab dev + proposal, light mode Totems/Deployments, Deploy → v13 in progress, Preview changes, Share (all three who-can-view), Embed, viewer share, analytics drawer, Deploy token; index.html V2 tab carries fb206 + fb207. **Not checked:** Cancel/rollback edge states in light mode, narrow windows.
+
+---
+
+### FB206 · Free plan: Choose your plan, Stripe checkout, one plan component, upgrade card, paid-feature modal (17 Dec, Hamza)
+
+- **Choose your plan** (onboarding): after *Check your email* and before *Set up your organization*, one centred full-screen view (no form side, no art side, no step dots). Monthly / Yearly switch and the four plans. Free → *Set up your organization*. Founding Live Context / MSP Pilot → Stripe checkout → back on *Set up your organization*. Enterprise → "Talk to our team" with Continue with Free. Social sign-up and "Create a new workspace" also land here. *Set up your organization* shows the picked plan in a row on top (Upgrade / Change goes back to the plan view).
+- **Stripe checkout look-alike** (hosted Checkout with Syntroper branding): `checkout.stripe.com` address pill, dark brand side (logo, "Subscribe to …", amount, line item, subtotal, promotion code, tax, total due today, Powered by stripe), white Stripe payment side (email, card, expiry, CVC, name, country + ZIP, Subscribe, legal line). Subscribe → Processing → Paid → "Payment successful · Returning to Syntroper…". Nothing is validated; the back arrow is the cancel URL.
+- **One plan component** (`source/plans.js`, `window.SyntroperPlans`): data, cards, checkout and the paid-feature modal. Billing › Plans now draws the same cards as onboarding (it had its own copy). Card rows line up across cards (CSS subgrid), so a two-line plan name no longer pushes its price down. Labels: Continue with Free / Choose plan in onboarding; Current plan / Upgrade / Downgrade / Contact sales in Billing.
+- **Free plan limits** (changed from 1 user / 1 workload): up to 5 members (you included), 2 workloads with up to 3 environments each, 1 AWS account snapshot, no Azure, 50 agent calls a month. Founding Live Context now says "AWS + Azure, up to 3 accounts"; MSP Pilot "2–5 AWS or Azure accounts per client".
+- **Paid-feature modal** (one for the whole product): gradient hero (count limits show the 12-bar meter + "5 of 5 · members on the Free plan"; Azure shows a gradient lock tile), "Paid feature" label, title, why, the plan that unlocks it with price and 3 features, Compare all plans / Not now / Upgrade. Upgrade → Stripe checkout. Shown at: inviting a 6th member (onboarding invite step + Invite member/members in V2), New workload, Azure (onboarding Sources card says Upgrade with a lock; V2 Add a source › Azure the same).
+- **The gradient** (Hamza's reference, grey → indigo → violet → rose → orange) is used in: the modal hero meter and lock tile, the upgrade card's mini meter + soft glow, the Popular chip on Founding Live Context, the checkout line-item icon, the Free usage bar on Billing › Overview.
+- **Codona V2 · Free:** upgrade card at the bottom of the left navigation (Free chip, "Connect Azure, create unlimited workloads and invite up to 20 people.", white Upgrade plan pill → Billing › Plans). The chevron collapses it to one row; it stays collapsed for the rest of the visit (sessionStorage) and is expanded again in a new tab or visit. Billing › Overview shows the Free plan (5 of 5 members, 2 of 2 workloads, AWS only). After paying, the card goes away, the plan changes and a toast confirms.
+- **Tabs:** *Onboarding journey* is now *Onboarding · Paid* (Founding pre-selected, ends in Codona V2). New *Onboarding · Free* (same page, Free pre-selected, ends in Codona V2 · Free) and *Codona V2 · Free*. Whichever plan you actually pick decides where *Open Galaxy* goes. Standalone files: `Syntroper_Onboarding_Journey.html?plan=free`, `Codona_V2.html?free`.
+
+Source: `source/plans.js` (new), `source/plans_build.py` (new, fills its Untitled UI icons), `source/fb206.patch.html` (new, Free layer, appended by `build_v2.py`, "FB206 loader" in `build_index.py`), `source/fb171_pages.js` (billing plan/overview, `bupg`, `P171.openTab/bill/repaint`), `source/onboarding_journey.src.html`, `source/build_onboarding.py`, `source/build_v2.py`, `source/build_index.py`. Full chain built.
+
+**Verified (headless Chromium, 1440×900):** plan view monthly/yearly, paid path through checkout to setup, free path with the 5-member gate and the Azure Upgrade card; V2 ?free upgrade card expanded/collapsed, modal from New workload / Invite member / Add a source › Azure, checkout → paid → card gone; Billing Plans/Overview in paid and free; index tabs Onboarding · Free → Codona V2 · Free and Codona V2 billing. **Not checked:** light theme of the plan cards, modal and checkout; windows under 1100px (cards go 2 × 2); Teams map "Invite people" inside the map iframe is not gated.
+
+---
+
+### Figma · V2 layer matrix, 6 layers × list / detail / L1–L4 (17 Dec, Hamza)
+
+- **Figma only, no prototype source changed.** New section *V2 Layer Matrix · lists, details & levels · 17 Dec* on page **SYNTROPER V2** (section 25665:203860, below the onboarding work at y 8800). It replaces the old 3 Dec matrix on Codona Desktop Dark as the current version; the old one was left where it was.
+- **Rows** (sidebar order): Channel apps (Admin dashboard), Use case specs (Complete Checkout), Bounded contexts (Cart), Contracts (Apply promotion code · POST /store/carts/:id/promotions), Consumers (/store/payment-providers; the list is Integration points with the Outbound filter), Connections (payment.captured event). **Columns:** List · Detail · L0 Galaxy · L1 Context · L2 Containers · L3 Components · L4 Code. 36 full 1440×980 dark screens.
+- **How:** each screen is a `figma_import_html` of the pushed Codona_V2.html (FB204) through a loader that clicks to the state, turns canvases and the dot grid into images and nudges translucent colours so the importer keeps their alpha. Then a Figma pass strips the importer's Light-mode colour bindings and sets the frames to Mapped Dark, scales text inside zoomed diagrams, un-truncates titles, and fixes method badges, the active filter button, the L3 lane bands and a hidden list peeking under the L1/L2/L4 cards. Helpers are in figma.root pluginData `v2mxPlace`, `v2mxScale`, `v2mxDo`, `v2mxFix`, with state in `v2mx`.
+- **Known, from the prototype itself:** levels L1–L4 only exist for Complete Checkout, so every row's L1–L4 shows Complete Checkout and only the breadcrumb changes. On Contracts L4 the breadcrumb doesn't show "Level 4 · Code". The Galaxy is an image layer, not vectors.
+
+**Verified:** whole matrix screenshot plus close checks of 1.0, 1.2, 1.4, 4.1, 6.0, 6.5 and the agent's checks of every List and Detail cell. **Not checked one by one:** the 9 middle level cells of rows 4–6, which were checked only from the import text.
+
+---
+
+### FB205 · One popup component, Sources detail + disconnect, Activity filters, My profile, Themes, Teams table + canvas (17 Dec, Hamza)
+
+- **One popup component.** Account menu, breadcrumb layer and item menus, Level 4 views, implementation levels, row ··· menus, filter menus and the new date picker share one look: 1px stroke at 7 % white (7 % black in light), the same soft shadow, 12px radius, 6px padding, 32px rows with 6/12 padding, 14/20 text, one heading style. Rows are sidebar grey (`--v2-text-2`), hover = `--v2-hover` + white, selected = `--v2-input` + white + 600 with a white check: the layer switcher's colours. No purple selection anywhere; divider lines are now a 4px gap.
+- **Account menu:** no avatar/email header, no dividers. Order: My Account, Organization, Sources, Dark Mode, Sign out (Sign out is grey like the rest).
+- **Sources:** each row opens a detail page (also via ··· › View details / Edit settings). GitHub: GitHub App on square-dev, installation ID, webhooks, sync (push / daily / manual), default branch, open PRs, ignore paths; tabs Repositories, Permissions, Sync history. AWS: Organization via the Syntroper Integration StackSet, role ARN, External ID (reveal, copy, rotate), regions, scan schedule, auto-add accounts; tabs Accounts, Permissions (CloudWatch missing in Production with the fix), Scan history. No API keys are shown because none are stored (GitHub = hourly installation token, AWS = read-only role + External ID), said on the page.
+- **Test connection:** checks run one by one (AWS ends with the CloudWatch warning and a link to the fix).
+- **Disconnect** (4 steps + result): what stops → keep the last snapshot (recommended) or delete what was read → remove access on the provider side (GitHub: Syntroper uninstalls the app for you, or the 3 steps on GitHub; AWS: Syntroper can't delete its own role, so the StackSet steps + "I'll do it later") → type `square-dev` / the account ID → result checklist. The row then shows Disconnected with Reconnect, the detail page explains what's left, and Activity gets an entry.
+- **Activity:** tabs All / Mentions / Needs attention; search; Date (presets, calendar range, from/to times), Type, People, Team menus with counts; removable filter chips + Clear all; summary line; events grouped by day with type badge, team, business system, time, Mentions you / Needs attention tags; events with changes expand to a before → after table with Open in… / View on GitHub; Export CSV. 28 events across code, cloud, Galaxy, comments, people, access, sources, billing.
+- **My profile:** hero (photo, verified email, role, number of orgs), "one profile, every organization" note, personal details (name, display name, job title, email, time zone, language/date format), organizations (role, your teams, sign-in incl. SSO, joined, Switch/Leave), sign-in and security (method, password, two-step, passkeys, recovery codes), connected accounts (Google, GitHub, Slack, Microsoft), sessions with sign out, recent sign-ins (one blocked), delete account (blocked while you own the org).
+- **Themes:** three equal full-width cards, each with a Codona skeleton (rail, business system card, navigation rows, crumbs, Galaxy rings + cards on dots, chat bar); System is split dark/light; radio + description.
+- **Teams:** opens as a table (tree with expand/collapse, lead, member stack + totals, sub-teams, owns, ··· menu, search, Collapse all) in the same panel as Members. **Canvas view** switch: the table row collapses (grid 1fr → 0fr, 0.5 s), the panel keeps only the title, text and buttons, and the team map fades in across the whole canvas, behind the settings menu and the panel; switching off expands the table back. The map fits into the free area below the panel (`window.ES_ROOM` + `__es.fit` added to the map).
+
+Source: `source/fb205_pages.js` (new, injected into `fb171_pages.js` at `/*@P205@*/` by `build_v2.py`), `source/fb205.patch.html` (new, appended by `build_v2.py`, "FB205 loader" in `build_index.py`), `source/fb171_pages.js` (EXT hooks), `source/Codona_Prototype_final.html` (account menu), `source/Syntroper_Org_Empty_States.html` (ES_ROOM, fit), `source/build_v2.py` (also reads extra Untitled UI icons from `ds_docs/figma/icon_library.json`), `source/build_index.py`. Full chain built.
+
+**Verified (headless Chromium, 1440×900):** account menu dark + light; Level 4 views + implementation levels menus; Sources list → GitHub/AWS detail, every tab; test connection; whole AWS disconnect to Disconnected row; GitHub steps 1–3; Activity date range + type filter + Mentions; profile at 3 scroll points; themes; Teams table → canvas → table; V2 · Empty cards Sources empty state; index.html V2 tab carries fb205. **Not checked:** Firefox; narrow windows under 1100px; every other filter/menu popup in the app for the new padding (only the shell is applied to those).
+
+---
+
+### FB204 · Integrate AWS dialog height, raised option cards, sleek scrollbars everywhere (17 Dec, Hamza)
+
+- **Integrate AWS dialog** is 760px tall (was 680), capped at window height − 48px. Measured every step: the tallest (Deploy CloudFormation · Auto) needs 746px, so no step scrolls on a normal window.
+- **Radio option cards** (Individual / Organization, Auto / Manual deploy) sit on the raised card colour `#1A1B1F` (the V2 card hover colour, e.g. *Bring your team in*) instead of black. Selected = `#24262A` + white ring as before. Light: `#F5F5F5`, selected white + ring.
+- **Footer:** the line above Cancel / Back / Next is gone.
+- **Scrollbars, all files:** new `source/scrollbars.py`. One rule draws every scrollbar: 4px rounded thumb (white 16 %, 28 % on hover; black 18 % in light), transparent track, no arrow buttons, no corner. Chrome skips `::-webkit-scrollbar` styling on anything with `scrollbar-width:thin` or `scrollbar-color`, which is why those boxes still drew the native bar with arrows, so the build turns `thin` into `auto` and drops `scrollbar-color`. Hidden bars (`scrollbar-width:none` / `display:none`) stay hidden. Firefox gets thin + the same colours. The AWS dialog carries the same rule in its own CSS.
+
+Source: `source/aws_connect.js`, `source/scrollbars.py` (new), `source/build_v2.py`, `source/build_onboarding.py`, `source/build_index.py`. Full chain built.
+
+**Verified (headless Chromium, real scrollbars on):** dialog 760px, no step scrolls at a 1000px window; at 720px the body scrolls with the 4px thumb, no arrows; option card colours; no hidden bar became visible on boot in Codona V2, V2 · Empty cards, Onboarding. **Not checked:** light theme of the dialog; Firefox.
+
+---
+
+### FB203 · Active nav bar full height + springs between links (17 Dec, Hamza)
+
+- The active nav bar (Business domain sidebar, Stories/Sandboxes, org/account settings menu) is now full row height: it touches the top and bottom edge of the active row. Still 3px wide with a rounded right end.
+- Moving from one link to another, the bar travels to the new row instead of jumping. Each end has its own spring: the end in the direction of travel leads and the other follows, so the bar stretches on the way and settles with a small overshoot. Damping tuned so long jumps (Galaxy ↔ Sandboxes) don't bounce far. Reduced motion = no travel.
+- The CSS rules still decide which row is active; a small script (`<script id="fb203">` in `source/fb202.patch.html`) draws one moving bar per menu and remembers its last position, because the menus are redrawn on each click.
+- The rail tile pill is unchanged (3px, short).
+
+Source: `source/fb202.patch.html`. Built `build_v2.py` + `build_index.py`.
+
+**Verified (headless Chromium):** bar height = row height (34px sidebar, 36px settings); mid-travel frames show the stretch (e.g. 125 → 72 → 37 → 34px from Galaxy to Sandboxes); settings menu Billing → Teams travels and lands on the row.
+
+---
+
+### FB202 · Integrate AWS (organization), Galaxy build-in in onboarding, nav pill, onboarding fixes (17 Dec, Hamza)
+
+- **Integrate AWS · Organization.** New shared flow `source/aws_connect.js` (`window.AwsConnect.open({onDone,onClose})`), read from Figma *Syntroper - Product › Arcus Desktop Dark › AWS Integration › AWS Organizationl Account > Auto / > Manual* (7583:62842, 7583:63265) and redrawn on the V2 design system (panel #131417, inputs on canvas + border/input, white pill primary, monochrome progress, success/warning/danger subtle banners). Steps: connect account → deploy CloudFormation (Auto recommended / Manual StackSet instructions) → connection verified → deploy SyntroperTemp → pick member accounts (Dev, UAT, Prod, Security) → deploying → N of N active → delete SyntroperTemp → connected. Choosing "Individual" shows the Figma account-type-mismatch error with Start over. Nothing is validated; "Deploy in AWS" buttons only mark the step as opened.
+  - Onboarding: *Connect your source of truth › Amazon Web Services › Connect* opens it; the accounts it returns become the AWS list (Manage, Review).
+  - V2 · Empty cards: *Connect your cloud environments › AWS › Continue with AWS* opens it; Azure keeps the quick environment list.
+- **Onboarding scan = the V2 first-sync Galaxy.** The right side of *Mapping your system* loads `Codona_V2_Empty_Cards.html?onb-galaxy` in an iframe (loaded from the Sources step on, never `[hidden]`), and the onboarding progress drives the same build-in as V2 · Empty cards (skeleton → contexts → contracts → use cases → channel apps → integrations, colour last). *Your Galaxy is ready* keeps the finished Galaxy, no Milky Way. If the V2 file can't load, the old V4 radial stays as the fallback. Embed mode lives in `fb163_es.src.html` (only the Galaxy canvas is visible, everything else transparent).
+- **Onboarding:** "Didn't get a code? Resend code" now sits right under the code boxes. It used to sit under the buttons, which pushed them up on Check your email only; buttons now sit at the same height on every screen (measured 687px on verify, setup steps and ready). Step dots: skipped steps are filled like completed ones (no outlined dots).
+- **Codona V2 nav:** the active nav link (Business domain rows, Stories/Sandboxes pages, org/account settings menu) has the same short half-pill as the active business system tile instead of the full-height line; both pills are 3px wide (`source/fb202.patch.html`, new, appended by `build_v2.py`, "FB202 loader" in `build_index.py`).
+- **Sandboxes icon** = Untitled UI code-01 bracket (`source/fb172.patch.html`).
+- **Walkthrough step 3 (Your profile)** re-places itself when the film/image makes the card taller, and the card is never taller than the window, so its buttons stay on screen.
+
+Source: `source/aws_connect.js` (new), `source/fb202.patch.html` (new), `source/onboarding_journey.src.html`, `source/build_onboarding.py`, `source/fb163_es.src.html`, `source/build_v2.py`, `source/build_index.py`, `source/fb172.patch.html`. Full chain built.
+
+**Verified (headless Chromium):** whole AWS flow in onboarding and in V2 · Empty cards (ends with "AWS connected"); onboarding button heights; Galaxy building layer by layer at 13/51/89 % and staying on the ready step; nav pills on Galaxy, Sandboxes and Activity; walkthrough step 3 inside a 760px window. **Not checked:** light theme of the AWS dialog and the onboarding Galaxy; the onboarding tab inside `index.html` on Vercel (the iframe path resolves to `/Codona_V2_Empty_Cards.html`).
+
+---
+
+### FB201 · Dots behind every org, account, story and sandbox page (17 Dec, Hamza)
+
+- The Org on dots variation is approved and is now the default. FB177 "plain pages" is retired: `plain()` in `source/fb173.patch.html` never adds `v176-plain` / `nodots` now, so Teams, Members, Billing, Activity, Sources, My account, Stories and Sandboxes all sit on the dotted canvas.
+- `source/build_v2.py` no longer writes `Codona_V2_Org_Dots.html`. The file is removed from the repo.
+- Not changed: the Galaxy diagram still shows behind a selected repository (Hamza said to leave it for now).
+
+Source: `source/fb173.patch.html`, `source/build_v2.py`. Full chain built.
+
+**Verified:** headless Chromium on `Codona_V2.html` — Activity, Billing, Sandboxes, Stories and My profile open with no `nodots` class and the dots visible behind the cards. The change is in `index.html` too.
+
+---
+
+## 17 Dec 2026
+
+### @syntroper/diagram-kit 0.1.0 · the AWS diagram as a reusable package (`packages/diagram-kit/`, new)
+
+Build: `cd packages/diagram-kit && npm run build && npm test`. Hand-off: `handoff/syntroper-diagram-kit-0.1.0.tgz` (`npm install ./syntroper-diagram-kit-0.1.0.tgz`). Demo: `Syntroper_AWS_Diagram_Package.html` (single file).
+
+- **What's in it:** the AWS infrastructure diagram from the diagram kit preview, ported to TypeScript with the same layout, routing, cards, colours and interaction. The styling is unchanged.
+- **API:**
+  - `renderAwsDiagram(spec)` → SVG string. Pure, so it runs on a server (Next.js Server Components, route handlers, Node).
+  - `buildAwsDiagram` / `renderDiagramSvg` are the two steps separately.
+  - `validateAwsSpec` returns fix-it messages.
+  - `attachDiagram(el)` adds pan, zoom, hover and select in the browser. The `/client` entry has no icons and no layout engine.
+  - `createDiagramComponent(React)` is the React adapter (React is injected, not a dependency).
+  - `describeSelection` feeds a detail panel, and `computeStates` holds the 5 states as a pure function.
+- **Spec:** documented TypeScript types (`src/types.ts`), a JSON Schema (`schema/aws-diagram.schema.json`) and the reference spec `dataPipelineSample`.
+- **Output:** self-contained SVG, with styles embedded and no CSS variables, so it renders the same in `<img>`, PDFs and Figma. Dark and light are switchable with `data-theme`.
+- **Icons:** all 307 official AWS service icons are bundled (`AWS_ICON_NAMES`).
+- **Docs:** `README.md` for developers (Next.js, vanilla, Node examples) and `CLAUDE.md` for AI assistants (how to write a spec, rules, fixing layout issues).
+
+Verified:
+- 15 tests pass, covering: zero layout issues, deterministic output, everything on the 8 px grid, both AZs aligned, validation, the states, `attachDiagram` in a stub DOM, and the vanilla example.
+- The tarball installs into a fresh project and its types check.
+- librsvg renders of dark, light and the selected state match the approved preview.
+
+Not seen in a real browser yet.
+
 ## 16 Dec 2026
+
+### Design system docs · components sit inside their cells, subtle stroke on every cell
+
+Source: `source/ds_docs/app.js`, `source/ds_docs/style.css`. Build: `python3 source/ds_docs/build_ds_docs.py`.
+
+- Variant cells were `<button>`s, so any component that is itself a button (Button, tabs, chips…) broke out of its cell: browsers don't allow a button inside a button. Cells are now `<div role="button" tabindex="0">`. Enter / Space still select them, and so does a click.
+- Every cell now has a 1px stroke at all times (text-primary at 7%, follows the preview's light/dark theme). Hover, selected and keyboard focus raise it to 14%. The purple hover/selected stroke and the purple selected fill are gone.
+- Verified: playwright screenshots of Button and Tabs, plus a click test that selects one cell on each.
 
 ### FB200 · Review guide for developers: two tabs, newest day on top, 16 Dec handoff
 

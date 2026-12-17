@@ -354,15 +354,15 @@ OUT = [
     ('out-icons', 'Icon changes', 'New neon icon colours in the navigation and any icon-set changes. Keep the 15 Dec icons for now.'),
     ('out-stories', 'Stories page', 'Not part of this round.'),
     ('out-teams', 'Teams page (Organization › Teams)', 'There is no final Teams screen yet. The map in the prototype is a work in progress.'),
-    ('out-account', 'My account pages', 'My profile, Notifications, Hotkeys and Themes exist in the prototype but have not been reviewed for development.'),
+    ('out-account', 'My account pages', 'My profile, Notifications, Hotkeys and Themes exist in the prototype but have not been reviewed for development. Only the moving bar in the My account menu is in (17 Dec).'),
     ('out-films', 'Walkthrough films', 'The walkthrough stays; these films will be replaced.'),
     ('out-onb', 'Onboarding journey', 'Sign-up, organization, invite, sources, review, scan and explore steps are not part of this handoff.'),
     ('out-galaxy', 'Galaxy diagram', 'The Galaxy chart (V5 Slim, canvas version), its build-in animation during the first sync, the Galaxy Explorer and the radial studies are not part of this handoff.'),
-    ('out-cloud', 'Connecting a cloud', 'The flow after Connect cloud is not final (only the card UI is in scope).'),
+    ('out-cloud', 'Connecting Azure', 'The Azure flow after Connect cloud is not final (only the card UI is in scope). The AWS flow is in since 17 Dec (V2 · Empty cards › 17 Dec).'),
     ('out-invite', 'Inviting members / creating teams', 'The flow after Create team / Invite teammates is not final (only the card UI is in scope).'),
     ('out-github', 'GitHub\'s own screens', 'Sign-in, app install and access screens that happen on github.com are outside the product and not designed here.'),
     ('out-test', 'TEST pill', 'The yellow TEST pill (Walkthrough / Motion / Reset) is a prototype control. Do not build it.'),
-    ('out-other', 'Other studies', 'Diagram kit, design system docs page, sandbox option studies, setup isometrics, guided empty state.'),
+    ('out-other', 'Other studies', 'Design system docs page, sandbox option studies, setup isometrics, guided empty state. The AWS diagram kit is handed over separately as a package (17 Dec), not through this guide.'),
 ]
 for tab in ('v2', 'es'):
     for i, t, n in OUT:

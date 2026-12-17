@@ -172,7 +172,10 @@ body.es-on.es-guided.es-empty #esL{display:flex}
 .es-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--es-font);color:var(--es-t3);background:var(--es-float);box-shadow:inset 0 0 0 1px var(--es-bd2)}
 .es-st .n svg{width:14px;height:14px}
 .es-st.cur .n{background:var(--es-pri);color:var(--es-pri-t);box-shadow:none}
-.es-st.ok .n{background:var(--es-ok-sub);color:var(--es-ok);box-shadow:none}
+.es-st.ok .n{background:rgba(52,199,89,.16);color:#B3EFBD;box-shadow:none}   /* FB209: success chip colours */
+body.es-on.light .es-st.ok .n{color:#00400B}
+.es-ph.ok b{width:20px;height:20px;border-radius:50%;background:rgba(52,199,89,.16);color:#B3EFBD}.es-ph.ok b svg{width:12px;height:12px}
+body.es-on.light .es-ph.ok b{color:#00400B}
 .es-st .s{min-width:0;padding-top:3px}
 .es-st .s b{display:block;font:500 14px/20px var(--es-font);color:var(--es-t)}
 .es-st.ok .s b{color:var(--es-t2)}
@@ -480,7 +483,7 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
     runScan(function(p){ var a=$('#esPc2'), b=$('#esBar2'); if(a) a.textContent=Math.floor(p)+'%'; if(b) b.style.width=p+'%'; },function(){ close(); finishCode(); }); }
   var provider='AWS';
   function cloudDlg(){ dlg('<h3>Connect your cloud</h3><p>Link your workloads to the infrastructure they run on.</p><div class="es-pk">'+['AWS','Azure'].map(function(p){ return '<button type="button" data-es="prov" data-p="'+p+'" class="'+(provider===p?'on':'')+'" aria-pressed="'+(provider===p)+'">'+(p==='AWS'?AWS:AZ)+(p==='AWS'?'Amazon Web Services':'Microsoft Azure')+'</button>'; }).join('')+'</div>'+
-      '<div class="es-list">'+CLOUDS[provider].map(function(a){ return '<label class="es-ck"><input type="checkbox" value="'+esc(a)+'" checked>'+esc(a)+'</label>'; }).join('')+'</div><div class="es-note">'+I('lock-01',14)+'Read-only access to resource names, regions and tags.</div><div class="es-err" id="esErr"></div>'+acts('Connect '+provider,'cloudgo')); }
+      (provider==='AWS'?'<p style="margin-top:16px">Connect your AWS Organization through its management account. Syntroper finds the member accounts for you.</p>':'<div class="es-list">'+CLOUDS[provider].map(function(a){ return '<label class="es-ck"><input type="checkbox" value="'+esc(a)+'" checked>'+esc(a)+'</label>'; }).join('')+'</div>')+'<div class="es-note">'+I('lock-01',14)+'Read-only access to resource names, regions and tags.</div><div class="es-err" id="esErr"></div>'+acts(provider==='AWS'?'Continue with AWS':'Connect '+provider,'cloudgo')); }
   function teamDlg(){ dlg('<h3>Create a team</h3><p>Group people by the code they own.</p><label class="es-fd">Team name<input id="esTeam" maxlength="40" placeholder="Checkout" value="'+esc(E.team)+'"></label><div class="es-err" id="esErr"></div>'+acts('Create team','teamgo')); }
   function inviteDlg(){ dlg('<h3>Invite teammates to '+esc(E.team)+'</h3><p>They get an email with a link to Square.</p><label class="es-fd">Work email<input id="esMail" type="email" placeholder="teammate@company.com"></label><label class="es-fd">Role<select id="esRole"><option>Member</option><option>Admin</option><option>Viewer</option></select></label><div class="es-err" id="esErr"></div>'+acts('Send invite','invitego')); }
 
@@ -563,6 +566,29 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
     $$('#fb178map .es-hid').forEach(function(n){ n.classList.remove('es-hid'); });
     syCard(); syRows(); B.classList.add('es-synced'); finishCode(); }
   function syStop(){ clearInterval(syT); if(SY){ SY.gone=true; syCard(); syRows(); } SY=null; B.classList.remove('es-build','es-hue','es-synced'); $$('#fb178map .es-hid').forEach(function(n){ n.classList.remove('es-hid'); }); }
+  /* FB202 (17 Dec, Hamza): onboarding "Mapping your system" shows this same first-sync build-in. The onboarding page loads
+     Codona_V2_Empty_Cards.html#onb-galaxy in an iframe and posts {onb:'sync',p:0–100}; p drives the same clock as syTick
+     (both pages use the same six steps and durations). Only the Galaxy canvas is visible in that mode. */
+  if(/onb-galaxy/.test(location.search+location.hash+(window.name||''))){
+    B.classList.add('es-embed'); document.documentElement.classList.add('es-embed');
+    var NX=':not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t)';
+    var st=document.createElement('style'); st.textContent='html.es-embed'+NX+',html.es-embed'+NX+' body,html.es-embed'+NX+' body *{background-color:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;outline:0!important}'+
+      'html.es-embed'+NX+'{color-scheme:'+(document.documentElement.classList.contains('light')||B.classList.contains('light')?'light':'dark')+'!important}'+
+      'html.es-embed'+NX+' :is(#cPanel,#cCrumb,#cDock,#esFloat,#esTour,#esDlg,.v173-boot){display:none!important}'+
+      'html.es-embed body *{visibility:hidden!important;pointer-events:none!important;transition:none!important}'+
+      'html.es-embed #fb178g,html.es-embed #fb178g *{visibility:visible!important}'+
+      'html.es-embed :is(#vCodona,#cStage,.wstage,#pbA){background:transparent!important;background-image:none!important;box-shadow:none!important}'+
+      'html.es-embed #fb178tip,html.es-embed #fbDots,html.es-embed canvas.fb164{display:none!important}';
+    document.head.appendChild(st);
+    var onbP=-1;
+    var onbOK=false;
+    addEventListener('message',function(e){ var d=e.data||{}; if(d.onb!=='sync'||!onbOK) return; var p=Math.max(0,Math.min(100,+d.p||0));
+      if(p===onbP) return; onbP=p;
+      if(!SY||SY.gone||p<1){ if(!SY||SY.gone||(SY&&SY.p>p+1)) startSync(); }
+      clearInterval(syT); if(SY.done) return;
+      SY.t0=Date.now()-p/100*SY_TOT; try{ syTick(); }catch(x){} });
+    (function ready(n){ var m=$('#fb178map'); if(m&&m.children.length&&typeof ACT!=='undefined'){ onbOK=true; try{ parent.postMessage({onb:'galaxy-ready'},'*'); }catch(e){} return; } if(n<200) setTimeout(function(){ ready(n+1); },100); })(0);
+  }
 
   /* ---------- outcomes ---------- */
   var bypass=false;
@@ -605,6 +631,8 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
       if(MODE==='cards'||!empty()){ scanDlg(); return; } close(); if(after==='scan'){ heroScan(); return; } toast(picked.length+' repositories selected'); return; }
     if(a==='cloud'){ cloudDlg(); return; }
     if(a==='prov'){ provider=b.dataset.p; cloudDlg(); return; }
+    /* FB202 (17 Dec, Hamza): AWS → the Integrate AWS organization flow (aws_connect.js); Azure keeps the quick environment list */
+    if(a==='cloudgo'&&provider==='AWS'&&window.AwsConnect){ close(); AwsConnect.open({onDone:function(r){ E.cloud='AWS'; E.accts=r.accounts; finishCloud(); }}); return; }
     if(a==='cloudgo'){ var ac=$$('#esDlg .es-ck input:checked').map(function(x){ return x.value; }); if(!ac.length){ $('#esErr').textContent='Pick at least one environment.'; return; }
       busy(b,'Connecting…'); setTimeout(function(){ E.cloud=provider; E.accts=ac; close(); finishCloud(); },900); return; }
     if(a==='team'){ if(E.team){ inviteDlg(); return; } teamDlg(); return; }
@@ -660,6 +688,9 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
     px=Math.max(12,Math.min(innerWidth-pw-12,px)); py=Math.max(12,Math.min(innerHeight-ph-12,py)); p.style.left=px+'px'; p.style.top=py+'px'; }
   function endTour(){ var T=$('#esTour'); if(T) T.classList.remove('on'); E.walk=false; syncTest(); }
   addEventListener('resize',function(){ place(); });
+  /* FB202 (17 Dec, Hamza): the walkthrough film (FB195/197) and images arrive after the card is placed, so step 3 (Your profile,
+     at the bottom of the rail) grew past the window and its buttons were cut off. Re-place whenever the card changes size. */
+  (function(){ var ro=null; function watch(){ var p=$('#esTour .pop'); if(!p||!window.ResizeObserver){ return setTimeout(watch,400); } ro=new ResizeObserver(function(){ place(); }); ro.observe(p); } watch(); })();
 
   /* ---------- keep in step with the prototype's own redraws ---------- */
   var pending=false; function soon(){ if(pending) return; pending=true; requestAnimationFrame(function(){ pending=false; try{ paint(); }catch(e){ console.error('fb163es',e); } if($('#esTour.on')) place(); }); }

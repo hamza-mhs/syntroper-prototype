@@ -89,6 +89,10 @@ svg{display:block;flex:none}
 #art{position:absolute;inset:0;width:100%;height:100%}
 #scanGalaxy{position:relative;width:min(100%,100vh,1200px);/* FB163: bigger while scanning */aspect-ratio:1;height:auto}
 /* scan only: the Codona V2 canvas dot grid (2px dots, 32px gap, 16% white / black) */
+/* FB202 (17 Dec, Hamza): scan + ready show the real Codona V2 Galaxy build-in (V2 · Empty cards first sync) in an iframe */
+#scanFrame{position:absolute;top:0;left:-68px;width:calc(100% + 68px);height:100%;border:0;background:transparent;pointer-events:none;color-scheme:dark;opacity:0;transition:opacity .4s ease}   /* -68px: the V2 rail's width, so the Galaxy is centred */
+html.light #scanFrame{color-scheme:light}
+#scanFrame.on{opacity:1}
 #right.scan{background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.01px);background-size:32px 32px;background-position:center}
 @media(max-width:900px){#app{grid-template-columns:100%}#right{display:none}}
 
@@ -195,7 +199,7 @@ details.tile.flat{margin-top:20px}
 #steps button{height:32px;border:0;padding:0;background:none;display:flex;align-items:center;cursor:pointer}
 #steps button:before{content:'';display:block;width:8px;height:8px;border-radius:9999px;background:var(--border-strong);transition:width .44s cubic-bezier(.65,0,.35,1),background-color .3s ease,box-shadow .3s ease}
 #steps button.done:before{background:var(--text-3)}
-#steps button.skip:before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--text-3)}
+#steps button.skip:before{background:var(--text-3)}   /* FB202 (17 Dec, Hamza): every dot filled, skipped = done */
 #steps button.current:before{width:28px;background:var(--text)}
 #steps button:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){#steps button:before{transition:none}}
@@ -233,7 +237,7 @@ details.tile.flat{margin-top:20px}
 .sy-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font);color:var(--text-3);background:var(--body);box-shadow:inset 0 0 0 1px var(--sy-bd2);transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
 .sy-st .n svg{width:14px;height:14px}
 .sy-st.cur .n{background:var(--pa);color:var(--on-pa);box-shadow:none}
-.sy-st.ok .n{background:var(--success-sub);color:var(--success);box-shadow:none}
+.sy-st.ok .n{background:var(--success-sub);color:var(--success-text);box-shadow:none}   /* FB209: same as the success chip */
 .sy-st .s{min-width:0;padding-top:3px}
 .sy-st .s b{display:block;font:500 14px/20px var(--font);color:var(--text-3)}
 .sy-st.cur .s b{color:var(--text)}
@@ -249,6 +253,22 @@ dialog p{margin:0;color:var(--text-2)}
 dialog .actions{justify-content:flex-end}
 
 /* ---------- open-galaxy hand-off ---------- */
+/* FB206 (17 Dec, Hamza): "Choose your plan" is one centred screen: no form side, no art side */
+#app.full{display:block}
+#app.full #right{display:none}
+#app.full #left{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;min-height:100vh}
+#app.full #left header{flex:none;height:72px;width:min(92%,1120px);margin:0 auto}
+#app.full #main{flex:none;width:min(92%,1120px);margin:0 auto;align-items:stretch}
+#app.full #left footer{display:none}
+#main.plan-v{padding-top:max(24px,5vh);text-align:center}
+#main.plan-v .lead{max-width:560px;margin-left:auto;margin-right:auto}
+#main.plan-v .spl{margin-top:8px}
+.pfoot{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;color:var(--text-3,#92959D);font-size:12px;line-height:18px}
+.pfoot .dot{width:3px;height:3px;border-radius:9999px;background:currentColor;opacity:.6}
+.planrow{display:flex;align-items:center;gap:10px;margin:0 0 20px;padding:10px 12px;border-radius:12px;background:var(--src-bg)}
+.planrow b{color:var(--text);font-weight:600}
+.planrow .sub{flex:1}
+.planrow .grow{flex:1}
 #handoff{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--canvas);opacity:0;pointer-events:none;transition:opacity .35s}
 #handoff.on{opacity:1;pointer-events:auto}
 #handoff div{text-align:center}
@@ -268,6 +288,7 @@ dialog .actions{justify-content:flex-end}
   <aside id="right" aria-hidden="true">
     <canvas id="art"></canvas>
     <canvas id="scanGalaxy" hidden></canvas>
+    <iframe id="scanFrame" title="Galaxy" tabindex="-1"></iframe>
   </aside>
 </div>
 <dialog id="dlg"></dialog>
@@ -275,6 +296,8 @@ dialog .actions{justify-content:flex-end}
 <script>/*@ICONS@*/</script>
 <script>/*@ANIM@*/</script>
 <script>/*@SCAN@*/</script>
+<script>/*@AWS@*/</script>
+<script>/*@PLANS@*/</script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -312,7 +335,10 @@ const KEYS=Object.keys(SRC);
 const S={view:'signup',step:0,name:'Hamza Mamba',email:'hamza@syntroper.com',pw:'',terms:false,showPw:false,
   org:'Square',slug:'square',custom:false,logo:'',invites:[],
   con:{github:false,aws:false,azure:false},sel:{github:new Set(),aws:new Set(),azure:new Set()},src:null,busyK:null,justK:null,
-  busy:false,progress:0,paused:false,timer:0,complete:false};
+  busy:false,progress:0,paused:false,timer:0,complete:false,
+  /* FB206: plan picked on "Choose your plan" (null until picked); the tab decides which card is pre-selected */
+  plan:null,cycle:'mo',pick:(window.ONB_PLAN==='free'||/[?&]plan=free\b/.test(location.search))?'free':'live'};
+const isFree=()=>S.plan==='free', FREE_SEATS=5;
 const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
 const anyCon=()=>KEYS.some(k=>S.con[k]), count=()=>KEYS.reduce((n,k)=>n+S.sel[k].size,0), sample=()=>!count();
 const short=k=>SRC[k].short||SRC[k].name, logoOf=(k,big)=>k==='github'?LOGO.github.replace('width="16" height="16"',big?'width="22" height="22"':'width="20" height="20"'):LOGO[k];
@@ -320,11 +346,23 @@ const short=k=>SRC[k].short||SRC[k].name, logoOf=(k,big)=>k==='github'?LOGO.gith
 /* ---------- art (FB160): the Galaxy·Dots view forms once and then keeps turning slowly on every screen; only the scan step
    swaps it for the V4 radial on the V2 dot grid. Nothing else plays. ---------- */
 const anim=window.ONB_ANIM?window.ONB_ANIM($('#art')):null;
-function art(){ const scan=S.view==='setup'&&S.step===SCAN;
-  $('#art').hidden=scan; $('#scanGalaxy').hidden=!scan; $('#right').classList.toggle('scan',scan);
-  if(anim){ if(scan) anim.pause(); else anim.play(0); }
-  if(scan&&window.scanGalaxy) scanGalaxy(S.progress); }
-addEventListener('resize',()=>{ if(S.view==='setup'&&S.step===SCAN&&window.scanGalaxy) scanGalaxy(S.progress); });
+/* FB202 (17 Dec, Hamza): the scan step draws the Codona V2 Galaxy layer by layer (same build-in as V2 · Empty cards), and the
+   ready step keeps that finished Galaxy instead of the Milky Way. The V2 file is loaded once the Sources step is reached.
+   If it can't load (file opened on its own), the V4 radial stays as the fallback. */
+let gxReady=false, gxLoad=false;
+function gxFrame(){ const f=$('#scanFrame'); if(!gxLoad){ gxLoad=true; f.name='onb-galaxy'; f.src='Codona_V2_Empty_Cards.html?onb-galaxy'; } return f; }
+addEventListener('message',e=>{ if(e.data&&e.data.onb==='galaxy-ready'){ gxReady=true; art(); } });
+function gxPost(p){ const f=$('#scanFrame'); if(gxReady&&f.contentWindow) f.contentWindow.postMessage({onb:'sync',p:p},'*'); }
+function art(){ const setup=S.view==='setup', scan=setup&&S.step===SCAN, ready=setup&&S.step===READY, gx=scan||ready;
+  if(S.view==='plan'){ if(anim) anim.pause(); return; }
+  if(setup&&S.step>=SOURCES) gxFrame();
+  const useF=gx&&gxReady;
+  $('#art').hidden=gx; $('#scanGalaxy').hidden=!gx||useF; $('#scanFrame').classList.toggle('on',useF);   /* never [hidden]: a display:none frame boots with no size and the Galaxy never fits */
+  $('#right').classList.toggle('scan',gx);
+  if(anim){ if(gx) anim.pause(); else anim.play(0); }
+  if(useF) gxPost(ready?100:S.progress);
+  else if(gx&&window.scanGalaxy) scanGalaxy(ready?100:S.progress); }
+addEventListener('resize',()=>{ if(S.view==='setup'&&(S.step===SCAN||S.step===READY)&&!gxReady&&window.scanGalaxy) scanGalaxy(S.step===READY?100:S.progress); });
 
 /* ---------- small builders ---------- */
 const B=(label,act,cls='secondary',extra='')=>'<button type="button" class="btn '+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
@@ -350,8 +388,9 @@ function authView(){
 function verifyView(){
   let h=head('Check your email','We sent a 6-digit code to <b style="color:var(--text)">'+esc(S.email)+'</b>. Enter it below to confirm it’s you.');
   h+='<form id="f" novalidate><div class="otp">'+[0,1,2,3,4,5].map(i=>'<input inputmode="numeric" maxlength="1" aria-label="Digit '+(i+1)+'" data-i="'+i+'">').join('')+'</div>';
-  h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
+  /* FB202 (17 Dec, Hamza): resend sits right under the code boxes; under the buttons it pushed them up, so they dropped on the next screen */
   h+='<p class="sub" style="margin:16px 0 0">Didn’t get a code? <button class="link" type="button" data-act="resend" style="font-size:12px;line-height:18px">Resend code</button></p>';
+  h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
   return h; }
 function workspaceView(){
   let h=head('Choose a workspace','Signed in as <b style="color:var(--text)">'+esc(S.email)+'</b>. Open the workspace you work in, or create a new one.');
@@ -360,11 +399,27 @@ function workspaceView(){
   h+='<div class="actions">'+B(I('arrow-left',16)+'Use another account','tologin','ghost lg')+'</div>';
   return h; }
 
+/* ---------- FB206: choose your plan (after the email is verified, before the organization is set up) ---------- */
+function planView(){ const SP=window.SyntroperPlans;
+  let h=head('Choose your plan','Start free and upgrade when your team needs more. You can change plans any time in Billing.');
+  h+=SP?SP.cards({key:'onb',cycle:S.cycle,selected:S.pick,onCycle:c=>{ S.cycle=c; },onPick:pickPlan}):'';
+  h+='<div class="pfoot"><span>Signed in as '+esc(S.email)+'</span><span class="dot"></span><span>Prices in USD · paid plans are billed securely through Stripe</span><span class="dot"></span><button class="link" type="button" data-act="tosignup" style="font-size:12px;line-height:18px">Use another account</button></div>';
+  return h; }
+function pickPlan(id,cycle){ const SP=window.SyntroperPlans; S.cycle=cycle; S.pick=id;
+  if(id==='ent') return modal('Talk to our team','Enterprise starts with a security review and SSO set-up. We’ll email '+esc(S.email)+' within one working day. You can start on Free in the meantime.','Continue with Free',()=>{ S.plan='free'; S.pick='free'; to('setup',0); });
+  if(id==='free'){ S.plan='free'; return to('setup',0); }
+  SP.checkout({plan:id,cycle:cycle,email:S.email,name:S.name,org:S.org||'Your organization',onPaid:r=>{ S.plan=r.plan; S.cycle=r.cycle; to('setup',0); },onCancel:()=>render(false)}); }
+function gate(g){ const SP=window.SyntroperPlans; if(!SP) return;
+  SP.paywall({gate:g,onCompare:()=>to('plan'),onUpgrade:id=>SP.checkout({plan:id,cycle:S.cycle,email:S.email,name:S.name,org:S.org,onPaid:r=>{ S.plan=r.plan; S.cycle=r.cycle; S.pick=r.plan; render(false); }})}); }
+function planRow(){ const SP=window.SyntroperPlans; if(!SP||!S.plan) return ''; const p=SP.plan(S.plan);
+  return '<div class="planrow">'+SP.meter(5,isFree()?2:5)+'<span class="sub"><b>'+esc(p.name)+'</b> · '+(isFree()?'Free plan':'Paid'+(S.cycle==='yr'?' yearly':' monthly')+' via Stripe')+'</span>'+B(isFree()?'Upgrade':'Change','toplan','ghost')+'</div>'; }
+
 /* ---------- setup (Onboarding V4) ---------- */
 function srcCard(k){ const c=SRC[k], on=S.con[k], busy=S.busyK===k, n=S.sel[k].size;
   const sub=busy?'Connecting…':on?plural(n,c.one,c.many)+' selected':c.sub;
   const side=busy?'<span class="busy">'+I('loading-02',16)+'</span>'
     :on?'<span class="chip ok'+(S.justK===k?' new':'')+'">'+I('check',12)+'Connected</span>'+B('Manage','manage','ghost','data-k="'+k+'"')
+    :k==='azure'&&isFree()?B((window.SyntroperPlans?SyntroperPlans.icon('lock-01',16):'')+'Upgrade','connect','secondary','data-k="azure"')   /* FB206: paid feature on Free */
     :B('Connect','connect','secondary','data-k="'+k+'"'+(S.busyK?' disabled':''));
   return '<div class="src'+(on?' on':'')+'" data-src="'+k+'"><span class="src-logo">'+logoOf(k)+'</span><div class="src-tx"><b>'+c.name+'</b><div class="sub">'+sub+'</div></div><div class="src-side">'+side+'</div></div>'; }
 function setupView(){
@@ -378,6 +433,7 @@ function setupView(){
   let h=k?head(SRC[k].name,'Choose which '+SRC[k].many+' to include in your first scan.'):head(titles[st],leads[st]);
   let next='Continue', back=st>0?B(I('arrow-left',16)+'Back','back','ghost lg'):B(I('arrow-left',16)+'Back','entry','ghost lg'), skipB='';
   if(st===0){
+    h+=planRow();
     h+='<div class="row"><div class="logo" id="logo"></div><div><input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">'+B(I('upload-01',16)+'Upload logo','upload','secondary')+(S.logo?' '+B('Remove','rmlogo','ghost'):'')+'<div class="sub" style="margin-top:6px">Optional · PNG, JPG or WebP up to 2 MB</div></div></div>';
     h+=field('org','Organization name','text',S.org,'Acme','building-07','maxlength="60"');
     h+=field('slug','Workspace URL','text',S.slug,'acme','globe-01','maxlength="48"','<span class="suffix">.syntroper.ai</span>');
@@ -434,7 +490,8 @@ function dots(){ const nav=$('#steps'), setup=S.view==='setup'; nav.hidden=!setu
     if(i===S.step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); }); }
 function render(focus=true){
   const setup=S.view==='setup';
-  $('#main').innerHTML=S.view==='verify'?verifyView():S.view==='workspace'?workspaceView():setup?setupView():authView();
+  $('#main').innerHTML=S.view==='plan'?planView():S.view==='verify'?verifyView():S.view==='workspace'?workspaceView():setup?setupView():authView();
+  $('#app').classList.toggle('full',S.view==='plan'); $('#main').classList.toggle('plan-v',S.view==='plan');
   S.justK=null;
   dots();
   if(setup&&S.step===0) paintLogo();
@@ -456,7 +513,7 @@ function submit(){
   if(S.view==='signup'||S.view==='login'){
     const up=S.view==='signup'; S.email=$('#email').value; S.pw=$('#pw').value; if(up){ S.name=$('#name').value; S.terms=$('#terms').checked; }
     return up?to('verify'):to('workspace'); }
-  if(S.view==='verify') return to('setup',0);
+  if(S.view==='verify') return to('plan');   /* FB206: plan first, then the organization */
   if(S.view!=='setup') return;
   const st=S.step;
   if(st===0){ S.org=$('#org').value; S.slug=$('#slug').value; S.email=$('#cemail').value; }
@@ -468,9 +525,13 @@ function submit(){
 }
 function invite(quiet){ const f=$('#mate'), a=f.value.trim().toLowerCase();
   if(!a){ return f.focus(); }
+  if(isFree()&&!S.invites.some(v=>v.email===a)&&S.invites.length>=FREE_SEATS-1){ if(!quiet) gate('members'); return; }   /* FB206: Free = 5 members, you included */
   if(!S.invites.some(v=>v.email===a)) S.invites.push({email:a,role:$('#role').value});
   if(quiet) return; render(false); $('#mate').focus(); }
 function connect(k){ const c=SRC[k];
+  if(k==='azure'&&isFree()) return gate('azure');   /* FB206: Free reads AWS only */
+  /* FB202 (17 Dec, Hamza): AWS opens the full Integrate AWS organization flow (aws_connect.js, same file as V2 · Empty cards) */
+  if(k==='aws'&&window.AwsConnect) return AwsConnect.open({onDone:r=>{ S.busyK=null; S.con.aws=true; c.items=r.accounts; S.sel.aws=new Set(r.accounts); S.justK='aws'; render(false); }});
   modal('Connect '+short(k)+'?',c.ask,'Allow access',()=>{
     S.busyK=k; render(false); S.timer=setTimeout(()=>{ S.busyK=null; S.con[k]=true; S.sel[k]=new Set(c.items); S.justK=k; render(false); },900); }); }
 /* FB160: the scan runs on requestAnimationFrame against the clock (SCAN_MS), so the radial and the meter move every frame
@@ -504,7 +565,7 @@ function syHead(a,p){ return '<b>'+(a.done?esc(S.org||'Square')+' is mapped':'Ma
 function syHTML(){ const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
   return '<div class="sy" role="status" aria-live="polite" data-i="'+a.i+(a.done?'d':'')+'"><div class="sy-h"><span class="sy-rg"><svg class="r" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" id="syFg" cx="20" cy="20" r="17" stroke-dasharray="'+SY_C.toFixed(1)+'" stroke-dashoffset="'+(SY_C*(1-p/100)).toFixed(1)+'" transform="rotate(-90 20 20)"/></svg>'+syLogo()+'</span><span class="tx" id="syTx">'+syHead(a,p)+'</span></div>'+
     '<ol class="sy-steps">'+SY_STEPS.map((x,j)=>syStep(x,j,a,v)).join('')+'</ol></div>'; }
-function paintScan(){ if(window.scanGalaxy) scanGalaxy(S.progress); const el=$('.sy'); if(!el) return; const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
+function paintScan(){ if(gxReady) gxPost(S.progress); else if(window.scanGalaxy) scanGalaxy(S.progress); const el=$('.sy'); if(!el) return; const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
   $('#syFg').setAttribute('stroke-dashoffset',(SY_C*(1-p/100)).toFixed(1));
   const key=a.i+(a.done?'d':'');
   if(el.dataset.i!==key){ el.dataset.i=key; $('#syTx').innerHTML=syHead(a,p);
@@ -516,18 +577,19 @@ function modal(title,body,label,fn){ const d=$('#dlg');
   d.querySelector('[data-close]').onclick=()=>d.close(); $('#accept').onclick=()=>{ d.close(); fn(); }; d.showModal(); }
 /* the hand-off: inside the prototype hub (index.html) switch to the Codona V2 tab, on its own open Codona_V2.html */
 function openGalaxy(){ $('#handoff').classList.add('on'); if(anim) anim.pause();
-  setTimeout(()=>{ try{ if(window.parent!==window&&window.parent.document.getElementById('tabs')){ window.parent.location.hash='#codona-v2'; setTimeout(()=>{ $('#handoff').classList.remove('on'); render(false); },900); return; } }catch(e){}
-    location.href='Codona_V2.html#/codona'; },650); }
+  setTimeout(()=>{ try{ if(window.parent!==window&&window.parent.document.getElementById('tabs')){ window.parent.location.hash=isFree()?'#codona-v2-free':'#codona-v2'; setTimeout(()=>{ $('#handoff').classList.remove('on'); render(false); },900); return; } }catch(e){}
+    location.href=isFree()?'Codona_V2.html?free#/codona':'Codona_V2.html#/codona'; },650); }
 
 /* ---------- events ---------- */
 document.addEventListener('submit',e=>{ e.preventDefault(); submit(); });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
-  if(a==='social') return S.view==='signup'?to('setup',0):to('workspace');
+  if(a==='social') return S.view==='signup'?to('plan'):to('workspace');
   if(a==='tologin') return to('login'); if(a==='tosignup') return to('signup'); if(a==='entry') return to(S.entry||'signup');
   if(a==='eye'){ S.email=$('#email').value; S.pw=$('#pw').value; if($('#name')) S.name=$('#name').value; if($('#terms')) S.terms=$('#terms').checked; S.showPw=!S.showPw; render(false); return $('#pw').focus(); }
   if(a==='forgot') return modal('Reset your password','We’ll email a reset link to '+esc($('#email').value||S.email)+'.','Send reset link',()=>{});
   if(a==='resend') return modal('Code sent again','A new 6-digit code is on its way to '+esc(S.email)+'.','Got it',()=>{});
-  if(a==='open') return openGalaxy(); if(a==='newws') return to('setup',0);
+  if(a==='open') return openGalaxy(); if(a==='newws') return to('plan');
+  if(a==='toplan') return to('plan');
   if(a==='back') return to('setup',S.step-1); if(a==='goto') return to('setup',+b.dataset.s);
   if(a==='upload') return $('#file').click(); if(a==='rmlogo'){ S.logo=''; return render(false); }
   if(a==='invite') return invite(); if(a==='uninvite'){ S.invites.splice(+b.dataset.i,1); return render(false); }

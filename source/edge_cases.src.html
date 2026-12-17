@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codona V2 · Edge cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* FB212 · 17 Dec 2026 (Hamza): every edge case / error state from the 17 Dec list, one after another.
+   Tokens are the Mapped Dark / Light values from Figma (15 Dec). Popups, buttons, chips and the gradient meter come from plans.js
+   (the same component the paywall, Billing and onboarding use), so this page can't drift from the product. */
+:root{--bg:#000;--panel:#131417;--float:#1C1D21;--surface:#2B2D33;--hover:#2B2D33;--bd:#24262A;--bd2:#34373E;--t1:#FFFFFF;--t2:#B4B6BC;--t3:#92959D;
+  --acc:#8673F2;--dot:rgba(255,255,255,.14);--shadow:0 0 0 1px rgba(255,255,255,.07),0 24px 64px rgba(0,0,0,.5);
+  --dg-bg:rgba(234,77,68,.16);--dg:#FFAFA3;--dg-solid:#EA4D44;--wn-bg:rgba(247,144,9,.16);--wn:#FEC84B;--ok-bg:rgba(52,199,89,.16);--ok:#B3EFBD;
+  --vi-bg:#19004A;--vi:#D3BDFF;--nu-bg:#2B2D33;--nu:#B4B6BC;--field:#000;font-family:Inter,system-ui,sans-serif}
+body.light .ec-n,body.light .app .rail i.on{background:#E4E7F0}
+body.light{--bg:#F5F5F5;--panel:#FFFFFF;--float:#F5F5F5;--surface:#F5F5F5;--hover:#F5F5F5;--bd:#E4E7F0;--bd2:#C1BDDA;--t1:#141414;--t2:#3A3D46;--t3:#60636B;
+  --acc:#624ED5;--dot:rgba(0,0,0,.12);--shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 48px rgba(20,20,20,.12);
+  --dg:#4D0A00;--wn:#7A2E0E;--ok:#00400B;--vi-bg:#D3BDFF;--vi:#19004A;--nu-bg:#E4E7F0;--nu:#3A3D46;--field:#FFFFFF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t2);font:400 14px/22px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* page shell */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:64px;padding:0 24px;background:var(--bg);box-shadow:0 1px 0 var(--bd)}
+.top h1{margin:0;color:var(--t1);font:600 16px/24px Inter,sans-serif}
+.top .sub{color:var(--t3);font-size:12px;line-height:18px}
+.top .grow{flex:1}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start}
+.nav{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 12px 40px;box-shadow:1px 0 0 var(--bd)}
+.nav h4{margin:16px 8px 4px;color:var(--t3);font:600 12px/18px Inter,sans-serif}
+.nav h4:first-child{margin-top:0}
+.nav a{display:flex;gap:8px;padding:4px 8px;border-radius:8px;color:var(--t2);font-size:12px;line-height:18px;text-decoration:none}
+.nav a:hover{background:var(--hover);color:var(--t1)}
+.nav a.on{background:var(--hover);color:var(--t1)}
+.nav a b{flex:none;width:20px;color:var(--t3);font-weight:500}
+.nav a.todo{color:var(--t3);pointer-events:none;opacity:.7}
+main{padding:24px 40px 120px;min-width:0}
+.grp{margin:0 0 8px;padding-top:32px}
+.grp>h2{margin:0;color:var(--t1);font:600 24px/32px Inter,sans-serif}
+.grp>p{margin:4px 0 0;max-width:720px}
+.ec{margin-top:40px;scroll-margin-top:84px}
+.ec-h{display:flex;align-items:flex-start;gap:12px;max-width:980px}
+.ec-n{flex:none;display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:9999px;background:var(--surface);color:var(--t1);font:600 12px/18px Inter,sans-serif}
+.ec-h h3{margin:3px 0 0;color:var(--t1);font:600 16px/24px Inter,sans-serif}
+.ec-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ec-note{margin:8px 0 0 40px;max-width:900px;color:var(--t3);font-size:12px;line-height:18px}
+.ec-note b{color:var(--t2);font-weight:500}
+.stage{position:relative;margin:16px 0 0 40px;padding:40px 32px;border-radius:20px;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px;
+  box-shadow:inset 0 0 0 1px var(--bd);display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center;overflow:hidden}
+.stage.plain{background-image:none}
+.stage.left{justify-content:flex-start}
+.stage.tight{padding:0;display:block}
+.cap{display:block;margin:0 0 8px;color:var(--t3);font:500 12px/18px Inter,sans-serif}
+.col{display:flex;flex-direction:column;gap:8px}
+
+/* shared building blocks */
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;background:var(--nu-bg);color:var(--nu);font:500 12px/18px Inter,sans-serif;white-space:nowrap}
+.chip.dg{background:var(--dg-bg);color:var(--dg)}.chip.wn{background:var(--wn-bg);color:var(--wn)}.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.vi{background:var(--vi-bg);color:var(--vi)}
+.chip.line{background:transparent;box-shadow:inset 0 0 0 1px var(--bd2);color:var(--t2)}
+.dot8{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none}
+.dot8.dg{background:#EA4D44}.dot8.wn{background:#F79009}.dot8.ok{background:#34C759}.dot8.vi{background:#8673F2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:9999px;border:0;cursor:pointer;font:600 12px/18px Inter,sans-serif;white-space:nowrap;
+  transition:background-color .12s,color .12s}
+.btn.sm{height:28px;padding:0 10px}
+.btn.pri{background:var(--t1);color:var(--bg)}.btn.pri:hover{opacity:.9}
+body.light .btn.pri{background:#000;color:#fff}
+.btn.sec{background:transparent;color:var(--t1);box-shadow:inset 0 0 0 1px var(--bd2)}.btn.sec:hover{background:var(--hover)}
+.btn.gh{background:transparent;color:var(--t2)}.btn.gh:hover{background:var(--hover);color:var(--t1)}
+.btn.dgf{background:var(--dg-solid);color:#fff}.btn.dgf:hover{background:#D92D20}
+.btn[disabled]{cursor:default;background:transparent;color:var(--t3);box-shadow:inset 0 0 0 1px var(--bd)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lnk{border:0;background:none;padding:0;color:var(--t1);font:500 12px/18px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--bd2);cursor:pointer}
+.ib{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:var(--t3);cursor:pointer}
+.ib:hover{background:var(--hover);color:var(--t1)}
+.tile{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--nu-bg);color:var(--t1)}
+.tile.dg{background:var(--dg-bg);color:var(--dg)}.tile.wn{background:var(--wn-bg);color:var(--wn)}.tile.ok{background:var(--ok-bg);color:var(--ok)}.tile.vi{background:var(--vi-bg);color:var(--vi)}
+.tile.lg{width:48px;height:48px;border-radius:14px}
+.tile.grad{background:linear-gradient(160deg,#4A2FC0 0%,#6430E8 30%,#A04C9C 62%,#E36F55 86%,#F5853A 100%);color:#fff}
+
+/* dialog = the shared popup look (same values as the paywall: #131417, r20, 20/24/24) */
+.dlg{position:relative;width:440px;max-width:100%;border-radius:20px;background:var(--panel);color:var(--t2);box-shadow:var(--shadow);text-align:left}
+.dlg.w5{width:520px}.dlg.w3{width:360px}
+.dlg .bd{padding:24px}
+.dlg .x{position:absolute;top:12px;right:12px}
+.dlg h4{margin:16px 0 0;color:var(--t1);font:600 18px/26px Inter,sans-serif}
+.dlg .bd>p{margin:6px 0 0;font-size:14px;line-height:22px}
+.dlg .acts{display:flex;align-items:center;gap:8px;margin-top:24px}
+.dlg .acts .grow{flex:1}
+.dlg .foot{padding:12px 24px;box-shadow:0 -1px 0 var(--bd);color:var(--t3);font-size:12px;line-height:18px}
+.box{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--float)}
+body.light .dlg .box{background:#F5F5F5}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;line-height:20px}
+.list li{display:flex;gap:8px;align-items:flex-start}.list li svg{margin-top:2px;flex:none}
+.list .x0{color:var(--dg)}.list .c0{color:var(--ok)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:20px}.kv+.kv{margin-top:6px}.kv b{color:var(--t1);font-weight:500}
+
+/* banner: full-width strip above the app frame */
+.ban{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px 6px 16px;background:var(--nu-bg);color:var(--t1);font:500 14px/20px Inter,sans-serif}
+.ban .ic{display:flex;color:var(--t2)}
+.ban .tx{flex:1;min-width:0}.ban .tx small{color:var(--t2);font-weight:400;margin-left:6px;font-size:14px}
+.ban.dg{background:var(--dg-bg)}.ban.dg .ic{color:var(--dg)}
+.ban.wn{background:var(--wn-bg)}.ban.wn .ic{color:var(--wn)}
+.ban.vi{background:var(--vi-bg)}.ban.vi .ic{color:var(--vi)}
+.ban.ok{background:var(--ok-bg)}.ban.ok .ic{color:var(--ok)}
+.ban.solid{background:#3A0A07}.ban.solid .ic{color:var(--dg)}
+body.light .ban.solid{background:#FEE4E2}
+
+/* toast (bottom centre in the product) */
+.toast{display:flex;align-items:center;gap:10px;min-width:320px;max-width:560px;padding:10px 8px 10px 14px;border-radius:14px;background:var(--float);color:var(--t1);box-shadow:var(--shadow);font:500 14px/20px Inter,sans-serif}
+body.light .toast{background:#141414;color:#fff}
+body.light .toast .lnk{color:#fff}
+.toast .ic{display:flex}.toast .ic.dg{color:var(--dg)}.toast .ic.ok{color:var(--ok)}.toast .ic.wn{color:var(--wn)}
+body.light .toast .ic.dg{color:#FFAFA3}body.light .toast .ic.ok{color:#B3EFBD}
+.toast .tx{flex:1}.toast .tx small{display:block;color:var(--t3);font-weight:400;font-size:12px;line-height:18px}
+
+/* fields (Input/Field: 32h, r8, pad 10, bg/canvas, border/input; error = bg/danger) */
+.fld{display:flex;flex-direction:column;gap:6px;width:100%}
+.fld label{color:var(--t1);font:500 12px/18px Inter,sans-serif}
+.inp{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font-size:14px}
+.inp .ph{color:var(--t3)}.inp .sp{flex:1}
+.inp.err{box-shadow:inset 0 0 0 1px var(--dg-solid)}
+.inp.foc{box-shadow:inset 0 0 0 1px var(--acc),0 0 0 3px rgba(134,115,242,.2)}
+.inp.ro{background:var(--surface);color:var(--t3)}
+.hint{display:flex;gap:6px;align-items:flex-start;color:var(--t3);font-size:12px;line-height:18px}
+.hint svg{margin-top:1px;flex:none}.hint.err{color:var(--dg)}.hint.ok{color:var(--ok)}
+
+/* panel card (#131417 r16 + border/default) */
+.card{width:360px;max-width:100%;padding:16px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--bd);text-align:left}
+.card.w4{width:440px}.card.w5{width:560px}.card.w6{width:680px}.card.wf{width:100%}
+.card h5{margin:0;color:var(--t1);font:600 14px/20px Inter,sans-serif}
+.card p{margin:4px 0 0;font-size:13px;line-height:20px}
+.card .hd{display:flex;align-items:center;gap:10px}
+.card .hd .grow{flex:1;min-width:0}
+.card .hd small{display:block;color:var(--t3);font-size:12px;line-height:18px}
+.card .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sep{height:1px;margin:14px 0;background:var(--bd)}
+.logo{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--surface);color:var(--t1)}
+.callout{display:flex;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--nu-bg);font-size:13px;line-height:20px;color:var(--t1)}
+.callout svg{margin-top:2px;flex:none}
+.callout.dg{background:var(--dg-bg)}.callout.dg>svg{color:var(--dg)}
+.callout.wn{background:var(--wn-bg)}.callout.wn>svg{color:var(--wn)}
+.callout.vi{background:var(--vi-bg)}.callout.vi>svg{color:var(--vi)}
+.callout.ok{background:var(--ok-bg)}.callout.ok>svg{color:var(--ok)}
+.callout small{display:block;color:var(--t2);font-size:12px;line-height:18px}
+
+/* table rows (Billing › Invoices) */
+.tbl{width:680px;max-width:100%;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--bd);overflow:hidden;font-size:13px;line-height:20px}
+.tr{display:grid;grid-template-columns:120px 1fr 120px 140px 40px;align-items:center;gap:12px;height:48px;padding:0 12px 0 16px;box-shadow:0 1px 0 var(--bd)}
+.tr:last-child{box-shadow:none}
+.tr.th{height:40px;color:var(--t3);font-size:12px}
+.tr b{color:var(--t1);font-weight:500}
+.tr s{color:var(--t3)}
+
+/* mini app frame: rail + crumb bar + canvas (the V2 shell, scaled down) */
+.app{width:100%;max-width:1040px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);overflow:hidden;text-align:left}
+.app .body{display:grid;grid-template-columns:52px 1fr;height:var(--h,380px)}
+.app .rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;background:var(--bg)}
+.app .rail i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--t3)}
+.app .rail i.on{background:var(--surface);color:var(--t1)}
+.app .rail i.bdg{position:relative}.app .rail i.bdg::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#EA4D44;box-shadow:0 0 0 2px var(--bg)}
+.app .rail i.bdg.wn::after{background:#F79009}
+.app .cv{position:relative;margin:8px 8px 8px 0;border-radius:16px;background-color:var(--panel);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px;overflow:hidden}
+body.light .app .cv{background-color:#FAFAFA}
+.app .cv.flat{background-image:none}
+.crumb{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:12px;background:var(--float);box-shadow:0 0 0 1px var(--bd);color:var(--t2);font:500 13px/20px Inter,sans-serif}
+body.light .crumb{background:#fff}
+.crumb b{color:var(--t1);font-weight:500}.crumb .grow{flex:1}.crumb .sl{color:var(--t3)}
+.side{position:absolute;top:64px;left:12px;bottom:12px;width:260px;padding:14px;border-radius:16px;background:var(--float);box-shadow:0 0 0 1px var(--bd)}
+body.light .side{background:#fff}
+.side .ttl{color:var(--t1);font:600 14px/20px Inter,sans-serif}
+.side .r{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;margin:0 -8px;border-radius:8px;font-size:13px}
+.side .r.on{background:var(--surface);color:var(--t1)}
+.ctr{position:absolute;inset:64px 12px 12px;display:grid;place-items:center}
+.br{position:absolute;right:16px;bottom:16px}
+.bc{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
+.node{position:absolute;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;background:var(--float);box-shadow:0 0 0 1px var(--bd);color:var(--t1);font:500 13px/20px Inter,sans-serif;white-space:nowrap}
+body.light .node{background:#fff}
+.node.ghost{opacity:.4}.node.sel{box-shadow:0 0 0 1.5px #8673F2}
+.node.lock{color:var(--t3)}
+.edge{position:absolute;height:1px;background:var(--bd2);transform-origin:0 0}
+.dis{opacity:.45;pointer-events:none}
+
+/* popover (menus, search) = pop5 look */
+.pop{width:380px;max-width:100%;padding:6px;border-radius:14px;background:var(--float);box-shadow:var(--shadow);text-align:left}
+body.light .pop{background:#fff}
+.pop .h5{padding:8px 10px 4px;color:var(--t3);font:600 12px/16px Inter,sans-serif}
+.pop .row{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:8px;color:var(--t1);font-size:13px;line-height:20px}
+.pop .row.on{background:var(--surface)}
+.pop .row small{color:var(--t3);font-size:12px;margin-left:auto}
+.pop .row.lk{color:var(--t3)}
+.srch{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;margin-bottom:4px;color:var(--t1);font-size:14px;box-shadow:0 1px 0 var(--bd)}
+.srch .ph{color:var(--t3)}
+
+/* onboarding step card (the 6-step checklist look) */
+.steps{display:flex;gap:6px;margin-top:14px}
+.steps i{flex:1;height:4px;border-radius:9999px;background:var(--surface)}
+.steps i.on{background:var(--t1)}.steps i.cur{background:#8673F2}
+.syncrow{display:flex;align-items:center;gap:10px;height:36px;font-size:13px;color:var(--t1)}
+.syncrow .st{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--t2);flex:none}
+.syncrow .st.ok{background:var(--ok-bg);color:var(--ok)}.syncrow .st.dg{background:var(--dg-bg);color:var(--dg)}.syncrow .st.wn{background:var(--wn-bg);color:var(--wn)}
+.syncrow small{margin-left:auto;color:var(--t3);font-size:12px}
+.bar{height:6px;border-radius:9999px;background:var(--surface);overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4A2FC0,#8673F2)}
+.code{display:block;padding:10px 12px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font:400 12px/18px "Geist Mono",ui-monospace,monospace;white-space:pre-wrap}
+.seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--surface)}
+.seg button{height:28px;padding:0 12px;border:0;border-radius:9999px;background:transparent;color:var(--t2);font:500 12px/18px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--bd2);color:var(--t1)}
+body.light .seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.64);padding:24px}
+body.light .ov{background:rgba(6,11,21,.4)}
+.lock-v{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+
+/* Stripe Checkout payment side (white, as in plans.js) */
+.stripe{width:420px;max-width:100%;padding:32px;border-radius:16px;background:#fff;color:#3A3D46;text-align:left;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.stripe h6{margin:0 0 16px;color:#141414;font:600 18px/26px Inter,sans-serif}
+.stripe .co-f{margin-bottom:12px}
+.stripe .co-box.err{box-shadow:0 0 0 1px #DF1B41,0 0 0 4px rgba(223,27,65,.12)}
+.stripe .serr{display:flex;gap:6px;margin:8px 0 0;color:#DF1B41;font-size:13px;line-height:20px}.stripe .serr svg{margin-top:2px;flex:none}
+.stripe .co-pay[disabled]{background:#9CA0A8;cursor:default}
+.brandside{width:360px;max-width:100%;padding:28px;border-radius:16px;background:#0B0B0D;color:#B4B6BC;text-align:left}
+.brandside .amt b{color:#fff;font:600 28px/36px "Geist Mono",monospace;letter-spacing:-.03em}
+.brandside .promo{display:flex;gap:8px;margin-top:16px}
+.brandside .pin{flex:1;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:#000;box-shadow:inset 0 0 0 1px #24262A;color:#fff;font-size:14px}
+.brandside .pin.err{box-shadow:inset 0 0 0 1px #EA4D44}
+.brandside .hint.err{color:#FFAFA3}
+.brandside .row2{display:flex;justify-content:space-between;padding:10px 0;font-size:14px;box-shadow:0 1px 0 #24262A}
+.brandside .row2 .num{color:#fff}
+.tdsec{width:360px;border-radius:12px;background:#fff;color:#141414;box-shadow:0 24px 64px rgba(0,0,0,.45);overflow:hidden;text-align:left}
+.tdsec .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;box-shadow:0 1px 0 #E4E7F0;font:600 13px/20px Inter,sans-serif}
+.tdsec .bd{padding:18px 16px;font-size:13px;line-height:20px;color:#3A3D46}
+.tdsec .otp{display:flex;gap:6px;margin:12px 0}.tdsec .otp i{display:grid;place-items:center;width:36px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px #C1BDDA;font:600 16px/20px "Geist Mono",monospace;font-style:normal}
+.tdsec .otp i.f{box-shadow:inset 0 0 0 2px #635BFF}
+.tdsec .go{width:100%;height:40px;border:0;border-radius:8px;background:#635BFF;color:#fff;font:600 14px/20px Inter,sans-serif}
+
+/* sidebar upgrade / usage card (same component as the Free upgrade card) */
+.upc{position:relative;width:244px;padding:16px;border-radius:16px;background:#000;color:var(--t2);text-align:left}
+body.light .upc{background:#fff;box-shadow:0 12px 18px rgba(20,20,20,.10)}
+.upc b{display:block;color:var(--t1);font:600 14px/20px Inter,sans-serif}
+.upc p{margin:4px 0 12px;font-size:12px;line-height:18px}
+.upc .mt{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;line-height:18px}
+.upc .mt .num{color:var(--t1);font-weight:500}
+.upc .btn{width:100%}
+.composer{width:520px;max-width:100%;border-radius:16px;background:var(--float);box-shadow:0 0 0 1px var(--bd);overflow:hidden;text-align:left}
+body.light .composer{background:#fff}
+.composer .lim{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--wn-bg);color:var(--t1);font-size:13px;line-height:20px}
+.composer .lim svg{color:var(--wn);flex:none}
+.composer .in{display:flex;align-items:center;gap:8px;height:52px;padding:0 8px 0 16px;color:var(--t3);font-size:14px}
+.composer .in .grow{flex:1}
+.timer{color:var(--t1);font:500 12px/18px "Geist Mono",monospace}
+.syncrow .st.run{background:var(--vi-bg);color:var(--vi)}
+.cview{display:flex;flex-direction:column;height:360px;background:#000}
+body.light .cview{background:#fff}
+.cv-tabs{display:flex;gap:4px;padding:8px 8px 0;background:var(--panel)}
+.cv-tabs span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9999px;color:var(--t2);font-size:13px}
+.cv-tabs span.on{background:var(--surface);color:var(--t1)}
+.cv-path{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;background:var(--panel);color:var(--t3);font-size:12px}
+.cv-path b{color:var(--t1);font-weight:500}.cv-path .grow{flex:1}.cv-path .sl{color:var(--t3)}
+.cv-body{position:relative;flex:1}.cv-body .ctr{inset:0}
+.trunc{display:inline-block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:bottom}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.phone{width:320px;height:520px;padding:24px;border-radius:40px;background:var(--panel);box-shadow:inset 0 0 0 8px var(--surface),var(--shadow)}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}.nav{display:none}main{padding:16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Edge cases and error states</h1><div class="sub" id="cnt"></div></div>
+  <span class="grow"></span>
+  <div class="seg" role="group" aria-label="Theme"><button type="button" class="on" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div>
+</header>
+<div class="wrap"><nav class="nav" id="nav" aria-label="Edge cases"></nav><main id="main"></main></div>
+<script>/*@SPL@*/</script>
+<script>
+(function(){
+'use strict';
+const SP=window.SyntroperPlans; SP.cards({key:'ec-css'});   /* installs the shared plans.js CSS (co-box, co-pay, spl-meter…) */
+const I=(k,n)=>SP.icon(k,n||16);
+const GH='<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
+const AWS='<svg width="26" height="16" viewBox="0 0 54 32" aria-hidden="true"><text x="4" y="19" font-size="23" font-family="Arial" font-weight="700" fill="currentColor">aws</text><path d="M3 23Q24 35 48 22" stroke="#FF9900" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const AZ='<svg width="18" height="17" viewBox="0 0 32 32" aria-hidden="true"><path fill="#0078D4" d="M10 3h12l9 26H19l-4-6H9l-2 6H0Z"/><path d="M16 9l5 14H10Z" fill="#fff"/></svg>';
+
+/* ---------- helpers ---------- */
+const chip=(t,c,ic)=>'<span class="chip '+(c||'')+'">'+(ic?I(ic,12):'')+t+'</span>';
+const btn=(t,c,ic,after)=>'<button type="button" class="btn '+(c||'sec')+'"'+(c&&c.includes('off')?' disabled':'')+'>'+(ic&&!after?I(ic,16):'')+t+(ic&&after?I(ic,16):'')+'</button>';
+const xb='<button type="button" class="ib x" aria-label="Close">'+I('x-close',16)+'</button>';
+const tile=(ic,c,lg)=>'<span class="tile '+(c||'')+(lg?' lg':'')+'">'+(ic.startsWith('<')?ic:I(ic,lg?24:20))+'</span>';
+const dlg=o=>'<div class="dlg '+(o.w||'')+'">'+(o.close===false?'':xb)+'<div class="bd">'+(o.tile||'')+'<h4>'+o.t+'</h4>'+(o.p?'<p>'+o.p+'</p>':'')+(o.x||'')+
+  '<div class="acts">'+(o.left||'')+'<span class="grow"></span>'+(o.a||'')+'</div></div>'+(o.foot?'<div class="foot">'+o.foot+'</div>':'')+'</div>';
+const ban=(c,ic,t,acts,close)=>'<div class="ban '+c+'"><span class="ic">'+I(ic,18)+'</span><span class="tx">'+t+'</span>'+(acts||'')+(close?'<button type="button" class="ib" aria-label="Dismiss">'+I('x-close',16)+'</button>':'')+'</div>';
+const toast=(c,ic,t,sub,act)=>'<div class="toast"><span class="ic '+c+'">'+(ic==='spin'?I('loading-02',18):I(ic,18))+'</span><span class="tx">'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(act||'')+'<button type="button" class="ib" aria-label="Dismiss">'+I('x-close',16)+'</button></div>';
+const fld=(lb,val,st,hint,ph,ic)=>'<div class="fld">'+(lb?'<label>'+lb+'</label>':'')+'<div class="inp '+(st||'')+'">'+(ic||'')+(val?'<span>'+val+'</span>':'<span class="ph">'+(ph||'')+'</span>')+'<span class="sp"></span>'+
+  (st==='err'?'<span style="color:var(--dg);display:flex">'+I('alert-circle',16)+'</span>':st==='load'?'<span style="color:var(--t3);display:flex">'+I('loading-02',16)+'</span>':st==='okk'?'<span style="color:var(--ok);display:flex">'+I('check-circle',16)+'</span>':'')+'</div>'+
+  (hint?'<div class="hint '+(st==='err'?'err':st==='okk'?'ok':'')+'">'+(st==='err'?I('alert-circle',14):'')+'<span>'+hint+'</span></div>':'')+'</div>';
+const callout=(c,ic,t,sub)=>'<div class="callout '+c+'">'+I(ic,16)+'<div>'+t+(sub?'<small>'+sub+'</small>':'')+'</div></div>';
+const cap=t=>'<span class="cap">'+t+'</span>';
+const colw=(w,inner,label)=>'<div class="col" style="width:'+w+'px;max-width:100%">'+(label?cap(label):'')+inner+'</div>';
+const RAIL=(on,bd)=>{ const ics=['home-01','globe-01','layers-three-01','dataflow-03','users-01','credit-card-02','settings-01'];
+  return '<div class="rail">'+ics.map((k,i)=>'<i class="'+(i===on?'on ':'')+(bd&&bd[i]?'bdg '+bd[i]:'')+'">'+I(k,18)+'</i>').join('')+'</div>'; };
+const crumbs=(parts,right)=>'<div class="crumb">'+parts.map((p,i)=>(i?'<span class="sl">/</span>':'')+(i===parts.length-1?'<b>'+p+'</b>':'<span>'+p+'</span>')).join('')+'<span class="grow"></span>'+(right||'')+'</div>';
+/* app({top, rail, h, cv:innerHTML, flat}) */
+const app=o=>'<div class="app">'+(o.top||'')+'<div class="body" style="--h:'+(o.h||380)+'px">'+RAIL(o.on==null?1:o.on,o.bd)+'<div class="cv'+(o.flat?' flat':'')+'">'+(o.cv||'')+'</div></div></div>';
+const node=(t,x,y,c,ic)=>'<span class="node '+(c||'')+'" style="left:'+x+'px;top:'+y+'px">'+(ic?I(ic,14):'')+t+'</span>';
+const meter=(n,f)=>SP.meter(n,f,'md');
+const tr=(a,b,c,d,e)=>'<div class="tr"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span><span>'+d+'</span><span>'+(e||'')+'</span></div>';
+
+/* ---------- content ---------- */
+const S=[
+{id:'billing', t:'Billing and plans', p:'Owner-facing first. Payment problems use one escalation path: toast at the moment it happens, then a banner above the app, then a read-only workspace. Amounts use Geist Mono like the plan cards.', items:[
+{n:1, t:'Card declined at checkout, with an inline error and a retry.', tags:['Inline error','Stripe Checkout'], note:'<b>When:</b> Stripe returns card_declined / insufficient_funds. The card field turns red, the message says what to do next, and Pay changes to Try again. Nothing is charged and the user stays on the page.',
+ h:()=>'<div class="stripe"><h6>Pay with card</h6><label class="co-f">Email<div class="co-box"><div class="r"><span class="ph">john@acme.com</span></div></div></label>'+
+  '<label class="co-f">Card information<div class="co-box err"><div class="r"><span class="ph">4000 0000 0000 0002</span><span class="sp"></span><span class="co-cards"><i>VISA</i></span></div><div class="g"><div class="r"><span class="ph">12 / 27</span></div><div class="r"><span class="ph">123</span></div></div></div>'+
+  '<div class="serr">'+I('alert-circle',16)+'<span>Your card was declined. Try another card, or ask your bank why the payment was blocked.</span></div></label>'+
+  '<button type="button" class="co-pay">'+I('refresh-cw-01',16)+'Try again</button><p class="co-legal">You weren’t charged. Founding Live Context, <span class="num">$249.00</span> / month.</p></div>'+
+  colw(420,toast('dg','alert-circle','Payment didn’t go through','Card declined by your bank','<button type="button" class="lnk">Use another card</button>'),'If the user leaves Checkout, back in Syntroper')},
+{n:2, t:'Payment failed on renewal: a past-due banner across the app with an "Update card" action.', tags:['Banner','Owner only'], note:'<b>Owners and billing admins</b> see the red banner on every page until the card works. Members don’t see it (they see nothing until the workspace goes read-only, see 4). The Billing rail icon gets a red dot.',
+ h:()=>app({top:ban('dg','alert-circle','We couldn’t charge Visa •••• 4242 for your plan<small>Payment failed on 17 Dec. We’ll try again on 20 Dec.</small>',btn('Retry payment','sec sm')+btn('Update card','pri sm')),on:1,bd:{5:'dg'},h:260,
+   cv:crumbs(['Square','Galaxy'])+node('Complete Checkout',260,120,'')+node('Payments',520,170,'')+node('Cart',380,210,'')})},
+{n:3, t:'Grace period ending: a countdown, then the account goes read-only.', tags:['Banner','Countdown'], note:'Grace period = 7 days after the first failed charge. The banner turns from red to a solid red strip on the last 3 days and adds the date. It can’t be dismissed on the last day.',
+ h:()=>app({top:ban('solid','clock','Your workspace becomes read-only in <span class="num">3 days</span><small>on 24 Dec, unless the payment goes through</small>',btn('Update card','pri sm')),on:1,bd:{5:'dg'},h:200,
+   cv:crumbs(['Square','Galaxy'])+'<div class="br">'+toast('dg','alert-circle','Retry on 20 Dec failed','Next try 22 Dec')+'</div>'})},
+{n:4, t:'Read-only or suspended account after non-payment: what each screen looks like when locked.', tags:['Locked state','Dialog'], note:'Everything stays visible; anything that writes (Sync now, Invite, Deploy, Add source, chat) is disabled with a lock chip in the crumb bar. Clicking a disabled action opens the dialog. Members get “Ask Arsalan to update the card”.',
+ h:()=>app({on:1,bd:{5:'dg'},h:520,cv:crumbs(['Square','Galaxy'],chip('Read-only','dg','lock-01')+'<span class="dis">'+btn('Sync now','sec sm','refresh-cw-01')+'</span>')+node('Complete Checkout',260,120)+node('Payments',520,170)+
+   '<div class="ov" style="top:64px">'+dlg({tile:tile('lock-01','dg'),t:'Your workspace is read-only',p:'The payment for Founding Live Context is 10 days overdue. You can still browse everything. Syncs, invites, deploys and agent calls are paused until the card is updated.',
+   x:'<div class="box"><div class="kv"><span>Amount due</span><b class="num">$249.00</b></div><div class="kv"><span>Overdue since</span><b>17 Dec</b></div></div>',left:'<button type="button" class="lnk">Contact support</button>',a:btn('Update card','pri','credit-card-02')})+'</div>'})},
+{n:5, t:'Card about to expire, warned before renewal.', tags:['Inline warning','Notification'], note:'Shown 30 days before expiry, on Billing › Payment method and as one notification. No banner, it isn’t urgent yet.',
+ h:()=>'<div class="card w5"><div class="hd"><span class="logo">'+I('credit-card-02',18)+'</span><div class="grow"><h5>Visa •••• 4242</h5><small>Expires 12/26</small></div>'+chip('Expires soon','wn','clock')+btn('Update','sec sm')+'</div>'+
+  callout('wn','alert-triangle','This card expires before your next renewal on 3 Jan.','Update it now so the payment doesn’t fail.')+'</div>'+
+  '<div class="pop" style="width:340px">'+'<div class="h5">Notifications</div><div class="row on">'+tile('credit-card-02','wn')+'<div><div>Your card expires this month</div><small style="margin:0">Billing · 2h ago</small></div></div></div>'},
+{n:6, t:'3D Secure / bank authentication step during checkout.', tags:['Stripe Checkout','Waiting'], note:'Stripe opens the bank’s challenge on top of Checkout. If the user closes it, we show the same inline error as 1 with “Authentication wasn’t completed”.',
+ h:()=>'<div style="position:relative;width:420px;height:420px;border-radius:16px;background:#fff;overflow:hidden">'+
+  '<div style="padding:32px;color:#3A3D46;filter:blur(1px);opacity:.5"><h6 style="margin:0 0 16px;color:#141414;font:600 18px/26px Inter">Pay with card</h6><div class="co-box"><div class="r"><span class="ph">4000 0027 6000 3184</span></div></div><button class="co-pay" style="margin-top:16px">'+I('loading-02',16)+'Processing…</button></div>'+
+  '<div style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,11,21,.4)"><div class="tdsec"><div class="hd"><span>Your bank · Secure check</span><span style="color:#60636B">'+I('x-close',16)+'</span></div><div class="bd">Enter the code we sent to •••• 0172 to confirm <b class="num">$249.00</b> to Syntroper.<div class="otp"><i>4</i><i>8</i><i>1</i><i class="f"></i><i></i><i></i></div><button type="button" class="go">Confirm</button></div></div></div></div>'+
+  colw(300,'<div class="stripe" style="width:300px;padding:20px"><div class="serr" style="margin:0">'+I('alert-circle',16)+'<span>Authentication wasn’t completed, so your bank didn’t approve the payment.</span></div><button type="button" class="co-pay" style="margin-top:12px">Try again</button></div>','If the user closes the bank window')},
+{n:7, t:'Cancel plan confirmation, with what you lose and when.', tags:['Dialog','Destructive'], note:'Danger button stays on the right. The reason is optional and doesn’t block. Cancel takes effect at the end of the period, the same rule as downgrades.',
+ h:()=>dlg({w:'w5',tile:tile('alert-triangle','dg'),t:'Cancel Founding Live Context?',p:'Your plan stays active until <b style="color:var(--t1)">31 Jan</b>. After that, Acme moves to Free.',
+  x:'<div class="box"><div class="cap" style="margin-bottom:10px">What changes on 31 Jan</div><ul class="list">'+
+  ['12 of your 15 members lose access (Free has 5 seats)','7 workloads become read-only (Free keeps 2)','Azure disconnects and scheduled syncs stop','Agent calls drop from 25,000 credits to 50 / month'].map(t=>'<li><span class="x0">'+I('x-close',16)+'</span>'+t+'</li>').join('')+'</ul></div>'+
+  '<div class="fld" style="margin-top:16px"><label>Why are you cancelling? (optional)</label><div class="inp"><span class="ph">Choose a reason</span><span class="sp"></span>'+I('chevron-down',16)+'</div></div>',
+  a:btn('Keep plan','sec')+btn('Cancel plan','dgf')})},
+{n:8, t:'Plan cancelled but still active until the period ends ("Your plan ends 31 Jan · Resume").', tags:['Plan card','Sidebar'], note:'Billing › Plan card gets the end date and Resume. The sidebar shows a quiet reminder for owners in the last 7 days only.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small><span class="num">$249</span> / month · Visa •••• 4242</small></div>'+chip('Ends 31 Jan','wn','calendar')+'</div><p style="margin-top:12px">You cancelled on 17 Dec. Everything keeps working until 31 Jan, then the workspace moves to Free.</p><div class="acts">'+btn('Resume plan','pri')+btn('See what changes','gh')+'</div></div>'+
+  '<div class="upc spl-glow"><b>Your plan ends in 6 days</b><p>Acme moves to Free on 31 Jan.</p>'+btn('Resume plan','sec')+'</div>'},
+{n:9, t:'Downgrade blocked because usage is over the new plan’s limits (too many seats, repos or workloads), listing what to remove first.', tags:['Dialog','Checklist'], note:'Each row links to the page where the user fixes it and ticks itself once under the limit. Downgrade stays disabled until every row is green.',
+ h:()=>dlg({w:'w5',tile:tile('layers-three-01'),t:'Make room before moving to Free',p:'Free has smaller limits. Remove these first, or keep your plan.',
+  x:'<div class="box" style="padding:6px 16px">'+[['users-01','Members','8 of 5','dg','Manage members'],['layers-three-01','Workloads','4 of 2','dg','Manage workloads'],['cloud-01','AWS accounts','1 of 1','ok',''],[AZ,'Azure subscription','Not on Free','dg','Disconnect']].map(r=>
+  '<div class="syncrow" style="height:44px"><span class="st '+r[3]+'">'+(r[3]==='ok'?I('check',12):I('x-close',12))+'</span><span style="flex:1">'+r[1]+'</span>'+chip(r[2],r[3])+(r[4]?'<button type="button" class="lnk" style="margin-left:8px">'+r[4]+'</button>':'<span style="width:8px"></span>')+'</div>').join('')+'</div>',
+  a:btn('Keep plan','sec')+btn('Downgrade','sec off')})},
+{n:10, t:'Pending downgrade shown on the plan card, with an option to undo it.', tags:['Plan card'], note:'Same slot as 8, violet instead of amber because nothing is wrong. Undo is one click, no dialog.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small><span class="num">$249</span> / month</small></div>'+chip('Current','ok')+'</div>'+callout('vi','calendar','Switching to Free on 31 Jan','You keep everything until then.')+'<div class="acts">'+btn('Undo','sec')+'</div></div>'+
+  colw(320,toast('ok','check-circle','Downgrade cancelled','You stay on Founding Live Context'),'After Undo')},
+{n:11, t:'Seat limit reached when inviting someone, with a buy-more-seats prompt.', tags:['Inline','Invite dialog'], note:'On paid plans the invite still works: the hint shows the extra cost and the button says so. On Free it’s the paywall (members gate) that already exists.',
+ h:()=>dlg({w:'w5',t:'Invite members',p:'They’ll get an email to join Acme.',x:'<div class="fld" style="margin-top:16px"><label>Email addresses</label><div class="inp foc" style="height:auto;min-height:40px;flex-wrap:wrap;padding:6px 8px">'+chip('sara@acme.com','line')+chip('li@acme.com','line')+'<span class="ph">Add more…</span></div>'+
+  '<div class="hint">'+I('info-circle',14)+'<span><b style="color:var(--t1);font-weight:500">20 of 20 seats used.</b> Inviting 2 people adds 2 seats, <span class="num">$24</span> / seat / month, prorated today.</span></div></div>',
+  left:'<span class="chip">'+meter(12,12)+'20 / 20 seats</span>',a:btn('Cancel','sec')+btn('Add 2 seats and invite','pri')})},
+{n:12, t:'Usage limit reached mid-task (syncs, scans, AI credits), at 80% (warning) and 100% (blocked).', tags:['Sidebar card','Composer','Meter'], note:'80%: the sidebar usage card appears with the gradient meter. 100%: the action itself is blocked where the user is (here the chat composer), with the reset date. Owners see Upgrade, members see Ask an owner.',
+ h:()=>colw(244,'<div class="upc spl-glow"><b>Agent calls</b><div class="mt">'+meter(12,10)+'<span><span class="num">40</span> of 50 used · resets 1 Jan</span></div>'+btn('Upgrade','sec')+'</div>','80%')+
+  colw(520,'<div class="composer"><div class="lim">'+I('alert-triangle',16)+'<span style="flex:1">You’ve used all 50 agent calls this month. They reset on 1 Jan.</span>'+btn('Upgrade','pri sm')+'</div><div class="in"><span class="grow">Ask about Complete Checkout…</span><span class="dis">'+btn('','pri sm','arrow-right')+'</span></div></div>','100%, where the user is')},
+{n:13, t:'Trial ending in N days, trial ended, and a trial-to-paid conversion screen.', tags:['Sidebar card','Full-page dialog','Toast'], note:'Day −7 to −1: sidebar card with days left. Day 0: blocking dialog over a read-only workspace (same lock as 4). After paying: success toast and the card disappears.',
+ h:()=>colw(244,'<div class="upc spl-glow"><b>Trial ends in <span class="num">3</span> days</b><p>Add a card to keep Founding Live Context.</p>'+btn('Choose plan','pri')+'</div>','Ending')+
+  colw(440,dlg({close:false,tile:tile('hourglass-03','grad'),t:'Your 14-day trial has ended',p:'Pick a plan to keep syncing Square and your 9 workloads. Your data is safe for 30 days.',a:btn('Move to Free','sec')+btn('Choose plan','pri','arrow-right',1)}),'Ended')+
+  colw(320,toast('ok','check-circle','You’re on Founding Live Context','Thanks! Receipt sent to john@acme.com'),'Converted')},
+{n:14, t:'Invalid, expired or already-used promo code.', tags:['Inline error','Checkout'], note:'Error sits under the code field on the Syntroper side of Checkout. The total doesn’t change until a code is valid.',
+ h:()=>['Expired on 1 Dec','Already used on this workspace','Only works with yearly billing'].map((m,i)=>'<div class="brandside" style="width:300px"><div class="what" style="font-size:14px">Founding Live Context</div><div class="amt"><b>$249.00</b></div>'+
+  '<div class="promo"><div class="pin err">'+['FOUNDER50','WELCOME','YEAR20'][i]+'</div><button type="button" class="btn sec" style="color:#fff;box-shadow:inset 0 0 0 1px #34373E">Apply</button></div><div class="hint err" style="margin-top:6px">'+I('alert-circle',14)+'<span>'+m+'</span></div>'+
+  '<div class="row2" style="margin-top:12px"><span>Total due today</span><span class="num">$249.00</span></div></div>').join('')},
+{n:15, t:'VAT/tax ID that fails validation.', tags:['Inline error','Billing details'], note:'Three states: checking (spinner), invalid (format example for that country), service down (we save it and check later, no block).',
+ h:()=>colw(320,fld('VAT number','DE 1234 567','load','Checking with VIES…'),'Checking')+colw(320,fld('VAT number','DE 1234 567','err','This isn’t a valid German VAT number. It should look like DE123456789.'),'Invalid')+
+  colw(320,fld('VAT number','DE 123456789','','We couldn’t reach the EU VAT service. We saved it and will check again before your next invoice.'),'Service down')},
+{n:16, t:'Invoice download fails, or the invoice is still generating.', tags:['Table row','Toast'], note:'A new invoice shows “Generating” for up to a minute after payment. A failed download is a toast with Retry, the row stays as it was.',
+ h:()=>'<div class="col" style="width:680px;max-width:100%"><div class="tbl">'+'<div class="tr th"><span>Invoice</span><span>Plan</span><span>Amount</span><span>Status</span><span></span></div>'+
+  tr('<b>INV-0043</b>','Founding Live Context','<span class="num">$249.00</span>',chip('Generating','','loading-02'),'')+
+  tr('<b>INV-0042</b>','Founding Live Context','<span class="num">$249.00</span>',chip('Paid','ok'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+
+  tr('<b>INV-0041</b>','Founding Live Context','<span class="num">$249.00</span>',chip('Paid','ok'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+'</div>'+
+  '<div style="align-self:center;margin-top:16px">'+toast('dg','alert-circle','Couldn’t download INV-0042','','<button type="button" class="lnk">Retry</button>')+'</div></div>'},
+{n:17, t:'Refund issued, shown on the invoice row.', tags:['Table row','Chip'], note:'Full refund: amount struck through + Refunded chip. Partial: original amount, chip shows the refunded part. The credit note downloads from the same row.',
+ h:()=>'<div class="tbl">'+'<div class="tr th"><span>Invoice</span><span>Plan</span><span>Amount</span><span>Status</span><span></span></div>'+
+  tr('<b>INV-0040</b>','Founding Live Context','<s class="num">$249.00</s>',chip('Refunded','vi'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+
+  tr('<b>INV-0039</b>','Seats · 4 added','<span class="num">$96.00</span>',chip('<span class="num">$48.00</span>&nbsp;refunded','vi'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+'</div>'},
+{n:18, t:'A non-owner opens Billing: show "Only owners can manage billing" instead of the page.', tags:['Page state','Permissions'], note:'Members still see the current plan name (they need it to know what’s possible) but no card, invoices or actions. “Ask” sends the owner a notification.',
+ h:()=>app({on:5,flat:1,h:360,cv:'<div class="ctr" style="inset:12px">'+'<div style="text-align:center;max-width:380px">'+tile('lock-01','',1).replace('tile ','tile ')+'<h4 style="margin:16px 0 0;color:var(--t1);font:600 18px/26px Inter">Only owners can manage billing</h4><p style="margin:6px 0 0">Acme is on <b style="color:var(--t1);font-weight:500">Founding Live Context</b>. Arsalan K. manages the plan, payment method and invoices.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:20px">'+btn('Ask Arsalan','pri','mail-01')+btn('Compare plans','sec')+'</div></div></div>'})},
+{n:19, t:'Enterprise / "Contact sales" request submitted (confirmation state).', tags:['Dialog','Success'], note:'Replaces the form in the same dialog. The plan card shows “Request sent 17 Dec” so they don’t send it twice.',
+ h:()=>dlg({tile:tile('check-circle','ok'),t:'Thanks, we’ll be in touch',p:'Someone from our team will email john@acme.com within one business day.',x:'<div class="box"><ul class="list"><li><span class="c0">'+I('check',16)+'</span>A 30-minute call about your accounts and SSO</li><li><span class="c0">'+I('check',16)+'</span>A security review pack if you need one</li><li><span class="c0">'+I('check',16)+'</span>A quote within a week</li></ul></div>',a:btn('Done','pri')})+
+  '<div class="card" style="width:280px"><div class="hd"><div class="grow"><h5>Enterprise</h5><small>Custom</small></div></div><div class="acts">'+chip('Request sent 17 Dec','ok','check')+'</div></div>'},
+{n:20, t:'Plan change goes through but the Stripe webhook is late ("Updating your plan…").', tags:['Plan card','Toast','Waiting'], note:'Back from Checkout we trust the redirect and show the new plan as “Updating”. If the webhook hasn’t arrived after 60 s, the card says so and offers Refresh. No second charge is possible.',
+ h:()=>colw(440,'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small>Payment received</small></div>'+chip('Updating','','loading-02')+'</div><p style="margin-top:10px">We’re turning on your new limits. This usually takes a few seconds.</p></div>','0–60 s')+
+  colw(440,'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small>Payment received</small></div>'+chip('Still updating','wn','clock')+'</div><p style="margin-top:10px">This is taking longer than usual. You were charged once and your plan will update shortly.</p><div class="acts">'+btn('Refresh','sec','refresh-cw-01')+'<button type="button" class="lnk" style="align-self:center">Contact support</button></div></div>','After 60 s')},
+]},
+{id:'onboarding', t:'Onboarding and setup', p:'Errors live inside the step card the user is on, never in a separate page, so the 6-step axis stays visible. Retry is always the primary action; “Do this later” lets them keep going wherever possible.', items:[
+{n:21, t:'User closes the tab mid-onboarding: a resume-where-you-left-off state.', tags:['Welcome back card'], note:'Shown on the next sign-in if setup isn’t finished. Start over asks for confirmation only if a source is already connected.',
+ h:()=>'<div class="card w4"><div class="hd">'+tile('play-circle','vi')+'<div class="grow"><h5>Welcome back, John</h5><small>You stopped at step 3 of 6 · Connect AWS</small></div></div><div class="steps"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i></div>'+
+  '<div class="sep"></div><div class="syncrow"><span class="st ok">'+I('check',12)+'</span>GitHub connected<small>3 repositories</small></div><div class="syncrow"><span class="st">'+I('clock',12)+'</span>AWS<small>Not connected</small></div><div class="acts">'+btn('Continue setup','pri','arrow-right',1)+btn('Start over','gh')+'</div></div>'},
+{n:22, t:'GitHub OAuth cancelled or denied by the user.', tags:['Source card','Inline'], note:'The card goes back to “not connected” with a calm note, not a red error, because the user chose it.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>GitHub</h5><small>Read code and pull requests</small></div>'+btn('Connect','pri sm')+'</div>'+callout('','info-circle','GitHub sign-in was cancelled.','Connect again when you’re ready, or skip GitHub and add it later.')+'</div>'+
+  '<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>GitHub</h5><small>Read code and pull requests</small></div>'+btn('Try again','pri sm')+'</div>'+callout('dg','alert-circle','GitHub returned an error (access_denied).','Your organization may block third-party apps. Ask a GitHub owner to allow Syntroper.')+'</div>'},
+{n:23, t:'GitHub app installed with zero repos selected.', tags:['Source card','Warning'], note:'Connected, but nothing to read. We can’t continue to mapping with zero repos, so the step’s Next button stays disabled with this reason.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>acme-org</h5><small>Installed 2 min ago</small></div>'+chip('0 repositories','wn')+'</div>'+callout('wn','alert-triangle','Syntroper is installed, but no repositories are selected.','Pick at least one on GitHub. We’ll see it here straight away.')+'<div class="acts">'+btn('Choose repositories on GitHub','pri','link-external-01',1)+'</div></div>'},
+{n:24, t:'A GitHub org admin has to approve the app install (pending-approval state).', tags:['Source card','Waiting'], note:'User can continue setup with AWS meanwhile. We email them when the admin approves and the card turns green on its own.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>acme-org</h5><small>Requested 17 Dec, 10:42</small></div>'+chip('Waiting for approval','wn','clock')+'</div><p style="margin-top:12px">Only an owner of acme-org can approve Syntroper. We sent the request to <b style="color:var(--t1);font-weight:500">@arsalan-k</b> on GitHub.</p><div class="acts">'+btn('Copy request link','sec','copy-01')+btn('Use another account','gh')+'</div></div>'},
+{n:25, t:'AWS role or CloudFormation stack fails to create, or has the wrong permissions.', tags:['AWS dialog','Error with fix'], note:'We name the exact problem from the AWS error and show the fix as something they can copy. Retry re-checks without re-creating the stack.',
+ h:()=>dlg({w:'w5',tile:tile(AWS,'dg'),t:'We couldn’t use the SyntroperReadOnly role',p:'AWS said: <b style="color:var(--t1);font-weight:500">AccessDenied</b> on sts:AssumeRole in 1234-5678-9012.',
+  x:'<div class="box"><div class="cap">Most likely cause</div><div style="color:var(--t1);font-size:13px;line-height:20px">The role’s trust policy is missing our external ID.</div><div class="code" style="margin-top:10px">"Condition": { "StringEquals": {\n  "sts:ExternalId": "syn-7f3a-acme" } }</div></div>'+
+  '<div class="syncrow" style="margin-top:12px"><span class="st ok">'+I('check',12)+'</span>Stack SyntroperAccess<small>CREATE_COMPLETE</small></div><div class="syncrow"><span class="st dg">'+I('x-close',12)+'</span>Assume role<small>AccessDenied</small></div>',
+  left:'<button type="button" class="lnk">Open in AWS console</button>',a:btn('Copy fix','sec','copy-01')+btn('Check again','pri','refresh-cw-01')})+
+  '<div class="card w4"><div class="hd"><span class="logo">'+AWS+'</span><div class="grow"><h5>CloudFormation stack</h5><small>SyntroperAccess · us-east-1</small></div>'+chip('Rolled back','dg')+'</div>'+callout('dg','alert-circle','ROLLBACK_COMPLETE: you don’t have iam:CreateRole.','Ask an AWS admin to run the stack, or send them this link.')+'<div class="acts">'+btn('Send to admin','pri','mail-01')+btn('Copy link','sec','copy-01')+'</div></div>'},
+{n:26, t:'AWS credentials connect fine but the account has no resources.', tags:['Sync result','Empty'], note:'Usually the wrong region. We list which regions we checked and offer to check all of them.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+AWS+'</span><div class="grow"><h5>Connected · 1234-5678-9012</h5><small>Checked 2 regions</small></div>'+chip('0 resources','wn')+'</div>'+callout('wn','search-lg','We didn’t find any resources in us-east-1 or eu-west-1.','Your workloads may run in another region, or in a different account.')+'<div class="acts">'+btn('Check all regions','pri','refresh-cw-01')+btn('Connect another account','sec')+'</div></div>'},
+{n:27, t:'Azure tenant consent needs an admin.', tags:['Source card','Waiting'], note:'Same pattern as 24 so both clouds feel the same.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+AZ+'</span><div class="grow"><h5>Microsoft Azure</h5><small>Tenant acme.onmicrosoft.com</small></div>'+chip('Needs admin consent','wn','clock')+'</div><p style="margin-top:12px">Your Azure tenant only lets admins approve new apps. Send this link to a Global Administrator.</p>'+fld('','https://login.microsoftonline.com/…/adminconsent','ro')+'<div class="acts">'+btn('Copy link','sec','copy-01')+btn('Send to admin','pri','mail-01')+'</div></div>'},
+{n:28, t:'First sync or scan fails part way, with a partial result and a retry.', tags:['Sync card','Partial'], note:'We still build the Galaxy from what worked. Failed items keep their own reason and retry individually.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>First sync</h5><small>Finished with problems · 4 min</small></div>'+chip('12 of 14','wn')+'</div><div class="sep"></div>'+
+  '<div class="syncrow"><span class="st ok">'+I('check',12)+'</span>Read repositories<small>12 of 14</small></div><div class="syncrow"><span class="st dg">'+I('x-close',12)+'</span>legacy-billing<small>Clone timed out</small></div><div class="syncrow"><span class="st dg">'+I('x-close',12)+'</span>payments-sdk<small>Permission removed</small></div>'+
+  '<div class="syncrow"><span class="st ok">'+I('check',12)+'</span>Map AWS resources<small>212</small></div><div class="syncrow"><span class="st ok">'+I('check',12)+'</span>Build Galaxy<small>Done</small></div><div class="acts">'+btn('Open Galaxy','pri','arrow-right',1)+btn('Retry 2 failed','sec','refresh-cw-01')+'</div></div>'},
+{n:29, t:'First sync takes very long (large monorepo): leave and get notified.', tags:['Sync card','Notify'], note:'After 2 minutes we show the estimate and the leave option. The sync keeps running on our side; the notification and email open the finished Galaxy.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>Mapping acme-monorepo</h5><small>48,210 files · about <span class="num">25 min</span> left</small></div>'+chip('Running','','loading-02')+'</div><div class="bar" style="margin-top:14px"><i style="width:34%"></i></div>'+
+  callout('vi','info-circle','This is a big one. You don’t have to wait here.','We’ll send a notification and an email to john@acme.com when it’s ready.')+'<div class="acts">'+btn('Leave and notify me','pri','bell-01')+btn('Keep watching','gh')+'</div></div>'+
+  colw(320,toast('ok','check-circle','Your Galaxy is ready','acme-monorepo · 31 use cases found','<button type="button" class="lnk">Open</button>'),'Later, anywhere in the app')},
+{n:30, t:'Unsupported language or empty repo: "We couldn’t map anything here."', tags:['Repo row','Card'], note:'The repo stays connected (it may get code later) but is marked so nobody expects use cases from it.',
+ h:()=>'<div class="card w4" style="padding:8px 16px">'+[['storefront','TypeScript · 1,240 files',chip('Mapped','ok')],['legacy-billing','COBOL · 310 files',chip('Language not supported','wn')],['infra-notes','No code',chip('Empty repository','')]].map(r=>'<div class="syncrow" style="height:48px"><span class="logo" style="width:28px;height:28px">'+I('git-branch-01',14)+'</span><div><div>'+r[0]+'</div><small style="margin:0">'+r[1]+'</small></div><span style="margin-left:auto">'+r[2]+'</span></div>').join('')+'</div>'+
+  '<div class="card w4"><div class="hd">'+tile('file-x-02')+'<div class="grow"><h5>We couldn’t map anything in legacy-billing</h5><small>COBOL isn’t supported yet</small></div></div><p style="margin-top:10px">We read Java, TypeScript, Python, Go, C# and Ruby. You can still link this repo to a workload by hand.</p><div class="acts">'+btn('Link to workload','sec')+btn('Request COBOL','gh')+'</div></div>'},
+{n:31, t:'Invite link opened while signed in as a different account.', tags:['Full page'], note:'Never auto-join with the wrong account. Switch account signs out and returns to the same invite.',
+ h:()=>dlg({close:false,tile:tile('users-01','vi'),t:'This invite is for sara@acme.com',p:'You’re signed in as <b style="color:var(--t1);font-weight:500">john@acme.com</b>. Switch to the invited account to join Acme.',a:btn('Stay signed in','gh')+btn('Switch account','pri')})},
+{n:32, t:'Invite link expired, revoked or already used.', tags:['Full page'], note:'One page, three messages. Each one offers the shortest way to a working invite.',
+ h:()=>[['clock','Expired','This invite expired on 10 Dec. Invites last 7 days.','Ask Arsalan for a new one'],['slash-circle-01','Revoked','Arsalan K. cancelled this invite.','Contact Arsalan'],['check-circle','Already used','sara@acme.com already joined Acme.','Sign in']].map(r=>
+  '<div class="card" style="width:300px;text-align:center;padding:24px">'+'<div style="display:flex;justify-content:center">'+tile(r[0],r[1]==='Already used'?'':'wn')+'</div><div style="margin-top:12px">'+chip(r[1],r[1]==='Already used'?'':'wn')+'</div><h5 style="margin-top:10px">This invite can’t be used</h5><p>'+r[2]+'</p><div class="acts" style="justify-content:center">'+btn(r[3],'pri')+'</div></div>').join('')},
+{n:33, t:'Email not verified yet: a blocked state with a resend link.', tags:['Full page','Cooldown'], note:'Resend has a 60-second cooldown shown as a timer. The page checks every few seconds and moves on by itself once verified.',
+ h:()=>dlg({close:false,tile:tile('mail-01','vi',1),t:'Check your inbox',p:'We sent a link to <b style="color:var(--t1);font-weight:500">john@acme.com</b>. Click it to finish creating your account.',x:'<div class="hint" style="margin-top:16px">'+I('loading-02',14)+'<span>Waiting for you to click the link…</span></div>',left:'<button type="button" class="lnk">Change email</button>',a:'<button type="button" class="btn sec" disabled>Resend in <span class="timer">0:42</span></button>'})},
+]},
+{id:'galaxy', t:'Galaxy and canvas', p:'Canvas problems stay on the canvas: a centred state in the empty area, a chip in the crumb bar, or a message in the left detail card. Nothing covers the map unless the map can’t be shown at all.', items:[
+{n:45, t:'Map failed to load or render (with Retry), separate from the empty state.', tags:['Canvas state'], note:'Different from the empty state: we say it’s our fault, give a reference ID for support, and keep the sidebar usable.',
+ h:()=>app({h:400,cv:crumbs(['Square','Galaxy'])+'<div class="ctr"><div style="text-align:center;max-width:360px">'+'<div style="display:flex;justify-content:center">'+tile('alert-triangle','dg',1)+'</div><h4 style="margin:16px 0 0;color:var(--t1);font:600 18px/26px Inter">The Galaxy couldn’t load</h4><p style="margin:6px 0 0">Your data is fine. Something went wrong while drawing the map.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:20px">'+btn('Try again','pri','refresh-cw-01')+btn('Contact support','sec')+'</div><p style="margin:16px 0 0;color:var(--t3);font-size:12px">Reference <span class="num">gx-7f3a-91c2</span></p></div></div>'})},
+{n:46, t:'A huge org where the Galaxy gets slow: a simplified view or a warning.', tags:['Canvas chip','Toast'], note:'Over 2,000 items we draw clusters first and say so. The chip stays in the crumb bar; “Show everything” warns once that it may be slow.',
+ h:()=>app({h:360,cv:crumbs(['Acme','Galaxy'],chip('Simplified view','vi','layers-three-01'))+node('Payments · 412',200,90)+node('Checkout · 318',480,120)+node('Catalogue · 1,204',300,170)+node('Identity · 96',660,180)+
+  '<div class="bc">'+toast('','info-circle','4,210 items. We grouped them so the map stays fast.','Zoom in or open a group to see everything inside','<button type="button" class="lnk">Show everything</button>')+'</div>'})},
+{n:47, t:'A deep link to a node that no longer exists (404 inside the canvas).', tags:['Detail card','Canvas'], note:'The map opens normally; the left detail card explains what happened and links to the sync that removed it.',
+ h:()=>app({h:380,cv:crumbs(['Square','checkout-service'])+'<div class="side"><div class="hd" style="display:flex;gap:10px">'+tile('link-broken-01','wn')+'</div><div class="ttl" style="margin-top:12px">This item no longer exists</div><p style="margin:4px 0 0;font-size:13px;line-height:20px">checkout-service was removed in the sync on 12 Dec, when the repo stopped exporting it.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">'+btn('Go to Square','pri')+btn('See that sync','sec')+'</div></div>'+node('Complete Checkout',340,120)+node('Payments',560,190)+node('Cart',420,250)})},
+{n:48, t:'Search with no results.', tags:['Search popover','Empty'], note:'Offer a spelling fix first, then widen the scope (all layers, all business systems). Never a dead end.',
+ h:()=>'<div class="pop"><div class="srch">'+I('search-lg',16)+'<span>paymnt</span><span class="sp" style="flex:1"></span>'+chip('Square · L2','line')+'</div><div style="padding:20px 10px 12px;text-align:center"><div style="color:var(--t1);font-weight:500">No matches for “paymnt”</div><div style="font-size:12px;line-height:18px;color:var(--t3);margin-top:2px">in Square, Level 2</div></div><div class="h5">Try</div>'+
+  '<div class="row on">'+I('search-lg',16)+'Search “payment”<small>12 results</small></div><div class="row">'+I('layers-three-01',16)+'Search all levels</div><div class="row">'+I('globe-01',16)+'Search all business systems</div></div>'},
+{n:49, t:'Search results the user doesn’t have access to.', tags:['Search popover','Permissions'], note:'We don’t show names they can’t see, only the count and the team. Request access notifies that team’s owner.',
+ h:()=>'<div class="pop"><div class="srch">'+I('search-lg',16)+'<span>refund</span></div><div class="h5">Results</div><div class="row on">'+I('dataflow-03',16)+'Refund payment<small>Use case</small></div><div class="row">'+I('cube-01',16)+'RefundService<small>Component</small></div>'+
+  '<div class="h5">Not visible to you</div><div class="row lk">'+I('lock-01',16)+'3 more results in Finance team<small><button type="button" class="lnk">Request access</button></small></div></div>'},
+{n:50, t:'Stale map: "Last synced 9 days ago" with a sync-now prompt.', tags:['Crumb chip','Popover'], note:'Chip shows after 72 h without a sync (amber after 7 days). It opens a small popover explaining why, e.g. the webhook stopped.',
+ h:()=>app({h:340,cv:crumbs(['Square','Galaxy'],chip('Synced 9 days ago','wn','clock'))+'<div style="position:absolute;top:60px;right:12px">'+'<div class="pop" style="width:320px"><div style="padding:10px"><div style="color:var(--t1);font-weight:600">This map may be out of date</div><p style="margin:4px 0 0;font-size:13px;line-height:20px">The last sync was 8 Dec. Push syncs stopped because the GitHub webhook is failing.</p><div style="display:flex;gap:8px;margin-top:12px">'+btn('Sync now','pri sm','refresh-cw-01')+btn('Fix webhook','sec sm')+'</div></div></div></div>'+node('Complete Checkout',120,130)+node('Payments',300,220)})},
+{n:51, t:'Conflicting data between sources (code says X, AWS says Y).', tags:['Detail card','Review'], note:'Shown on the item’s detail card and as a count in Review. Picking one records who decided, so it doesn’t come back next sync.',
+ h:()=>'<div class="card w4"><div class="hd">'+tile('alert-triangle','wn')+'<div class="grow"><h5>Code and AWS disagree</h5><small>Payments · database</small></div></div><div class="box" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd)">'+
+  '<div class="kv"><span style="display:flex;gap:6px;align-items:center">'+GH+'Code (payment-provider.ts)</span><b>PostgreSQL · payments-db</b></div><div class="kv"><span style="display:flex;gap:6px;align-items:center">'+AWS+'AWS (eu-west-1)</span><b>Aurora · payments-prod</b></div></div><div class="acts">'+btn('Use code','sec')+btn('Use AWS','sec')+btn('They’re the same','gh')+'</div></div>'},
+{n:52, t:'Selected item deleted by another user while you’re viewing it.', tags:['Detail card','Live update'], note:'The card freezes (no edits), says who and when. If the user was typing a comment it stays so they can copy it.',
+ h:()=>app({h:360,cv:crumbs(['Square','Refund order'])+'<div class="side"><div class="callout dg" style="margin:0">'+I('trash-01',16)+'<div>Ryan S. deleted this use case a moment ago.</div></div><div class="ttl dis" style="margin-top:14px">Refund order</div><p class="dis" style="margin:4px 0 0;font-size:13px">Customer requests a refund and the payment is reversed.</p><div style="display:flex;gap:8px;margin-top:16px">'+btn('Close','pri')+btn('Ask Ryan','sec')+'</div></div>'+node('Complete Checkout',360,140)+node('Refund order',540,220,'ghost')})},
+{n:53, t:'A level (L1–L4) with no data for the selected item.', tags:['Canvas state','Levels'], note:'The level chip still switches; the canvas explains why it’s empty and offers the nearest level that has something.',
+ h:()=>app({h:360,cv:crumbs(['Square','Cart'],chip('L3','vi')+I('chevron-down',14))+'<div class="ctr"><div style="text-align:center;max-width:360px"><div style="display:flex;justify-content:center">'+tile('layers-three-01','',1)+'</div><h4 style="margin:16px 0 0;color:var(--t1);font:600 16px/24px Inter">Nothing at Level 3 for Cart</h4><p style="margin:6px 0 0">Level 3 shows components. Cart is a single module, so it has none to show.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:16px">'+btn('Go to Level 2','pri')+btn('Go to Level 4 · Code','sec')+'</div></div></div>'})},
+{n:54, t:'A lens (Structure/Performance) with no metrics yet.', tags:['Lens','Legend'], note:'Nodes render grey (not green) so “no data” is never mistaken for “healthy”. The legend says what’s missing.',
+ h:()=>app({h:340,cv:crumbs(['Square','Galaxy'],'<span class="seg"><button type="button">Structure</button><button type="button" class="on">Performance</button></span>')+node('Complete Checkout',140,120,'','minus-circle')+node('Payments',380,180,'','minus-circle')+node('Cart',240,240,'','minus-circle')+
+  '<div class="br"><div class="card" style="width:300px"><h5>No performance data yet</h5><p>Grey means we have no metrics, not that it’s healthy. Connect CloudWatch to see latency and errors.</p><div class="acts">'+btn('Connect CloudWatch','pri sm')+'</div></div></div>'})},
+]},
+];
+const mid=(ic,c,t,p,acts,extra)=>'<div class="ctr"><div style="text-align:center;max-width:400px"><div style="display:flex;justify-content:center">'+tile(ic,c,1)+'</div><h4 style="margin:16px 0 0;color:var(--t1);font:600 18px/26px Inter">'+t+'</h4><p style="margin:6px 0 0">'+p+'</p>'+(acts?'<div style="display:flex;gap:8px;justify-content:center;margin-top:20px">'+acts+'</div>':'')+(extra||'')+'</div></div>';
+const srow=(st,t,small)=>'<div class="syncrow"><span class="st '+st+'">'+(st==='ok'?I('check',12):st==='dg'?I('x-close',12):st==='wn'?I('alert-triangle',12):st==='run'?I('loading-02',12):I('clock',12))+'</span>'+t+'<small>'+(small||'')+'</small></div>';
+const B1=t=>'<b style="color:var(--t1);font-weight:500">'+t+'</b>';
+const repo=(name,sub,right,ic)=>'<div class="syncrow" style="height:52px"><span class="logo" style="width:28px;height:28px">'+I(ic||'git-branch-01',14)+'</span><div style="min-width:0"><div>'+name+'</div><small style="margin:0">'+sub+'</small></div><span style="margin-left:auto;display:flex;gap:8px;align-items:center">'+right+'</span></div>';
+const codeview=(path,body,chipx)=>'<div class="app"><div class="cview"><div class="cv-tabs"><span class="on">'+I('file-code-01',14)+path.split('/').pop()+'</span></div><div class="cv-path">'+path.split('/').map((p,i,a)=>(i?'<span class="sl">/</span>':'')+(i===a.length-1?'<b>'+p+'</b>':p)).join('')+'<span class="grow"></span>'+(chipx||'')+'</div><div class="cv-body">'+body+'</div></div></div>';
+const S2=[
+{id:'sources', t:'Integrations and sources', p:'A source’s health shows in three places at once: the source card in Settings › Sources, a chip wherever its data is used, and one notification. The fix is always one click away from any of them.', items:[
+{n:34, t:'Token expired or revoked on the provider side: a "Reconnect" state on the source card and everywhere it’s used.', tags:['Source card','Crumb chip','Notification'], note:'Data stays on the map, marked as paused. Anyone can see the problem; only admins see Reconnect, members get “Ask an admin”.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>acme-org</h5><small>GitHub · 14 repositories</small></div>'+chip('Reconnect needed','dg','link-broken-01')+'</div>'+callout('dg','alert-circle','GitHub stopped accepting our access on 16 Dec.','Someone revoked the app’s token or it expired. Syncs from acme-org are paused.')+'<div class="acts">'+btn('Reconnect GitHub','pri','refresh-cw-01')+btn('Details','gh')+'</div></div>'+
+  colw(520,app({h:150,cv:crumbs(['Square','Galaxy'],chip('GitHub paused','dg','link-broken-01')+btn('Reconnect','sec sm'))}),'Where the data is used')},
+{n:35, t:'Permissions lowered on the provider side (repo removed from the GitHub app install).', tags:['Source card','List'], note:'We don’t delete anything automatically. The user chooses to add the repos back or remove them from Syntroper.',
+ h:()=>'<div class="card w5"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>2 repositories are no longer shared</h5><small>Someone changed the Syntroper install on acme-org</small></div>'+chip('12 of 14','wn')+'</div><div class="sep"></div>'+
+  repo('payments-sdk','Removed 16 Dec · 6 use cases use it',chip('No access','wn'))+repo('legacy-billing','Removed 16 Dec · not used',chip('No access','wn'))+'<div class="acts">'+btn('Add them back on GitHub','pri','link-external-01',1)+btn('Remove from Syntroper','sec')+'</div></div>'},
+{n:36, t:'Provider outage or rate limit (GitHub API rate limited, AWS throttling).', tags:['Source card','Not our fault'], note:'Amber, not red: nothing is broken on the user’s side. We show when we’ll try again and link the provider’s status page.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>acme-org</h5><small>Last sync 13:02</small></div>'+chip('Waiting','wn','clock')+'</div>'+callout('wn','clock','GitHub is limiting how fast we can read.','We’ll continue automatically at 14:30, in 18 min. Nothing is lost.')+'<div class="acts">'+btn('GitHub status','gh','link-external-01',1)+'</div></div>'+
+  '<div class="card w4"><div class="hd"><span class="logo">'+AWS+'</span><div class="grow"><h5>Production · 1234-5678-9012</h5><small>Last sync 2 h ago</small></div>'+chip('AWS issue','wn','cloud-off')+'</div>'+callout('wn','cloud-off','AWS is having problems in eu-west-1.','Syncs for that region are paused. Other regions are fine.')+'<div class="acts">'+btn('AWS Health','gh','link-external-01',1)+'</div></div>'},
+{n:37, t:'Connecting the same account twice (duplicate source).', tags:['Inline','Connect dialog'], note:'Caught before anything is created. If it’s the same account under a new role, we offer to update the existing source instead.',
+ h:()=>dlg({w:'w5',tile:tile(AWS),t:'Connect an AWS account',p:'Paste the role ARN from the stack you created.',x:'<div style="margin-top:16px">'+fld('Role ARN','arn:aws:iam::123456789012:role/SyntroperReadOnly','err','Account 1234-5678-9012 is already connected as '+B1('Production')+'.')+'</div>',left:'<button type="button" class="lnk">Open Production</button>',a:btn('Cancel','sec')+btn('Update its role','pri')})},
+{n:38, t:'Disconnecting a source that workloads, sandboxes or the Galaxy depend on: an impact warning before confirming.', tags:['Dialog','Destructive','Type to confirm'], note:'The impact list is real counts, not generic text. Typing the name is required only when something depends on the source.',
+ h:()=>dlg({w:'w5',tile:tile('link-broken-01','dg'),t:'Disconnect acme-org?',p:'Syntroper will stop reading these repositories. This is what depends on them:',
+  x:'<div class="box"><ul class="list">'+['14 repositories stop syncing','31 use cases lose their code evidence','3 workloads use it: Checkout, Payments, Admin','2 sandboxes can’t be rebuilt'].map(t=>'<li><span class="x0">'+I('x-close',16)+'</span>'+t+'</li>').join('')+'</ul></div>'+
+  '<div style="margin-top:16px">'+fld('Type '+B1('acme-org')+' to confirm','acme-o','foc')+'</div>',a:btn('Cancel','sec')+btn('Disconnect','sec off')})},
+{n:39, t:'After a disconnect, what happens to the stale data (keep it greyed out, or remove it?).', tags:['Canvas','Detail card'], note:'My recommendation: keep it greyed for 30 days with the date it goes, so a mistaken disconnect is cheap to undo. Remove now is there for people who want a clean map.',
+ h:()=>app({h:380,cv:crumbs(['Square','Galaxy'],chip('3 items from a removed source','','info-circle'))+'<div class="side"><div class="ttl">Payments-prod</div><p style="margin:4px 0 0;font-size:13px;line-height:20px">Aurora · eu-west-1</p>'+callout('','info-circle','From AWS 1234-5678-9012, disconnected 16 Dec.','We keep it until 15 Jan so you can reconnect without losing history.')+'<div style="display:flex;gap:8px;margin-top:14px">'+btn('Reconnect','pri')+btn('Remove now','sec')+'</div></div>'+
+  node('Complete Checkout',330,110)+node('Payments-prod',540,170,'ghost sel','database-01')+node('Queue',380,240,'ghost','server-01')})},
+{n:40, t:'Webhook delivery failing, so push syncs silently stop.', tags:['Source detail','Notification'], note:'It’s silent today, so this is the important one. We notice after 3 failed deliveries, tell admins once, and keep scheduled syncs running as a fallback.',
+ h:()=>'<div class="card w5"><h5>Webhook</h5><p>GitHub tells us about every push so the map updates in minutes.</p><div class="sep"></div>'+srow('dg','Deliveries','Failing · last 23')+srow('','Last error','401 Unauthorized · 13:02')+srow('ok','Scheduled sync','Still running every 6 h')+'<div class="acts">'+btn('Fix on GitHub','pri','link-external-01',1)+btn('Redeliver last','sec','refresh-cw-01')+'</div></div>'+
+  '<div class="pop" style="width:340px"><div class="h5">Notifications</div><div class="row on">'+tile('bell-01','dg')+'<div><div>Push syncs stopped for acme-org</div><small style="margin:0">The GitHub webhook is failing · 1h</small></div></div></div>'},
+{n:41, t:'A sync stuck in "Running" forever, with a cancel or force-retry option.', tags:['Sync card'], note:'“Stuck” = 5× longer than the usual time for this source. Cancel keeps the last good map; Restart starts from the step that hung.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>Sync · acme-org</h5><small>Running for <span class="num">3 h 12 min</span> · usually 4 min</small></div>'+chip('Taking too long','wn','clock')+'</div><div class="sep"></div>'+srow('ok','Read repositories','14')+srow('run','Map use cases','Stuck at 62%')+srow('','Build Galaxy','')+'<div class="acts">'+btn('Restart from this step','pri','refresh-cw-01')+btn('Cancel sync','sec')+'</div></div>'+
+  colw(380,toast('ok','check-circle','Sync cancelled','Your map stays as it was at 10:12'),'After Cancel')},
+{n:42, t:'A repo renamed, moved or archived on GitHub.', tags:['Repo list','Chips'], note:'Renames are followed automatically (just a note). Moves to another org need the app there. Archived repos stay, read-only.',
+ h:()=>'<div class="card w5" style="padding:8px 16px">'+repo('web-storefront','Was storefront · renamed 15 Dec',chip('Renamed','vi'))+repo('checkout-api','Moved to acme-commerce',chip('Needs access','wn')+'<button type="button" class="lnk">Install there</button>')+repo('admin-v1','Archived on GitHub 2 Dec · last sync 1 Dec',chip('Archived',''))+'</div>'},
+{n:43, t:'A repo deleted on GitHub while it’s still mapped in Codona.', tags:['Repo page','Destructive'], note:'We keep its last map read-only until someone decides, because the use cases may still be worth keeping as history.',
+ h:()=>'<div class="card w5"><div class="hd">'+tile('trash-01','dg')+'<div class="grow"><h5>payments-sdk was deleted on GitHub</h5><small>Noticed in the sync on 16 Dec</small></div></div><p style="margin-top:12px">Its 6 use cases and 41 components keep their last map, marked as read-only. Nothing new will come in.</p><div class="acts">'+btn('Keep as history','sec')+btn('Remove from Syntroper','dgf')+'</div></div>'},
+{n:44, t:'Default branch changed or deleted.', tags:['Source card','Choice'], note:'If the default changed, we suggest following it. If the branch we read was deleted, syncs stop until a branch is picked.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+I('git-branch-01',18)+'</span><div class="grow"><h5>web-storefront</h5><small>Was reading main</small></div>'+chip('Branch gone','wn')+'</div>'+callout('wn','alert-triangle','The main branch was deleted. GitHub’s default is now trunk.','Syncs for this repo are paused.')+
+  '<div class="fld" style="margin-top:12px"><label>Read from</label><div class="inp"><span>trunk</span><span class="sp"></span>'+I('chevron-down',16)+'</div></div><div class="acts">'+btn('Follow trunk','pri')+'</div></div>'},
+]},
+{id:'workloads', t:'Workloads, sandboxes, packages, code', p:'Run-type failures (deploy, restore, create) use the sync card pattern: steps with their own status, so the user sees exactly where it stopped and what was left untouched.', items:[
+{n:55, t:'Deploy failed, rolled back, or partly deployed.', tags:['Deploy card','Steps'], note:'“Partly deployed” gets its own chip because it’s the dangerous one: two environments now run different versions.',
+ h:()=>'<div class="card w5"><div class="hd"><span class="logo">'+I('rocket-01',18)+'</span><div class="grow"><h5>Deploy Checkout v1.5.0</h5><small>Started by John Smith · 14:02</small></div>'+chip('Partly deployed','wn')+'</div><div class="sep"></div>'+
+  srow('ok','Build','1 min')+srow('ok','eu-west-1','v1.5.0 live')+srow('dg','us-east-1','Health check failed')+srow('ok','Rolled back us-east-1','Back on v1.4.2')+
+  callout('wn','alert-triangle','eu-west-1 and us-east-1 now run different versions.')+'<div class="acts">'+btn('Retry us-east-1','pri','refresh-cw-01')+btn('Roll back everywhere','sec')+btn('View logs','gh')+'</div></div>'},
+{n:56, t:'Sandbox creation failed, or hit a quota.', tags:['Sandbox card','Quota'], note:'Two causes, two fixes: an AWS limit (their account) or our plan limit (upgrade or delete one).',
+ h:()=>'<div class="card w4"><div class="hd">'+tile('cube-01','dg')+'<div class="grow"><h5>Couldn’t create checkout-sbx</h5><small>Failed at Network · 40 s</small></div></div>'+callout('dg','alert-circle','AWS limit reached: 5 of 5 VPCs used in eu-west-1.','Delete an unused VPC or create the sandbox in another region.')+'<div class="acts">'+btn('Try us-east-1','pri')+btn('Retry','sec','refresh-cw-01')+'</div></div>'+
+  '<div class="card w4"><div class="hd"><div class="grow"><h5>Sandboxes</h5><small>3 of 3 on Founding Live Context</small></div>'+'<span class="chip">'+meter(12,12)+'3 / 3</span></div><div class="sep"></div>'+repo('payments-sbx','Idle for 6 days','<button type="button" class="lnk">Delete</button>','cube-01')+repo('cart-sbx','Running','','cube-01')+'<div class="acts">'+btn('Delete one to continue','sec')+'</div></div>'},
+{n:57, t:'Sandbox expired or auto-deleted, with a restore option.', tags:['Toast','Row state'], note:'Warn 1 hour before, with a one-click extend. After expiry the snapshot stays 7 days.',
+ h:()=>colw(420,toast('wn','clock','checkout-sbx expires in 1 hour','Idle sandboxes are deleted after 7 days','<button type="button" class="lnk">Keep 24 h more</button>'),'Before')+
+  colw(440,'<div class="card w4">'+repo('checkout-sbx','Deleted 15 Dec after 7 idle days · snapshot kept until 22 Dec',chip('Expired',''),'cube-01')+'<div class="acts">'+btn('Restore from snapshot','pri','refresh-ccw-01')+'</div></div>','After')},
+{n:58, t:'Snapshot restore failed.', tags:['Restore card','Steps'], note:'Say what was left untouched first (the current sandbox), then why it failed and the one fix we can offer.',
+ h:()=>'<div class="card w5"><div class="hd"><div class="grow"><h5>Restore payments-sbx to 12 Dec</h5><small>Your current sandbox wasn’t changed</small></div>'+chip('Failed','dg')+'</div><div class="sep"></div>'+srow('ok','Copy snapshot','')+srow('ok','Network','')+srow('dg','Database','Engine not available')+srow('','Services','Skipped')+
+  callout('dg','alert-circle','The snapshot uses PostgreSQL 11, which AWS no longer offers.','We can restore it on PostgreSQL 15 instead. Most apps work without changes.')+'<div class="acts">'+btn('Restore on PostgreSQL 15','pri')+btn('Cancel','sec')+'</div></div>'},
+{n:59, t:'Package version yanked or deprecated.', tags:['Version box','Banner on workload'], note:'Yanked (security or broken) is red and tells workloads using it. Deprecated is amber, information only.',
+ h:()=>'<div class="card w4" style="padding:8px 16px">'+repo('2.3.2','Released 16 Dec',chip('Latest','ok'),'package')+repo('2.3.1','Yanked: leaks card tokens in logs',chip('Yanked','dg'),'package')+repo('2.1.0','Deprecated: use 2.3 or later',chip('Deprecated','wn'),'package')+'</div>'+
+  colw(440,'<div class="card w4">'+callout('dg','alert-circle','Checkout uses checkout-sdk 2.3.1, which was yanked.','It leaks card tokens in logs. Update to 2.3.2.')+'<div class="acts">'+btn('Update to 2.3.2','pri')+btn('See changes','gh')+'</div></div>','On the workload')},
+{n:60, t:'Package publish rejected (version clash or validation).', tags:['Dialog','Inline errors'], note:'All problems listed at once so the user fixes them in one pass, not one rejection at a time.',
+ h:()=>dlg({w:'w5',tile:tile('package'),t:'Publish checkout-sdk',x:'<div style="margin-top:16px;display:grid;gap:14px">'+fld('Version','2.3.2','err','2.3.2 already exists. Use 2.3.3 or higher.')+'</div><div class="box"><div class="cap" style="margin-bottom:8px">Also fix before publishing</div><ul class="list"><li><span class="x0">'+I('x-close',16)+'</span>README.md is missing</li><li><span class="x0">'+I('x-close',16)+'</span>2 tests fail on main</li><li><span class="c0">'+I('check',16)+'</span>Licence found</li></ul></div>',a:btn('Cancel','sec')+btn('Publish','sec off')})},
+{n:61, t:'Share or embed link revoked or expired, as the viewer sees it.', tags:['Public page'], note:'The viewer usually has no Syntroper account, so the page explains in plain words and lets them ask the sharer.',
+ h:()=>dlg({close:false,tile:tile('link-broken-01','',1),t:'This link no longer works',p:'John Smith turned off sharing for '+B1('Complete Checkout')+' on 16 Dec.',x:'<div style="margin-top:16px">'+fld('Your email','','','We’ll send John a request to share it again.','you@company.com')+'</div>',a:btn('Ask for access','pri','mail-01')})},
+{n:62, t:'Embed opened by someone without access.', tags:['Embed frame'], note:'The embed keeps its size in the host page (Confluence, Notion) so the doc layout doesn’t jump.',
+ h:()=>'<div class="card w6" style="padding:24px;background:#fff;color:#3A3D46;box-shadow:0 0 0 1px #E4E7F0"><div style="font:600 18px/26px Inter;color:#141414">Checkout architecture</div><p style="color:#3A3D46">This page shows the live checkout flow from Syntroper.</p>'+
+  '<div style="margin-top:12px;height:240px;border-radius:12px;background:#000;display:grid;place-items:center;text-align:center;color:#B4B6BC"><div>'+'<div style="display:flex;justify-content:center;color:#fff">'+I('lock-01',24)+'</div><div style="margin-top:10px;color:#fff;font-weight:600">You don’t have access to this map</div><div style="font-size:13px">It’s from Acme’s Syntroper workspace.</div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button type="button" class="btn sm" style="background:#fff;color:#000">Sign in</button><button type="button" class="btn sm sec" style="color:#fff;box-shadow:inset 0 0 0 1px #34373E">Request access</button></div></div></div></div>'},
+{n:63, t:'A file is too large or binary to show in the code view.', tags:['Code view','Empty'], note:'Same frame as the editor so tabs and path still work; only the body changes.',
+ h:()=>codeview('packages/modules/cart/fixtures/products.json',mid('file-x-02','','This file is too big to show','products.json is 14 MB. We show files up to 1 MB.',btn('Open on GitHub','sec','link-external-01',1)+btn('Download','gh','download-cloud-02'))+'',chip('14 MB',''))},
+{n:64, t:'Branch or commit not found in the code view.', tags:['Code view','Path chip'], note:'Usually a branch merged and deleted. We say that and offer the branch it went into.',
+ h:()=>codeview('packages/modules/cart/src/services/cart.ts',mid('git-branch-01','wn','feature/checkout-v2 no longer exists','It was merged into main and deleted on 15 Dec.',btn('Open on main','pri')+btn('Pick a branch','sec')),chip('feature/checkout-v2','wn','git-branch-01'))},
+]},
+{id:'access', t:'Teams, roles and access', p:'Never a blank page or a silent missing button. If someone can’t do something, we say who can and give a way to ask.', items:[
+{n:65, t:'A member opens a page their role can’t see: "Ask an admin for access" with a request button.', tags:['Page state','Request'], note:'After asking, the button becomes a chip with the date so they don’t ask twice. Admins get it in notifications with Approve.',
+ h:()=>app({on:2,flat:1,h:340,cv:'<div class="ctr" style="inset:12px">'+mid('lock-01','','You don’t have access to Workloads','Your role is '+B1('Viewer')+'. Viewers can see the Galaxy and use cases. Arsalan K. or another admin can change that.',btn('Ask for access','pri','mail-01')+btn('Go back','sec')).replace('<div class="ctr">','').replace(/<\/div>$/,'')+'</div>'})+
+  colw(300,'<div class="card" style="width:300px">'+chip('Request sent 17 Dec','ok','check')+'<p style="margin-top:8px">We’ll tell you when Arsalan answers.</p></div>','After asking')},
+{n:66, t:'Someone’s role changes while they’re signed in: the UI updates or they get a notice.', tags:['Toast','Banner'], note:'More rights: a toast and the new things appear. Fewer rights: a banner, because buttons they were about to press just vanished.',
+ h:()=>colw(420,toast('ok','check-circle','Arsalan K. made you an Admin','You can now invite people and manage sources'),'More rights')+
+  colw(620,app({top:ban('','info-circle','Your role changed to Viewer<small>Some actions are now hidden.</small>','',1),h:120,cv:crumbs(['Square','Galaxy'])}),'Fewer rights')},
+{n:67, t:'Removing the last admin or owner is blocked.', tags:['Menu','Disabled row'], note:'The option is visible but disabled with the reason underneath, so it’s clear why and what to do.',
+ h:()=>'<div class="pop" style="width:340px"><div class="h5">Role for John Smith</div><div class="row on">'+I('shield-tick',16)+'Owner<small>'+I('check',16)+'</small></div><div class="row lk">'+I('user-01',16)+'Admin</div><div class="row lk">'+I('user-01',16)+'Member</div>'+
+  '<div style="padding:8px 10px 6px"><div class="hint">'+I('info-circle',14)+'<span>Acme needs at least one owner. Make someone else owner first, then you can change your role.</span></div></div></div>'},
+{n:68, t:'A removed member’s session ends, and what they see next.', tags:['Full page'], note:'Their personal workspace (if any) is still theirs, so we send them there rather than to a dead end.',
+ h:()=>dlg({close:false,tile:tile('user-x-01','',1),t:'You’re no longer in Acme',p:'Arsalan K. removed you on 17 Dec. You can still use your personal workspace.',a:btn('Sign out','gh')+btn('Go to my workspace','pri')})},
+{n:69, t:'An invite sent to an email that’s already a member.', tags:['Invite dialog','Inline'], note:'Only that address turns red; the others still go out.',
+ h:()=>dlg({w:'w5',t:'Invite members',x:'<div class="fld" style="margin-top:16px"><label>Email addresses</label><div class="inp err" style="height:auto;min-height:40px;flex-wrap:wrap;padding:6px 8px">'+chip('sara@acme.com','line')+chip('li@acme.com','dg','alert-circle')+'</div><div class="hint err">'+I('alert-circle',14)+'<span>li@acme.com is already in Acme as a Member.</span></div></div>',a:btn('Cancel','sec')+btn('Invite 1 person','pri')})},
+{n:70, t:'An invite bounced or the email doesn’t exist.', tags:['Members list','Row state'], note:'We find out from the email provider within minutes. The fix is inline: edit the address and resend.',
+ h:()=>'<div class="card w5" style="padding:8px 16px">'+repo('sara@acme.co','Invited 17 Dec by John Smith',chip('Bounced','dg')+'<button type="button" class="lnk">Fix email</button>','mail-01')+repo('li@acme.com','Invited 17 Dec',chip('Pending','')+'<button type="button" class="lnk">Resend</button>','mail-01')+'</div>'},
+{n:71, t:'SSO is enforced: password login blocked, with a redirect message.', tags:['Sign-in'], note:'We detect the domain from the email, hide the password field and send them to their identity provider.',
+ h:()=>dlg({close:false,t:'Sign in to Syntroper',x:'<div style="margin-top:16px">'+fld('Email','john@acme.com','')+'</div>'+callout('vi','shield-tick','Acme uses single sign-on.','Sign in with your company account. Passwords are turned off for acme.com.'),a:btn('Use another email','gh')+btn('Continue with Okta','pri','arrow-right',1)})},
+{n:72, t:'SSO misconfigured, so nobody can log in (an admin recovery path).', tags:['Sign-in error','Recovery'], note:'Shows the identity provider’s error for the admin and a reference ID. Owners can still get in with a recovery code to fix it.',
+ h:()=>dlg({close:false,tile:tile('alert-triangle','dg'),t:'Single sign-on isn’t working',p:'Okta returned an error: '+B1('invalid audience')+'. Your admin needs to check the Syntroper app settings in Okta.',x:'<div class="box"><div class="kv"><span>Reference</span><b class="num">sso-4c19-acme</b></div></div>',left:'<button type="button" class="lnk">Owner? Use a recovery code</button>',a:btn('Try again','pri','refresh-cw-01')})},
+{n:73, t:'2FA lost-device recovery.', tags:['Dialog','Options'], note:'Three ways in, easiest first. Owner reset is logged in Activity.',
+ h:()=>dlg({w:'w5',tile:tile('key-01'),t:'Can’t use your authenticator?',p:'Choose another way to sign in.',x:'<div class="box" style="padding:6px">'+[['key-01','Use a recovery code','The 10 codes you saved when you set up 2FA'],['users-01','Ask an owner to reset 2FA','Arsalan K. gets a request'],['help-circle','Contact support','We verify who you are, takes 1–2 days']].map((r,i)=>'<div class="syncrow" style="height:56px;padding:0 10px;border-radius:10px;'+(i===0?'background:var(--surface)':'')+'">'+I(r[0],16)+'<div><div>'+r[1]+'</div><small style="margin:0">'+r[2]+'</small></div><span style="margin-left:auto;display:flex">'+I('chevron-right',16)+'</span></div>').join('')+'</div>',a:btn('Back','sec')})},
+{n:74, t:'Deleting a team that still owns workloads or repos: reassign first.', tags:['Dialog','Reassign'], note:'Delete unlocks once a new owner team is picked. Everything moves in one go.',
+ h:()=>dlg({w:'w5',tile:tile('users-01','dg'),t:'Delete Platform team?',p:'Platform team owns things that need a new owner first.',x:'<div class="box"><div class="kv"><span>Workloads</span><b>4</b></div><div class="kv"><span>Use cases</span><b>12</b></div><div class="kv"><span>Repositories</span><b>2</b></div></div><div class="fld" style="margin-top:16px"><label>Move everything to</label><div class="inp foc"><span>Checkout team</span><span class="sp"></span>'+I('chevron-down',16)+'</div></div>',a:btn('Cancel','sec')+btn('Move and delete','dgf')})},
+]},
+{id:'general', t:'Account, org and general', p:'App-wide states. Global problems (offline, maintenance, deletion) use the banner slot above the app; personal ones (session, unsaved work) use a dialog that keeps the user’s work.', items:[
+{n:75, t:'Session expired mid-task, with re-login that keeps unsaved work.', tags:['Dialog over app'], note:'Signing in again closes the dialog and puts them back exactly where they were, draft included.',
+ h:()=>app({h:440,cv:crumbs(['Square','Complete Checkout'])+'<div class="ov" style="top:0">'+dlg({close:false,tile:tile('clock'),t:'Your session expired',p:'Sign in again to keep working. Your unsaved comment on Complete Checkout is kept.',x:'<div style="margin-top:16px;display:grid;gap:12px">'+fld('Email','john@acme.com','ro')+fld('Password','','foc','','••••••••')+'</div>',a:btn('Sign in','pri')})+'</div>'})},
+{n:76, t:'Signed out in another tab.', tags:['Dialog over app'], note:'No password field here; one click sends them to sign-in and back to this page.',
+ h:()=>app({h:300,cv:crumbs(['Square','Galaxy'])+'<div class="ov" style="top:0">'+dlg({close:false,w:'w3',t:'You signed out in another tab',p:'Sign in again to keep using Syntroper here.',a:btn('Sign in again','pri')})+'</div>'})},
+{n:77, t:'Network offline or flaky: a global banner and actions queued or disabled.', tags:['Banner','Toast'], note:'Reading works from what’s loaded. Comments and edits queue; syncs, deploys and invites are disabled until we’re back.',
+ h:()=>app({top:ban('','wifi-off','You’re offline<small>Changes you make will save when you’re back.</small>'),h:200,cv:crumbs(['Square','Galaxy'],'<span class="dis">'+btn('Sync now','sec sm','refresh-cw-01')+'</span>')+'<div class="br">'+toast('ok','wifi','Back online','2 changes saved')+'</div>'})},
+{n:78, t:'A generic 500 "Something went wrong" page with a reference ID.', tags:['Full page'], note:'Copyable reference for support. Try again reloads only the failed part when we can.',
+ h:()=>app({flat:1,h:340,cv:'<div class="ctr" style="inset:12px">'+mid('alert-triangle','dg','Something went wrong on our side','It’s not you. Try again, and if it keeps happening send us this reference.',btn('Try again','pri','refresh-cw-01')+btn('Copy reference','sec','copy-01'),'<p style="margin:14px 0 0;color:var(--t3);font-size:12px">Reference <span class="num">err-500-9b2e</span> · <button type="button" class="lnk">Status page</button></p>').replace('<div class="ctr">','').replace(/<\/div>$/,'')+'</div>'})},
+{n:79, t:'A 404 page for bad URLs.', tags:['Full page'], note:'Shows the bad path and, if it looks like a typo of a real page, links there.',
+ h:()=>app({flat:1,h:320,cv:'<div class="ctr" style="inset:12px">'+mid('search-lg','','We can’t find that page','<span class="num">/settings/billng</span> doesn’t exist. Did you mean '+B1('Billing')+'?',btn('Go to Billing','pri')+btn('Go home','sec')).replace('<div class="ctr">','').replace(/<\/div>$/,'')+'</div>'})},
+{n:80, t:'Maintenance mode / planned downtime banner.', tags:['Banner','Full page'], note:'Before: violet banner from 48 h ahead, dismissible. During: a full page with the end time.',
+ h:()=>colw(620,app({top:ban('vi','calendar','Planned maintenance on Sat 20 Dec, 02:00–03:00<small>Syncs pause. Everything else keeps working.</small>','',1),h:100,cv:crumbs(['Square','Galaxy'])}),'Before')+
+  colw(360,'<div class="card" style="width:360px;text-align:center;padding:24px"><div style="display:flex;justify-content:center">'+tile('tool-01','vi',1)+'</div><h5 style="margin-top:12px">We’re doing planned maintenance</h5><p>Back by 03:00 (in about 40 min). Your data is safe.</p></div>','During')},
+{n:81, t:'Unsaved changes when leaving a settings page.', tags:['Save bar','Dialog'], note:'The save bar appears on the first edit (Save is disabled until then, as on Sources). Leaving with changes asks once.',
+ h:()=>colw(520,'<div class="card w5" style="display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px"><span style="flex:1;color:var(--t1)">You have 3 unsaved changes</span>'+btn('Discard','gh')+btn('Save','pri')+'</div>','Save bar')+
+  dlg({w:'w3',t:'Leave without saving?',p:'Your 3 changes to Sources › GitHub will be lost.',a:btn('Stay','sec')+btn('Discard and leave','dgf')})},
+{n:82, t:'Two people editing the same setting (conflict on save).', tags:['Dialog','Compare'], note:'Show both values side by side with who and when; never silently overwrite.',
+ h:()=>dlg({w:'w5',tile:tile('users-01','wn'),t:'Arsalan changed this while you were editing',p:'Pick which version of '+B1('Sync schedule')+' to keep.',x:'<div class="box"><div class="kv"><span>Yours</span><b>Every 2 hours</b></div><div class="kv"><span>Arsalan K. · 2 min ago</span><b>Every 6 hours</b></div></div>',a:btn('Use Arsalan’s','sec')+btn('Keep mine','pri')})},
+{n:83, t:'Delete organisation: confirm by typing the name, plus what happens to billing.', tags:['Dialog','Destructive','Type to confirm'], note:'Billing is spelled out because that’s the question owners ask next. Deletion waits 14 days (see 84).',
+ h:()=>dlg({w:'w5',tile:tile('trash-01','dg'),t:'Delete Acme?',p:'Everyone loses access. After 14 days we delete all maps, workloads and history for good.',x:'<div class="box"><ul class="list"><li><span class="x0">'+I('x-close',16)+'</span>15 members lose access straight away</li><li><span class="x0">'+I('x-close',16)+'</span>All sources disconnect</li><li><span class="c0">'+I('check',16)+'</span>Founding Live Context is cancelled and the unused <span class="num">$112.40</span> refunded</li></ul></div><div style="margin-top:16px">'+fld('Type '+B1('Acme')+' to confirm','','foc','','Acme')+'</div>',a:btn('Cancel','sec')+btn('Delete organisation','sec off')})},
+{n:84, t:'Org deletion pending, with a recovery window.', tags:['Banner','Owners'], note:'Owners can sign in during the 14 days only to export or cancel. Members see the same banner without the button.',
+ h:()=>app({top:ban('solid','trash-01','Acme will be deleted on 31 Dec<small>John Smith asked to delete it on 17 Dec.</small>',btn('Export data','sec sm')+btn('Cancel deletion','pri sm')),on:6,h:120,cv:crumbs(['Acme','Settings'],chip('Read-only','dg','lock-01'))})},
+{n:85, t:'Data export requested, being prepared, and ready to download.', tags:['Card states','Email'], note:'Export runs in the background; we email the link. Links last 7 days.',
+ h:()=>colw(360,'<div class="card">'+'<div class="hd">'+tile('download-cloud-02')+'<div class="grow"><h5>Preparing your export</h5><small>About 10 min · we’ll email you</small></div></div><div class="bar" style="margin-top:14px"><i style="width:40%"></i></div></div>','Preparing')+
+  colw(360,'<div class="card"><div class="hd">'+tile('check-circle','ok')+'<div class="grow"><h5>acme-export-17dec.zip</h5><small><span class="num">84 MB</span> · link works until 24 Dec</small></div></div><div class="acts">'+btn('Download','pri','download-cloud-02')+'</div></div>','Ready')},
+{n:86, t:'Switching orgs while a sync or deploy is running in the current one.', tags:['Dialog'], note:'Work keeps running on our side; this is only reassurance, so the default is Switch.',
+ h:()=>dlg({w:'w3',t:'A deploy is running in Acme',p:'Checkout v1.5.0 keeps deploying after you switch. We’ll notify you when it finishes.',a:btn('Stay','sec')+btn('Switch to Beta Corp','pri')})},
+{n:87, t:'A user who belongs to no org (removed from their only org).', tags:['Full page'], note:'Pending invites show here first, if they have any.',
+ h:()=>dlg({close:false,w:'w5',tile:tile('building-07','',1),t:'You’re not in any organization yet',p:'Create one for your team, or ask your admin to invite john@acme.com.',x:'<div class="box"><div class="cap">Invites for you</div><div style="color:var(--t3);font-size:13px">None right now</div></div>',a:btn('Ask for an invite','sec')+btn('Create organization','pri')})},
+{n:88, t:'A notification links to something that has since been deleted.', tags:['Notification','Toast'], note:'We mark it in the list as soon as we know, so the click never lands on a 404.',
+ h:()=>'<div class="pop" style="width:360px"><div class="h5">Notifications</div><div class="row">'+tile('dataflow-03')+'<div style="flex:1"><div>Ryan S. commented on Refund order</div><small style="margin:0">2h ago</small></div></div><div class="row lk">'+tile('trash-01')+'<div style="flex:1"><div><s>Ryan S. commented on Refund order</s></div><small style="margin:0">This use case was deleted</small></div></div></div>'+
+  colw(380,toast('','info-circle','Refund order was deleted','By Ryan S. on 17 Dec','<button type="button" class="lnk">Dismiss</button>'),'If clicked anyway')},
+{n:89, t:'A chat or AI answer fails, times out, or hits a usage limit.', tags:['Chat','Inline error'], note:'The question stays, the error sits where the answer would be, and Retry reuses it. Limit = the composer state from 12.',
+ h:()=>'<div class="composer" style="padding:16px;display:grid;gap:12px"><div style="justify-self:end;max-width:80%;padding:10px 14px;border-radius:14px;background:var(--surface);color:var(--t1);font-size:14px">Which services does Complete Checkout call?</div>'+
+  callout('dg','alert-circle','I couldn’t finish that answer. The request timed out after 60 s.','This didn’t use an agent call.')+'<div>'+btn('Retry','sec sm','refresh-cw-01')+'</div></div>'},
+{n:90, t:'Very long names (org, repo, use case) breaking crumbs, cards and pills.', tags:['Truncation rules'], note:'Rules: crumbs cut the middle parts first and keep the last one; cards clamp titles to 2 lines; chips end with “…”. The full name is always in a tooltip.',
+ h:()=>colw(760,app({h:120,cv:'<div class="crumb"><span class="trunc" style="max-width:150px">Acme Global Commerce Platform</span><span class="sl">/</span><span>…</span><span class="sl">/</span><b class="trunc" style="max-width:320px">Complete Checkout With Saved Payment Methods And Gift Cards</b><span class="grow"></span>'+chip('<span class="trunc" style="max-width:120px">acme-commerce-storefront-nextjs</span>','line')+'</div>'}),'Crumb bar')+
+  colw(300,'<div class="card" style="width:300px"><h5 class="clamp2">Complete Checkout With Saved Payment Methods, Gift Cards And Split Shipping</h5><p>Use case · 14 steps</p></div>','Card title')},
+{n:91, t:'Small screens or mobile: an "Open on desktop" state.', tags:['Phone'], note:'Notifications, approvals and links from email still work on a phone. The Galaxy and editors ask for a bigger screen.',
+ h:()=>'<div class="phone">'+'<div style="display:flex;justify-content:center;margin-top:60px">'+tile('monitor-01','',1)+'</div><h5 style="margin:16px 0 0;text-align:center;color:var(--t1);font:600 16px/24px Inter">Open Syntroper on a bigger screen</h5><p style="text-align:center;margin:6px 0 0;font-size:13px">The Galaxy needs at least a tablet. You can still check notifications and approve requests here.</p><div style="display:grid;gap:8px;margin-top:20px">'+btn('Email me the link','pri','mail-01')+btn('Notifications','sec','bell-01')+'</div></div>'},
+]},
+];
+S.push(...S2); S.sort((a,b)=>a.items[0].n-b.items[0].n);
+const TODO=[];
+
+/* ---------- render ---------- */
+const main=document.getElementById('main'), nav=document.getElementById('nav'); let h='', nv='', count=0;
+S.forEach(sec=>{ nv+='<h4>'+sec.t+'</h4>'; h+='<section class="grp" id="'+sec.id+'"><h2>'+sec.t+'</h2><p>'+sec.p+'</p>';
+  sec.items.forEach(it=>{ count++; nv+='<a href="#ec'+it.n+'"><b>'+it.n+'</b><span>'+it.t.replace(/(, with|, listing|, shown| shown on|:| \(|, separate|, or a| with a| \/ ).*$/,'').replace(/\.$/,'')+'</span></a>';
+    let body=''; try{ body=it.h(); }catch(e){ body='<div class="chip dg">Render error: '+e.message+'</div>'; console.error(it.n,e); }
+    h+='<article class="ec" id="ec'+it.n+'"><div class="ec-h"><span class="ec-n">'+it.n+'</span><div><h3>'+it.t+'</h3><div class="ec-tags">'+it.tags.map(t=>chip(t,'line')).join('')+'</div></div></div>'+
+      '<p class="ec-note">'+it.note+'</p><div class="stage">'+body+'</div></article>'; });
+  h+='</section>'; });
+let todo=0; if(TODO.length) h+='<section class="grp" id="next"><h2>Next batches</h2><p>Still to design, in this order. Numbers match the 17 Dec list.</p>';
+TODO.forEach(g=>{ nv+='<h4>'+g[0]+' · next</h4>'; h+='<h3 style="margin:24px 0 8px;color:var(--t1);font:600 14px/20px Inter">'+g[0]+'</h3><div style="display:flex;flex-wrap:wrap;gap:6px">';
+  g.slice(1).forEach(r=>{ todo++; nv+='<a class="todo"><b>'+r[0]+'</b><span>'+r[1]+'</span></a>'; h+=chip(r[0]+' · '+r[1],'line'); }); h+='</div>'; });
+if(TODO.length) h+='</section>'; main.innerHTML=h; nav.innerHTML=nv;
+document.getElementById('cnt').textContent=todo?count+' of '+(count+todo)+' designed':'All '+count+' edge cases · numbers match the 17 Dec list';
+document.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b)); document.body.classList.toggle('light',b.dataset.th==='light'); document.documentElement.classList.toggle('light',b.dataset.th==='light'); }));
+const links=[...nav.querySelectorAll('a[href]')], io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-80px 0px -70% 0px'});
+document.querySelectorAll('.ec').forEach(a=>io.observe(a));
+})();
+</script>
+</body>
+</html>

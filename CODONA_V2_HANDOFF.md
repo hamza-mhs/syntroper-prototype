@@ -1,6 +1,6 @@
 # Codona V2 — handoff for development · 15 Dec 2026
 
-_Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review guide in `Codona_V2_Dev.html` (Codona V2 tab, section "15 Dec 2026") shows the same 29 items on the design. Numbers follow the guide, where newer days sit on top. The next day's items are in `CODONA_V2_HANDOFF_16_DEC.md`._
+_Generated 17 Dec 2026 from the prototype (`source/dev/entries.py`). The review guide in `Codona_V2_Dev.html` (Codona V2 tab, section "15 Dec 2026") shows the same 29 items on the design. Numbers follow the guide, where newer days sit on top. The next day's items are in `CODONA_V2_HANDOFF_16_DEC.md`._
 
 ## How to read this
 
@@ -23,7 +23,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 ## Shell and layout
 
-### 22. The organization is the business system
+### 39. The organization is the business system
 
 **Where:** Left rail (business system logos) and the profile menu
 
@@ -43,7 +43,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - Profile menu: .fnr-menu .tb-ph, .tb-org hidden in V2 (fb156 §5)
 - Data rule for the real product: an organization record and a business system record are one entity; there is no org→systems one-to-many
 
-### 23. No top navigation bar
+### 40. No top navigation bar
 
 **Where:** Whole app
 
@@ -59,7 +59,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - Top bar markup not rendered in V2; #pbA is the breadcrumb strip (see Breadcrumbs)
 
-### 24. Business systems rail collapses and expands
+### 41. Business systems rail collapses and expands
 
 **Where:** Collapse button at the top of the rail; expand button at the left end of the breadcrumb strip
 
@@ -80,7 +80,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - The rail moves with `left`, not transform: a transform would trap position:fixed children (account card, menus).
 - Buttons: #v2Hide (in the rail, first child) and #v2Show (in #pbA). One click handler toggles body.v2-closed and moves focus to the other button.
 
-### 25. Rounded canvas becomes full-bleed on collapse
+### 42. Rounded canvas becomes full-bleed on collapse
 
 **Where:** The canvas edge
 
@@ -98,7 +98,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - #v2Rim: a fixed, pointer-events:none div with inset = canvas edges and border-radius = 24px × open; box-shadow: 0 0 0 200px var(--v2-frame) paints the frame colour outside the rounded corner.
 - Light mode needs an explicit rule for the rim shadow (a light-mode reset kills box-shadows otherwise).
 
-### 26. Notifications + profile pill when the rail is collapsed
+### 43. Notifications + profile pill when the rail is collapsed
 
 **Where:** Top right of the canvas (only while the rail is collapsed)
 
@@ -117,7 +117,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - #rail .nvp-rail .bot becomes position:fixed (top: var(--v2-acct-t), measured from the business system card), only .pk-bell and .me stay visible
 - #rail z-index raised to 180 while collapsed so the pill sits above canvas panels
 
-### 27. Left column: business system card + navigation card
+### 44. Left column: business system card + navigation card
 
 **Where:** Left side of the canvas
 
@@ -134,7 +134,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - #cPanel holds the cards: #cPanel > section.card.sys (business system) and the navigation card (.fnv-card with .fnv-sc rows)
 
-### 28. The Galaxy chart sits in the free space on the right
+### 45. The Galaxy chart sits in the free space on the right
 
 **Where:** Canvas centre-right
 
@@ -151,7 +151,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - Galaxy = d3.zoom on svg#gxC; fitT() reads opts.reserve() (left = column right edge) before computing the fit transform
 
-### 29. Tools pill top right: comments + zoom
+### 46. Tools pill top right: comments + zoom
 
 **Where:** Top right of the canvas
 
@@ -168,7 +168,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - #cDock (class .dock) re-laid out horizontally; #lvSl hidden; .ai-db and .st-dc hidden
 
-### 30. Comments options arrow
+### 47. Comments options arrow
 
 **Where:** Tools pill, next to the comments button
 
@@ -188,7 +188,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 ## Breadcrumbs
 
-### 31. Breadcrumb strip
+### 48. Breadcrumb strip
 
 **Where:** Top of the canvas
 
@@ -205,7 +205,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - #pbA > .pb-trail, items .pb-i, separators .pb-sep, folded steps .pb-more (menu .pb-menu)
 
-### 32. Layer dropdown: jump to any layer
+### 49. Layer dropdown: jump to any layer
 
 **Where:** Arrow after the layer crumb (e.g. "Use cases ▾")
 
@@ -225,7 +225,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - Menu .v167-menu; rows are real navigation rows (.row.fnv-i with data-nvp), so the normal navigation handler runs
 - Layer list comes from the navigation model (same order and groups as the sidebar)
 
-### 33. Item dropdown: jump to any item of the layer
+### 50. Item dropdown: jump to any item of the layer
 
 **Where:** Arrow after the item crumb (e.g. "Complete Checkout ▾")
 
@@ -244,7 +244,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - Button .pb-pick.ld-tree after the item crumb; popup .ld-pop with .ld-q (search) and .ld-ls (rows .ld-i, selected .on)
 - Items come from the data (use cases, contexts, connections), not from what the sidebar happens to show
 
-### 34. Level crumbs switch level and view
+### 51. Level crumbs switch level and view
 
 **Where:** Breadcrumb inside a level (L1–L4)
 
@@ -260,7 +260,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 ## Business system card
 
-### 35. Business system card
+### 52. Business system card
 
 **Where:** Top of the left column
 
@@ -279,7 +279,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - #cPanel > section.card.sys; header .sys-h (.tx > b name, .v162-sync chip, .bs-gear settings)
 
-### 36. Sync chip
+### 53. Sync chip
 
 **Where:** Business system card, after the name
 
@@ -297,7 +297,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - .v162-sync (.ok / .warn) inside .sys-h; state read from the rail sync tooltip
 
-### 37. Search bar
+### 54. Search bar
 
 **Where:** Business system card
 
@@ -315,7 +315,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - #cPanel .card.sys label.field > svg + #cqPins + input#cq (.kbd hidden)
 - All inputs inside search fields: box-shadow, border-bottom and outline none in every state
 
-### 38. Contextual search (pinned chip)
+### 55. Contextual search (pinned chip)
 
 **Where:** Search bar, after you open a layer or item
 
@@ -332,7 +332,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - label.field.fb7-pinned; chip #cqPins .cq-pin.cur (.v162-t name, .v162-x clear); placeholder made transparent; mousedown on the bar focuses #cq and moves the caret to the end
 
-### 39. Levels bar L0–L4
+### 56. Levels bar L0–L4
 
 **Where:** Business system card, under the search
 
@@ -356,7 +356,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 ## Navigation
 
-### 40. Navigation links
+### 57. Navigation links
 
 **Where:** Navigation card, left column
 
@@ -375,7 +375,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - Rows .row.fnv-i[data-nvp=key] (.fic icon, .nm name, .count); headings .fnv-sec; folding disabled (clicks on headings swallowed)
 
-### 41. Icons: Untitled UI
+### 58. Icons: Untitled UI
 
 **Where:** Navigation, card buttons, tools pill, menus
 
@@ -392,7 +392,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - html.uui; icons swapped from window.UUI_ICONS (paths exported from Figma section 11004:158470); injected svgs carry class "uui"
 
-### 42. Item detail opens in the left column
+### 59. Item detail opens in the left column
 
 **Where:** Left column, after clicking an item
 
@@ -408,7 +408,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - body.ld-on: #cxItem positioned over #cBody (list hidden, not removed); .ld-bar .ld-back
 
-### 43. Expand arrows on the left
+### 60. Expand arrows on the left
 
 **Where:** Every foldable group in lists (use cases by context, packages…)
 
@@ -424,7 +424,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - :is(.cx-gh, .grp-tg) > .r gets order:-1; packages .pkv-tog .chev order:-1
 
-### 44. Package versions without arrows, in a recessed box
+### 61. Package versions without arrows, in a recessed box
 
 **Where:** Packages list, open a package
 
@@ -444,7 +444,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 ## Canvas
 
-### 45. Dot grid that loops when you zoom
+### 62. Dot grid that loops when you zoom
 
 **Where:** Every zoomable canvas (Galaxy, levels, flows, contract map, data store, org chart, workloads)
 
@@ -467,7 +467,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 - Colour, size and base gap are read from the canvas CSS, so dark/light switch automatically
 - Production: do this in the canvas renderer (draw dots in a canvas/WebGL layer under the graph) rather than CSS backgrounds
 
-### 46. Syntroper chat: bar → card → side panel
+### 63. Syntroper chat: bar → card → side panel
 
 **Where:** Bottom right of the canvas
 
@@ -489,7 +489,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 ## Colour and controls
 
-### 47. Dark mode colours (Black Graphite)
+### 64. Dark mode colours (Black Graphite)
 
 **Where:** Everywhere in dark mode
 
@@ -509,7 +509,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - All V2 colours are --v2-* tokens on html.cv2 body:not(.light); design-system variables (--canvas, --panel, --surface…) are mapped onto them
 
-### 48. Light mode colours
+### 65. Light mode colours
 
 **Where:** Everywhere in light mode
 
@@ -531,7 +531,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - html.cv2 body.light tokens + the Light v3 layer (html.fv3)
 
-### 49. Buttons are pills; primary is white / black
+### 66. Buttons are pills; primary is white / black
 
 **Where:** All text buttons (Accept, Explore implementation, New use case…)
 
@@ -550,7 +550,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries.py`). The review 
 
 - .btn, .pk-btn, .nv-create, .selbtn, .wl-add, .cx-send → border-radius 9999px; .btn.primary colours from bg/primary-action tokens
 
-### 50. Checkboxes, radios, toggles, selected tabs
+### 67. Checkboxes, radios, toggles, selected tabs
 
 **Where:** Filters, checklists, settings, tabs
 

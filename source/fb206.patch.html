@@ -1,0 +1,100 @@
+<!-- FB206 (17 Dec 2026, Hamza): Free plan layer for Codona V2. Only runs when window.V2_FREE is set (Codona V2 · Free tab,
+     end of Onboarding · Free) or the file is opened with ?free.
+     1. Upgrade card at the bottom of the left navigation: expanded on every new visit, collapses to one row for the rest of the visit
+        (sessionStorage, so a new tab / new visit shows it expanded again).
+     2. The standard paid-feature modal (SyntroperPlans.paywall from source/plans.js) at the Free limits:
+        a 6th member (Invite member/members), a 3rd workload (New workload), Azure (Add a source › Azure).
+     3. Upgrade = Billing › Plans or Stripe Checkout; after paying the Free layer switches itself off. -->
+<style id="fb206">
+#cPanel .fnv-card>.up206{flex:none}
+.up206{--u-bg:#131417;--u-t1:#FFFFFF;--u-t2:#B4B6BC;--u-chip:#2B2D33;--u-hov:rgba(255,255,255,.06);
+  display:flex;flex-direction:column;align-items:flex-start;gap:12px;align-self:stretch;margin:12px;padding:16px;border-radius:16px;background:var(--u-bg);color:var(--u-t2);font-family:Inter,system-ui,sans-serif;
+  transition:gap .3s cubic-bezier(.2,.8,.2,1),padding .3s cubic-bezier(.2,.8,.2,1)}
+body.light .up206{--u-bg:#FFFFFF;--u-t1:#141414;--u-t2:#3A3D46;--u-chip:#F5F5F5;--u-hov:rgba(0,0,0,.05)}
+.up206.cl{gap:0;padding-top:12px;padding-bottom:12px}
+.up206 .u2h{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.up206 .u2t{min-width:0;color:var(--u-t1);font:600 16px/24px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up206 .u2c{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:9999px;background:var(--u-chip);color:var(--u-t1);font:600 13px/20px Inter,system-ui,sans-serif}
+.up206 .u2s{flex:1}
+.up206 .u2g{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:9999px;color:var(--u-t2);transition:transform .25s cubic-bezier(.2,.8,.2,1),background-color .12s}
+.up206 .u2h:hover .u2g{background:var(--u-hov);color:var(--u-t1)}
+.up206.cl .u2g{transform:rotate(180deg)}
+.up206 .u2b{display:grid;grid-template-rows:1fr;width:100%;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+.up206.cl .u2b{grid-template-rows:0fr}
+.up206 .u2b>div{min-height:0;overflow:hidden}
+.up206 .u2i{display:flex;flex-direction:column;gap:12px;transition:opacity .2s}
+.up206.cl .u2i{opacity:0}
+.up206 .u2i p{margin:0;font-size:14px;line-height:22px;color:var(--u-t2)}
+.up206 .u2go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:38px;border:0;border-radius:9999px;background:#FFFFFF;color:#000;font:600 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s}
+.up206 .u2go:hover{background:#E4E4E7}
+body.light .up206 .u2go{background:#000;color:#fff}
+body.light .up206 .u2go:hover{background:#1C1C1C}
+.up206 .u2go svg{flex:none}
+.up206 .u2h:focus-visible,.up206 .u2go:focus-visible{outline:2px solid #8673F2;outline-offset:2px;border-radius:8px}
+/* Billing overview on Free: the usage bar carries the upgrade gradient */
+.b-bar.g206 i{background:linear-gradient(90deg,#4A2FC0,#6430E8 30%,#A04C9C 60%,#E36F55 85%,#F5853A)!important}
+/* Azure in "Add a source": locked on Free */
+.p171dlg .p-ig .lk206{display:inline-flex;align-items:center;gap:6px}
+</style>
+<script id="fb206js">
+(function(){
+'use strict';
+if(!window.CODONA_V2||window.__fb206) return;
+const on=()=>!!(window.V2_FREE||/[?&]free\b/.test(location.search));
+if(!on()) return;
+window.__fb206=1; window.V2_FREE=1; document.documentElement.classList.add('v2free');
+const SP=window.SyntroperPlans; if(!SP){ console.warn('fb206: SyntroperPlans missing'); return; }
+const I=SP.icon, KEY='syn-upgrade-card';
+let free=true, cl=false;
+try{ cl=sessionStorage.getItem(KEY)==='closed'; }catch(e){}
+const say=m=>{ const b=document.createElement('button'); b.type='button'; b.dataset.act='toast'; b.dataset.arg=m; b.style.display='none'; document.body.appendChild(b); b.click(); b.remove(); };
+
+/* ---------- 1. upgrade card in the left navigation ---------- */
+/* FB206b (Hamza, 17 Dec): his card: #131417, 16 radius, 16 padding, 12 gap, moving gradient stroke + violet glow (.spl-glow from plans.js),
+   title + price chip, one line, white Upgrade plan with the filled bolt. The chevron collapses it for the rest of the visit. */
+const BOLT='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6.50042 1L2.04715 6.34393C1.87274 6.55321 1.78554 6.65785 1.78421 6.74623C1.78305 6.82306 1.81728 6.89615 1.87705 6.94445C1.94579 7 2.08201 7 2.35444 7H6.00042L5.50042 11L9.95369 5.65607C10.1281 5.44679 10.2153 5.34215 10.2166 5.25377C10.2178 5.17694 10.1836 5.10385 10.1238 5.05555C10.055 5 9.91883 5 9.6464 5H6.00042L6.50042 1Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function card(){ const d=document.createElement('section'); d.className='up206 spl-glow'+(cl?' cl':''); d.setAttribute('aria-label','Upgrade your plan');
+  const p=SP.plan('live');
+  d.innerHTML='<button type="button" class="u2h" data-u206="tog" aria-expanded="'+!cl+'" aria-label="'+(cl?'Show':'Hide')+' the upgrade card"><span class="u2t">Upgrade to Founding</span><span class="u2c">'+SP.price(p,'mo')+'</span><span class="u2s"></span><span class="u2g">'+I('chevron-down',16)+'</span></button>'+
+    '<div class="u2b"><div><div class="u2i"><p>Connect Azure, create unlimited workloads and invite up to 20 people with unlimited teams.</p>'+
+    '<button type="button" class="u2go" data-u206="go">'+BOLT+'Upgrade plan</button></div></div></div>';
+  return d; }
+function ensure(){ if(!free) return; const nav=document.querySelector('#cPanel .fnv-card'); if(!nav) return;
+  let c=nav.querySelector(':scope>.up206'); if(!c){ c=card(); nav.appendChild(c); }
+  else if(nav.lastElementChild!==c) nav.appendChild(c); }
+let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; ensure(); }); });
+function boot(){ const p=document.getElementById('cPanel')||document.body; mo.observe(p,{childList:true,subtree:true}); ensure(); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+function toggle(c){ cl=!cl; try{ sessionStorage.setItem(KEY,cl?'closed':'open'); }catch(e){}
+  c.classList.toggle('cl',cl); const h=c.querySelector('.u2h'); h.setAttribute('aria-expanded',String(!cl)); h.setAttribute('aria-label',(cl?'Show':'Hide')+' the upgrade card'); }
+
+/* ---------- 2. paid-feature modal ---------- */
+function plans(){ try{ window.P171.openTab('org','billing','plans'); }catch(e){ console.error('fb206 plans',e); } }
+function upgrade(id){ SP.checkout({plan:id,cycle:'mo',email:'hamza@syntroper.com',org:'Square',onPaid:paid}); }
+function gate(g){ SP.paywall({gate:g,onUpgrade:upgrade,onCompare:plans}); }
+function paid(r){ if(!free) return; free=false; window.V2_FREE=0; document.documentElement.classList.remove('v2free'); mo.disconnect();
+  document.querySelectorAll('.up206').forEach(x=>x.remove());
+  try{ const b=window.P171.bill(); b.plan=r.plan; b.cycle=r.cycle; window.P171.repaint(); }catch(e){}
+  say('You’re on '+SP.plan(r.plan).name+'. Every feature is unlocked.'); }
+window.addEventListener('syn-plan',e=>paid(e.detail||{plan:'live',cycle:'mo'}));
+
+addEventListener('click',e=>{ const t=e.target; if(!t.closest) return;
+  const u=t.closest('[data-u206]');
+  if(u){ e.preventDefault(); e.stopPropagation(); if(u.dataset.u206==='tog') return toggle(u.closest('.up206')); if(u.dataset.u206==='go') return plans(); }
+  if(!free) return;
+  const b=t.closest('button,a'); if(!b) return;
+  const tx=(b.textContent||'').trim(), al=b.getAttribute('aria-label')||'';
+  let g=null;
+  if(b.classList.contains('wl-add')||/^new workload$/i.test(al)) g='workloads';
+  else if(/^invite (member|members|people)$/i.test(tx)) g='members';
+  else if(b.closest('.p171dlg .p-ig')&&/azure/i.test(b.closest('.p-ig').textContent)&&!b.closest('.spl-ov')) g='azure';
+  if(!g) return;
+  e.preventDefault(); e.stopImmediatePropagation(); gate(g); },true);
+
+/* Azure row in "Add a source" says it's a paid feature before you click */
+new MutationObserver(()=>{ if(!free) return; document.querySelectorAll('.p171dlg .p-ig').forEach(r=>{ if(!/azure/i.test(r.textContent)) return; const b=r.querySelector('button.p-btn'); if(b&&!b.querySelector('.lk206')) b.innerHTML='<span class="lk206">'+I('lock-01',14)+'Upgrade</span>'; }); })
+  .observe(document.body,{childList:true,subtree:true});
+
+window.FB206={gate,plans,upgrade,state:()=>({free,collapsed:cl})};
+})();
+</script>
