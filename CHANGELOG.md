@@ -11,6 +11,19 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB216 · Review guide 17 Dec handoff: settings nav bar, workloads, Integrate AWS, repositories sidebar, scrollbars (17 Dec, Hamza)
+
+- **Development branch:** the review guide (`Codona_V2_Dev.html`, served as `index.html` on `development`) gets a "17 Dec 2026" day on top. Hamza set the scope, and only these items are in it: Codona V2 tab (17): the active bar moving between links in the organization settings and My account menus (FB203), workloads (frame FB210, panel, all 9 tabs, Share/Embed and Deploy, FB207/207b), the repositories list sidebar only (FB208), and scrollbars (FB204). V2 · Empty cards tab (9): Connect cloud → AWS and the Integrate AWS flow, step by step (FB202/204).
+- **Not in the guide** (even though the build is the full 17 Dec version): Free plan, plan cards, Sources/Activity/profile/Themes/Teams, popups, status icons, Edge cases, Galaxy lenses. In the 16 Dec "Not in this handoff" list: "Connecting a cloud" is now "Connecting Azure", My account notes that the menu bar is in, and "Other studies" says the diagram kit is handed over separately.
+- **New spec:** `CODONA_V2_HANDOFF_17_DEC.md`. The 15/16 Dec specs were regenerated, so their numbers follow the guide (the newer day sits on top).
+- **New guide helpers** in `source/dev/dev_inner.html`: `DG.wl(tab)` opens Workloads on a tab, and `DG.aws(n)` walks the AWS flow n steps from the empty state.
+- **Diagram kit hand-off:** `handoff/Syntroper_AWS_Diagram_Kit_0.1.0.zip` (source, tarball, demo, START_HERE.md). It is not committed.
+- Source: `source/dev/entries_17dec.py` (new), `source/dev/entries_16dec.py` (OUT texts), `source/dev/build_dev.py`, `source/dev/dev_inner.html`. Built with `DEV_SRC` = the committed Codona_V2.html / Codona_V2_Empty_Cards.html from main f80998c, so other chats' uncommitted work (FB213 sources) is not in it.
+
+**Verified (headless Chromium 1440×900):** all 26 new rows clicked from the guide. Every one finishes, and its target is on screen (the AWS steps land on Step 1 to Step 7 of 7). No page errors. **Not checked:** light theme of the new items, and the Vercel deploy itself.
+
+---
+
 ### FB215 · Galaxy V7 Lenses tab, from Arsalan's 17 Dec review (17 Dec, Hamza)
 
 - **New Explorer tab "V7 Lenses"** (`/galaxy-explorer#v7`), built on V6 Bundled. V1–V6 are byte-identical to before.

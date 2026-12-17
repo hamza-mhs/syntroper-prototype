@@ -1,6 +1,6 @@
 # Codona V2 — handoff for development · 16 Dec 2026
 
-_Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These items sit at the top of the review guide in `Codona_V2_Dev.html`, under "16 Dec 2026", in two tabs: **Codona V2** and **V2 · Empty cards**. The 15 Dec items are in `CODONA_V2_HANDOFF.md`._
+_Generated 17 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These items sit at the top of the review guide in `Codona_V2_Dev.html`, under "16 Dec 2026", in two tabs: **Codona V2** and **V2 · Empty cards**. The 15 Dec items are in `CODONA_V2_HANDOFF.md`._
 
 ## How to read this
 
@@ -26,7 +26,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 ## Codona V2 · Organization settings
 
-### 1. Settings open from the business system card
+### 18. Settings open from the business system card
 
 **Where:** Gear on the business system card; profile menu → Organization
 
@@ -49,7 +49,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 - A closed page must not catch clicks: closed state = pointer-events:none + visibility:hidden (an invisible card over the canvas broke zoom and clicks before 16 Dec)
 - In the prototype the gear lands on Teams
 
-### 2. Settings page body (layout A)
+### 19. Settings page body (layout A)
 
 **Where:** Right of the settings menu, on every settings page
 
@@ -70,7 +70,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - .p171 .p-wrap (panel), .p-head h1 / p, .p-acts; body[data-p171page] drives the no-dots rule (body.nodots)
 
-### 3. Breadcrumbs for pages
+### 20. Breadcrumbs for pages
 
 **Where:** Breadcrumb strip while a page is open
 
@@ -86,7 +86,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - fb183js in source/fb171.src.html sets the trail from the open page heading
 
-### 4. Tables, chips, checkboxes and pager on pages
+### 21. Tables, chips, checkboxes and pager on pages
 
 **Where:** Members, Billing (seats, invoices), Sources
 
@@ -107,7 +107,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - .p-tbl, .p-chip(.ok), .p-ck, .p-foot
 
-### 5. Row menus, filters and search on pages work
+### 22. Row menus, filters and search on pages work
 
 **Where:** Every ⋮ button, Filters / All time / Status buttons, every page search, select-all
 
@@ -124,7 +124,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - source/fb190.patch.html, menus .p190m (role=menu, items role=menuitem)
 
-### 6. Members page
+### 23. Members page
 
 > **Status:** Possibly in this round
 
@@ -143,7 +143,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - PAGES.members() in source/fb171_pages.js
 
-### 7. Billing · Overview
+### 24. Billing · Overview
 
 **Where:** Settings › Billing (first tab)
 
@@ -166,7 +166,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 - PAGES.billing() tab "overview"; card fill/hug set by data-btab on .p171
 - Geist Mono is loaded from Google Fonts for prices only
 
-### 8. Billing · Plans
+### 25. Billing · Plans
 
 **Where:** Settings › Billing › Plans
 
@@ -183,7 +183,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - PAGES.billing() tab "plans"; .b-plans .b-pc(.cur), .b-seg
 
-### 9. Billing · Seats
+### 26. Billing · Seats
 
 **Where:** Settings › Billing › Seats
 
@@ -197,7 +197,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - PAGES.billing() tab "seats"; billAct("bseat")
 
-### 10. Billing · Invoices and billing dialogs
+### 27. Billing · Invoices and billing dialogs
 
 **Where:** Settings › Billing › Invoices; buttons on Overview, Plans and Seats
 
@@ -212,7 +212,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - billDlg(kind) in source/fb171_pages.js; .p171dlg.b-dlg
 
-### 11. Activity page
+### 28. Activity page
 
 **Where:** Settings › Activity
 
@@ -230,7 +230,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - PAGES.activity(); .p-feed .p-ev(.read) .src .tm .un
 
-### 12. Sources page
+### 29. Sources page
 
 **Where:** Settings › Sources (was "Apps" / "Integrations")
 
@@ -247,7 +247,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - PAGES.apps() (the page key is still "apps"); empty state when body.es-nocode
 
-### 13. Add a source dialog
+### 30. Add a source dialog
 
 > **Status:** Connect flows behind each tile not final
 
@@ -269,7 +269,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 ## Codona V2 · Business system pages
 
-### 14. Sandboxes page (final open sandbox)
+### 31. Sandboxes page (final open sandbox)
 
 **Where:** Navigation › Cloud › Sandboxes
 
@@ -288,11 +288,11 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - PAGES.snap() in source/fb171_pages.js; .p-sbx.p196(.open) .hd .acts .p-well .p-file; header button and action buttons are siblings
 
-### 15. Package versions run edge to edge
+### 32. Package versions run edge to edge
 
 **Where:** Packages list, open a package
 
-**Updates:** 44. Package versions without arrows, in a recessed box (15 Dec 2026)
+**Updates:** 61. Package versions without arrows, in a recessed box (15 Dec 2026)
 
 **Before:** 15 Dec: versions in a recessed box inset 8px from the card, radius 12px.
 
@@ -307,7 +307,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - source/fb199.patch.html (#pkRows .pkv-box)
 
-### 16. Workloads uses the V2 business system card
+### 33. Workloads uses the V2 business system card
 
 **Where:** Navigation › Cloud › Workloads
 
@@ -323,7 +323,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - Prototype copies every #cPanel business-card rule onto #fnav .wl-sys at load; in production use one component
 
-### 17. CI/CD and tests uses the page frame
+### 34. CI/CD and tests uses the page frame
 
 **Where:** Navigation › Code › CI/CD and tests
 
@@ -339,11 +339,11 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 ## Codona V2 · Shell updates
 
-### 18. Tools pill and account pill sit in the breadcrumb bar
+### 35. Tools pill and account pill sit in the breadcrumb bar
 
 **Where:** Top right, inside the breadcrumb strip
 
-**Updates:** 29. Tools pill top right: comments + zoom (15 Dec 2026)
+**Updates:** 46. Tools pill top right: comments + zoom (15 Dec 2026)
 
 **Before:** 15 Dec: tools pill 40px high floating under the strip.
 
@@ -358,7 +358,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - #cDock; #vCodona z-index 61 so the pill can sit over the strip; rail 62, menus and floating setup cards above
 
-### 19. Switching business systems animates
+### 36. Switching business systems animates
 
 **Where:** Business systems rail
 
@@ -373,11 +373,11 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - Ring is a ::after so it can animate (the old box-shadow ring was !important)
 
-### 20. Navigation: Review group moves to the bottom; row colours
+### 37. Navigation: Review group moves to the bottom; row colours
 
 **Where:** Navigation card
 
-**Updates:** 40. Navigation links (15 Dec 2026)
+**Updates:** 57. Navigation links (15 Dec 2026)
 
 **Now:** Group order is Business domain, Integrations, Code, Cloud, Review. The breadcrumb layer menu and the collapsed toolbar use the same order. Inactive rows (title, icon, lock) use secondary text #B4B6BC; only the active row is white, with a 2px white bar on its left.
 
@@ -390,7 +390,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - sysMenu() groups in source/Codona_Prototype_final.html; HEADS in source/fb167.patch.html
 
-### 21. Collapse button icon
+### 38. Collapse button icon
 
 **Where:** Top of the business systems rail
 
@@ -402,7 +402,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 ## V2 · Empty cards · Empty state (nothing connected yet)
 
-### 1. The empty workspace
+### 10. The empty workspace
 
 **Where:** Whole screen before GitHub or a cloud is connected
 
@@ -418,7 +418,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - body.es-on.es-empty.es-nocode; locked rows .row.fnv-i.es-lock; #esToast
 
-### 2. Three setup cards
+### 11. Three setup cards
 
 **Where:** Centre of the canvas
 
@@ -437,7 +437,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - cardsHTML() in source/fb163_es.src.html; .es-cards .es-gc, art from source/fb170_card_art/
 
-### 3. Card hover
+### 12. Card hover
 
 **Where:** Each setup card
 
@@ -456,7 +456,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 ## V2 · Empty cards · Connect your codebases (GitHub)
 
-### 4. Connect GitHub dialog
+### 13. Connect GitHub dialog
 
 > **Status:** Close to final · GitHub's own screens missing
 
@@ -476,7 +476,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - ghDlg() → data-es="ghgo" in source/fb163_es.src.html; #esDlg .es-dp
 
-### 5. Select repositories
+### 14. Select repositories
 
 > **Status:** Final
 
@@ -494,7 +494,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - reposDlg("scan") → data-es="repogo"
 
-### 6. First sync progress card
+### 15. First sync progress card
 
 > **Status:** Final
 
@@ -514,7 +514,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - startSync() / syHTML() / SY_STEPS in source/fb163_es.src.html; .es-sync .es-sy-h .es-sy-steps
 
-### 7. Navigation during the first sync
+### 16. Navigation during the first sync
 
 **Where:** Navigation card while syncing
 
@@ -528,7 +528,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - syRows(): .row.fnv-i.es-live > .es-cnt
 
-### 8. When the first sync finishes
+### 17. When the first sync finishes
 
 **Where:** Business system card and canvas
 
@@ -546,7 +546,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 ## V2 · Empty cards · After GitHub is connected (setup cards top right)
 
-### 9. Setup cards top right
+### 18. Setup cards top right
 
 **Where:** Top right of the canvas, under the breadcrumb strip
 
@@ -565,7 +565,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - floatHTML() in source/fb163_es.src.html; #esFloat .es-card.es-ff(.shut)
 
-### 10. Don't show me again · Skip
+### 19. Don't show me again · Skip
 
 **Where:** Pill under the setup cards
 
@@ -579,7 +579,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - data-es="fskip", #esNoMore
 
-### 11. Connect your cloud environments (card + dialog UI)
+### 20. Connect your cloud environments (card + dialog UI)
 
 > **Status:** UI only · flow not final
 
@@ -595,7 +595,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 - cloudDlg() in source/fb163_es.src.html
 
-### 12. Bring your team in (card UI)
+### 21. Bring your team in (card UI)
 
 > **Status:** UI only · flow not final
 
@@ -613,7 +613,7 @@ _Generated 16 Dec 2026 from the prototype (`source/dev/entries_16dec.py`). These
 
 ## V2 · Empty cards · Walkthrough
 
-### 13. Walkthrough (steps, highlight, Next / Back)
+### 22. Walkthrough (steps, highlight, Next / Back)
 
 > **Status:** Films will change
 
@@ -641,15 +641,15 @@ Nothing to build for these yet. They are in the prototype for review only.
 | Icon changes | New neon icon colours in the navigation and any icon-set changes. Keep the 15 Dec icons for now. |
 | Stories page | Not part of this round. |
 | Teams page (Organization › Teams) | There is no final Teams screen yet. The map in the prototype is a work in progress. |
-| My account pages | My profile, Notifications, Hotkeys and Themes exist in the prototype but have not been reviewed for development. |
+| My account pages | My profile, Notifications, Hotkeys and Themes exist in the prototype but have not been reviewed for development. Only the moving bar in the My account menu is in (17 Dec). |
 | Walkthrough films | The walkthrough stays; these films will be replaced. |
 | Onboarding journey | Sign-up, organization, invite, sources, review, scan and explore steps are not part of this handoff. |
 | Galaxy diagram | The Galaxy chart (V5 Slim, canvas version), its build-in animation during the first sync, the Galaxy Explorer and the radial studies are not part of this handoff. |
-| Connecting a cloud | The flow after Connect cloud is not final (only the card UI is in scope). |
+| Connecting Azure | The Azure flow after Connect cloud is not final (only the card UI is in scope). The AWS flow is in since 17 Dec (V2 · Empty cards › 17 Dec). |
 | Inviting members / creating teams | The flow after Create team / Invite teammates is not final (only the card UI is in scope). |
 | GitHub's own screens | Sign-in, app install and access screens that happen on github.com are outside the product and not designed here. |
 | TEST pill | The yellow TEST pill (Walkthrough / Motion / Reset) is a prototype control. Do not build it. |
-| Other studies | Diagram kit, design system docs page, sandbox option studies, setup isometrics, guided empty state. |
+| Other studies | Design system docs page, sandbox option studies, setup isometrics, guided empty state. The AWS diagram kit is handed over separately as a package (17 Dec), not through this guide. |
 
 ## Motion added today
 
