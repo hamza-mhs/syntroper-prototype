@@ -1,0 +1,101 @@
+.sdk-diagram[data-theme=dark]{color-scheme:dark}
+.sdk-diagram[data-theme=dark] .sdk-bg{fill:#000000}
+.sdk-diagram[data-theme=dark] .sdk-dot{fill:rgba(255,255,255,.12)}
+.sdk-diagram[data-theme=dark] text{fill:#F5F5F5}
+.sdk-diagram[data-theme=dark] .sdk-t2,.sdk-diagram[data-theme=dark] .sdk-gs{fill:#92959D}
+.sdk-diagram[data-theme=dark] .sdk-card{fill:#131417;stroke:#41444C}
+.sdk-diagram[data-theme=dark] .sdk-ring{stroke:#FFFFFF}
+.sdk-diagram[data-theme=dark] .sdk-change circle{fill:#FFB27A;stroke:#131417;stroke-width:2}
+.sdk-diagram[data-theme=dark] .sdk-group[data-kind=cloud] .sdk-gb{stroke:#92959D}
+.sdk-diagram[data-theme=dark] .sdk-group[data-kind=cloud] .sdk-gt{fill:#92959D}
+.sdk-diagram[data-theme=dark] .sdk-group[data-kind=cloud] .sdk-gl{fill:#92959D}
+.sdk-diagram[data-theme=dark] .sdk-group[data-kind=group] .sdk-gb{stroke:#92959D}
+.sdk-diagram[data-theme=dark] .sdk-group[data-kind=group] .sdk-gl{fill:#B4B6BC}
+.sdk-diagram[data-theme=dark] .sdk-edge{color:#5C5F66}
+.sdk-diagram[data-theme=dark] .sdk-chip rect{fill:#131417;stroke:#50535B}
+.sdk-diagram[data-theme=dark] .sdk-chip text{fill:#B4B6BC}
+.sdk-diagram[data-theme=dark] .sdk-node[data-hover] .sdk-card{stroke:rgba(255,255,255,.62)}
+.sdk-diagram[data-theme=dark] .sdk-edge[data-hover]{color:rgba(255,255,255,.62)}
+.sdk-diagram[data-theme=dark] .sdk-chip[data-hover] rect{stroke:#FFFFFF}
+.sdk-diagram[data-theme=dark] .sdk-node[data-state=selected] .sdk-card{stroke:#FFFFFF}
+.sdk-diagram[data-theme=dark] .sdk-edge[data-state=selected]{color:#FFFFFF}
+.sdk-diagram[data-theme=dark] .sdk-chip[data-state=selected] rect{fill:#FFFFFF;stroke:#FFFFFF}
+.sdk-diagram[data-theme=dark] .sdk-chip[data-state=selected] text{fill:#000000}
+.sdk-diagram[data-theme=dark] .sdk-edge[data-state=connected]{color:#B4B6BC}
+.sdk-diagram[data-theme=dark] .sdk-edge[data-state=connected][data-hover]{color:rgba(255,255,255,.62)}
+.sdk-diagram[data-theme=dark] .sdk-chip[data-state=connected] rect{stroke:#FFFFFF}
+.sdk-diagram[data-theme=dark] .sdk-chip[data-state=connected] text{fill:#FFFFFF}
+.sdk-diagram[data-theme=dark] .sdk-node[data-state=dimmed] .sdk-card{fill:#0B0C0E;stroke:#1A1B1F}
+.sdk-diagram[data-theme=dark] .sdk-node[data-state=dimmed] .sdk-ct{opacity:0.14}
+.sdk-diagram[data-theme=dark] .sdk-node[data-state=dimmed][data-hover] .sdk-card{stroke:rgba(255,255,255,.62)}
+.sdk-diagram[data-theme=dark] .sdk-edge[data-state=dimmed],.sdk-diagram[data-theme=dark] .sdk-chip[data-state=dimmed]{opacity:0.14}
+.sdk-diagram[data-theme=light]{color-scheme:light}
+.sdk-diagram[data-theme=light] .sdk-bg{fill:#EEEEEE}
+.sdk-diagram[data-theme=light] .sdk-dot{fill:rgba(0,0,0,.12)}
+.sdk-diagram[data-theme=light] text{fill:#0A0A0A}
+.sdk-diagram[data-theme=light] .sdk-t2,.sdk-diagram[data-theme=light] .sdk-gs{fill:#71717A}
+.sdk-diagram[data-theme=light] .sdk-card{fill:#FFFFFF;stroke:#D0D0D4}
+.sdk-diagram[data-theme=light] .sdk-ring{stroke:#141414}
+.sdk-diagram[data-theme=light] .sdk-change circle{fill:#C2570F;stroke:#FFFFFF;stroke-width:2}
+.sdk-diagram[data-theme=light] .sdk-group[data-kind=cloud] .sdk-gb{stroke:#71717A}
+.sdk-diagram[data-theme=light] .sdk-group[data-kind=cloud] .sdk-gt{fill:#71717A}
+.sdk-diagram[data-theme=light] .sdk-group[data-kind=cloud] .sdk-gl{fill:#71717A}
+.sdk-diagram[data-theme=light] .sdk-group[data-kind=group] .sdk-gb{stroke:#71717A}
+.sdk-diagram[data-theme=light] .sdk-group[data-kind=group] .sdk-gl{fill:#52525B}
+.sdk-diagram[data-theme=light] .sdk-edge{color:#A1A1AA}
+.sdk-diagram[data-theme=light] .sdk-chip rect{fill:#FFFFFF;stroke:#C9C9CE}
+.sdk-diagram[data-theme=light] .sdk-chip text{fill:#52525B}
+.sdk-diagram[data-theme=light] .sdk-node[data-hover] .sdk-card{stroke:rgba(0,0,0,.55)}
+.sdk-diagram[data-theme=light] .sdk-edge[data-hover]{color:rgba(0,0,0,.55)}
+.sdk-diagram[data-theme=light] .sdk-chip[data-hover] rect{stroke:#141414}
+.sdk-diagram[data-theme=light] .sdk-node[data-state=selected] .sdk-card{stroke:#141414}
+.sdk-diagram[data-theme=light] .sdk-edge[data-state=selected]{color:#141414}
+.sdk-diagram[data-theme=light] .sdk-chip[data-state=selected] rect{fill:#141414;stroke:#141414}
+.sdk-diagram[data-theme=light] .sdk-chip[data-state=selected] text{fill:#FFFFFF}
+.sdk-diagram[data-theme=light] .sdk-edge[data-state=connected]{color:#3F3F46}
+.sdk-diagram[data-theme=light] .sdk-edge[data-state=connected][data-hover]{color:rgba(0,0,0,.55)}
+.sdk-diagram[data-theme=light] .sdk-chip[data-state=connected] rect{stroke:#141414}
+.sdk-diagram[data-theme=light] .sdk-chip[data-state=connected] text{fill:#141414}
+.sdk-diagram[data-theme=light] .sdk-node[data-state=dimmed] .sdk-card{fill:#F8F8F8;stroke:#EDEDED}
+.sdk-diagram[data-theme=light] .sdk-node[data-state=dimmed] .sdk-ct{opacity:0.16}
+.sdk-diagram[data-theme=light] .sdk-node[data-state=dimmed][data-hover] .sdk-card{stroke:rgba(0,0,0,.55)}
+.sdk-diagram[data-theme=light] .sdk-edge[data-state=dimmed],.sdk-diagram[data-theme=light] .sdk-chip[data-state=dimmed]{opacity:0.16}
+.sdk-diagram{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;user-select:none;-webkit-user-select:none}
+.sdk-diagram text{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif}
+.sdk-diagram .sdk-node{cursor:pointer;outline:none}
+.sdk-diagram .sdk-edge,.sdk-diagram .sdk-chip{cursor:pointer}
+.sdk-diagram .sdk-hit{fill:none;stroke:transparent;stroke-width:14}
+.sdk-diagram .sdk-line{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.sdk-diagram .sdk-head{fill:currentColor}
+.sdk-diagram .sdk-edge[data-style=async] .sdk-line{stroke-dasharray:2 4;stroke-linecap:round}
+.sdk-diagram .sdk-edge[data-implicit]:not([data-visible]),.sdk-diagram .sdk-chip[data-implicit]:not([data-visible]){display:none}
+.sdk-diagram[data-show-implicit] .sdk-edge[data-implicit],.sdk-diagram[data-show-implicit] .sdk-chip[data-implicit]{display:inline}
+.sdk-diagram .sdk-ring{fill:none;stroke-width:2;opacity:0}
+.sdk-diagram .sdk-card{stroke-width:1}
+.sdk-diagram .sdk-t1{font-size:13px;font-weight:600}
+.sdk-diagram .sdk-t1.sdk-sm{font-size:12px}
+.sdk-diagram .sdk-t2{font-size:11px;font-weight:400}
+.sdk-diagram .sdk-gb{stroke-width:1.25}
+.sdk-diagram .sdk-gl{font-size:12px;font-weight:600}
+.sdk-diagram .sdk-gs{font-size:11px;font-weight:400}
+.sdk-diagram .sdk-chip text{font-size:11px;font-weight:500}
+.sdk-diagram .sdk-chip rect{stroke-width:1}
+/* hover: dashed border / thick dashed line, nothing else */
+.sdk-diagram .sdk-node[data-hover] .sdk-card{stroke-dasharray:5 3.5;stroke-width:1.25}
+.sdk-diagram .sdk-edge[data-hover] .sdk-line{stroke-width:3.5;stroke-dasharray:7 5;stroke-linecap:butt}
+.sdk-diagram .sdk-chip[data-hover] rect{stroke-dasharray:3 2.5}
+/* selected: solid border + 2px ring / thick solid line / filled chip */
+.sdk-diagram .sdk-node[data-state=selected] .sdk-card{stroke-dasharray:none;stroke-width:1.5}
+.sdk-diagram .sdk-node[data-state=selected] .sdk-ring{opacity:1}
+.sdk-diagram .sdk-edge[data-state=selected] .sdk-line{stroke-width:3.5;stroke-dasharray:none}
+.sdk-diagram .sdk-chip[data-state=selected] text{font-weight:600}
+/* connected: lines solid; cards look like rest */
+.sdk-diagram .sdk-edge[data-state=connected] .sdk-line{stroke-dasharray:none;stroke-width:2}
+.sdk-diagram .sdk-edge[data-state=connected][data-hover] .sdk-line{stroke-width:3.5;stroke-dasharray:7 5}
+/* dimmed: cards stay solid, content fades; lines fade */
+.sdk-diagram .sdk-node[data-state=dimmed] .sdk-card{stroke-dasharray:none}
+.sdk-diagram .sdk-node[data-state=dimmed][data-hover] .sdk-ct{opacity:1}
+.sdk-diagram .sdk-node[data-state=dimmed][data-hover] .sdk-card{stroke-dasharray:5 3.5}
+.sdk-diagram .sdk-edge[data-state=dimmed][data-hover]{opacity:1}
+.sdk-diagram .sdk-anim .sdk-node{transition:transform .34s cubic-bezier(.25,.8,.25,1)}
+@media (prefers-reduced-motion: reduce){.sdk-diagram .sdk-anim .sdk-node{transition:none}}

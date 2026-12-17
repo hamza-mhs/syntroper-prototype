@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syntroper.com/schemas/aws-diagram.schema.json",
+  "title": "AwsDiagramSpec",
+  "description": "Input of buildAwsDiagram / renderAwsDiagram (@syntroper/diagram-kit). The TypeScript types in src/types.ts are the source of truth; validateAwsSpec() also checks cross-references (ids used in layout, edges, docks, placement).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "nodes",
+    "layout",
+    "edges"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "layout": {
+      "$ref": "#/$defs/box"
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "tour": {
+      "type": "object",
+      "required": [
+        "edges"
+      ],
+      "properties": {
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "captions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][\\w-]*$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string",
+          "description": "AWS service icon key, see AWS_ICON_NAMES (e.g. lambda, api-gateway, simple-storage-service)"
+        },
+        "glyph": {
+          "enum": [
+            "browser",
+            "globe",
+            "nat",
+            "igw",
+            "endpoint",
+            "person",
+            "server",
+            "db",
+            "key",
+            "shield",
+            "bolt",
+            "cloud",
+            "flag",
+            "lock"
+          ]
+        },
+        "tone": {
+          "type": "string",
+          "description": "network | external | #hex"
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "compact": {
+          "type": "boolean"
+        },
+        "change": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "where": {
+              "type": "string"
+            },
+            "facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        },
+        "placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "alignTo": {
+              "type": "string"
+            },
+            "crossTo": {
+              "type": "string"
+            },
+            "gapBefore": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "box": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "a node id"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "direction",
+            "children"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "stack"
+            },
+            "direction": {
+              "enum": [
+                "row",
+                "column"
+              ]
+            },
+            "gap": {
+              "type": "number",
+              "default": 24
+            },
+            "padding": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "[top, right, bottom, left] in px"
+            },
+            "align": {
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ],
+              "default": "center"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "kind",
+            "id",
+            "label",
+            "direction",
+            "children"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "container"
+            },
+            "kind": {
+              "enum": [
+                "cloud",
+                "region",
+                "vpc",
+                "az",
+                "private-subnet",
+                "public-subnet",
+                "group"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "sublabel": {
+              "type": "string"
+            },
+            "dock": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "node",
+                  "side"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "node": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "enum": [
+                      "top",
+                      "right",
+                      "bottom",
+                      "left"
+                    ]
+                  },
+                  "at": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    ]
+                  },
+                  "shift": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "direction": {
+              "enum": [
+                "row",
+                "column"
+              ]
+            },
+            "gap": {
+              "type": "number",
+              "default": 24
+            },
+            "padding": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "[top, right, bottom, left] in px"
+            },
+            "align": {
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ],
+              "default": "center"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "solid",
+            "async"
+          ]
+        },
+        "implicit": {
+          "type": "boolean"
+        },
+        "fromSide": {
+          "enum": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        "toSide": {
+          "enum": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        "bundle": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

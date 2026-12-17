@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Pipeline on AWS · @syntroper/diagram-kit</title>
+<!--
+  Plain HTML, no framework, no bundler.
+  1. renderAwsDiagram(spec)   → SVG string (same call you'd make on a server)
+  2. put it in a container
+  3. attachDiagram(container) → pan / zoom / hover / select controller
+  The toolbar and the detail card below are app UI built on the controller.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #131417; color: #F5F5F5; font: 400 13px/20px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body.light { background: #fff; color: #0A0A0A; }
+  .app { display: grid; grid-template-rows: 56px 1fr; height: 100vh; }
+  header { display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+  header b { font-size: 14px; } header small { color: #92959D; }
+  .sp { flex: 1; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; font-weight: 500; }
+  button:hover { background: rgba(127,127,127,.15); }
+  button.on { background: #fff; color: #000; font-weight: 600; } body.light button.on { background: #141414; color: #fff; }
+  .stage { position: relative; margin: 0 12px 12px; border-radius: 20px; overflow: hidden; }
+  #diagram { position: absolute; inset: 0; }
+  .float { position: absolute; z-index: 2; background: #131417; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,.33), inset 0 0 0 1px #2B2D33; }
+  body.light .float { background: #fff; box-shadow: 0 0 0 1px #F9F9F9, 0 2px 6px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.06); }
+  .head { left: 16px; top: 16px; padding: 12px 14px; } .head h1 { margin: 0; font-size: 15px; } .head p { margin: 2px 0 0; color: #92959D; font-size: 12px; }
+  .tools { left: 16px; top: 92px; padding: 4px; display: flex; align-items: center; gap: 2px; }
+  .tools .lab { padding: 0 6px 0 8px; color: #92959D; font-size: 11.5px; } .tools .n { min-width: 44px; text-align: center; color: #B4B6BC; font-size: 12px; }
+  .zoom { right: 16px; bottom: 16px; padding: 4px; display: flex; align-items: center; } .zoom span { min-width: 44px; text-align: center; font-size: 12px; color: #B4B6BC; }
+  .story { left: 16px; bottom: 16px; max-width: 420px; padding: 12px 14px; font-size: 12.5px; color: #B4B6BC; }
+  .detail { right: 16px; top: 16px; width: 300px; padding: 14px 16px 16px; }
+  .detail .k { font-size: 11px; color: #92959D; } .detail h3 { margin: 2px 0 8px; font-size: 15px; }
+  .detail ul { margin: 0; padding: 0; list-style: none; } .detail li { padding: 7px 0; border-top: 1px solid #2B2D33; color: #B4B6BC; font-size: 12.5px; }
+  .detail .src { margin-top: 10px; font-size: 11.5px; color: #B4B6BC; }
+  .detail .c button { display: flex; width: 100%; justify-content: space-between; color: #B4B6BC; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header><b>@syntroper/diagram-kit</b><small>AWS infrastructure</small><span class="sp"></span><button id="theme">Light</button></header>
+  <main class="stage">
+    <div id="diagram"></div>
+    <div class="float head"><h1 id="title"></h1><p id="sub"></p></div>
+    <div class="float tools">
+      <button id="imp">Show logs and keys</button>
+      <span class="lab">Follow an order</span><button id="prev" aria-label="Previous hop">‹</button><span class="n" id="step">–</span><button id="next" aria-label="Next hop">›</button>
+    </div>
+    <div class="float story" id="story" hidden></div>
+    <div class="float zoom"><button id="out">−</button><span id="pct">100%</span><button id="in">+</button><button id="fit">Fit</button></div>
+    <aside class="float detail" id="detail" hidden></aside>
+  </main>
+</div>
+<script src="../dist/diagram-kit.iife.js"></script>
+<script>
+  const K = window.SyntroperDiagramKit;
+  const spec = K.dataPipelineSample;                       // or your own spec / JSON from an API
+  const world = K.buildAwsDiagram(spec);                     // geometry (keep it for the detail card)
+  const host = document.getElementById('diagram');
+  host.innerHTML = K.renderDiagramSvg(world, { theme: 'dark' });
+  document.getElementById('title').textContent = world.title;
+  document.getElementById('sub').textContent = world.subtitle || '';
+
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const detail = document.getElementById('detail');
+  let step = -1, imp = false;
+  const tour = world.tour.edges;
+
+  const ctl = K.attachDiagram(host, {
+    fitPadding: { top: 136, right: 40, bottom: 72, left: 40 },
+    onSelect(sel) {
+      const info = K.describeSelection(world, sel);
+      detail.hidden = !info;
+      if (info) detail.innerHTML = `<div class="k">${esc(info.subtitle || '')}</div><h3>${esc(info.title)}</h3>`
+        + (info.where ? `<div class="k">${esc(info.where)}</div>` : '')
+        + (info.facts.length ? `<ul>${info.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '')
+        + (info.source ? `<div class="src">${esc(info.source)}</div>` : '')
+        + `<div class="c">${info.connections.map(c => `<button data-node="${esc(c.otherId)}">${c.direction === 'out' ? '→' : '←'} ${esc(c.otherTitle)}<span>${esc(c.label || '')}</span></button>`).join('')}</div>`;
+      if (!sel || sel.kind !== 'edge' || sel.id !== tour[step]) { step = -1; showStep(); }
+    }
+  });
+  detail.addEventListener('click', e => { const b = e.target.closest('[data-node]'); if (b) ctl.select({ kind: 'node', id: b.dataset.node }); });
+
+  function showStep() {
+    document.getElementById('step').textContent = step < 0 ? `– / ${tour.length}` : `${step + 1} / ${tour.length}`;
+    const s = document.getElementById('story'); s.hidden = step < 0;
+    if (step >= 0) s.innerHTML = `<b>${step + 1}.</b> ${esc(world.tour.captions[step])}`;
+  }
+  function go(d) { const next = Math.max(0, Math.min(tour.length - 1, step < 0 ? 0 : step + d)); ctl.select({ kind: 'edge', id: tour[next] }); step = next; showStep(); }
+  document.getElementById('prev').onclick = () => go(-1);
+  document.getElementById('next').onclick = () => go(1);
+  document.getElementById('imp').onclick = e => { imp = !imp; ctl.setShowImplicit(imp); e.target.classList.toggle('on', imp); };
+  document.getElementById('in').onclick = () => { ctl.zoomBy(1.25); pct(); };
+  document.getElementById('out').onclick = () => { ctl.zoomBy(0.8); pct(); };
+  document.getElementById('fit').onclick = () => { ctl.fit(); setTimeout(pct, 300); };
+  const pct = () => { document.getElementById('pct').textContent = Math.round(ctl.getZoom() * 100) + '%'; };
+  host.addEventListener('wheel', () => requestAnimationFrame(pct), { passive: true });
+  document.getElementById('theme').onclick = e => {
+    const light = document.body.classList.toggle('light');
+    ctl.setTheme(light ? 'light' : 'dark'); e.target.textContent = light ? 'Dark' : 'Light';
+  };
+  showStep(); pct();
+</script>
+</body>
+</html>

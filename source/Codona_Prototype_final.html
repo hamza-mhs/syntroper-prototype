@@ -4242,7 +4242,7 @@ const ACT = {
   questions(){ if(S.side.v==='questions') return; S.tab='codona'; if(S.side.v!=='question') S.stack.push(S.side); S.side={v:'questions'}; S.level=0; S.q.file=null; render(); },
   openq(a){ S.tab='codona'; openQuestion(a); },
   scans(){ S.tab='codona'; S.level=0; if(S.side.v==='scans'||S.side.v==='repos'){ S.side={v:'scans',id:null}; } else navigate({v:'scans',id:null}); render(); },
-  repos(){ S.tab='codona'; S.level=0; if(S.side.v==='scans'||S.side.v==='repos'){ S.side={v:'repos',id:null}; } else navigate({v:'repos',id:null}); render(); },
+  repos(){ S.tab='codona'; S.level=0; const id=REPOS[0].id; /* FB208: first repository selected by default */ if(S.side.v==='scans'||S.side.v==='repos'){ S.side={v:'repos',id}; } else navigate({v:'repos',id}); render(); },
   scan(a){ S.tab='codona'; S.level=0; if(S.side.v!=='scans'){ if(S.side.v!=='repos') S.stack.push(S.side); } S.side={v:'scans',id:+a}; render(); },
   repo(a){ S.tab='codona'; S.level=0; if(S.side.v!=='repos'){ if(S.side.v!=='scans') S.stack.push(S.side); } S.side={v:'repos',id:a}; render(); },
   qmap(){ S.q.file=null; render(); },
@@ -4346,9 +4346,9 @@ window.addEventListener('resize', ()=>{ if(S.tab==='codona'){ if($('#gxC').style
    Data modelled on Medusa v2; commits and timings are illustrative.
 ========================================================= */
 const REPOS = [
-  {id:'md', name:'medusajs/medusa', short:'MD', branch:'develop', lang:'TypeScript', desc:'Medusa server, commerce modules and workflows. Monorepo, 41 packages.', commit:'a1b2c3d', msg:'fix(cart): lock cart during completion', owner:'Hamza M.', found:'8 bounded contexts, 35 use cases, 32 APIs and 24 integration points'},
-  {id:'ns', name:'medusajs/nextjs-starter-medusa', short:'NS', branch:'main', lang:'TypeScript', desc:'Next.js storefront shoppers use.', commit:'9f8e7d6', msg:'feat(checkout): show order confirmation', owner:'Amy N.', found:'1 channel and 9 use cases'},
-  {id:'sr', name:'acme/shipping-rates', short:'SR', branch:'main', lang:'Go', desc:'Rates service called by Fulfillment for live shipping quotes.', commit:'4c5d6e7', msg:'chore: bump carrier client', owner:'Hamza M.', found:'2 APIs and 1 integration point', behind:2}
+  {id:'md', name:'medusajs/medusa', short:'MD', branch:'develop', lang:'TypeScript', desc:'Medusa server, commerce modules and workflows. Monorepo, 41 packages.', commit:'a1b2c3d', updated:'Updated 23 minutes ago', msg:'fix(cart): lock cart during completion', owner:'Hamza M.', found:'8 bounded contexts, 35 use cases, 32 APIs and 24 integration points'},
+  {id:'ns', name:'medusajs/nextjs-starter-medusa', short:'NS', branch:'main', lang:'TypeScript', desc:'Next.js storefront shoppers use.', commit:'9f8e7d6', updated:'Updated last week', msg:'feat(checkout): show order confirmation', owner:'Amy N.', found:'1 channel and 9 use cases'},
+  {id:'sr', name:'acme/shipping-rates', short:'SR', branch:'main', lang:'Go', desc:'Rates service called by Fulfillment for live shipping quotes.', commit:'4c5d6e7', updated:'Updated on 13 Nov', msg:'chore: bump carrier client', owner:'Hamza M.', found:'2 APIs and 1 integration point', behind:2}
 ];
 const REPO_BY = Object.fromEntries(REPOS.map(r=>[r.id,r]));
 const SCAN_TRIG = {schedule:'Daily schedule', push:'Push', manual:'Manual', added:'Repository added', first:'First scan'};
@@ -4399,10 +4399,11 @@ function scansHTML(){
     <div class="sfoot"><p>Daily at 09:15 and on every push to a tracked branch.</p><div class="acts"><button class="btn primary" data-act="toast" data-arg="Scan #48 started. The Galaxy keeps scan #47 until it finishes.">Scan now</button><button class="btn" data-act="toast" data-arg="Scan settings: schedule, tracked branches and ignored paths.">Scan settings</button></div></div></section>`;
 }
 function reposHTML(){
+  /* FB208 · 17 Dec (Hamza): count in brackets after the title, Add repository (with plus) on the right of the title row,
+     no subtitle, no footer button. Each row says when the repository was last updated (as GitHub does) instead of branch, language, commit and CI. */
   const on=S.side.id;
-  return `<section class="card fill"><div class="ch">${back()}<div class="ch-row"><h2>Repositories</h2></div><p class="ch-sub">3 repositories make up Commerce platform.</p></div>
-    <div class="scroll">${REPOS.map(r=>`<button class="srow rrow ${on===r.id?'on':''}" data-act="repo" data-arg="${r.id}"><span class="rgh">${I('github',20)}</span><span class="tx"><b>${esc(r.name)}${r.behind?`<span class="tag warn">${r.behind} new commits</span>`:''}</b><small>${esc(r.branch)}, ${esc(r.lang)}, ${r.commit}</small></span></button>`).join('')}
-      <div class="sfoot" style="border:0"><div class="acts" style="margin:0"><button class="btn" data-act="toast" data-arg="Pick more repositories from your connected GitHub accounts. Adding one starts a scan.">Add repository</button></div></div></div></section>`;
+  return `<section class="card fill"><div class="ch">${back()}<div class="ch-row"><h2>Repositories <span class="rcount">(${REPOS.length})</span></h2><button class="btn sm radd" data-act="toast" data-arg="Pick more repositories from your connected GitHub accounts. Adding one starts a scan.">${I('plus',16)}Add repository</button></div></div>
+    <div class="scroll">${REPOS.map(r=>`<button class="srow rrow ${on===r.id?'on':''}" data-act="repo" data-arg="${r.id}"><span class="rgh">${I('github',20)}</span><span class="tx"><b>${esc(r.name)}${r.behind?`<span class="tag warn">${r.behind} new commits</span>`:''}</b><small>${esc(r.updated)}</small></span></button>`).join('')}</div></section>`;
 }
 
 /* ---------- detail pages (Figma 07/02–05) ---------- */
@@ -7112,6 +7113,8 @@ render();
 .lsrch .fbtn.on{box-shadow:none}
 .lsrch .fbtn .n{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font:600 10px/16px var(--font);text-align:center}
 .ch-row .btn.sm{height:28px}
+.ch-row h2 .rcount{font-weight:400;color:var(--text-3)}
+.ch-row .radd{flex:none;gap:6px;padding:0 10px 0 8px}
 .cx-opt .meth{margin-right:-2px}
 .cx-opt .hd{width:16px}
 .cx-opt .dio,.cx-opt .dio2{color:var(--k-integration-point)}
@@ -19707,7 +19710,7 @@ const stateLine=()=> !C.conn?'<span class="ci-warn">Not connected</span>':C.setu
 
 /* ---------- Repositories sidebar: a CI/CD row on top, and each repository says which CI it uses ---------- */
 { const _r=reposHTML; reposHTML=function(){ let h=_r.apply(this,arguments); const on=S.side.id==='ci';
-  h=h.replace(/(data-act="repo" data-arg="(\w+)"[\s\S]*?<small>)([^<]*)(<\/small>)/g,(m,a,id,t,c)=>a+t+(ciLabel(id)?' · '+ciLabel(id):'')+c);
+  /* FB208 · 17 Dec: rows no longer show the CI label, only when the repository was updated */
   return h; /* FB139 · 10 Dec (Hamza): no CI/CD row here; CI/CD and tests is in the navigation */ }; }
 ACT.cicd=function(){ S.pk=null; S.ap=null; S.tab='codona'; S.level=0; if(S.side.v!=='repos'&&S.side.v!=='scans') S.stack.push(S.side); S.side={v:'repos', id:'ci'}; render(); };
 { const _c=crumbHTML; crumbHTML=function(){ if(S.side&&S.side.v==='repos'&&S.side.id==='ci') return crumbBtn('Commerce platform','home')+SEP+'<span class="ci cur">CI/CD and tests</span>'; return _c.apply(this,arguments); }; }

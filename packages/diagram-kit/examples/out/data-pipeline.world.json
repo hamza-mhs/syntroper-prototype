@@ -1,0 +1,1351 @@
+{
+  "preset": "aws",
+  "id": "data-pipeline",
+  "title": "Data Pipeline on AWS",
+  "subtitle": "eu-west-1 · 2 Availability Zones · 18 resources",
+  "nodes": [
+    {
+      "id": "client",
+      "title": "Storefront",
+      "subtitle": "Next.js · outside AWS",
+      "x": 0,
+      "y": 472,
+      "w": 184,
+      "h": 56,
+      "details": {
+        "where": "Outside AWS",
+        "facts": [
+          "nextjs-starter-medusa",
+          "Calls POST /orders/ingest"
+        ]
+      },
+      "data": {
+        "glyph": "browser",
+        "external": true,
+        "compact": false
+      }
+    },
+    {
+      "id": "cf",
+      "title": "orders-edge",
+      "subtitle": "CloudFront · WAF attached",
+      "x": 312,
+      "y": 472,
+      "w": 216,
+      "h": 56,
+      "details": {
+        "where": "Global edge",
+        "facts": [
+          "TLS 1.2+, HTTP/2",
+          "AWS WAF managed rules: common, bad inputs",
+          "Forwards /orders/* to orders-api"
+        ],
+        "source": "infra/edge/cloudfront.tf:3"
+      },
+      "data": {
+        "icon": "cloudfront",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "apigw",
+      "title": "orders-api",
+      "subtitle": "API Gateway · REST",
+      "x": 624,
+      "y": 472,
+      "w": 184,
+      "h": 56,
+      "details": {
+        "where": "eu-west-1 · regional",
+        "facts": [
+          "POST /orders/ingest",
+          "Throttled at 500 requests a second"
+        ],
+        "source": "infra/pipeline/api.tf:8"
+      },
+      "data": {
+        "icon": "api-gateway",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "ina",
+      "title": "ingest-orders",
+      "subtitle": "Lambda · Node.js 20",
+      "x": 960,
+      "y": 400,
+      "w": 184,
+      "h": 56,
+      "details": {
+        "where": "Private subnet · eu-west-1a",
+        "facts": [
+          "512 MB · timeout 30 s",
+          "Writes each order to orders-raw",
+          "Sends a message to shipments"
+        ],
+        "source": "infra/pipeline/lambda.tf:14"
+      },
+      "data": {
+        "icon": "lambda",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "dpa",
+      "title": "dispatch-shipments",
+      "subtitle": "Lambda · Node.js 20",
+      "x": 1320,
+      "y": 400,
+      "w": 216,
+      "h": 56,
+      "details": {
+        "where": "Private subnet · eu-west-1a",
+        "facts": [
+          "1024 MB · timeout 60 s",
+          "Triggered by shipments, 10 messages at a time",
+          "Calls the logistics API through the NAT gateway"
+        ],
+        "source": "infra/pipeline/lambda.tf:41"
+      },
+      "data": {
+        "icon": "lambda",
+        "external": false,
+        "compact": false,
+        "change": "Changed in v12: timeout 15 s → 60 s"
+      }
+    },
+    {
+      "id": "inb",
+      "title": "ingest-orders",
+      "subtitle": "Lambda · Node.js 20",
+      "x": 960,
+      "y": 632,
+      "w": 184,
+      "h": 56,
+      "details": {
+        "where": "Private subnet · eu-west-1b",
+        "facts": [
+          "512 MB · timeout 30 s",
+          "Writes each order to orders-raw",
+          "Sends a message to shipments"
+        ],
+        "source": "infra/pipeline/lambda.tf:14"
+      },
+      "data": {
+        "icon": "lambda",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "dpb",
+      "title": "dispatch-shipments",
+      "subtitle": "Lambda · Node.js 20",
+      "x": 1320,
+      "y": 632,
+      "w": 216,
+      "h": 56,
+      "details": {
+        "where": "Private subnet · eu-west-1b",
+        "facts": [
+          "1024 MB · timeout 60 s",
+          "Triggered by shipments, 10 messages at a time",
+          "Calls the logistics API through the NAT gateway"
+        ],
+        "source": "infra/pipeline/lambda.tf:41"
+      },
+      "data": {
+        "icon": "lambda",
+        "external": false,
+        "compact": false,
+        "change": "Changed in v12: timeout 15 s → 60 s"
+      }
+    },
+    {
+      "id": "nata",
+      "title": "nat-a",
+      "subtitle": "NAT gateway",
+      "x": 1616,
+      "y": 400,
+      "w": 168,
+      "h": 56,
+      "details": {
+        "where": "Public subnet · eu-west-1a",
+        "facts": [
+          "Elastic IP 34.240.18.7",
+          "Outbound only"
+        ],
+        "source": "infra/network/vpc.tf:52"
+      },
+      "data": {
+        "glyph": "nat",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "natb",
+      "title": "nat-b",
+      "subtitle": "NAT gateway",
+      "x": 1616,
+      "y": 632,
+      "w": 168,
+      "h": 56,
+      "details": {
+        "where": "Public subnet · eu-west-1b",
+        "facts": [
+          "Elastic IP 34.240.77.31",
+          "Outbound only"
+        ],
+        "source": "infra/network/vpc.tf:58"
+      },
+      "data": {
+        "glyph": "nat",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "igw",
+      "title": "igw-pipeline",
+      "subtitle": "Internet gateway",
+      "x": 1864,
+      "y": 480,
+      "w": 144,
+      "h": 40,
+      "docked": "right",
+      "details": {
+        "where": "VPC pipeline · 10.0.0.0/16",
+        "facts": [
+          "Attached to the pipeline VPC"
+        ],
+        "source": "infra/network/vpc.tf:31"
+      },
+      "data": {
+        "glyph": "igw",
+        "external": false,
+        "compact": true
+      }
+    },
+    {
+      "id": "vpce-s3",
+      "title": "vpce-s3",
+      "subtitle": "Gateway endpoint",
+      "x": 1120,
+      "y": 216,
+      "w": 152,
+      "h": 40,
+      "docked": "top",
+      "details": {
+        "where": "VPC pipeline",
+        "facts": [
+          "Route tables of both private subnets",
+          "Keeps S3 traffic off the NAT gateway"
+        ],
+        "source": "infra/network/endpoints.tf:4"
+      },
+      "data": {
+        "glyph": "endpoint",
+        "external": false,
+        "compact": true
+      }
+    },
+    {
+      "id": "vpce-sqs",
+      "title": "vpce-sqs",
+      "subtitle": "Interface endpoint",
+      "x": 1304,
+      "y": 216,
+      "w": 152,
+      "h": 40,
+      "docked": "top",
+      "details": {
+        "where": "VPC pipeline",
+        "facts": [
+          "One ENI in each private subnet",
+          "Private DNS on"
+        ],
+        "source": "infra/network/endpoints.tf:19"
+      },
+      "data": {
+        "icon": "privatelink",
+        "external": false,
+        "compact": true
+      }
+    },
+    {
+      "id": "s3",
+      "title": "orders-raw",
+      "subtitle": "S3 · bucket",
+      "x": 1112,
+      "y": 104,
+      "w": 168,
+      "h": 56,
+      "details": {
+        "where": "eu-west-1 · regional",
+        "facts": [
+          "Versioning on · encrypted with KMS",
+          "Moves to Glacier after 90 days"
+        ],
+        "source": "infra/pipeline/storage.tf:5"
+      },
+      "data": {
+        "icon": "simple-storage-service",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "sqs",
+      "title": "shipments",
+      "subtitle": "SQS · standard queue",
+      "x": 1312,
+      "y": 104,
+      "w": 192,
+      "h": 56,
+      "details": {
+        "where": "eu-west-1 · regional",
+        "facts": [
+          "Visibility timeout 90 s",
+          "Dead-letter queue after 5 tries"
+        ],
+        "source": "infra/pipeline/queue.tf:3"
+      },
+      "data": {
+        "icon": "simple-queue-service",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "dlq",
+      "title": "shipments-dlq",
+      "subtitle": "SQS · dead-letter queue",
+      "x": 1600,
+      "y": 104,
+      "w": 200,
+      "h": 56,
+      "details": {
+        "where": "eu-west-1 · regional",
+        "facts": [
+          "Kept 14 days",
+          "Alarm on any message"
+        ],
+        "source": "infra/pipeline/queue.tf:21"
+      },
+      "data": {
+        "icon": "simple-queue-service",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "cw",
+      "title": "pipeline-logs",
+      "subtitle": "CloudWatch · logs and alarms",
+      "x": 624,
+      "y": 104,
+      "w": 232,
+      "h": 56,
+      "details": {
+        "where": "eu-west-1 · regional",
+        "facts": [
+          "Log groups for both functions",
+          "Alarm when a message waits over 5 min"
+        ],
+        "source": "infra/pipeline/monitoring.tf:2"
+      },
+      "data": {
+        "icon": "cloudwatch",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "kms",
+      "title": "pipeline-key",
+      "subtitle": "KMS · customer managed key",
+      "x": 1864,
+      "y": 104,
+      "w": 232,
+      "h": 56,
+      "details": {
+        "where": "eu-west-1 · regional",
+        "facts": [
+          "Rotates every year",
+          "Used by orders-raw and shipments"
+        ],
+        "source": "infra/pipeline/kms.tf:1"
+      },
+      "data": {
+        "icon": "key-management-service",
+        "external": false,
+        "compact": false
+      }
+    },
+    {
+      "id": "logi",
+      "title": "Logistics API",
+      "subtitle": "HTTPS · outside AWS",
+      "x": 2328,
+      "y": 472,
+      "w": 192,
+      "h": 56,
+      "details": {
+        "where": "Outside AWS",
+        "facts": [
+          "api.shipfast.example/v2",
+          "Called by dispatch-shipments"
+        ]
+      },
+      "data": {
+        "glyph": "globe",
+        "external": true,
+        "compact": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "client>cf",
+      "from": "client",
+      "to": "cf",
+      "label": "HTTPS",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          184,
+          500
+        ],
+        [
+          312,
+          500
+        ]
+      ],
+      "chip": {
+        "x": 220,
+        "y": 490,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "cf>apigw",
+      "from": "cf",
+      "to": "apigw",
+      "label": "origin",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          528,
+          500
+        ],
+        [
+          624,
+          500
+        ]
+      ],
+      "chip": {
+        "x": 552,
+        "y": 490,
+        "w": 48,
+        "h": 20
+      }
+    },
+    {
+      "id": "apigw>ina",
+      "from": "apigw",
+      "to": "ina",
+      "label": "invoke",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          808,
+          500
+        ],
+        [
+          904,
+          500
+        ],
+        [
+          904,
+          428
+        ],
+        [
+          960,
+          428
+        ]
+      ],
+      "chip": {
+        "x": 876,
+        "y": 443.2,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "apigw>inb",
+      "from": "apigw",
+      "to": "inb",
+      "label": "invoke",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          808,
+          500
+        ],
+        [
+          896,
+          500
+        ],
+        [
+          896,
+          660
+        ],
+        [
+          960,
+          660
+        ]
+      ],
+      "chip": {
+        "x": 868,
+        "y": 570,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "ina>vpce-s3",
+      "from": "ina",
+      "to": "vpce-s3",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1144,
+          436
+        ],
+        [
+          1196,
+          436
+        ],
+        [
+          1196,
+          256
+        ]
+      ]
+    },
+    {
+      "id": "inb>vpce-s3",
+      "from": "inb",
+      "to": "vpce-s3",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1144,
+          668
+        ],
+        [
+          1196,
+          668
+        ],
+        [
+          1196,
+          256
+        ]
+      ]
+    },
+    {
+      "id": "vpce-s3>s3",
+      "from": "vpce-s3",
+      "to": "s3",
+      "label": "PutObject",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1196,
+          216
+        ],
+        [
+          1196,
+          160
+        ]
+      ],
+      "chip": {
+        "x": 1160,
+        "y": 178,
+        "w": 72,
+        "h": 20
+      }
+    },
+    {
+      "id": "ina>vpce-sqs",
+      "from": "ina",
+      "to": "vpce-sqs",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1144,
+          420
+        ],
+        [
+          1304,
+          420
+        ],
+        [
+          1304,
+          272
+        ],
+        [
+          1380,
+          272
+        ],
+        [
+          1380,
+          256
+        ]
+      ]
+    },
+    {
+      "id": "inb>vpce-sqs",
+      "from": "inb",
+      "to": "vpce-sqs",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1144,
+          652
+        ],
+        [
+          1208,
+          652
+        ],
+        [
+          1208,
+          420
+        ],
+        [
+          1304,
+          420
+        ],
+        [
+          1304,
+          272
+        ],
+        [
+          1380,
+          272
+        ],
+        [
+          1380,
+          256
+        ]
+      ]
+    },
+    {
+      "id": "vpce-sqs>sqs",
+      "from": "vpce-sqs",
+      "to": "sqs",
+      "label": "SendMessage",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1380,
+          216
+        ],
+        [
+          1380,
+          160
+        ]
+      ],
+      "chip": {
+        "x": 1332,
+        "y": 178,
+        "w": 96,
+        "h": 20
+      }
+    },
+    {
+      "id": "sqs>dlq",
+      "from": "sqs",
+      "to": "dlq",
+      "label": "redrive",
+      "style": "async",
+      "implicit": false,
+      "points": [
+        [
+          1504,
+          132
+        ],
+        [
+          1600,
+          132
+        ]
+      ],
+      "chip": {
+        "x": 1524,
+        "y": 122,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "sqs>dpa",
+      "from": "sqs",
+      "to": "dpa",
+      "label": "trigger",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1416,
+          160
+        ],
+        [
+          1416,
+          200
+        ],
+        [
+          1288,
+          200
+        ],
+        [
+          1288,
+          428
+        ],
+        [
+          1320,
+          428
+        ]
+      ],
+      "chip": {
+        "x": 1260,
+        "y": 304,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "sqs>dpb",
+      "from": "sqs",
+      "to": "dpb",
+      "label": "trigger",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1416,
+          160
+        ],
+        [
+          1416,
+          200
+        ],
+        [
+          1288,
+          200
+        ],
+        [
+          1288,
+          660
+        ],
+        [
+          1320,
+          660
+        ]
+      ],
+      "chip": {
+        "x": 1260,
+        "y": 489,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "dpa>nata",
+      "from": "dpa",
+      "to": "nata",
+      "label": "HTTPS",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1536,
+          428
+        ],
+        [
+          1616,
+          428
+        ]
+      ],
+      "chip": {
+        "x": 1548,
+        "y": 418,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "dpb>natb",
+      "from": "dpb",
+      "to": "natb",
+      "label": "HTTPS",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1536,
+          660
+        ],
+        [
+          1616,
+          660
+        ]
+      ],
+      "chip": {
+        "x": 1548,
+        "y": 650,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "nata>igw",
+      "from": "nata",
+      "to": "igw",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1784,
+          428
+        ],
+        [
+          1848,
+          428
+        ],
+        [
+          1848,
+          500
+        ],
+        [
+          1864,
+          500
+        ]
+      ]
+    },
+    {
+      "id": "natb>igw",
+      "from": "natb",
+      "to": "igw",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          1784,
+          660
+        ],
+        [
+          1848,
+          660
+        ],
+        [
+          1848,
+          500
+        ],
+        [
+          1864,
+          500
+        ]
+      ]
+    },
+    {
+      "id": "igw>logi",
+      "from": "igw",
+      "to": "logi",
+      "label": "HTTPS",
+      "style": "solid",
+      "implicit": false,
+      "points": [
+        [
+          2008,
+          500
+        ],
+        [
+          2328,
+          500
+        ]
+      ],
+      "chip": {
+        "x": 2140,
+        "y": 490,
+        "w": 56,
+        "h": 20
+      }
+    },
+    {
+      "id": "cw>ina",
+      "from": "cw",
+      "to": "ina",
+      "label": "logs",
+      "style": "async",
+      "implicit": true,
+      "points": [
+        [
+          856,
+          132
+        ],
+        [
+          872,
+          132
+        ],
+        [
+          872,
+          216
+        ],
+        [
+          864,
+          216
+        ],
+        [
+          864,
+          420
+        ],
+        [
+          960,
+          420
+        ]
+      ],
+      "chip": {
+        "x": 906.4,
+        "y": 410,
+        "w": 40,
+        "h": 20
+      }
+    },
+    {
+      "id": "cw>inb",
+      "from": "cw",
+      "to": "inb",
+      "label": "logs",
+      "style": "async",
+      "implicit": true,
+      "points": [
+        [
+          856,
+          132
+        ],
+        [
+          872,
+          132
+        ],
+        [
+          872,
+          216
+        ],
+        [
+          864,
+          216
+        ],
+        [
+          864,
+          668
+        ],
+        [
+          960,
+          668
+        ]
+      ],
+      "chip": {
+        "x": 906.4,
+        "y": 658,
+        "w": 40,
+        "h": 20
+      }
+    },
+    {
+      "id": "cw>dpa",
+      "from": "cw",
+      "to": "dpa",
+      "label": "logs",
+      "style": "async",
+      "implicit": true,
+      "points": [
+        [
+          856,
+          132
+        ],
+        [
+          872,
+          132
+        ],
+        [
+          872,
+          216
+        ],
+        [
+          864,
+          216
+        ],
+        [
+          864,
+          472
+        ],
+        [
+          1304,
+          472
+        ],
+        [
+          1304,
+          428
+        ],
+        [
+          1320,
+          428
+        ]
+      ],
+      "chip": {
+        "x": 1064,
+        "y": 462,
+        "w": 40,
+        "h": 20
+      }
+    },
+    {
+      "id": "cw>dpb",
+      "from": "cw",
+      "to": "dpb",
+      "label": "logs",
+      "style": "async",
+      "implicit": true,
+      "points": [
+        [
+          856,
+          132
+        ],
+        [
+          872,
+          132
+        ],
+        [
+          872,
+          216
+        ],
+        [
+          864,
+          216
+        ],
+        [
+          864,
+          472
+        ],
+        [
+          1304,
+          472
+        ],
+        [
+          1304,
+          660
+        ],
+        [
+          1320,
+          660
+        ]
+      ],
+      "chip": {
+        "x": 1284,
+        "y": 556,
+        "w": 40,
+        "h": 20
+      }
+    },
+    {
+      "id": "kms>s3",
+      "from": "kms",
+      "to": "s3",
+      "label": "encrypts",
+      "style": "async",
+      "implicit": true,
+      "points": [
+        [
+          1864,
+          132
+        ],
+        [
+          1816,
+          132
+        ],
+        [
+          1816,
+          176
+        ],
+        [
+          1296,
+          176
+        ],
+        [
+          1296,
+          132
+        ],
+        [
+          1280,
+          132
+        ]
+      ],
+      "chip": {
+        "x": 1446,
+        "y": 166,
+        "w": 64,
+        "h": 20
+      }
+    },
+    {
+      "id": "kms>sqs",
+      "from": "kms",
+      "to": "sqs",
+      "label": "encrypts",
+      "style": "async",
+      "implicit": true,
+      "points": [
+        [
+          1864,
+          132
+        ],
+        [
+          1816,
+          132
+        ],
+        [
+          1816,
+          176
+        ],
+        [
+          1520,
+          176
+        ],
+        [
+          1520,
+          132
+        ],
+        [
+          1504,
+          132
+        ]
+      ],
+      "chip": {
+        "x": 1636,
+        "y": 166,
+        "w": 64,
+        "h": 20
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "g-cloud",
+      "kind": "cloud",
+      "label": "AWS Cloud",
+      "x": 280,
+      "y": 0,
+      "w": 1952,
+      "h": 832,
+      "depth": 0,
+      "labelWidth": 68.7164
+    },
+    {
+      "id": "g-region",
+      "kind": "region",
+      "label": "Region",
+      "sublabel": "eu-west-1 · Ireland",
+      "x": 592,
+      "y": 48,
+      "w": 1608,
+      "h": 752,
+      "depth": 1,
+      "labelWidth": 42.5704
+    },
+    {
+      "id": "g-vpc",
+      "kind": "vpc",
+      "label": "VPC",
+      "sublabel": "pipeline · 10.0.0.0/16",
+      "x": 880,
+      "y": 232,
+      "w": 1056,
+      "h": 536,
+      "depth": 2,
+      "labelWidth": 26.4012
+    },
+    {
+      "id": "g-az-a",
+      "kind": "az",
+      "label": "Availability Zone",
+      "sublabel": "eu-west-1a",
+      "x": 912,
+      "y": 304,
+      "w": 920,
+      "h": 200,
+      "depth": 3,
+      "labelWidth": 99.1856
+    },
+    {
+      "id": "g-az-b",
+      "kind": "az",
+      "label": "Availability Zone",
+      "sublabel": "eu-west-1b",
+      "x": 912,
+      "y": 536,
+      "w": 920,
+      "h": 200,
+      "depth": 3,
+      "labelWidth": 99.1856
+    },
+    {
+      "id": "g-pri-a",
+      "kind": "private-subnet",
+      "label": "Private subnet",
+      "sublabel": "10.0.1.0/24",
+      "x": 936,
+      "y": 352,
+      "w": 624,
+      "h": 128,
+      "depth": 4,
+      "labelWidth": 86.34960000000001
+    },
+    {
+      "id": "g-pub-a",
+      "kind": "public-subnet",
+      "label": "Public subnet",
+      "sublabel": "10.0.101.0/24",
+      "x": 1592,
+      "y": 352,
+      "w": 216,
+      "h": 128,
+      "depth": 4,
+      "labelWidth": 81.81880000000001
+    },
+    {
+      "id": "g-pri-b",
+      "kind": "private-subnet",
+      "label": "Private subnet",
+      "sublabel": "10.0.2.0/24",
+      "x": 936,
+      "y": 584,
+      "w": 624,
+      "h": 128,
+      "depth": 4,
+      "labelWidth": 86.34960000000001
+    },
+    {
+      "id": "g-pub-b",
+      "kind": "public-subnet",
+      "label": "Public subnet",
+      "sublabel": "10.0.102.0/24",
+      "x": 1592,
+      "y": 584,
+      "w": 216,
+      "h": 128,
+      "depth": 4,
+      "labelWidth": 81.81880000000001
+    }
+  ],
+  "blocks": [
+    {
+      "x": 280,
+      "y": 0,
+      "w": 120,
+      "h": 32
+    },
+    {
+      "x": 592,
+      "y": 48,
+      "w": 200,
+      "h": 32
+    },
+    {
+      "x": 880,
+      "y": 232,
+      "w": 200,
+      "h": 32
+    },
+    {
+      "x": 912,
+      "y": 304,
+      "w": 192,
+      "h": 32
+    },
+    {
+      "x": 912,
+      "y": 536,
+      "w": 192,
+      "h": 32
+    },
+    {
+      "x": 936,
+      "y": 352,
+      "w": 208,
+      "h": 32
+    },
+    {
+      "x": 1592,
+      "y": 352,
+      "w": 216,
+      "h": 32
+    },
+    {
+      "x": 936,
+      "y": 584,
+      "w": 208,
+      "h": 32
+    },
+    {
+      "x": 1592,
+      "y": 584,
+      "w": 216,
+      "h": 32
+    }
+  ],
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "w": 2520,
+    "h": 832
+  },
+  "tour": {
+    "edges": [
+      "client>cf",
+      "cf>apigw",
+      "apigw>ina",
+      "ina>vpce-sqs",
+      "vpce-sqs>sqs",
+      "sqs>dpa",
+      "dpa>nata",
+      "nata>igw",
+      "igw>logi"
+    ],
+    "captions": [
+      "The storefront posts the order over HTTPS.",
+      "CloudFront checks it against WAF rules and forwards it to the API.",
+      "API Gateway invokes ingest-orders in either Availability Zone.",
+      "ingest-orders sends a message through the private SQS endpoint, so nothing leaves the VPC.",
+      "The message lands in the shipments queue.",
+      "The queue triggers dispatch-shipments, 10 messages at a time.",
+      "dispatch-shipments calls out through the NAT gateway of its own zone.",
+      "The NAT gateway sends it out through the internet gateway.",
+      "The logistics API receives the shipment."
+    ]
+  },
+  "issues": []
+}

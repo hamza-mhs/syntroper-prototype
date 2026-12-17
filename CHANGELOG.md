@@ -11,6 +11,18 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB208 · Repositories sidebar: count, Add repository in the title row, "Updated …" lines (17 Dec, Hamza)
+
+- **Title row:** "Repositories (3)" with the count in brackets (grey), and **Add repository** with a plus icon on the right of the same row. The "3 repositories make up Commerce platform." subtitle and the footer Add repository button are gone.
+- **First repository selected by default:** opening Repositories selects medusajs/medusa and shows its page on the right.
+- **Row second line:** replaced "branch, language, commit · CI" with when the repository was last updated, GitHub style: "Updated 23 minutes ago", "Updated last week", "Updated on 13 Nov". The FB139 wrapper no longer appends the CI label. "2 new commits" chip kept.
+
+Source: `source/Codona_Prototype_final.html` (`REPOS` gets `updated`, `reposHTML()`, `ACT.repos`, CI wrapper, `.rcount` / `.radd` CSS). Full chain built.
+
+**Verified (headless Chromium):** Codona V2 › Repositories: title row, first row selected, three update lines, no page errors. **Not checked:** light theme, other Codona tabs.
+
+---
+
 ### FB206b · Upgrade card + plan cards restyled, moving gradient stroke, Save 20% chip (17 Dec, Hamza)
 
 - **Moving gradient stroke** (`.spl-glow` in `source/plans.js`): 1px conic stroke, mostly #4345CC with one lilac highlight (#8673F2 → #E7D1FA → #C58BE6) that travels round the card once every 6 s, plus Hamza's glow (`0 0 32px 4px rgba(231,209,250,.12), 0 12px 32px 4px rgba(98,78,213,.18)`). Used on the suggested plan (Founding Live Context) in onboarding and Billing › Plans, and on the sidebar upgrade card. Stops for reduced motion.
