@@ -130,8 +130,10 @@ s = s.replace("if(/^#\\//.test(h)) return {id:'codona',inner:h};", "if(/^#\\//.t
 for _id in ('v2-empty-guided', 'empty-guide', 'empty-map', 'decisions'):
     s = re.sub(r"\n  \{id:'%s',[^\n]*\}(,|(?=\n\]))" % re.escape(_id), "", s, count=1)
 s = re.sub(r",(\n\];\n\nconst nav=)", r"\1", s, count=1)  # no trailing comma after the last tab
+import scrollbars as SB
 for key, fn in pages.items():
     doc = (here / fn).read_text()
+    doc = SB.apply(doc)  # FB204: sleek scrollbars (full pages get the rule, patches only thin->auto)
     block = '<script type="application/json" id="src-%s">' % key + json.dumps(doc).replace('<', '\\u003c') + '</script>'
     s, n = re.subn(r'<script type="application/json" id="src-%s">.*?</script>' % key, lambda m: block, s, count=1, flags=re.S)
     assert n == 1, 'missing block ' + key

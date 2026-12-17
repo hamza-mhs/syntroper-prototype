@@ -11,6 +11,19 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB204 · Integrate AWS dialog height, raised option cards, sleek scrollbars everywhere (17 Dec, Hamza)
+
+- **Integrate AWS dialog** is 760px tall (was 680), capped at window height − 48px. Measured every step: the tallest (Deploy CloudFormation · Auto) needs 746px, so no step scrolls on a normal window.
+- **Radio option cards** (Individual / Organization, Auto / Manual deploy) sit on the raised card colour `#1A1B1F` (the V2 card hover colour, e.g. *Bring your team in*) instead of black. Selected = `#24262A` + white ring as before. Light: `#F5F5F5`, selected white + ring.
+- **Footer:** the line above Cancel / Back / Next is gone.
+- **Scrollbars, all files:** new `source/scrollbars.py`. One rule draws every scrollbar: 4px rounded thumb (white 16 %, 28 % on hover; black 18 % in light), transparent track, no arrow buttons, no corner. Chrome skips `::-webkit-scrollbar` styling on anything with `scrollbar-width:thin` or `scrollbar-color`, which is why those boxes still drew the native bar with arrows, so the build turns `thin` into `auto` and drops `scrollbar-color`. Hidden bars (`scrollbar-width:none` / `display:none`) stay hidden. Firefox gets thin + the same colours. The AWS dialog carries the same rule in its own CSS.
+
+Source: `source/aws_connect.js`, `source/scrollbars.py` (new), `source/build_v2.py`, `source/build_onboarding.py`, `source/build_index.py`. Full chain built.
+
+**Verified (headless Chromium, real scrollbars on):** dialog 760px, no step scrolls at a 1000px window; at 720px the body scrolls with the 4px thumb, no arrows; option card colours; no hidden bar became visible on boot in Codona V2, V2 · Empty cards, Onboarding. **Not checked:** light theme of the dialog; Firefox.
+
+---
+
 ### FB203 · Active nav bar full height + springs between links (17 Dec, Hamza)
 
 - The active nav bar (Business domain sidebar, Stories/Sandboxes, org/account settings menu) is now full row height: it touches the top and bottom edge of the active row. Still 3px wide with a rounded right end.

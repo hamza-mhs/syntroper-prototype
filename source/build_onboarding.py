@@ -10,5 +10,7 @@ for mark, fn in [('/*@ICONS@*/', 'onb_uui_icons.js'), ('/*@ANIM@*/', 'onb_galaxi
     js = (here / fn).read_text(encoding='utf-8')
     assert '</script' not in js.lower(), fn
     s = s.replace(mark, js)
+import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults
+s = SB.apply(s)
 (here.parent / 'Syntroper_Onboarding_Journey.html').write_text(s, encoding='utf-8')
 print('Syntroper_Onboarding_Journey.html written,', len(s.encode()) // 1024, 'KB')

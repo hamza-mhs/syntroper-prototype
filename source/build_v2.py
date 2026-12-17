@@ -137,6 +137,8 @@ if 'id="fb202"' not in src:
     src = src[:i] + FB202 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
+import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults
+src = SB.apply(src)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
 # FB201 (17 Dec, Hamza): org-on-dots variation approved and made the default (no separate file)
 # FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
@@ -180,5 +182,5 @@ es = es + '<script id="fb202aws">' + _aws + '</script>'
 for mode, fn, title in (('guided', 'Codona_V2_Empty_Guided.html', 'Codona V2 · Empty · Guided'), ('cards', 'Codona_V2_Empty_Cards.html', 'Codona V2 · Empty · Cards')):
     d = src.replace('<head>', '<head><script>window.V2_ES="%s";</script>' % mode, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)
     i = d.rfind('</body>'); d = d[:i] + es + d[i:]
-    (here.parent / fn).write_text(d, encoding='utf-8')
+    (here.parent / fn).write_text(SB.apply(d), encoding='utf-8')
 print('Codona_V2_Empty_Guided.html + Codona_V2_Empty_Cards.html written')
