@@ -11,6 +11,18 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB210 · Workloads inside the rounded canvas, no stroke on the workload panels (17 Dec, Hamza)
+
+- **Same shell as the Galaxy:** opening Workloads no longer drops the V2 frame. Rail, crumb bar, the 24px rounded canvas (#v2Rim) and the collapse button all stay; the workloads sidebar sits 12px inside the canvas under the crumb bar, exactly where the Galaxy sidebar sits (80,62 → 420,876 at 1440×900). Collapsing the sidebar goes full bleed as on the Galaxy.
+- **Why it broke:** the V2 shell is keyed on `body.fn-cv`, which the legacy code only sets on the Codona tab; Workloads (#vWl, FB130) is its own tab. FB210 keeps `fn-cv` on while `wl-on` is set and places #vWl / #fnav on the V2 frame variables.
+- **No stroke:** the Data Pipeline bottom panel (and the other `.wl-c` workload panels) lose their 1px #2B2D33 border in dark; fill + shadow only, like the rest of V2.
+
+Source: `source/fb210.patch.html` (new), appended in `source/build_v2.py` after FB207. Full chain built.
+
+**Verified (headless Chromium 1440×900):** Galaxy and Workloads frame edges match (rim 68,12 → 1428,888; sidebar 80,62); bottom panel border transparent; collapse goes full bleed; Workloads → Go back → Galaxy restores the Galaxy shell; no page errors. **Not checked:** light theme (stroke rule is dark only), Workloads proposals file visually.
+
+---
+
 ### FB209 · Process and success icons use the chip colours (17 Dec, Hamza)
 
 - **One look for status icons in processes:** green check = bg/success-subtle (#34C759 at 16%) with text/success #B3EFBD; red cross = bg/danger-subtle (#EA4D44 at 16%) with text/danger #FFAFA3. Filled circle, plain check or x glyph, no outline ring. Light theme uses #00400B / #4D0A00 on the same backgrounds.

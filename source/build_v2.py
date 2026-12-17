@@ -176,6 +176,11 @@ _w6 = _w6.replace('/*@W6AWS@*/{}', _json.dumps(_aws6, separators=(',', ':')).rep
 if 'id="fb207"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + _w6 + src[i:]
+# FB210 (17 Dec, Hamza): Workloads inside the same rounded canvas as the Galaxy; no stroke on the workload panels
+FB210 = (here / 'fb210.patch.html').read_text(encoding='utf-8')
+if 'id="fb210"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB210 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults

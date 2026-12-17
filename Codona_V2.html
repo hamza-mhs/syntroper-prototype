@@ -29904,5 +29904,28 @@ if(PROP){ const pill=document.createElement('div'); pill.className='w6pill w6'; 
 window.W6={tab:tabTo,state:ST};
 })();
 </script>
+<style id="fb210">
+/* FB210 (17 Dec, Hamza): Workloads sits in the same rounded canvas as the Galaxy.
+   The V2 shell (rail, crumb bar, #v2Rim ring, collapse button) is keyed on body.fn-cv, which the legacy code only sets on the
+   Codona tab; the script below keeps fn-cv on while Workloads is open, and these rules put #vWl where #vCodona sits. */
+html.cv2 body.fn-on.fn-cv.wl-on:not(#_z):not(#_y):not(#_x) #vWl{left:var(--v2-left)!important;right:var(--v2-inset)!important;top:var(--v2-crumb-h)!important;bottom:var(--v2-inset)!important;width:auto!important;height:auto!important;border-radius:0!important}
+/* the workloads sidebar sits where the Galaxy sidebar (#cPanel) sits: 12px inside the canvas, under the crumb bar */
+html.cv2 body.fn-on.fn-cv.wl-on:not(#_z):not(#_y):not(#_x):not(#_w) #fnav{top:calc(var(--v2-crumb-h) + var(--v2-gap))!important;bottom:calc(var(--v2-inset) + var(--v2-gap))!important;left:calc(var(--v2-left) + var(--v2-gap))!important}
+/* the dot grid runs on from the crumb bar into the canvas, as on the Galaxy */
+html.cv2 body.fn-on.fn-cv.wl-on:not(#_z):not(#_y):not(#_x):not(#_w):not(#_v):not(#_u) :is(#vWl .wlx,#vWl::before){background-position:0 calc(-1 * var(--v2-crumb-h))!important}
+/* no stroke on the workload panels (Data Pipeline bottom card, top card): V2 floating surfaces are fill + shadow only */
+html.cv2 body.wl-on:not(.light):not(#_z):not(#_y):not(#_x) #vWl .wl-c{border-color:transparent!important}
+</style>
+<script id="fb210js">
+(function(){
+  if(!window.CODONA_V2 && !document.documentElement.classList.contains('cv2')) return;
+  if(window.__fb210) return; window.__fb210=1;
+  var B=document.body, busy=false;
+  function fix(){ if(busy) return; var w=B.classList.contains('wl-on');
+    if(w&&!B.classList.contains('fn-cv')){ busy=true; B.classList.add('fn-cv'); busy=false; setTimeout(function(){ window.dispatchEvent(new Event('resize')); },0); } }
+  new MutationObserver(fix).observe(B,{attributes:true,attributeFilter:['class']});
+  fix();
+})();
+</script>
 <style id="fb204sb">*::-webkit-scrollbar{width:10px;height:10px;background:transparent}*::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece{background:transparent!important;border:0!important;box-shadow:none!important}*::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16)!important;border:3px solid transparent!important;border-radius:9999px!important;background-clip:padding-box!important;min-height:32px}*::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28)!important;background-clip:padding-box!important}*::-webkit-scrollbar-thumb:active{background:rgba(255,255,255,.36)!important;background-clip:padding-box!important}:is(html.light,body.light,.light) *::-webkit-scrollbar-thumb,:is(html.light,body.light) ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18)!important;background-clip:padding-box!important}:is(html.light,body.light,.light) *::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.32)!important;background-clip:padding-box!important}*::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}*::-webkit-scrollbar-corner{background:transparent!important}@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}:is(html.light,body.light) *{scrollbar-color:rgba(0,0,0,.2) transparent}}</style></body>
 </html>
