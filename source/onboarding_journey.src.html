@@ -89,6 +89,10 @@ svg{display:block;flex:none}
 #art{position:absolute;inset:0;width:100%;height:100%}
 #scanGalaxy{position:relative;width:min(100%,100vh,1200px);/* FB163: bigger while scanning */aspect-ratio:1;height:auto}
 /* scan only: the Codona V2 canvas dot grid (2px dots, 32px gap, 16% white / black) */
+/* FB202 (17 Dec, Hamza): scan + ready show the real Codona V2 Galaxy build-in (V2 · Empty cards first sync) in an iframe */
+#scanFrame{position:absolute;top:0;left:-68px;width:calc(100% + 68px);height:100%;border:0;background:transparent;pointer-events:none;color-scheme:dark;opacity:0;transition:opacity .4s ease}   /* -68px: the V2 rail's width, so the Galaxy is centred */
+html.light #scanFrame{color-scheme:light}
+#scanFrame.on{opacity:1}
 #right.scan{background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.01px);background-size:32px 32px;background-position:center}
 @media(max-width:900px){#app{grid-template-columns:100%}#right{display:none}}
 
@@ -195,7 +199,7 @@ details.tile.flat{margin-top:20px}
 #steps button{height:32px;border:0;padding:0;background:none;display:flex;align-items:center;cursor:pointer}
 #steps button:before{content:'';display:block;width:8px;height:8px;border-radius:9999px;background:var(--border-strong);transition:width .44s cubic-bezier(.65,0,.35,1),background-color .3s ease,box-shadow .3s ease}
 #steps button.done:before{background:var(--text-3)}
-#steps button.skip:before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--text-3)}
+#steps button.skip:before{background:var(--text-3)}   /* FB202 (17 Dec, Hamza): every dot filled, skipped = done */
 #steps button.current:before{width:28px;background:var(--text)}
 #steps button:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){#steps button:before{transition:none}}
@@ -268,6 +272,7 @@ dialog .actions{justify-content:flex-end}
   <aside id="right" aria-hidden="true">
     <canvas id="art"></canvas>
     <canvas id="scanGalaxy" hidden></canvas>
+    <iframe id="scanFrame" title="Galaxy" tabindex="-1"></iframe>
   </aside>
 </div>
 <dialog id="dlg"></dialog>
@@ -275,6 +280,7 @@ dialog .actions{justify-content:flex-end}
 <script>/*@ICONS@*/</script>
 <script>/*@ANIM@*/</script>
 <script>/*@SCAN@*/</script>
+<script>/*@AWS@*/</script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -320,11 +326,22 @@ const short=k=>SRC[k].short||SRC[k].name, logoOf=(k,big)=>k==='github'?LOGO.gith
 /* ---------- art (FB160): the Galaxy·Dots view forms once and then keeps turning slowly on every screen; only the scan step
    swaps it for the V4 radial on the V2 dot grid. Nothing else plays. ---------- */
 const anim=window.ONB_ANIM?window.ONB_ANIM($('#art')):null;
-function art(){ const scan=S.view==='setup'&&S.step===SCAN;
-  $('#art').hidden=scan; $('#scanGalaxy').hidden=!scan; $('#right').classList.toggle('scan',scan);
-  if(anim){ if(scan) anim.pause(); else anim.play(0); }
-  if(scan&&window.scanGalaxy) scanGalaxy(S.progress); }
-addEventListener('resize',()=>{ if(S.view==='setup'&&S.step===SCAN&&window.scanGalaxy) scanGalaxy(S.progress); });
+/* FB202 (17 Dec, Hamza): the scan step draws the Codona V2 Galaxy layer by layer (same build-in as V2 · Empty cards), and the
+   ready step keeps that finished Galaxy instead of the Milky Way. The V2 file is loaded once the Sources step is reached.
+   If it can't load (file opened on its own), the V4 radial stays as the fallback. */
+let gxReady=false, gxLoad=false;
+function gxFrame(){ const f=$('#scanFrame'); if(!gxLoad){ gxLoad=true; f.name='onb-galaxy'; f.src='Codona_V2_Empty_Cards.html?onb-galaxy'; } return f; }
+addEventListener('message',e=>{ if(e.data&&e.data.onb==='galaxy-ready'){ gxReady=true; art(); } });
+function gxPost(p){ const f=$('#scanFrame'); if(gxReady&&f.contentWindow) f.contentWindow.postMessage({onb:'sync',p:p},'*'); }
+function art(){ const setup=S.view==='setup', scan=setup&&S.step===SCAN, ready=setup&&S.step===READY, gx=scan||ready;
+  if(setup&&S.step>=SOURCES) gxFrame();
+  const useF=gx&&gxReady;
+  $('#art').hidden=gx; $('#scanGalaxy').hidden=!gx||useF; $('#scanFrame').classList.toggle('on',useF);   /* never [hidden]: a display:none frame boots with no size and the Galaxy never fits */
+  $('#right').classList.toggle('scan',gx);
+  if(anim){ if(gx) anim.pause(); else anim.play(0); }
+  if(useF) gxPost(ready?100:S.progress);
+  else if(gx&&window.scanGalaxy) scanGalaxy(ready?100:S.progress); }
+addEventListener('resize',()=>{ if(S.view==='setup'&&(S.step===SCAN||S.step===READY)&&!gxReady&&window.scanGalaxy) scanGalaxy(S.step===READY?100:S.progress); });
 
 /* ---------- small builders ---------- */
 const B=(label,act,cls='secondary',extra='')=>'<button type="button" class="btn '+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
@@ -350,8 +367,9 @@ function authView(){
 function verifyView(){
   let h=head('Check your email','We sent a 6-digit code to <b style="color:var(--text)">'+esc(S.email)+'</b>. Enter it below to confirm it’s you.');
   h+='<form id="f" novalidate><div class="otp">'+[0,1,2,3,4,5].map(i=>'<input inputmode="numeric" maxlength="1" aria-label="Digit '+(i+1)+'" data-i="'+i+'">').join('')+'</div>';
-  h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
+  /* FB202 (17 Dec, Hamza): resend sits right under the code boxes; under the buttons it pushed them up, so they dropped on the next screen */
   h+='<p class="sub" style="margin:16px 0 0">Didn’t get a code? <button class="link" type="button" data-act="resend" style="font-size:12px;line-height:18px">Resend code</button></p>';
+  h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
   return h; }
 function workspaceView(){
   let h=head('Choose a workspace','Signed in as <b style="color:var(--text)">'+esc(S.email)+'</b>. Open the workspace you work in, or create a new one.');
@@ -471,6 +489,8 @@ function invite(quiet){ const f=$('#mate'), a=f.value.trim().toLowerCase();
   if(!S.invites.some(v=>v.email===a)) S.invites.push({email:a,role:$('#role').value});
   if(quiet) return; render(false); $('#mate').focus(); }
 function connect(k){ const c=SRC[k];
+  /* FB202 (17 Dec, Hamza): AWS opens the full Integrate AWS organization flow (aws_connect.js, same file as V2 · Empty cards) */
+  if(k==='aws'&&window.AwsConnect) return AwsConnect.open({onDone:r=>{ S.busyK=null; S.con.aws=true; c.items=r.accounts; S.sel.aws=new Set(r.accounts); S.justK='aws'; render(false); }});
   modal('Connect '+short(k)+'?',c.ask,'Allow access',()=>{
     S.busyK=k; render(false); S.timer=setTimeout(()=>{ S.busyK=null; S.con[k]=true; S.sel[k]=new Set(c.items); S.justK=k; render(false); },900); }); }
 /* FB160: the scan runs on requestAnimationFrame against the clock (SCAN_MS), so the radial and the meter move every frame
@@ -504,7 +524,7 @@ function syHead(a,p){ return '<b>'+(a.done?esc(S.org||'Square')+' is mapped':'Ma
 function syHTML(){ const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
   return '<div class="sy" role="status" aria-live="polite" data-i="'+a.i+(a.done?'d':'')+'"><div class="sy-h"><span class="sy-rg"><svg class="r" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" id="syFg" cx="20" cy="20" r="17" stroke-dasharray="'+SY_C.toFixed(1)+'" stroke-dashoffset="'+(SY_C*(1-p/100)).toFixed(1)+'" transform="rotate(-90 20 20)"/></svg>'+syLogo()+'</span><span class="tx" id="syTx">'+syHead(a,p)+'</span></div>'+
     '<ol class="sy-steps">'+SY_STEPS.map((x,j)=>syStep(x,j,a,v)).join('')+'</ol></div>'; }
-function paintScan(){ if(window.scanGalaxy) scanGalaxy(S.progress); const el=$('.sy'); if(!el) return; const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
+function paintScan(){ if(gxReady) gxPost(S.progress); else if(window.scanGalaxy) scanGalaxy(S.progress); const el=$('.sy'); if(!el) return; const p=S.progress, a=syAt(p), v=syVals(a.done?SY_STEPS.length:a.i,a.f);
   $('#syFg').setAttribute('stroke-dashoffset',(SY_C*(1-p/100)).toFixed(1));
   const key=a.i+(a.done?'d':'');
   if(el.dataset.i!==key){ el.dataset.i=key; $('#syTx').innerHTML=syHead(a,p);

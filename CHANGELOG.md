@@ -11,6 +11,23 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB202 · Integrate AWS (organization), Galaxy build-in in onboarding, nav pill, onboarding fixes (17 Dec, Hamza)
+
+- **Integrate AWS · Organization.** New shared flow `source/aws_connect.js` (`window.AwsConnect.open({onDone,onClose})`), read from Figma *Syntroper - Product › Arcus Desktop Dark › AWS Integration › AWS Organizationl Account > Auto / > Manual* (7583:62842, 7583:63265) and redrawn on the V2 design system (panel #131417, inputs on canvas + border/input, white pill primary, monochrome progress, success/warning/danger subtle banners). Steps: connect account → deploy CloudFormation (Auto recommended / Manual StackSet instructions) → connection verified → deploy SyntroperTemp → pick member accounts (Dev, UAT, Prod, Security) → deploying → N of N active → delete SyntroperTemp → connected. Choosing "Individual" shows the Figma account-type-mismatch error with Start over. Nothing is validated; "Deploy in AWS" buttons only mark the step as opened.
+  - Onboarding: *Connect your source of truth › Amazon Web Services › Connect* opens it; the accounts it returns become the AWS list (Manage, Review).
+  - V2 · Empty cards: *Connect your cloud environments › AWS › Continue with AWS* opens it; Azure keeps the quick environment list.
+- **Onboarding scan = the V2 first-sync Galaxy.** The right side of *Mapping your system* loads `Codona_V2_Empty_Cards.html?onb-galaxy` in an iframe (loaded from the Sources step on, never `[hidden]`), and the onboarding progress drives the same build-in as V2 · Empty cards (skeleton → contexts → contracts → use cases → channel apps → integrations, colour last). *Your Galaxy is ready* keeps the finished Galaxy, no Milky Way. If the V2 file can't load, the old V4 radial stays as the fallback. Embed mode lives in `fb163_es.src.html` (only the Galaxy canvas is visible, everything else transparent).
+- **Onboarding:** "Didn't get a code? Resend code" now sits right under the code boxes. It used to sit under the buttons, which pushed them up on Check your email only; buttons now sit at the same height on every screen (measured 687px on verify, setup steps and ready). Step dots: skipped steps are filled like completed ones (no outlined dots).
+- **Codona V2 nav:** the active nav link (Business domain rows, Stories/Sandboxes pages, org/account settings menu) has the same short half-pill as the active business system tile instead of the full-height line; both pills are 3px wide (`source/fb202.patch.html`, new, appended by `build_v2.py`, "FB202 loader" in `build_index.py`).
+- **Sandboxes icon** = Untitled UI code-01 bracket (`source/fb172.patch.html`).
+- **Walkthrough step 3 (Your profile)** re-places itself when the film/image makes the card taller, and the card is never taller than the window, so its buttons stay on screen.
+
+Source: `source/aws_connect.js` (new), `source/fb202.patch.html` (new), `source/onboarding_journey.src.html`, `source/build_onboarding.py`, `source/fb163_es.src.html`, `source/build_v2.py`, `source/build_index.py`, `source/fb172.patch.html`. Full chain built.
+
+**Verified (headless Chromium):** whole AWS flow in onboarding and in V2 · Empty cards (ends with "AWS connected"); onboarding button heights; Galaxy building layer by layer at 13/51/89 % and staying on the ready step; nav pills on Galaxy, Sandboxes and Activity; walkthrough step 3 inside a 760px window. **Not checked:** light theme of the AWS dialog and the onboarding Galaxy; the onboarding tab inside `index.html` on Vercel (the iframe path resolves to `/Codona_V2_Empty_Cards.html`).
+
+---
+
 ### FB201 · Dots behind every org, account, story and sandbox page (17 Dec, Hamza)
 
 - The Org on dots variation is approved and is now the default. FB177 "plain pages" is retired: `plain()` in `source/fb173.patch.html` never adds `v176-plain` / `nodots` now, so Teams, Members, Billing, Activity, Sources, My account, Stories and Sandboxes all sit on the dotted canvas.

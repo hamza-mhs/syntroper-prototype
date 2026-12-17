@@ -130,6 +130,11 @@ FB199 = (here / 'fb199.patch.html').read_text(encoding='utf-8')
 if 'id="fb199"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB199 + src[i:]
+# FB202 (17 Dec, Hamza): nav active pill like the rail tile, 3px pills, walkthrough card fits the window
+FB202 = (here / 'fb202.patch.html').read_text(encoding='utf-8')
+if 'id="fb202"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB202 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
@@ -168,6 +173,9 @@ assert '</script' not in es.split('<script id="fb163esjs">', 1)[1].rsplit('</scr
 # FB197 (16 Dec, Hamza): the walkthrough motion films (FB195) ride on the empty-state layer: both empty files + the index tab
 from build_fb195 import motion_patch
 es = es + motion_patch()
+# FB202 (17 Dec, Hamza): Integrate AWS organization flow, shared with the onboarding journey
+_aws = (here / 'aws_connect.js').read_text(encoding='utf-8'); assert '</script' not in _aws.lower()
+es = es + '<script id="fb202aws">' + _aws + '</script>'
 (here / 'fb163_es.patch.html').write_text(es, encoding='utf-8')
 for mode, fn, title in (('guided', 'Codona_V2_Empty_Guided.html', 'Codona V2 · Empty · Guided'), ('cards', 'Codona_V2_Empty_Cards.html', 'Codona V2 · Empty · Cards')):
     d = src.replace('<head>', '<head><script>window.V2_ES="%s";</script>' % mode, 1).replace('<title>Codona V2</title>', '<title>%s</title>' % title, 1)

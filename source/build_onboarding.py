@@ -5,7 +5,7 @@ Run before build_index.py."""
 import pathlib
 here = pathlib.Path(__file__).parent
 s = (here / 'onboarding_journey.src.html').read_text(encoding='utf-8')
-for mark, fn in [('/*@ICONS@*/', 'onb_uui_icons.js'), ('/*@ANIM@*/', 'onb_galaxies_v2.js'), ('/*@SCAN@*/', 'onb_scan.js')]:
+for mark, fn in [('/*@ICONS@*/', 'onb_uui_icons.js'), ('/*@ANIM@*/', 'onb_galaxies_v2.js'), ('/*@SCAN@*/', 'onb_scan.js'), ('/*@AWS@*/', 'aws_connect.js')]:
     assert s.count(mark) == 1, mark
     js = (here / fn).read_text(encoding='utf-8')
     assert '</script' not in js.lower(), fn
