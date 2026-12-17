@@ -20,6 +20,7 @@ const tick=I('check',12);
 const EXT={}; /* FB205: hooks for fb205_pages.js (act, esc, after, teams) */
 const B=(lbl,cls,attrs)=>'<button type="button" class="p-btn '+(cls||'sec')+'" '+(attrs||'')+'>'+lbl+'</button>';
 const ACTB=(lbl,cls,act,arg)=>B(lbl,cls,'data-p171="'+act+'"'+(arg!=null?' data-arg="'+X(arg)+'"':''));
+const say=m=>{ const b=document.createElement('button'); b.type='button'; b.dataset.act='toast'; b.dataset.arg=m; b.style.display='none'; document.body.appendChild(b); b.click(); b.remove(); };   /* FB206: toast from code */
 const TOAST=(lbl,cls,msg,aria)=>B(lbl,cls,'data-act="toast" data-arg="'+X(msg)+'"'+(aria?' aria-label="'+X(aria)+'"':''));
 const ck=on=>'<label class="p-ck"><input type="checkbox" '+(on?'checked':'')+' aria-label="Select"><i>'+tick+'</i></label>';
 const initials=n=>String(n).split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
@@ -38,7 +39,7 @@ const me=()=>safe(()=>ME,'Hamza Mamba'), mail=()=>safe(()=>CXP[ME].mail,'hamza@s
 const noCode=()=>document.body.classList.contains('es-nocode');
 const isLight=()=>document.body.classList.contains('light');
 const PEOPLE=[['Hamza Mamba','hamza@syntroper.com','Owner','Checkout, Platform','Now'],['Oliver Fox','oliver@syntroper.com','Admin','Platform','12 min ago'],['Sarah Reid','sarah@syntroper.com','Member','Checkout','1 hour ago'],['Priya Nair','priya@syntroper.com','Member','Payments','3 hours ago'],['Sara Ahmed','sara@syntroper.com','Member','Checkout','Yesterday'],['Daniel Kim','daniel@syntroper.com','Member','Platform','Yesterday'],['Maya Chen','maya@syntroper.com','Viewer','Payments','2 days ago'],['Leo Grant','leo@syntroper.com','Viewer','No team yet','Invited']];
-const P={bsync:'daily',bsorg:true,area:null,page:null,tab:'overview',bill:{seats:18,extra:0,seat:[1,1,1,1,1,0,0,0],credits:{used:18420,total:25000},auto:true,cycle:'mo',card:'4759',exp:'08/2029'},stab:'all',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
+const P={bsync:'daily',bsorg:true,area:null,page:null,tab:'overview',bill:{seats:18,extra:0,seat:[1,1,1,1,1,0,0,0],credits:{used:18420,total:25000},auto:true,cycle:'mo',card:'4759',exp:'08/2029',plan:(window.V2_FREE||/[?&]free\b/.test(location.search))?'free':'live'},stab:'all',sbx:{0:true},read:false,notif:[true,true,true,false,true],tick:0};
 const AREAS={
   org:{title:()=>orgName(),sub:()=>'Organization · '+safe(()=>ORG.members,261)+' members',
     logo:()=>{ const sp=curSpace(); if(sp&&typeof spaceAv==='function'){ try{ return spaceAv(sp,32); }catch(e){} } return '<span class="lg">'+I('building-07',18)+'</span>'; },
@@ -116,7 +117,14 @@ const PAGES={
     const invBlock=ttl=>'<div class="b-invs"><div class="b-filt'+(ttl?' ttl':'')+'">'+(ttl?'<b>Invoices</b><span class="sp"></span>'+srch('Search invoices'):srch('Search invoices')+'<span class="sp"></span>')+B(I('calendar',16)+'All time','sec')+B(I('filter-lines',16)+'Status','sec')+TOAST(I('download-01',16)+'Download all','sec','Preparing a zip of '+INV.length+' invoices.')+'</div>'+
       '<div class="b-invsc">'+invTable(INV)+'</div>'+pager()+'</div>';
     let h=head('Billing','Your plan, AI credits, seats and invoices for '+X(orgName())+'.','')+tabs;
-    if(t==='overview'){
+    if(t==='overview'&&B2.plan==='free'){   /* FB206: Free organization */
+      const FP=window.SyntroperPlans;
+      h+='<section class="b-card b-plan"><div class="b-ph"><div><div class="b-k">Current plan</div><h2>Free <span class="p-chip">Context snapshot</span></h2><p>One AWS account snapshot, 2 workloads and up to 5 members. Upgrade for Azure, unlimited workloads and up to 20 seats.</p></div>'+
+          '<div class="b-price"><b>$0</b><small>free forever</small></div></div>'+
+        '<div class="b-meta"><span>'+I('users-01',16)+'<b>5 of 5</b> members</span><span>'+I('layers-three-01',16)+'<b>2 of 2</b> workloads</span><span>'+I('cloud-01',16)+'AWS only</span></div>'+
+        '<div class="b-bar g206"><i style="width:100%"></i></div>'+
+        '<div class="b-acts"><span class="sp"></span>'+ACTB('Compare plans','sec','btab','plans')+ACTB(I('zap',16)+'Upgrade plan','pri','bupg','live')+'</div></section>'; }
+    else if(t==='overview'){
       h+='<section class="b-card b-plan"><div class="b-ph"><div><div class="b-k">Current plan</div><h2>Founding Live Context <span class="p-chip">'+(P.bill.cycle==='yr'?'Yearly':'Monthly')+'</span></h2><p>Live context for your AWS accounts, refreshed on a schedule. For small teams.</p></div>'+
           '<div class="b-price"><b>'+(P.bill.cycle==='yr'?'$2,390':'$249')+'</b><small>'+(P.bill.cycle==='yr'?'per year':'per month')+'</small></div></div>'+
         '<div class="b-meta"><span>'+I('calendar',16)+'Renews on <b>4 Jan 2027</b></span><span>'+I('file-04',16)+'Next invoice <b>'+money(249+B2.extra*19)+'</b></span><span>'+I('users-01',16)+'<b>'+used+' of '+tot+'</b> seats used</span></div>'+
@@ -131,16 +139,10 @@ const PAGES={
           '<div class="b-line"><span><b>Billing email</b><small>'+X(mail())+'</small></span>'+TOAST('Edit','gh','Billing email can be changed in the full product.')+'</div>'+
           '<div class="b-line"><span><b>Billing address</b><small>'+X(orgName())+' Inc. · 1955 Broadway, Oakland CA 94612 · VAT US-82-1234567</small></span>'+TOAST('Edit','gh','Billing address can be changed in the full product.')+'</div></section></div>'+
         invBlock(true); }
-    if(t==='plans'){ const yr=B2.cycle==='yr';
-      const PL=[['free','Free','Context snapshot',0,0,'Prove first value',['1 AWS account snapshot','1 workload, up to 3 envs','50 agent calls','1 user']],
-        ['live','Founding Live Context','For small teams',249,2390,'Most teams start here',['Up to 3 AWS accounts','Unlimited workloads (fair use)','Scheduled refresh','25,000 AI credits / month','Up to 20 seats']],
-        ['msp','MSP Pilot','For partners',2500,24000,'Workflow proof + case study',['2–5 AWS accounts per client','Pilot calibration','100,000 AI credits / month','Named pilot team','Priority support']],
-        ['ent','Enterprise','For large organizations',-1,-1,'Security review + SSO',['Unlimited accounts','SSO + SCIM','Custom AI credit pools','Dedicated success manager','99.9% uptime SLA']]];
-      h+='<div class="b-cyc"><span class="b-seg" role="radiogroup" aria-label="Billing period">'+[['mo','Monthly'],['yr','Yearly · save 20%']].map(c=>'<button type="button" role="radio" aria-checked="'+(B2.cycle===c[0])+'" class="'+(B2.cycle===c[0]?'on':'')+'" data-p171="bcycle" data-arg="'+c[0]+'">'+c[1]+'</button>').join('')+'</span></div>'+
-        '<div class="b-plans">'+PL.map(p=>{ const cur=p[0]==='live', price=p[3]<0?'Custom':p[3]===0?'$0':'$'+(yr?Math.round(p[4]/12):p[3]).toLocaleString('en-US');
-          const cta=cur?B(I('check',16)+'Current plan','sec blk','disabled'):p[0]==='free'?TOAST('Downgrade','sec blk','Downgrades take effect at the end of the billing period.'):p[0]==='ent'?TOAST('Contact sales','sec blk','Our team will email you within one working day.'):TOAST(I('zap',16)+'Upgrade','pri blk','Upgrades are not part of this prototype.');
-          return '<section class="b-pc'+(cur?' cur':'')+'"><div class="b-pt"><b>'+p[1]+'</b>'+(cur?'<span class="p-chip ok">Current</span>':'')+'</div><p class="p-sub">'+p[2]+'</p><div class="b-pp"><b'+(p[3]<0?' class="tx"':'')+'>'+price+'</b>'+(p[3]>0?'<small>/ month'+(yr?', billed yearly':'')+'</small>':'')+'</div>'+cta+
-            '<ul>'+p[6].map(f=>'<li>'+I('check',16)+X(f)+'</li>').join('')+'</ul></section>'; }).join('')+'</div>'+
+    if(t==='plans'){   /* FB206: the shared plan cards (source/plans.js), identical to onboarding's "Choose your plan" */
+      const FP=window.SyntroperPlans, order=['free','live','msp','ent'], cur=B2.plan;
+      h+=(FP?FP.cards({key:'billing',cycle:B2.cycle,current:cur,noRedraw:true,onCycle:c=>{ B2.cycle=c; paint(false); },
+          onPick:id=>{ if(id==='ent') return say('Our team will email you within one working day.'); if(order.indexOf(id)<order.indexOf(cur)) return say('Downgrades take effect at the end of the billing period.'); billAct('bupg',id); }}):'')+
         '<div class="p-h2">Need more?</div><div class="b-two">'+
         '<section class="b-card b-row"><span class="b-ic">'+I('stars-02',18)+'</span><span><b>AI credits</b><small>10,000 credits for $20. They never expire.</small></span>'+ACTB('Buy credits','sec','bdlg','credits')+'</section>'+
         '<section class="b-card b-row"><span class="b-ic">'+I('user-plus-01',18)+'</span><span><b>Extra seats</b><small>$19 per seat per month, prorated.</small></span>'+ACTB('Buy seats','sec','bdlg','seats')+'</section></div>'; }
@@ -294,6 +296,9 @@ function billAct(a,g){ const B2=P.bill;
   if(a==='bseat'){ const i=+g; if(PEOPLE[i][4]==='Invited'){ PEOPLE[i][4]='Revoked'; PEOPLE.splice(i,1); B2.seat.splice(i,1); paint(false); return true; }
     if(!B2.seat[i]&&9+B2.seat.filter(Boolean).length>=B2.seats){ billDlg('seats'); return true; } B2.seat[i]=B2.seat[i]?0:1; paint(false); return true; }
   if(a==='bcycle'){ B2.cycle=g; paint(false); return true; }
+  if(a==='bupg'){ const FP=window.SyntroperPlans; if(!FP) return true;   /* FB206: upgrade = Stripe Checkout, then back on Billing with the new plan */
+    FP.checkout({plan:g,cycle:B2.cycle,email:mail(),org:orgName(),onPaid:r=>{ B2.plan=r.plan; B2.cycle=r.cycle; P.tab='overview'; paint(false);
+      try{ window.dispatchEvent(new CustomEvent('syn-plan',{detail:r})); }catch(x){} }}); return true; }
   if(a==='bauto'){ B2.auto=!B2.auto; paint(false); return true; }
   if(a==='bpk'){ P.bpk=+g; billDlg('credits'); return true; }
   if(a==='bq'){ P.bq=Math.max(1,Math.min(50,(P.bq||2)+(+g))); billDlg('seats'); return true; }
@@ -342,5 +347,5 @@ new MutationObserver(()=>{ const L=isLight(); if(L===wasLight) return; wasLight=
 /* Organization settings links elsewhere in Codona open the same page */
 try{ const was=ACT.cxorg; ACT.cxorg=function(a){ open('org',({members:'members',users:'members',billing:'billing',activity:'activity',integrations:'apps',apps:'apps'})[a]||'teams'); }; ACT.cxorg.__was=was; }catch(e){}
 /*@P205@*/
-window.P171={open,close,state:()=>({area:P.area,page:P.page,tab:P.tab})};
+window.P171={open,close,state:()=>({area:P.area,page:P.page,tab:P.tab}),openTab:(area,page,tab)=>{ open(area,page); P.tab=tab; paint(false); },bill:()=>P.bill,repaint:()=>{ if(P.area) paint(false); }};
 })();

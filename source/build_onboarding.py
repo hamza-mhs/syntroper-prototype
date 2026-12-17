@@ -10,6 +10,10 @@ for mark, fn in [('/*@ICONS@*/', 'onb_uui_icons.js'), ('/*@ANIM@*/', 'onb_galaxi
     js = (here / fn).read_text(encoding='utf-8')
     assert '</script' not in js.lower(), fn
     s = s.replace(mark, js)
+# FB206 (17 Dec, Hamza): shared plan cards, Stripe checkout and paid-feature modal (same file as Billing › Plans in Codona V2)
+import plans_build as PB
+assert s.count('/*@PLANS@*/') == 1
+s = s.replace('/*@PLANS@*/', PB.bundle())
 import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults
 s = SB.apply(s)
 (here.parent / 'Syntroper_Onboarding_Journey.html').write_text(s, encoding='utf-8')

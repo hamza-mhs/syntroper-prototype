@@ -108,6 +108,9 @@ _p = (here / 'fb171.src.html').read_text(encoding='utf-8')
 assert _p.count('"@P171ES@"') == 1
 _p = _p.replace('"@P171ES@"', _json.dumps(_es).replace('<', '\\u003c'), 1)
 _p = _p.replace('<script id="fb171js">', '<script id="fb171js">' + _js, 1)
+# FB206 (17 Dec, Hamza): shared plan cards + Stripe checkout + paid-feature modal (source/plans.js), loaded before the pages layer
+import plans_build as _PB
+_p = _p.replace('<script id="fb171js">', '<script id="splans">' + _PB.bundle(open(here / 'fb206.patch.html', encoding='utf-8').read()) + '</script><script id="fb171js">', 1)
 (here / 'fb171.patch.html').write_text(_p, encoding='utf-8')
 FB171 = _p
 if 'id="fb171"' not in src:
@@ -153,11 +156,34 @@ FB205 = (here / 'fb205.patch.html').read_text(encoding='utf-8')
 if 'id="fb205"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB205 + src[i:]
+# FB206 (17 Dec, Hamza): Free plan layer (sidebar upgrade card, paid-feature modal at the Free limits); only on when
+# window.V2_FREE / ?free is set (Codona V2 · Free tab, end of Onboarding · Free)
+FB206 = (here / 'fb206.patch.html').read_text(encoding='utf-8')
+if 'id="fb206"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB206 + src[i:]
+# FB207 (17 Dec, Hamza): workload tabs as in the dev environment + Deploy/Share/Embed dialogs; W6_PROP=1 = proposals file
+_w6 = (here / 'fb207.src.html').read_text(encoding='utf-8')
+_ic6 = _icon_sets(); _need6 = sorted({k for k in _ic6 if ("'%s'" % k) in _w6})
+_aws_all = _json.loads((here.parent / 'diagram-kit' / 'assets' / 'aws_icons.json').read_text(encoding='utf-8'))
+_aws6 = {k: {'c': v['c'], 'g': v['g']} for k, v in _aws_all.items() if ("'%s'" % k) in _w6}
+for _k in ('api-gateway', 'lambda', 'simple-storage-service', 'simple-queue-service', 'cloudwatch', 'secrets-manager', 'application-auto-scaling', 'certificate-manager', 'cloudfront'):
+    assert _k in _aws6, ('fb207 aws icon', _k)
+assert '/*@W6ICONS@*/{}' in _w6 and '/*@W6AWS@*/{}' in _w6
+_w6 = _w6.replace('/*@W6ICONS@*/{}', _json.dumps({n: _ic6[n] for n in _need6}, separators=(',', ':')), 1)
+_w6 = _w6.replace('/*@W6AWS@*/{}', _json.dumps(_aws6, separators=(',', ':')).replace('</', '<\\/'), 1)
+(here / 'fb207.patch.html').write_text(_w6, encoding='utf-8')
+if 'id="fb207"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + _w6 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults
 src = SB.apply(src)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
+# FB207: the same build opened on Workloads with the proposed tab designs (pill switches to the dev version)
+_prop = src.replace('<head>', '<head><script>window.W6_PROP=1;</script>', 1).replace('<title>Codona V2</title>', '<title>Codona V2 · Workload tabs proposals</title>', 1)
+(here.parent / 'Codona_V2_Workloads_Proposals.html').write_text(_prop, encoding='utf-8')
 # FB201 (17 Dec, Hamza): org-on-dots variation approved and made the default (no separate file)
 # FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
 # FB177: the FB176 org-plain variation is approved and is now the default (no separate file)
