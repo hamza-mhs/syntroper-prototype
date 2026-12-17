@@ -3,6 +3,7 @@
   V1 Rings, V2 Orbits  <- Codona_Galaxy_Radial.html (run build_galaxy_radial.py first)
   V3 Classic  <- source/ref_Galaxy-Explorer_V3-V5.html (team's page, plus a legend)
   V4 Dense, V5 Slim, V6 Bundled  <- source/galaxy_v5.js (FB191 engine) inside the team's V5 page shell
+  V7 Lenses  <- source/galaxy_v7.js (FB215 engine, Arsalan review #3) inside the same shell
 
 Each study runs in its own iframe (srcdoc), so no CSS, globals or event handlers can clash.
 Every study gets the Codona V2 infinite dot background (source/galaxy_dots.js), locked to its own camera,
@@ -57,9 +58,13 @@ import galaxy_legends as LG
 v5page = team[2]
 cut = v5page.rindex('<script>')
 v5js = (here / 'galaxy_v5.js').read_text(encoding='utf-8')
+v7js = (here / 'galaxy_v7.js').read_text(encoding='utf-8')  # FB215: V7 Lenses engine (17 Dec 2026, Arsalan review #3)
 def grab(a, b, src=v5page):
     i = src.index(a); return src[i:src.index(b, i + len(a)) + len(b)]
 v5js = (v5js.replace('@GROUPS@', grab('const groups=`', '`'))
+             .replace('@ROLES@', grab('const roles={', '}'))
+             .replace('@DETAILS@', grab('const details={', "receipt could not be queued.']}")))
+v7js = (v7js.replace('@GROUPS@', grab('const groups=`', '`'))
              .replace('@ROLES@', grab('const roles={', '}'))
              .replace('@DETAILS@', grab('const details={', "receipt could not be queued.']}")))
 LEGCSS = ('<style>#howto{background:none;color:#ccc;font-size:12px;padding:5px 0;display:block}#howto:hover{color:#fff}'
@@ -70,13 +75,13 @@ LEGCSS = ('<style>#howto{background:none;color:#ccc;font-size:12px;padding:5px 0
   '.deg{display:flex;gap:12px;margin-top:12px;font-size:11px;color:#aaa}.deg i{background:#fff;margin-right:5px}'
   '.beta{display:block;margin:8px 0 0;font-size:11.5px;color:#aaa}.beta span{display:flex;justify-content:space-between}.beta b{font-weight:500;color:#ddd}'
   '.beta input{width:100%;padding:0;border:0;height:18px;accent-color:#f2f2f3;background:none;cursor:pointer}</style>')
-def engine(legend, flags='', bg=None):
+def engine(legend, flags='', bg=None, src=None):
     page = v5page[:cut]
     page = page.replace('06 LAYERS　 /　 DEMO', '7 layers · demo')
     page = page.replace('<button id="try">Explore Messaging ↗</button>', '<button id="try">Explore Messaging ↗</button><button id="howto">How to read this</button>')
     page = page.replace('</style><svg', '</style>' + LEGCSS + ('<style>body{background:%s}</style>' % bg if bg else '') + '<svg', 1)
     assert 'id="howto"' in page and '7 layers' in page
-    return page + '<script>' + flags + '</script><script>' + v5js.replace('@LEGEND@', LG.js('LEGEND', legend)) + '</script></html>'
+    return page + '<script>' + flags + '</script><script>' + (src or v5js).replace('@LEGEND@', LG.js('LEGEND', legend)) + '</script></html>'
 def v3page():
     p = team[0]; i = p.rindex('</html>')
     add = (LEGCSS + '<script>addEventListener("load",function(){var b=document.createElement("button");b.id="howto";b.textContent="How to read this";'
@@ -92,6 +97,7 @@ TABS = [
     ('v4', 'V4', 'Dense',   'Same rules as Slim, brighter strokes',                     theirs(engine(LG.V4, 'window.GX_DENSE=1', '#080809'))),
     ('v5', 'V5', 'Slim',    'Personas, channel apps, three degrees on click',           theirs(engine(LG.V5))),
     ('v6', 'V6', 'Bundled', 'V5 with hierarchical edge bundling',                       theirs(engine(LG.V6, 'window.GX_BUNDLE=1'))),
+    ('v7', 'V7', 'Lenses',  'Structure / Performance lenses · purple = selected · Shift to peek', theirs(engine(LG.V7, '', None, v7js))),
 ]
 
 def js(o):  # JSON that is safe inside <script>

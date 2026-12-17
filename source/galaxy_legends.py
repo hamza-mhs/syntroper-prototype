@@ -130,5 +130,48 @@ V2 = card('How to read V2 Orbits', 'Each bounded context is a planet. Routes bet
 ])
 
 
+# ---------- V7 Lenses (FB215, 17 Dec 2026, Arsalan review #3) ----------
+PU, OK, WA, BD = '#8673F2', '#3FD68A', '#FFA53D', '#FF5A5F'
+V7_ROWS = [
+    row(f'<circle cx="8" cy="12" r="4" fill="{PU}"/><circle cx="20" cy="12" r="4" fill="{W}"/><circle cx="32" cy="12" r="4" fill="{W}" opacity=".5"/>',
+        'Purple = selected, nothing else',
+        'Whatever you select turns purple: a persona’s whole arc, an app’s whole orbit line, a use case’s label and tick. Direct links stay white, links through an integration are lighter, and everything unrelated drops to one quiet grey.'),
+    row(f'<circle cx="8" cy="12" r="4" fill="{OK}"/><circle cx="20" cy="12" r="4" fill="{WA}"/><circle cx="32" cy="12" r="4" fill="{BD}"/>',
+        'Green, orange, red = health. The lens says which health',
+        'Structure: green = modern and on the golden path, orange = obsolete technology or off company standards, red = critical risk (unpatched vulnerability or out of support, e.g. WCF on .NET Framework 4.5). Performance: green = running / within SLA, orange = degraded / near SLA, red = down / breaching SLA.'),
+    row('<path d="M4 8h14M22 8h14" stroke="#555" stroke-width="5" stroke-linecap="round"/><path d="M4 8h14" stroke="#f2f2f3" stroke-width="5" stroke-linecap="round"/><path d="M4 18h32" stroke="#555"/>',
+        'Two lenses: Structure and Performance',
+        'Structure is for architects: the three integration rings get the room so the bundled curves are readable, and spokes shrink to a stub. Performance is for DevOps, SRE and production support: spokes come back, length = traffic, colour = SLA.'),
+    row(f'<path d="M3 18 A24 24 0 0 1 37 18" fill="none" stroke="{BD}" stroke-width="1.6"/>',
+        'Bounded context arc colour',
+        'Structure: strategic health of its stack (the sidebar names the stack and the reason). Performance: running, degraded or down, from the worst reply it gave as a receiver.'),
+    row(f'<path d="M3 12h8" stroke="{WA}" stroke-width="1.6"/><text x="14" y="15" font-size="8" fill="#eee">Aa</text>',
+        'Tick before each use case',
+        'Colour = the use case’s health in the current lens. Length still grows with the number of integrations it triggers.'),
+    row(f'<path d="M4 12h26" stroke="{OK}" stroke-width=".8" opacity=".7"/><path d="M24 12h8" stroke="{OK}" stroke-width="1.6"/><circle cx="33" cy="12" r="2" fill="{OK}"/>',
+        'Spokes (Performance lens)',
+        'One per connection end. Length = traffic in the last 15 minutes on a log scale. Colour = SLA. Filled end = this context sends, hollow = it receives.'),
+    row(f'<path d="M4 12h22" stroke="#9a9aa0" stroke-width=".6" opacity=".5"/><circle cx="6" cy="12" r="2.5" fill="{CY}"/><circle cx="30" cy="12" r="2.3" fill="#030304" stroke="{CY}"/>',
+        'Stubs (Structure lens)',
+        'Short grey line from the context to its type ring. The dot on the ring is the connection type: cyan API call, pink event, silver partner API. Filled = sends, hollow = receives.'),
+    row(f'<path d="M3 4 C14 22 26 22 37 4" fill="none" stroke="{CY}"/><path d="M3 9 C14 22 26 22 37 9" fill="none" stroke="{CY}"/>',
+        'Bundled routes',
+        'Every route dips to its type’s dotted band and back, near neighbours included (in V6 they cut across, which is why some skipped the band). Slider at 1 = fully bundled, 0 = straight.'),
+    row('<path d="M2 8h36M2 13h36" stroke="#fff" stroke-opacity=".25"/><circle cx="12" cy="8" r="1.6" fill="#d8d8dc"/><circle cx="26" cy="13" r="2" fill="#8673F2"/>',
+        'Channel app orbits',
+        'Click the line = select the app (the whole line turns purple; its white dots are the use cases it handles). Click a dot = select that use case. The selected use case’s dots turn purple on every app line.'),
+    row(f'<path d="M20 22s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z" fill="{PU}"/>',
+        'Pin',
+        'Selecting from the sidebar or search flies the map to it. The pin button in the card does it again if you’ve moved away, and the purple pin on the map marks where it is.', 'Guide'),
+    row('<rect x="3" y="7" width="14" height="10" rx="2" fill="#1f1f21"/><text x="10" y="14.5" font-size="5" fill="#aaa" text-anchor="middle">Shift</text>',
+        'Shift, Esc, Ctrl + scroll',
+        'While something is selected, hover does nothing. Hold Shift to peek at other items; let go to return. Esc clears. Scroll zooms; Ctrl + scroll steps one level in or out (whole system, personas and apps, contexts and use cases, integration points) and keeps the selection.', 'Guide'),
+    row('<text x="4" y="15" font-size="7" fill="#8b8b91">APIs</text>', 'Orbit names and centre',
+        'Every orbit is named in the 12 o’clock gap, the three inner rings included (API calls, Events, Partner APIs). The centre shows the system name.', 'Guide'),
+    row('<circle cx="10" cy="12" r="4" fill="#3FD68A"/><circle cx="20" cy="12" r="4" fill="#FFA53D"/><circle cx="30" cy="12" r="4" fill="#8673F2"/>', 'Colours button',
+        'Next to zoom. Change any hex and see it straight away. Kept until you reload.', 'Guide'),
+]
+V7 = card('How to read V7 Lenses', 'V6 Bundled after Arsalan’s 17 Dec review. One colour job each: purple = selected, green/orange/red = health in the current lens. All data is simulated.', V7_ROWS)
+
 def js(name, html):
     return f'const {name}={json.dumps(html, ensure_ascii=False)};'

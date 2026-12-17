@@ -11,6 +11,26 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB215 · Galaxy V7 Lenses tab, from Arsalan's 17 Dec review (17 Dec, Hamza)
+
+- **New Explorer tab "V7 Lenses"** (`/galaxy-explorer#v7`), built on V6 Bundled. V1–V6 are byte-identical to before.
+- **Purple (#8673F2, DS accent) = selected, nothing else.** A selected persona's whole arc, an app's whole orbit line, a context's arc and name, or a use case's label + tick + its dots on every app line all turn purple. First degree white, second 55%, third 30%. Unrelated items are 16% with grey regular-weight text, so contexts no longer outshine the use cases. The old white selection circle is gone.
+- **Lenses replace "Connection type / Health":** Structure / Performance, with a three-line colour key under the toggle.
+  - **Structure:** the integration rings move out to r150/196/242 (were 96/118/140), spokes become short stubs, and the bundled routes get the room. Context arcs + use-case ticks = strategic health (green modern/golden path · orange obsolete or off-standard · red critical risk). Dummy stacks: Ledger WCF/.NET 4.5, Shipping BizTalk 2013, Payments unpatched token library = red; Search, Loyalty, Tax, Analytics, Gift cards = orange.
+  - **Performance:** V6's spokes come back (length = traffic on a log scale). Spokes, context arcs (running/degraded/down) and use-case ticks use SLA colours. The bundled background is off.
+- **Interaction:** while something is selected, hover does nothing. Hold Shift to peek (the card says "let go of Shift to return to …"). Esc clears. Ctrl+scroll steps through 4 zoom levels around the selection and keeps it selected, with a toast (wheel throttled to 1 step / 420 ms). Selecting from search, the sidebar or Back flies the map there; canvas clicks don't move it. A pin button replaces "Locate ↗", and a purple map pin (constant ~17px) marks the selection. Click an app line = the app; click a dot on it = that use case.
+- **Sidebar:** Owned by (team), Stack, Strategic + reason, Runtime, Personas, Channel apps for contexts. Persona, Channel apps, Context, Team, API for use cases. Owner team for apps, sender/receiver teams for connections.
+- **Map:** the centre shows the system name, every orbit is named in the 12 o'clock gap (inner rings included: API calls / Events / Partner APIs), and the gap widens to 12°. Every bundled route now dips to its type's band; in V6 near neighbours bundled shallow, which is why some skipped the dotted ring.
+- **Colours button** (next to ◐): live hex inputs for selected, the three health colours, the three types and the unrelated text. Kept until reload.
+- **Type colours changed** so they don't read as health: event pink #FF86C8 (was #FF778D, too close to red), partner silver #D6DAE0 (was amber, the same as orange).
+
+Source: `source/galaxy_v7.js` (new engine; doesn't define `window.show`, so `galaxy_fast.js` keeps the camera speed-up but leaves hover alone), `source/galaxy_legends.py` (V7 card), `source/build_galaxy_explorer.py` (v7js + tab; `engine()` takes `src`). Build: `cd source; python3 build_galaxy_explorer.py`.
+
+**Verified (headless Chromium 1440×900, dark):** both lenses, persona/app/use-case/context selection, the Shift peek changes the view and releasing it restores the selection exactly, plain hover doesn't change anything while selected, the selection survives a lens switch, Ctrl+wheel goes 2.7 → 4.4 with the selection kept, Esc clears, clicking an app dot selects its use case, colours panel and legend render, no page errors. **Not checked:** light mode (the Explorer is dark only), narrow widths, real trackpad pinch.
+**Heads-up:** trackpad pinch sends Ctrl+wheel, so in V7 pinching steps levels instead of zooming smoothly. Use the scroll wheel or the +/− buttons to zoom.
+
+---
+
 ### FB214 · Edge cases tab complete: all 91 (17 Dec, Hamza)
 
 - **Batches 2–4 added to the Edge cases tab** (`Codona_V2_Edge_Cases.html`), so every item from the 17 Dec list now has a UI, in number order: Integrations and sources 34–44 (reconnect, lowered permissions, rate limit/outage, duplicate account, disconnect impact + type to confirm, greyed stale data, failing webhook, stuck sync, renamed/moved/archived/deleted repo, branch gone). Workloads, sandboxes, packages, code 55–64 (partly deployed, sandbox AWS limit + plan quota, expiry, restore failure, yanked/deprecated versions, publish rejected, revoked share link, embed without access, file too big, branch not found). Teams, roles and access 65–74 (no-access page + request, role changed, last owner, removed member, duplicate/bounced invites, SSO enforced/broken, 2FA recovery, delete team with reassign). Account, org and general 75–91 (session expired, signed out elsewhere, offline, 500, 404, maintenance, unsaved changes, edit conflict, delete org + billing, pending deletion, export, switching orgs, no org, deleted notification target, chat failure, long names, phone).
