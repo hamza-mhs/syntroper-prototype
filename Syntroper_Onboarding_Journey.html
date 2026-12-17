@@ -237,7 +237,7 @@ details.tile.flat{margin-top:20px}
 .sy-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font);color:var(--text-3);background:var(--body);box-shadow:inset 0 0 0 1px var(--sy-bd2);transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
 .sy-st .n svg{width:14px;height:14px}
 .sy-st.cur .n{background:var(--pa);color:var(--on-pa);box-shadow:none}
-.sy-st.ok .n{background:var(--success-sub);color:var(--success);box-shadow:none}
+.sy-st.ok .n{background:var(--success-sub);color:var(--success-text);box-shadow:none}   /* FB209: same as the success chip */
 .sy-st .s{min-width:0;padding-top:3px}
 .sy-st .s b{display:block;font:500 14px/20px var(--font);color:var(--text-3)}
 .sy-st.cur .s b{color:var(--text)}
@@ -838,7 +838,7 @@ return function(percent){
 '.awc-ck{appearance:none;flex:none;width:16px;height:16px;margin:0;border-radius:4px;box-shadow:inset 0 0 0 1px var(--awc-bd2);display:grid;place-items:center;cursor:pointer;background:none}',
 '.awc-ck:checked{background:var(--awc-t);box-shadow:none}',
 '.awc-ck:checked::after{content:"";width:9px;height:5px;margin-top:-2px;border:solid var(--awc-panel);border-width:0 0 2px 2px;transform:rotate(-45deg)}',
-'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok)}',
+'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok-t)}',
 '.awc-bad-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-bad-sub);color:var(--awc-bad)}',
 '.awc-sp{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--awc-bd2);border-top-color:var(--awc-t);animation:awcSpin .7s linear infinite}',
 '.awc-lst{margin-top:16px}',

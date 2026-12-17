@@ -4391,7 +4391,7 @@ const REPO_LOG = id => SCANS.map(s=>{ const c=s.repos[id];
   return {s, st:'skip', line:`No new commits here, reused from an earlier scan`}; });
 
 /* ---------- sidebar lists (Figma 07/02, 07/04) ---------- */
-const scanIcon = st => st==='failed' ? `<span class="st st-bad">${I('x-circle',16)}</span>` : '';
+const scanIcon = st => st==='failed' ? `<span class="st st-bad sem">${I('x',11,'',2.2)}</span>` : '';
 function scansHTML(){
   const on=S.side.id;
   return `<section class="card fill"><div class="ch">${back()}<div class="ch-row"><h2>Scans</h2></div><p class="ch-sub">Each scan covers all 3 repositories.</p></div>
@@ -4407,7 +4407,7 @@ function reposHTML(){
 }
 
 /* ---------- detail pages (Figma 07/02–05) ---------- */
-const tlIcon = st => st==='fail' ? `<span class="tl-i bad">${I('x-circle',18)}</span>` : st==='skip' ? `<span class="tl-i mute">${I('circle',18)}</span>` : `<span class="tl-i ok">${I('check-circle',18)}</span>`;
+const tlIcon = st => st==='fail' ? `<span class="tl-i bad sem">${I('x',12,'',2.2)}</span>` : st==='skip' ? `<span class="tl-i mute">${I('circle',18)}</span>` : `<span class="tl-i ok sem">${I('check',12,'',2.2)}</span>`;
 function scanPageHTML(s){
   const chip = s.status==='done' ? '<span class="tag ok">● Completed</span>' : '<span class="tag bad">● Failed</span>';
   const repoRows = Object.entries(s.repos).map(([id,c])=>`<button class="tl-repo" data-act="repo" data-arg="${id}"><span class="fi">${I('folder',16)}</span><span class="tx"><b class="code">${esc(REPO_BY[id].name)}</b><small>${c[0]}, ${esc(c[1])}</small></span>${I('chevron-right',16,'chev')}</button>`).join('');
@@ -5899,7 +5899,7 @@ const sxEmpty = (b, s) => `<div class="sx-empty"><b>${esc(b)}</b>${s?`<span>${es
 const scanSub = s => s.status==='failed' ? s.sub : s.id===40 ? '127 added' : s.changes.length ? plural(s.changes.length,'change') : 'No changes';
 
 scansHTML = function(){ const on=S.side.id;
-  const row = (id, icon, cls, title, sub) => `<button class="srow sx-srow ${on===id?'on':''}" data-act="scan" data-arg="${id}"><span class="st ${cls}">${I(icon,16)}</span><span class="tx"><b>${title}</b><small>${esc(sub)}</small></span></button>`;
+  const row = (id, icon, cls, title, sub) => `<button class="srow sx-srow ${on===id?'on':''}" data-act="scan" data-arg="${id}">${cls==='st-warn'?`<span class="st ${cls}">${I(icon,16)}</span>`:`<span class="st ${cls} sem">${I(cls==='st-bad'?'x':'check',11,'',2.2)}</span>`/* FB209 */}<span class="tx"><b>${title}</b><small>${esc(sub)}</small></span></button>`;
   return `<section class="card fill"><div class="ch">${back()}<div class="ch-row"><h2>Scans</h2></div></div>
     <div class="scroll">${row('since','refresh','st-warn','Since #47','3 commits · not scanned yet')}
       ${SCANS.map(s=>row(s.id, s.status==='failed'?'x-circle':'check-circle', s.status==='failed'?'st-bad':'st-ok', `#${s.id} ${esc(s.title)}`, `${s.at} · ${scanSub(s)}`)).join('')}</div>
@@ -7732,7 +7732,7 @@ button.bss-item:hover{background:var(--surface)}
   document.getElementById('vCodona').insertAdjacentHTML('beforeend','<section class="bss" id="bsSet" role="dialog" aria-label="Business system settings" hidden></section>');
   const el=document.getElementById('bsSet');
   const repo=id=>REPO_BY[id]||MORE.find(r=>r.id===id);
-  const stIc=s=>s.status==='failed'?`<span class="st st-bad">${I('x-circle',16)}</span>`:`<span class="st st-ok" style="color:var(--success,#3fb950)">${I('check-circle',16)}</span>`;
+  const stIc=s=>s.status==='failed'?`<span class="st st-bad sem">${I('x',11,'',2.2)}</span>`:`<span class="st st-ok sem">${I('check',11,'',2.2)}</span>`;
   const scansFor=id=>SCANS.filter(s=>id==='all'||s.repos[id]);
   const lastFor=id=>SCANS.find(s=>s.status==='done'&&s.repos[id]);
   const av=m=>m.k==='team'?tAv(m.id,32):pAv(m.id,32);
@@ -24774,6 +24774,20 @@ html.uui svg.uui{display:block;flex:none}
 })();
 </script>
 
+<style id="fb209">
+/* FB209 · 17 Dec (Hamza): process and success icons look like our chips. Green check = bg/success-subtle (#34C759 at 16%) + text/success (#B3EFBD);
+   red cross = bg/danger-subtle (#EA4D44 at 16%) + text/danger (#FFAFA3). Only sync log, sync history, the sync list and process steps. Popup and menu checks are untouched. */
+:root{--sem-ok-bg:rgba(52,199,89,.16);--sem-ok:#B3EFBD;--sem-bad-bg:rgba(234,77,68,.16);--sem-bad:#FFAFA3}
+body.light{--sem-ok:#00400B;--sem-bad:#4D0A00}
+.tl-i.sem{width:20px!important;height:20px!important;left:-1px!important;top:1px!important;border-radius:50%!important;box-shadow:none!important}
+.tl-i.sem.ok{background:linear-gradient(var(--sem-ok-bg),var(--sem-ok-bg)),var(--panel)!important;color:var(--sem-ok)!important}
+.tl-i.sem.bad{background:linear-gradient(var(--sem-bad-bg),var(--sem-bad-bg)),var(--panel)!important;color:var(--sem-bad)!important}
+.st.sem{display:inline-grid!important;place-items:center;width:18px!important;height:18px!important;border-radius:50%;flex:none}
+.st.sem.st-ok{background:var(--sem-ok-bg)!important;color:var(--sem-ok)!important}
+.st.sem.st-bad{background:var(--sem-bad-bg)!important;color:var(--sem-bad)!important}
+.sn.ok{background:var(--sem-ok-bg)!important;color:var(--sem-ok)!important}
+.sn.bad{background:var(--sem-bad-bg)!important;color:var(--sem-bad)!important}
+</style>
 <style id="flat-light">
 /* ===== Codona · Light flat — Hamza 13 Dec 2026 (generated by source/build_flat_light.py) ===== */
 html body.light{
@@ -25677,6 +25691,7 @@ html body.light:not(#_z):not(#_y):not(#_x) html.cv2 body:not(#_a):not(#_b):not(#
 html body.light:not(#_z):not(#_y):not(#_x) html.cv2 body.light .fnr.me .me-ctx{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) html.cv2 body.light.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #v2Rim{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) #uuiAudit{box-shadow:none!important}
+html body.light:not(#_z):not(#_y):not(#_x) .tl-i.sem{box-shadow:none!important}
 /* FB150 level switcher + tree popup: floating, so they get the one subtle shadow */
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl, html body.light:not(#_z):not(#_y):not(#_x) .ld-pop, html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important;border-color:transparent!important}
 /* sidebar last, so nothing above can take its stroke away */
@@ -27587,7 +27602,7 @@ function testDlg(k){ dlgClose(); const gh5=k==='github';
     '<div class="tc5">'+C.map((c,i)=>'<div class="tci5" data-i="'+i+'"><span class="tic5">'+I('loading-02',16)+'</span><span><b>'+c[0]+'</b><small>Waiting…</small></span></div>').join('')+'</div>'+
     '<div class="tcr5" aria-live="polite"></div><div class="b-da">'+ACTB('Close','sec','dclose')+'</div></div>';
   document.body.appendChild(dlg); requestAnimationFrame(()=>dlg&&dlg.classList.add('in'));
-  const me5=dlg; C.forEach((c,i)=>{ setTimeout(()=>{ if(dlg!==me5) return; const r=me5.querySelector('.tci5[data-i="'+i+'"]'); if(!r) return; r.classList.add(c[2]); r.querySelector('.tic5').innerHTML=I(c[2]==='ok'?'check-circle':'alert-triangle',16); r.querySelector('small').textContent=c[1];
+  const me5=dlg; C.forEach((c,i)=>{ setTimeout(()=>{ if(dlg!==me5) return; const r=me5.querySelector('.tci5[data-i="'+i+'"]'); if(!r) return; r.classList.add(c[2]); r.querySelector('.tic5').innerHTML=(c[2]==='ok'?I('check',12):I('alert-triangle',16)); r.querySelector('small').textContent=c[1];
     if(i===C.length-1){ const w=C.filter(x=>x[2]!=='ok').length; me5.querySelector('.tcr5').innerHTML=w?'<div class="note5 warn">'+I('alert-triangle',16)+'<span><b>Connected, with 1 warning.</b> Everything except CloudWatch metrics in Production works. '+ACTB('See how to fix it','lk5','tcfix',k)+'</span></div>':'<div class="note5 ok">'+I('check-circle',16)+'<span><b>All checks passed.</b> Syntroper can read everything it needs.</span></div>'; } },500+i*520); }); }
 
 /* disconnect: what stops → what to keep → remove access on the provider side → confirm → result */
@@ -27621,7 +27636,7 @@ function discDlg(k){ dlgClose(); const s=SRC5[k], gh5=k==='github'; if(!P.dc||P.
   if(D.step===4){
     const R=gh5?[['ok','Syncing stopped','No more scheduled or push syncs'],['ok','Installation token revoked','Syntroper can no longer call GitHub'],D.un?['ok','Uninstalled from square-dev','The app is gone from GitHub']:['warn','Still installed on square-dev','Uninstall it in GitHub settings'],D.keep?['ok','Snapshot kept','Read-only, marked as out of date']:['ok','Data deleted','9 contexts, 100 contracts, 46 specs']]
       :[['ok','Scans stopped','4 accounts, 3 regions'],['ok','Role no longer used','Syntroper stopped assuming SyntroperReadOnly'],['run','Waiting for the StackSet','We check once a day and tell you when it’s gone'],D.keep?['ok','Snapshot kept','Read-only, marked as out of date']:['ok','Data deleted','42 workloads, 1,284 resources']];
-    b+='<div class="dn5"><span class="ib5 big">'+srcLogo(k)+'</span><h4>'+(gh5?'GitHub':'AWS')+' is disconnected</h4><p>'+X(orgName())+' members were notified in Activity.</p></div><div class="tc5">'+R.map(r=>'<div class="tci5 '+r[0]+'"><span class="tic5">'+I(r[0]==='ok'?'check-circle':r[0]==='warn'?'alert-triangle':'clock',16)+'</span><span><b>'+r[1]+'</b><small>'+r[2]+'</small></span></div>').join('')+'</div>'+
+    b+='<div class="dn5"><span class="ib5 big">'+srcLogo(k)+'</span><h4>'+(gh5?'GitHub':'AWS')+' is disconnected</h4><p>'+X(orgName())+' members were notified in Activity.</p></div><div class="tc5">'+R.map(r=>'<div class="tci5 '+r[0]+'"><span class="tic5">'+(r[0]==='ok'?I('check',12):I(r[0]==='warn'?'alert-triangle':'clock',16))+'</span><span><b>'+r[1]+'</b><small>'+r[2]+'</small></span></div>').join('')+'</div>'+
       '<div class="b-da">'+(!gh5?ACTB(I('refresh-cw-01',16)+'Check now','sec','dccheck'):'')+ACTB('Done','pri','dcend')+'</div>'; }
   dlg.innerHTML='<div class="pn"><div class="dh">'+(D.step<4?'<h3>Disconnect '+(gh5?'GitHub':'AWS')+'</h3>':'<h3>&nbsp;</h3>')+'<span class="sp"></span><button type="button" class="p-btn ic gh" data-p171="dclose" aria-label="Close">'+I('x-close',18)+'</button></div>'+b+'</div>';
   document.body.appendChild(dlg); dlg.classList.add('in'); const i=dlg.querySelector('#dc5in'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }
@@ -29067,8 +29082,8 @@ b.t5{color:var(--v2-text);font-weight:500}
 .tci5 .tic5{display:grid;place-items:center;width:20px;height:20px;margin-top:1px;color:var(--v2-text-3)}
 .tci5:not(.ok):not(.warn) .tic5 svg{animation:spin5 1s linear infinite}
 .tci5.run .tic5 svg{animation:none}
-.tci5.ok .tic5{color:var(--p-ok)}.tci5.warn .tic5{color:#FDB022}
-body.light .tci5.ok .tic5{color:#067647}body.light .tci5.warn .tic5{color:#DC6803}
+.tci5.ok .tic5{border-radius:50%;background:rgba(52,199,89,.16);color:#B3EFBD}.tci5.ok .tic5 svg{width:12px;height:12px}.tci5.warn .tic5{color:#FDB022}   /* FB209: success chip colours */
+body.light .tci5.ok .tic5{color:#00400B}body.light .tci5.warn .tic5{color:#DC6803}
 .tci5 b{display:block;color:var(--v2-text);font:500 14px/20px var(--p-font)}
 .tci5 small{display:block;color:var(--v2-text-3);font:400 12px/18px var(--p-font)}
 .sp5{display:flex;gap:6px;margin:0 0 18px;padding:0;list-style:none}
@@ -29076,6 +29091,7 @@ body.light .tci5.ok .tic5{color:#067647}body.light .tci5.warn .tic5{color:#DC680
 .sp5 li i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--v2-input);font:600 12px/1 var(--p-font);font-style:normal}
 .sp5 li.on{border-color:var(--v2-text);color:var(--v2-text)}.sp5 li.on i{background:var(--p-pa);color:var(--p-on-pa)}
 .sp5 li.dn{border-color:var(--v2-text-3);color:var(--v2-text-2)}
+.sp5 li.dn i{background:rgba(52,199,89,.16);color:#B3EFBD}body.light .sp5 li.dn i{color:#00400B}   /* FB209 */
 .ds5{margin:0 0 14px;color:var(--v2-text-2);font:400 14px/22px var(--p-font)}
 .ds5 b{color:var(--v2-text)}
 .im5{display:flex;flex-direction:column;gap:2px}
@@ -30062,7 +30078,10 @@ body.es-on.es-guided.es-empty #esL{display:flex}
 .es-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--es-font);color:var(--es-t3);background:var(--es-float);box-shadow:inset 0 0 0 1px var(--es-bd2)}
 .es-st .n svg{width:14px;height:14px}
 .es-st.cur .n{background:var(--es-pri);color:var(--es-pri-t);box-shadow:none}
-.es-st.ok .n{background:var(--es-ok-sub);color:var(--es-ok);box-shadow:none}
+.es-st.ok .n{background:rgba(52,199,89,.16);color:#B3EFBD;box-shadow:none}   /* FB209: success chip colours */
+body.es-on.light .es-st.ok .n{color:#00400B}
+.es-ph.ok b{width:20px;height:20px;border-radius:50%;background:rgba(52,199,89,.16);color:#B3EFBD}.es-ph.ok b svg{width:12px;height:12px}
+body.es-on.light .es-ph.ok b{color:#00400B}
 .es-st .s{min-width:0;padding-top:3px}
 .es-st .s b{display:block;font:500 14px/20px var(--es-font);color:var(--es-t)}
 .es-st.ok .s b{color:var(--es-t2)}
@@ -30986,7 +31005,7 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',function(){ s
 '.awc-ck{appearance:none;flex:none;width:16px;height:16px;margin:0;border-radius:4px;box-shadow:inset 0 0 0 1px var(--awc-bd2);display:grid;place-items:center;cursor:pointer;background:none}',
 '.awc-ck:checked{background:var(--awc-t);box-shadow:none}',
 '.awc-ck:checked::after{content:"";width:9px;height:5px;margin-top:-2px;border:solid var(--awc-panel);border-width:0 0 2px 2px;transform:rotate(-45deg)}',
-'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok)}',
+'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok-t)}',
 '.awc-bad-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-bad-sub);color:var(--awc-bad)}',
 '.awc-sp{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--awc-bd2);border-top-color:var(--awc-t);animation:awcSpin .7s linear infinite}',
 '.awc-lst{margin-top:16px}',

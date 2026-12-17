@@ -11,6 +11,18 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB209 · Process and success icons use the chip colours (17 Dec, Hamza)
+
+- **One look for status icons in processes:** green check = bg/success-subtle (#34C759 at 16%) with text/success #B3EFBD; red cross = bg/danger-subtle (#EA4D44 at 16%) with text/danger #FFAFA3. Filled circle, plain check or x glyph, no outline ring. Light theme uses #00400B / #4D0A00 on the same backgrounds.
+- **Where:** sync log on the repository page and the History tab of a sync (`tlIcon`, check-circle/x-circle → filled circle); Sync history sidebar rows (both `scansHTML` versions + `scanIcon`); the orchestration replay step numbers (`.sn.ok/.bad`); onboarding mapping steps (`.sy-st.ok .n`, the tick was #34C759, now #B3EFBD); V2 first-sync and checklist steps + scan phases (`.es-st.ok .n`, `.es-ph.ok b`, were mint #1FF2A0); AWS deploy ticks (`.awc-ok-i`); Sources › test connection results and stepper (`.tci5.ok`, `.sp5 li.dn`).
+- **Not touched:** menu/popup ticks (`.ck`, checkboxes `.cx-cb`), plan feature lists, buttons, chips, callout banners, the yellow "Since #47" row and grey skipped steps.
+
+Source: `source/Codona_Prototype_final.html` (`<style id="fb209">` before `</body>`, `tlIcon`, `scanIcon`, `stIc`, FB scansHTML row), `source/onboarding_journey.src.html`, `source/fb163_es.src.html`, `source/aws_connect.js`, `source/fb205.patch.html`, `source/fb205_pages.js`. Full chain built.
+
+**Verified (headless Chromium, computed styles + screenshots):** Codona V2 repository sync log, Sync #45 History and Sync history list (green #B3EFBD on 16% green, red #FFAFA3 on 16% red); `.es-st.ok`, `.es-ph.ok`, `.sy-st.ok` computed colours. **Not checked visually:** AWS deploy list, Sources test connection, light theme.
+
+---
+
 ### FB208 · Repositories sidebar: count, Add repository in the title row, "Updated …" lines (17 Dec, Hamza)
 
 - **Title row:** "Repositories (3)" with the count in brackets (grey), and **Add repository** with a plus icon on the right of the same row. The "3 repositories make up Commerce platform." subtitle and the footer Add repository button are gone.

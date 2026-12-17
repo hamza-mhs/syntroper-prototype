@@ -75,7 +75,7 @@
 '.awc-ck{appearance:none;flex:none;width:16px;height:16px;margin:0;border-radius:4px;box-shadow:inset 0 0 0 1px var(--awc-bd2);display:grid;place-items:center;cursor:pointer;background:none}',
 '.awc-ck:checked{background:var(--awc-t);box-shadow:none}',
 '.awc-ck:checked::after{content:"";width:9px;height:5px;margin-top:-2px;border:solid var(--awc-panel);border-width:0 0 2px 2px;transform:rotate(-45deg)}',
-'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok)}',
+'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok-t)}',
 '.awc-bad-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-bad-sub);color:var(--awc-bad)}',
 '.awc-sp{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--awc-bd2);border-top-color:var(--awc-t);animation:awcSpin .7s linear infinite}',
 '.awc-lst{margin-top:16px}',

@@ -172,7 +172,10 @@ body.es-on.es-guided.es-empty #esL{display:flex}
 .es-st .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--es-font);color:var(--es-t3);background:var(--es-float);box-shadow:inset 0 0 0 1px var(--es-bd2)}
 .es-st .n svg{width:14px;height:14px}
 .es-st.cur .n{background:var(--es-pri);color:var(--es-pri-t);box-shadow:none}
-.es-st.ok .n{background:var(--es-ok-sub);color:var(--es-ok);box-shadow:none}
+.es-st.ok .n{background:rgba(52,199,89,.16);color:#B3EFBD;box-shadow:none}   /* FB209: success chip colours */
+body.es-on.light .es-st.ok .n{color:#00400B}
+.es-ph.ok b{width:20px;height:20px;border-radius:50%;background:rgba(52,199,89,.16);color:#B3EFBD}.es-ph.ok b svg{width:12px;height:12px}
+body.es-on.light .es-ph.ok b{color:#00400B}
 .es-st .s{min-width:0;padding-top:3px}
 .es-st .s b{display:block;font:500 14px/20px var(--es-font);color:var(--es-t)}
 .es-st.ok .s b{color:var(--es-t2)}
@@ -1096,7 +1099,7 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',function(){ s
 '.awc-ck{appearance:none;flex:none;width:16px;height:16px;margin:0;border-radius:4px;box-shadow:inset 0 0 0 1px var(--awc-bd2);display:grid;place-items:center;cursor:pointer;background:none}',
 '.awc-ck:checked{background:var(--awc-t);box-shadow:none}',
 '.awc-ck:checked::after{content:"";width:9px;height:5px;margin-top:-2px;border:solid var(--awc-panel);border-width:0 0 2px 2px;transform:rotate(-45deg)}',
-'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok)}',
+'.awc-ok-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-ok-sub);color:var(--awc-ok-t)}',
 '.awc-bad-i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--awc-bad-sub);color:var(--awc-bad)}',
 '.awc-sp{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--awc-bd2);border-top-color:var(--awc-t);animation:awcSpin .7s linear infinite}',
 '.awc-lst{margin-top:16px}',

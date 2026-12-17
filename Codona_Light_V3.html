@@ -4391,7 +4391,7 @@ const REPO_LOG = id => SCANS.map(s=>{ const c=s.repos[id];
   return {s, st:'skip', line:`No new commits here, reused from an earlier scan`}; });
 
 /* ---------- sidebar lists (Figma 07/02, 07/04) ---------- */
-const scanIcon = st => st==='failed' ? `<span class="st st-bad">${I('x-circle',16)}</span>` : '';
+const scanIcon = st => st==='failed' ? `<span class="st st-bad sem">${I('x',11,'',2.2)}</span>` : '';
 function scansHTML(){
   const on=S.side.id;
   return `<section class="card fill"><div class="ch">${back()}<div class="ch-row"><h2>Scans</h2></div><p class="ch-sub">Each scan covers all 3 repositories.</p></div>
@@ -4407,7 +4407,7 @@ function reposHTML(){
 }
 
 /* ---------- detail pages (Figma 07/02–05) ---------- */
-const tlIcon = st => st==='fail' ? `<span class="tl-i bad">${I('x-circle',18)}</span>` : st==='skip' ? `<span class="tl-i mute">${I('circle',18)}</span>` : `<span class="tl-i ok">${I('check-circle',18)}</span>`;
+const tlIcon = st => st==='fail' ? `<span class="tl-i bad sem">${I('x',12,'',2.2)}</span>` : st==='skip' ? `<span class="tl-i mute">${I('circle',18)}</span>` : `<span class="tl-i ok sem">${I('check',12,'',2.2)}</span>`;
 function scanPageHTML(s){
   const chip = s.status==='done' ? '<span class="tag ok">● Completed</span>' : '<span class="tag bad">● Failed</span>';
   const repoRows = Object.entries(s.repos).map(([id,c])=>`<button class="tl-repo" data-act="repo" data-arg="${id}"><span class="fi">${I('folder',16)}</span><span class="tx"><b class="code">${esc(REPO_BY[id].name)}</b><small>${c[0]}, ${esc(c[1])}</small></span>${I('chevron-right',16,'chev')}</button>`).join('');
@@ -5899,7 +5899,7 @@ const sxEmpty = (b, s) => `<div class="sx-empty"><b>${esc(b)}</b>${s?`<span>${es
 const scanSub = s => s.status==='failed' ? s.sub : s.id===40 ? '127 added' : s.changes.length ? plural(s.changes.length,'change') : 'No changes';
 
 scansHTML = function(){ const on=S.side.id;
-  const row = (id, icon, cls, title, sub) => `<button class="srow sx-srow ${on===id?'on':''}" data-act="scan" data-arg="${id}"><span class="st ${cls}">${I(icon,16)}</span><span class="tx"><b>${title}</b><small>${esc(sub)}</small></span></button>`;
+  const row = (id, icon, cls, title, sub) => `<button class="srow sx-srow ${on===id?'on':''}" data-act="scan" data-arg="${id}">${cls==='st-warn'?`<span class="st ${cls}">${I(icon,16)}</span>`:`<span class="st ${cls} sem">${I(cls==='st-bad'?'x':'check',11,'',2.2)}</span>`/* FB209 */}<span class="tx"><b>${title}</b><small>${esc(sub)}</small></span></button>`;
   return `<section class="card fill"><div class="ch">${back()}<div class="ch-row"><h2>Scans</h2></div></div>
     <div class="scroll">${row('since','refresh','st-warn','Since #47','3 commits · not scanned yet')}
       ${SCANS.map(s=>row(s.id, s.status==='failed'?'x-circle':'check-circle', s.status==='failed'?'st-bad':'st-ok', `#${s.id} ${esc(s.title)}`, `${s.at} · ${scanSub(s)}`)).join('')}</div>
@@ -7732,7 +7732,7 @@ button.bss-item:hover{background:var(--surface)}
   document.getElementById('vCodona').insertAdjacentHTML('beforeend','<section class="bss" id="bsSet" role="dialog" aria-label="Business system settings" hidden></section>');
   const el=document.getElementById('bsSet');
   const repo=id=>REPO_BY[id]||MORE.find(r=>r.id===id);
-  const stIc=s=>s.status==='failed'?`<span class="st st-bad">${I('x-circle',16)}</span>`:`<span class="st st-ok" style="color:var(--success,#3fb950)">${I('check-circle',16)}</span>`;
+  const stIc=s=>s.status==='failed'?`<span class="st st-bad sem">${I('x',11,'',2.2)}</span>`:`<span class="st st-ok sem">${I('check',11,'',2.2)}</span>`;
   const scansFor=id=>SCANS.filter(s=>id==='all'||s.repos[id]);
   const lastFor=id=>SCANS.find(s=>s.status==='done'&&s.repos[id]);
   const av=m=>m.k==='team'?tAv(m.id,32):pAv(m.id,32);
@@ -24774,6 +24774,20 @@ html.uui svg.uui{display:block;flex:none}
 })();
 </script>
 
+<style id="fb209">
+/* FB209 · 17 Dec (Hamza): process and success icons look like our chips. Green check = bg/success-subtle (#34C759 at 16%) + text/success (#B3EFBD);
+   red cross = bg/danger-subtle (#EA4D44 at 16%) + text/danger (#FFAFA3). Only sync log, sync history, the sync list and process steps. Popup and menu checks are untouched. */
+:root{--sem-ok-bg:rgba(52,199,89,.16);--sem-ok:#B3EFBD;--sem-bad-bg:rgba(234,77,68,.16);--sem-bad:#FFAFA3}
+body.light{--sem-ok:#00400B;--sem-bad:#4D0A00}
+.tl-i.sem{width:20px!important;height:20px!important;left:-1px!important;top:1px!important;border-radius:50%!important;box-shadow:none!important}
+.tl-i.sem.ok{background:linear-gradient(var(--sem-ok-bg),var(--sem-ok-bg)),var(--panel)!important;color:var(--sem-ok)!important}
+.tl-i.sem.bad{background:linear-gradient(var(--sem-bad-bg),var(--sem-bad-bg)),var(--panel)!important;color:var(--sem-bad)!important}
+.st.sem{display:inline-grid!important;place-items:center;width:18px!important;height:18px!important;border-radius:50%;flex:none}
+.st.sem.st-ok{background:var(--sem-ok-bg)!important;color:var(--sem-ok)!important}
+.st.sem.st-bad{background:var(--sem-bad-bg)!important;color:var(--sem-bad)!important}
+.sn.ok{background:var(--sem-ok-bg)!important;color:var(--sem-ok)!important}
+.sn.bad{background:var(--sem-bad-bg)!important;color:var(--sem-bad)!important}
+</style>
 <style id="flat-light">
 /* ===== Codona · Light flat — Hamza 13 Dec 2026 (generated by source/build_flat_light.py) ===== */
 html body.light{
@@ -25677,6 +25691,7 @@ html body.light:not(#_z):not(#_y):not(#_x) html.cv2 body:not(#_a):not(#_b):not(#
 html body.light:not(#_z):not(#_y):not(#_x) html.cv2 body.light .fnr.me .me-ctx{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) html.cv2 body.light.fn-on.fn-cv:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #v2Rim{box-shadow:none!important}
 html body.light:not(#_z):not(#_y):not(#_x) #uuiAudit{box-shadow:none!important}
+html body.light:not(#_z):not(#_y):not(#_x) .tl-i.sem{box-shadow:none!important}
 /* FB150 level switcher + tree popup: floating, so they get the one subtle shadow */
 html body.light:not(#_z):not(#_y):not(#_x) .lvsl, html body.light:not(#_z):not(#_y):not(#_x) .ld-pop, html body.light:not(#_z):not(#_y):not(#_x) #aiChat.aichat{box-shadow:0 1px 2px 0 rgba(0,0,0,.08)!important;border-color:transparent!important}
 /* sidebar last, so nothing above can take its stroke away */
