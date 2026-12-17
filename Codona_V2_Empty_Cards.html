@@ -29460,6 +29460,34 @@ body.light .w6tb th{background:#fff}
 .w6vt button{display:grid;place-items:center;width:28px;height:24px;border:0;border-radius:6px;background:none;color:var(--w6-t3);cursor:pointer}
 .w6vt button.on{background:var(--w6-hv);color:var(--w6-t)}
 .w6tt{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.w6split.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-radius:14px;overflow:hidden;background:var(--w6-r)}
+.w6split.eq>.w6pane{border-radius:0}
+.w6split.eq>.w6pane:first-child .w6tb{min-width:660px}
+.w6split.eq>.w6pane+.w6pane{box-shadow:inset 1px 0 0 var(--w6-bd)}
+.w6x{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:var(--w6-t3);cursor:pointer}
+.w6x:hover{background:var(--w6-hv);color:var(--w6-t)}
+.w6x svg{transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.w6tb tr.op .w6x svg{transform:rotate(90deg)}
+.w6tb tr.op>td{border-bottom:0}
+.w6well{padding:12px 16px 10px 56px;background:#0B0B0D;border-bottom:1px solid var(--w6-bd)}
+body.light .w6well{background:#FAFAFA}
+.w6wh{display:flex;align-items:center;gap:8px;height:28px;margin:4px 0;font:600 14px/20px Inter,system-ui,sans-serif;color:var(--w6-t)}
+.w6wh .ct{color:var(--w6-t3);font-weight:400}
+.w6kg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 16px;margin-bottom:8px}
+.w6kg span{display:block;font:400 12px/18px Inter,system-ui,sans-serif;color:var(--w6-t3)}
+.w6kg b{display:block;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--w6-t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w6well .w6tb.w6et{margin-bottom:8px}
+.w6well .w6tb th{background:transparent!important;position:static}
+.w6well .w6tb td{height:36px}
+.w6well .w6tb tbody tr:hover{background:transparent}
+.w6files{display:flex;flex-direction:column}
+.w6file{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;margin:0 -8px;border-radius:8px;color:var(--w6-t);font:400 14px/20px Inter,system-ui,sans-serif}
+.w6file:hover{background:#1C1D21}
+body.light .w6file:hover{background:#F0F0F0}
+.w6file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w6file .sz{font-size:12px;color:var(--w6-t3);white-space:nowrap}
+.w6file .w6b{opacity:0}
+.w6file:hover .w6b,.w6file .w6b:focus-visible{opacity:1}
 /* analytics */
 .w6an{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .w6an button{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:0;border-radius:12px;background:var(--w6-r);color:var(--w6-t);font:500 14px/20px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px transparent}
@@ -29602,7 +29630,7 @@ const SYNC=[['Today 13:00','AWS · 3 accounts',12,1,'wn'],['Today 07:00','AWS ·
 const DEP=[['v12','main','Deployed','3/3'],['v11','main','Deployed','3/3'],['v10','dr-sync','Deployed','3/3']];
 const ENV=[['Uat','—','ap-southeast-2','Tracked'],['Dev','—','ap-southeast-2','Tracked'],['Prod','1515 6722 9428','ap-southeast-2','Tracked']];
 const PEO=[['Chloe','chloe@syntroper.ai','Editor'],['Ethan Walker','ethan@syntroper.ai','Editor'],['Ella Turner','ella@syntroper.ai','Viewer']];
-const ST={tab:null,first:true,tsel:3,tview:'list',hist:new Set(),an:'All',ae:'dev',cost:'est',copen:new Set([0]),pay:'{"ref":"{{ref}}","inputs":{"v":"{{versionId}}"}}',url:'',secret:'',sec:false,dep:DEP.slice(),dopen:new Set(),run:null,es:'env',who:'inv',share:'main',view:false,tsel2:new Set(),hasPipe:true};
+const ST={tab:null,first:true,tsel:3,tview:'list',hist:new Set(),topen:new Set(),an:'All',ae:'dev',cost:'est',copen:new Set([0]),pay:'{"ref":"{{ref}}","inputs":{"v":"{{versionId}}"}}',url:'',secret:'',sec:false,dep:DEP.slice(),dopen:new Set(),run:null,es:'env',who:'inv',share:'main',view:false,tsel2:new Set(),hasPipe:true};
 const TABS=['Overview','Totems','History','Sync','Analytics','Cost','Pipelines','Deployments','Environments'];
 const V=()=>$('#vWl');
 const cur=()=>{ const b=$('#vWl .wl-tabs button.on'); return b?b.dataset.arg:'Overview'; };
@@ -29619,10 +29647,16 @@ const DV={
    '<div class="w6two"><div class="w6card"><div class="w6h">Instances<span class="sp"></span>'+B('View All','gh sm','tab','Totems')+'</div>'+TOT.slice(0,4).map(t=>'<div class="w6li">'+aws(t.k,28)+'<span class="tx"><b>'+X(t.n)+'</b><small>'+(t.env.indexOf('Prod')>=0?'us-east-1':'ap-southeast-2')+'</small></span>'+chip('Deployed','ok')+'</div>').join('')+'</div>'+
    '<div class="w6card"><div class="w6h">Recent activity<span class="sp"></span>'+B('View All','gh sm','tab','History')+'</div><div class="w6tl">'+HIST.slice(0,2).map(h=>'<div><b>'+h[0]+'</b><div class="ds">'+X(h[1])+'</div><div class="by">'+ic('user-01',12)+X(h[3])+' · '+h[4]+'</div></div>').join('')+'</div></div></div>'; },
  Totems(){ const cs=CONN[ST.tsel]||[], t=TOT[ST.tsel];
+  const well=(x,i)=>{ const L=x.k==='lambda', cn=CONN[i]||[];
+   const SET=L?[['Memory','256 MB','512 MB','1024 MB'],['Concurrency','5','20','100'],['LOG_LEVEL','debug','info','warn']]:x.k==='simple-queue-service'?[['visibility_timeout','30','30','60'],['retention','1 day','4 days','14 days']]:[['Throttle rate','100','500','1000'],['Logging','full','errors','errors']];
+   return '<div class="w6well"><div class="w6wh">Details</div><div class="w6kg">'+[['Service',X(x.s)],['Region',x.env.indexOf('Prod')>=0?'us-east-1':'ap-southeast-2'],['Team','Data Team'],['ARN','<span class="mono">arn:aws:'+(L?'lambda':x.k.split('-')[0])+':us-east-1:151567229428:'+X(x.n)+'</span>']].map(k=>'<div><span>'+k[0]+'</span><b>'+k[1]+'</b></div>').join('')+'</div>'+
+    '<div class="w6wh">Settings by environment</div><table class="w6tb w6et"><thead><tr><th>Property</th><th>Dev</th><th>Uat</th><th>Prod</th></tr></thead><tbody>'+SET.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><b>'+r[3]+'</b></td></tr>').join('')+'</tbody></table>'+
+    '<div class="w6wh">Edges<span class="ct">'+cn.length+'</span></div><div class="w6files">'+cn.map(c=>{ const o=c[0]>=0?TOT[c[0]]:{n:EXT[-c[0]-1][0],k:EXT[-c[0]-1][2]}; return '<div class="w6file">'+aws(o.k,20)+'<span class="nm">'+X(o.n)+'</span><span class="sz">'+(c[2]==='this'?'Outbound':'Outbound · '+X(c[2]))+'</span>'+B(ic('dots-horizontal',16),'gh ic sm','toast','Edge actions: open, remove.','aria-label="More"')+'</div>'; }).join('')+'</div></div>'; };
   return '<div class="w6tt"><span class="sp"></span>'+B(ic('filter-lines',16)+'Filters','sm','toast','Filter by service, environment or deployed state.')+'<span class="w6vt" role="radiogroup" aria-label="View">'+[['list','list'],['tree','dataflow-03'],['grid','table']].map(v=>'<button type="button" class="'+(ST.tview===v[0]?'on':'')+'" data-w6="tview" data-a="'+v[0]+'" aria-label="'+v[0]+' view">'+ic(v[1],16)+'</button>').join('')+'</span></div>'+
-  '<div class="w6split"><div class="w6pane"><div class="w6ph"><b>Totems</b><span class="sp"></span>'+B(ic('plus',14)+'New Totem','sm','toast','Pick a service to add as a totem.')+'</div><label class="w6ps"><span class="w6in">'+ic('search-sm',16)+'<input placeholder="Search totems" aria-label="Search totems" data-w6q="t"></span></label>'+
-   '<div class="w6pb"><table class="w6tb"><thead><tr><th class="w0"><input type="checkbox" class="w6ck" aria-label="Select all"></th><th>Service Instance</th><th>Environments</th><th>Connections</th><th>Deployed?</th><th class="r"></th></tr></thead><tbody>'+
-   TOT.map((x,i)=>'<tr class="'+(i===ST.tsel?'on':'')+'" data-w6="tsel" data-a="'+i+'"><td class="w0"><input type="checkbox" class="w6ck" aria-label="Select '+X(x.n)+'"></td><td><div class="w6who">'+aws(x.k,24)+'<span><small>'+X(x.s)+'</small><b>'+X(x.n)+'</b><small>'+(CONN[i]||[]).length+' connection'+((CONN[i]||[]).length===1?'':'s')+'</small></span></div></td><td>'+envs(x.env)+'</td><td><span class="w6cn">↙ '+x.i+'<span>↗ '+x.o+'</span></span></td><td>'+(x.dep?chip('Deployed','ok'):chip('Added','wn'))+'</td><td class="r">'+B(ic('dots-horizontal',16),'gh ic sm','toast','Totem actions: rename, move, remove.','aria-label="More for '+X(x.n)+'"')+'</td></tr>').join('')+
+  '<div class="w6split eq"><div class="w6pane"><div class="w6ph"><b>Totems</b><span class="sp"></span>'+B(ic('plus',14)+'New Totem','sm','toast','Pick a service to add as a totem.')+'</div><label class="w6ps"><span class="w6in">'+ic('search-sm',16)+'<input placeholder="Search totems" aria-label="Search totems" data-w6q="t"></span></label>'+
+   '<div class="w6pb"><table class="w6tb"><thead><tr><th class="w0"></th><th class="w0"><input type="checkbox" class="w6ck" aria-label="Select all"></th><th>Service Instance</th><th>Environments</th><th>Connections</th><th>Deployed?</th><th class="r"></th></tr></thead><tbody>'+
+   TOT.map((x,i)=>{ const op=ST.topen.has(i); return '<tr class="'+(i===ST.tsel?'on':'')+(op?' op':'')+'" data-w6="tsel" data-a="'+i+'"><td class="w0"><button type="button" class="w6x" data-w6="tx" data-a="'+i+'" aria-expanded="'+op+'" aria-label="'+(op?'Collapse ':'Expand ')+X(x.n)+'">'+ic('chevron-right',16)+'</button></td><td class="w0"><input type="checkbox" class="w6ck" aria-label="Select '+X(x.n)+'"></td><td><div class="w6who">'+aws(x.k,24)+'<span><small>'+X(x.s)+'</small><b>'+X(x.n)+'</b><small>'+(CONN[i]||[]).length+' connection'+((CONN[i]||[]).length===1?'':'s')+'</small></span></div></td><td>'+envs(x.env)+'</td><td><span class="w6cn">↙ '+x.i+'<span>↗ '+x.o+'</span></span></td><td>'+(x.dep?chip('Deployed','ok'):chip('Added','wn'))+'</td><td class="r">'+B(ic('dots-horizontal',16),'gh ic sm','toast','Totem actions: rename, move, remove.','aria-label="More for '+X(x.n)+'"')+'</td></tr>'+
+    (op?'<tr class="w6xr"><td colspan="7">'+well(x,i)+'</td></tr>':''); }).join('')+
    '</tbody></table></div><div class="w6foot">'+B(ic('plus',14)+'New Totem','gh sm','toast','Pick a service to add as a totem.')+'</div></div>'+
    '<div class="w6pane"><div class="w6ph"><span class="mut">Connections:</span><span class="w6c">'+X(t.n)+'</span><span class="sp"></span>'+B(ic('plus',14)+'New Connection','sm','toast','Pick the totem to connect '+t.n+' to.')+'</div><label class="w6ps"><span class="w6in">'+ic('search-sm',16)+'<input placeholder="Search connections" aria-label="Search connections"></span></label>'+
    '<div class="w6pb"><table class="w6tb"><thead><tr><th>Service Instance</th><th>Environments</th><th>Deployed?</th><th>Workload</th><th class="r"></th></tr></thead><tbody>'+
@@ -29751,8 +29785,11 @@ function popOpen(btn,items){ popClose(); POP=document.createElement('div'); POP.
   const r=btn.getBoundingClientRect(); let x=Math.min(r.left,innerWidth-POP.offsetWidth-8), y=r.bottom+6; if(y+POP.offsetHeight>innerHeight-8) y=r.top-POP.offsetHeight-6; POP.style.left=x+'px'; POP.style.top=y+'px'; POP.style.minWidth=r.width+'px'; }
 
 /* ---------- wiring into the workloads panel ---------- */
-function body(){ const b=$('#vWl .wl-body'); if(!b) return; const t=cur(), R=(PROP&&ST.pmode!=='dev'?PR:DV)[t]; const y=b.scrollTop;
-  b.classList.add('w6'); b.innerHTML=R?R():'<div class="w6empty">'+X(t)+'</div>'; if(ST.tab===t) b.scrollTop=y; ST.tab=t; }
+/* FB207b (17 Dec, Hamza): final picks in Codona V2: History + Analytics = proposal, Sync empty, the rest = dev */
+const FIN={Overview:DV.Overview,Totems:DV.Totems,History:PR.History,Sync:()=>'',Analytics:PR.Analytics,Cost:DV.Cost,Pipelines:DV.Pipelines,Deployments:DV.Deployments,Environments:DV.Environments};
+const SET=()=>PROP?(ST.pmode!=='dev'?PR:DV):FIN;
+function body(){ const b=$('#vWl .wl-body'); if(!b) return; const t=cur(), R=SET()[t]; const y=b.scrollTop; ST.anPR=SET().Analytics===PR.Analytics;
+  b.classList.add('w6'); b.innerHTML=R?R():''; if(ST.tab===t) b.scrollTop=y; ST.tab=t; }
 function enhance(){ const v=V(); if(!v||!v.querySelector('.wl-det')) return;
   const det=v.querySelector('.wl-det');
   if(!det.querySelector('.w6grip')){ const g=document.createElement('div'); g.className='w6grip'; g.setAttribute('role','separator'); g.setAttribute('aria-label','Resize panel'); g.title='Drag to resize'; det.prepend(g); }
@@ -29782,6 +29819,7 @@ addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) retu
   const k=el.dataset.w6, a=el.dataset.a;
   if(k==='toast') return say(a);
   if(k==='tab') return tabTo(a);
+  if(k==='tx'){ const i=+a; ST.topen.has(i)?ST.topen.delete(i):ST.topen.add(i); ST.tsel=i; return body(); }
   if(k==='tsel'){ if(t.closest('button')&&t.closest('button')!==el) return; ST.tsel=+a; return body(); }
   if(k==='tview'){ ST.tview=a; return body(); }
   if(k==='hx'){ const i=+a; ST.hist.has(i)?ST.hist.delete(i):ST.hist.add(i); return body(); }
@@ -29798,7 +29836,7 @@ addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) retu
   if(k==='pcb'){ ST.cb=true; say('Test event received from the pipeline.'); return body(); }
   if(k==='pipe'){ ST.hasPipe=true; return body(); }
   if(k==='sync'){ say('Sync started. AWS takes about 4 minutes.'); return; }
-  if(k==='dr'){ ST.de=PROP&&ST.pmode!=='dev'?ST.ae:'prod'; return drOpen(+a); }
+  if(k==='dr'){ ST.de=ST.anPR?ST.ae:'prod'; return drOpen(+a); }
   if(k==='de'){ ST.de=a; if(DR&&DR._p) DR._p(); return; }
   if(k==='drx') return drClose();
   if(k==='fixcw'){ drClose(); dlClose(); try{ P171.open('org','apps'); setTimeout(()=>{ const r=$$('.p171 tr.rw5').find(x=>/AWS/.test(x.textContent)); if(r){ r.querySelector('td:nth-child(2)').click(); setTimeout(()=>{ const p=$('.p171 [data-p171="stab5"][data-arg="perm"]'); if(p) p.click(); },120); } },150); }catch(x){ say('Open Sources › AWS › Permissions.'); } return; }

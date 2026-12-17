@@ -11,6 +11,18 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB207b · Workload tabs: final picks (17 Dec, Hamza)
+
+- Codona V2 › Workloads now uses: **Overview, Cost, Pipeline, Deployments, Environments = dev design**; **History + Analytics = the proposal design**; **Sync = empty** (no content).
+- **Totems (dev design, changed):** Totems and Connections are two equal halves of one card, no gap, a thin line between them. Each totem row has a chevron: open = an edge-to-edge dark well like the open sandbox card (#0B0B0D, light #FAFAFA) with Details (service, region, team, ARN), Settings by environment (Dev / Uat / Prod) and Edges (40px rows, actions on hover). The left table keeps a 660px minimum and scrolls sideways in its half.
+- `Codona_V2_Workloads_Proposals.html` is unchanged in behaviour (pill still compares Proposal and Dev today; Dev today has the new Totems).
+
+Source: `source/fb207.src.html` (FIN map in `body()`). Built `build_v2.py` + `build_index.py`.
+
+**Verified (headless Chromium):** Totems equal halves, a row opened, History, empty Sync, Analytics + drawer on dev, Cost.
+
+---
+
 ### FB207 · Workload tabs as in dev, Deploy / Share / Embed, and a proposals file (17 Dec, Hamza)
 
 - **Numbering:** started as FB206, renumbered to FB207 because FB206 is the Free plan layer from a parallel chat. My first build overwrote that chat's `source/fb206.patch.html`; it was restored from the built Codona_V2.html straight away (same 7,862 characters, untracked file, worth a glance from that chat).
