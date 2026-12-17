@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codona V2 · Edge cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* FB212 · 17 Dec 2026 (Hamza): every edge case / error state from the 17 Dec list, one after another.
+   Tokens are the Mapped Dark / Light values from Figma (15 Dec). Popups, buttons, chips and the gradient meter come from plans.js
+   (the same component the paywall, Billing and onboarding use), so this page can't drift from the product. */
+:root{--bg:#000;--panel:#131417;--float:#1C1D21;--surface:#2B2D33;--hover:#2B2D33;--bd:#24262A;--bd2:#34373E;--t1:#FFFFFF;--t2:#B4B6BC;--t3:#92959D;
+  --acc:#8673F2;--dot:rgba(255,255,255,.14);--shadow:0 0 0 1px rgba(255,255,255,.07),0 24px 64px rgba(0,0,0,.5);
+  --dg-bg:rgba(234,77,68,.16);--dg:#FFAFA3;--dg-solid:#EA4D44;--wn-bg:rgba(247,144,9,.16);--wn:#FEC84B;--ok-bg:rgba(52,199,89,.16);--ok:#B3EFBD;
+  --vi-bg:#19004A;--vi:#D3BDFF;--nu-bg:#2B2D33;--nu:#B4B6BC;--field:#000;font-family:Inter,system-ui,sans-serif}
+body.light{--bg:#F5F5F5;--panel:#FFFFFF;--float:#F5F5F5;--surface:#F5F5F5;--hover:#F5F5F5;--bd:#E4E7F0;--bd2:#C1BDDA;--t1:#141414;--t2:#3A3D46;--t3:#60636B;
+  --acc:#624ED5;--dot:rgba(0,0,0,.12);--shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 48px rgba(20,20,20,.12);
+  --dg:#4D0A00;--wn:#7A2E0E;--ok:#00400B;--vi-bg:#D3BDFF;--vi:#19004A;--nu-bg:#E4E7F0;--nu:#3A3D46;--field:#FFFFFF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t2);font:400 14px/22px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* page shell */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:64px;padding:0 24px;background:var(--bg);box-shadow:0 1px 0 var(--bd)}
+.top h1{margin:0;color:var(--t1);font:600 16px/24px Inter,sans-serif}
+.top .sub{color:var(--t3);font-size:12px;line-height:18px}
+.top .grow{flex:1}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start}
+.nav{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 12px 40px;box-shadow:1px 0 0 var(--bd)}
+.nav h4{margin:16px 8px 4px;color:var(--t3);font:600 12px/18px Inter,sans-serif}
+.nav h4:first-child{margin-top:0}
+.nav a{display:flex;gap:8px;padding:4px 8px;border-radius:8px;color:var(--t2);font-size:12px;line-height:18px;text-decoration:none}
+.nav a:hover{background:var(--hover);color:var(--t1)}
+.nav a.on{background:var(--hover);color:var(--t1)}
+.nav a b{flex:none;width:20px;color:var(--t3);font-weight:500}
+.nav a.todo{color:var(--t3);pointer-events:none;opacity:.7}
+main{padding:24px 40px 120px;min-width:0}
+.sec{margin:0 0 8px;padding-top:32px}
+.sec>h2{margin:0;color:var(--t1);font:600 24px/32px Inter,sans-serif}
+.sec>p{margin:4px 0 0;max-width:720px}
+.ec{margin-top:40px;scroll-margin-top:84px}
+.ec-h{display:flex;align-items:flex-start;gap:12px;max-width:980px}
+.ec-n{flex:none;display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:9999px;background:var(--surface);color:var(--t1);font:600 12px/18px Inter,sans-serif}
+.ec-h h3{margin:3px 0 0;color:var(--t1);font:600 16px/24px Inter,sans-serif}
+.ec-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ec-note{margin:8px 0 0 40px;max-width:900px;color:var(--t3);font-size:12px;line-height:18px}
+.ec-note b{color:var(--t2);font-weight:500}
+.stage{position:relative;margin:16px 0 0 40px;padding:40px 32px;border-radius:20px;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px;
+  box-shadow:inset 0 0 0 1px var(--bd);display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center;overflow:hidden}
+.stage.plain{background-image:none}
+.stage.left{justify-content:flex-start}
+.stage.tight{padding:0;display:block}
+.cap{display:block;margin:0 0 8px;color:var(--t3);font:500 12px/18px Inter,sans-serif}
+.col{display:flex;flex-direction:column;gap:8px}
+
+/* shared building blocks */
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;background:var(--nu-bg);color:var(--nu);font:500 12px/18px Inter,sans-serif;white-space:nowrap}
+.chip.dg{background:var(--dg-bg);color:var(--dg)}.chip.wn{background:var(--wn-bg);color:var(--wn)}.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.vi{background:var(--vi-bg);color:var(--vi)}
+.chip.line{background:transparent;box-shadow:inset 0 0 0 1px var(--bd2);color:var(--t2)}
+.dot8{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none}
+.dot8.dg{background:#EA4D44}.dot8.wn{background:#F79009}.dot8.ok{background:#34C759}.dot8.vi{background:#8673F2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:9999px;border:0;cursor:pointer;font:600 12px/18px Inter,sans-serif;white-space:nowrap;
+  transition:background-color .12s,color .12s}
+.btn.sm{height:28px;padding:0 10px}
+.btn.pri{background:var(--t1);color:var(--bg)}.btn.pri:hover{opacity:.9}
+body.light .btn.pri{background:#000;color:#fff}
+.btn.sec{background:transparent;color:var(--t1);box-shadow:inset 0 0 0 1px var(--bd2)}.btn.sec:hover{background:var(--hover)}
+.btn.gh{background:transparent;color:var(--t2)}.btn.gh:hover{background:var(--hover);color:var(--t1)}
+.btn.dgf{background:var(--dg-solid);color:#fff}.btn.dgf:hover{background:#D92D20}
+.btn[disabled]{cursor:default;background:transparent;color:var(--t3);box-shadow:inset 0 0 0 1px var(--bd)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lnk{border:0;background:none;padding:0;color:var(--t1);font:500 12px/18px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--bd2);cursor:pointer}
+.ib{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:var(--t3);cursor:pointer}
+.ib:hover{background:var(--hover);color:var(--t1)}
+.tile{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--nu-bg);color:var(--t1)}
+.tile.dg{background:var(--dg-bg);color:var(--dg)}.tile.wn{background:var(--wn-bg);color:var(--wn)}.tile.ok{background:var(--ok-bg);color:var(--ok)}.tile.vi{background:var(--vi-bg);color:var(--vi)}
+.tile.lg{width:48px;height:48px;border-radius:14px}
+.tile.grad{background:linear-gradient(160deg,#4A2FC0 0%,#6430E8 30%,#A04C9C 62%,#E36F55 86%,#F5853A 100%);color:#fff}
+
+/* dialog = the shared popup look (same values as the paywall: #131417, r20, 20/24/24) */
+.dlg{position:relative;width:440px;max-width:100%;border-radius:20px;background:var(--panel);color:var(--t2);box-shadow:var(--shadow);text-align:left}
+.dlg.w5{width:520px}.dlg.w3{width:360px}
+.dlg .bd{padding:24px}
+.dlg .x{position:absolute;top:12px;right:12px}
+.dlg h4{margin:16px 0 0;color:var(--t1);font:600 18px/26px Inter,sans-serif}
+.dlg .bd>p{margin:6px 0 0;font-size:14px;line-height:22px}
+.dlg .acts{display:flex;align-items:center;gap:8px;margin-top:24px}
+.dlg .acts .grow{flex:1}
+.dlg .foot{padding:12px 24px;box-shadow:0 -1px 0 var(--bd);color:var(--t3);font-size:12px;line-height:18px}
+.box{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--float)}
+body.light .dlg .box{background:#F5F5F5}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;line-height:20px}
+.list li{display:flex;gap:8px;align-items:flex-start}.list li svg{margin-top:2px;flex:none}
+.list .x0{color:var(--dg)}.list .c0{color:var(--ok)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:20px}.kv+.kv{margin-top:6px}.kv b{color:var(--t1);font-weight:500}
+
+/* banner: full-width strip above the app frame */
+.ban{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px 6px 16px;background:var(--nu-bg);color:var(--t1);font:500 14px/20px Inter,sans-serif}
+.ban .ic{display:flex;color:var(--t2)}
+.ban .tx{flex:1;min-width:0}.ban .tx small{color:var(--t2);font-weight:400;margin-left:6px;font-size:14px}
+.ban.dg{background:var(--dg-bg)}.ban.dg .ic{color:var(--dg)}
+.ban.wn{background:var(--wn-bg)}.ban.wn .ic{color:var(--wn)}
+.ban.vi{background:var(--vi-bg)}.ban.vi .ic{color:var(--vi)}
+.ban.ok{background:var(--ok-bg)}.ban.ok .ic{color:var(--ok)}
+.ban.solid{background:#3A0A07}.ban.solid .ic{color:var(--dg)}
+body.light .ban.solid{background:#FEE4E2}
+
+/* toast (bottom centre in the product) */
+.toast{display:flex;align-items:center;gap:10px;min-width:320px;max-width:480px;padding:10px 8px 10px 14px;border-radius:14px;background:var(--float);color:var(--t1);box-shadow:var(--shadow);font:500 14px/20px Inter,sans-serif}
+body.light .toast{background:#141414;color:#fff}
+body.light .toast .lnk{color:#fff}
+.toast .ic{display:flex}.toast .ic.dg{color:var(--dg)}.toast .ic.ok{color:var(--ok)}.toast .ic.wn{color:var(--wn)}
+body.light .toast .ic.dg{color:#FFAFA3}body.light .toast .ic.ok{color:#B3EFBD}
+.toast .tx{flex:1}.toast .tx small{display:block;color:var(--t3);font-weight:400;font-size:12px;line-height:18px}
+
+/* fields (Input/Field: 32h, r8, pad 10, bg/canvas, border/input; error = bg/danger) */
+.fld{display:flex;flex-direction:column;gap:6px;width:100%}
+.fld label{color:var(--t1);font:500 12px/18px Inter,sans-serif}
+.inp{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:var(--field);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font-size:14px}
+.inp .ph{color:var(--t3)}.inp .sp{flex:1}
+.inp.err{box-shadow:inset 0 0 0 1px var(--dg-solid)}
+.inp.foc{box-shadow:inset 0 0 0 1px var(--acc),0 0 0 3px rgba(134,115,242,.2)}
+.inp.ro{background:var(--surface);color:var(--t3)}
+.hint{display:flex;gap:6px;align-items:flex-start;color:var(--t3);font-size:12px;line-height:18px}
+.hint svg{margin-top:1px;flex:none}.hint.err{color:var(--dg)}.hint.ok{color:var(--ok)}
+
+/* panel card (#131417 r16 + border/default) */
+.card{width:360px;max-width:100%;padding:16px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--bd);text-align:left}
+.card.w4{width:440px}.card.w5{width:560px}.card.w6{width:680px}.card.wf{width:100%}
+.card h5{margin:0;color:var(--t1);font:600 14px/20px Inter,sans-serif}
+.card p{margin:4px 0 0;font-size:13px;line-height:20px}
+.card .hd{display:flex;align-items:center;gap:10px}
+.card .hd .grow{flex:1;min-width:0}
+.card .hd small{display:block;color:var(--t3);font-size:12px;line-height:18px}
+.card .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sep{height:1px;margin:14px 0;background:var(--bd)}
+.logo{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--surface);color:var(--t1)}
+.callout{display:flex;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--nu-bg);font-size:13px;line-height:20px;color:var(--t1)}
+.callout svg{margin-top:2px;flex:none}
+.callout.dg{background:var(--dg-bg)}.callout.dg>svg{color:var(--dg)}
+.callout.wn{background:var(--wn-bg)}.callout.wn>svg{color:var(--wn)}
+.callout.vi{background:var(--vi-bg)}.callout.vi>svg{color:var(--vi)}
+.callout.ok{background:var(--ok-bg)}.callout.ok>svg{color:var(--ok)}
+.callout small{display:block;color:var(--t2);font-size:12px;line-height:18px}
+
+/* table rows (Billing › Invoices) */
+.tbl{width:680px;max-width:100%;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--bd);overflow:hidden;font-size:13px;line-height:20px}
+.tr{display:grid;grid-template-columns:120px 1fr 120px 140px 40px;align-items:center;gap:12px;height:48px;padding:0 12px 0 16px;box-shadow:0 1px 0 var(--bd)}
+.tr:last-child{box-shadow:none}
+.tr.th{height:40px;color:var(--t3);font-size:12px}
+.tr b{color:var(--t1);font-weight:500}
+.tr s{color:var(--t3)}
+
+/* mini app frame: rail + crumb bar + canvas (the V2 shell, scaled down) */
+.app{width:100%;max-width:1040px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);overflow:hidden;text-align:left}
+.app .body{display:grid;grid-template-columns:52px 1fr;height:var(--h,380px)}
+.app .rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;background:var(--bg)}
+.app .rail i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--t3)}
+.app .rail i.on{background:var(--surface);color:var(--t1)}
+.app .rail i.bdg{position:relative}.app .rail i.bdg::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#EA4D44;box-shadow:0 0 0 2px var(--bg)}
+.app .rail i.bdg.wn::after{background:#F79009}
+.app .cv{position:relative;margin:8px 8px 8px 0;border-radius:16px;background-color:var(--panel);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px;overflow:hidden}
+body.light .app .cv{background-color:#FAFAFA}
+.app .cv.flat{background-image:none}
+.crumb{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:12px;background:var(--float);box-shadow:0 0 0 1px var(--bd);color:var(--t2);font:500 13px/20px Inter,sans-serif}
+body.light .crumb{background:#fff}
+.crumb b{color:var(--t1);font-weight:500}.crumb .grow{flex:1}.crumb .sl{color:var(--t3)}
+.side{position:absolute;top:64px;left:12px;bottom:12px;width:260px;padding:14px;border-radius:16px;background:var(--float);box-shadow:0 0 0 1px var(--bd)}
+body.light .side{background:#fff}
+.side .ttl{color:var(--t1);font:600 14px/20px Inter,sans-serif}
+.side .r{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;margin:0 -8px;border-radius:8px;font-size:13px}
+.side .r.on{background:var(--surface);color:var(--t1)}
+.ctr{position:absolute;inset:64px 12px 12px;display:grid;place-items:center}
+.br{position:absolute;right:16px;bottom:16px}
+.bc{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
+.node{position:absolute;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;background:var(--float);box-shadow:0 0 0 1px var(--bd);color:var(--t1);font:500 13px/20px Inter,sans-serif;white-space:nowrap}
+body.light .node{background:#fff}
+.node.ghost{opacity:.4}.node.sel{box-shadow:0 0 0 1.5px #8673F2}
+.node.lock{color:var(--t3)}
+.edge{position:absolute;height:1px;background:var(--bd2);transform-origin:0 0}
+.dis{opacity:.45;pointer-events:none}
+
+/* popover (menus, search) = pop5 look */
+.pop{width:380px;max-width:100%;padding:6px;border-radius:14px;background:var(--float);box-shadow:var(--shadow);text-align:left}
+body.light .pop{background:#fff}
+.pop .h5{padding:8px 10px 4px;color:var(--t3);font:600 12px/16px Inter,sans-serif}
+.pop .row{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:8px;color:var(--t1);font-size:13px;line-height:20px}
+.pop .row.on{background:var(--surface)}
+.pop .row small{color:var(--t3);font-size:12px;margin-left:auto}
+.pop .row.lk{color:var(--t3)}
+.srch{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;margin-bottom:4px;color:var(--t1);font-size:14px;box-shadow:0 1px 0 var(--bd)}
+.srch .ph{color:var(--t3)}
+
+/* onboarding step card (the 6-step checklist look) */
+.steps{display:flex;gap:6px;margin-top:14px}
+.steps i{flex:1;height:4px;border-radius:9999px;background:var(--surface)}
+.steps i.on{background:var(--t1)}.steps i.cur{background:#8673F2}
+.syncrow{display:flex;align-items:center;gap:10px;height:36px;font-size:13px;color:var(--t1)}
+.syncrow .st{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--t2);flex:none}
+.syncrow .st.ok{background:var(--ok-bg);color:var(--ok)}.syncrow .st.dg{background:var(--dg-bg);color:var(--dg)}.syncrow .st.wn{background:var(--wn-bg);color:var(--wn)}
+.syncrow small{margin-left:auto;color:var(--t3);font-size:12px}
+.bar{height:6px;border-radius:9999px;background:var(--surface);overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4A2FC0,#8673F2)}
+.code{display:block;padding:10px 12px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font:400 12px/18px "Geist Mono",ui-monospace,monospace;white-space:pre-wrap}
+.seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--surface)}
+.seg button{height:28px;padding:0 12px;border:0;border-radius:9999px;background:transparent;color:var(--t2);font:500 12px/18px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--bd2);color:var(--t1)}
+body.light .seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.64);padding:24px}
+body.light .ov{background:rgba(6,11,21,.4)}
+.lock-v{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+
+/* Stripe Checkout payment side (white, as in plans.js) */
+.stripe{width:420px;max-width:100%;padding:32px;border-radius:16px;background:#fff;color:#3A3D46;text-align:left;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.stripe h6{margin:0 0 16px;color:#141414;font:600 18px/26px Inter,sans-serif}
+.stripe .co-f{margin-bottom:12px}
+.stripe .co-box.err{box-shadow:0 0 0 1px #DF1B41,0 0 0 4px rgba(223,27,65,.12)}
+.stripe .serr{display:flex;gap:6px;margin:8px 0 0;color:#DF1B41;font-size:13px;line-height:20px}.stripe .serr svg{margin-top:2px;flex:none}
+.stripe .co-pay[disabled]{background:#9CA0A8;cursor:default}
+.brandside{width:360px;max-width:100%;padding:28px;border-radius:16px;background:#0B0B0D;color:#B4B6BC;text-align:left}
+.brandside .amt b{color:#fff;font:600 28px/36px "Geist Mono",monospace;letter-spacing:-.03em}
+.brandside .promo{display:flex;gap:8px;margin-top:16px}
+.brandside .pin{flex:1;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:#000;box-shadow:inset 0 0 0 1px #24262A;color:#fff;font-size:14px}
+.brandside .pin.err{box-shadow:inset 0 0 0 1px #EA4D44}
+.brandside .hint.err{color:#FFAFA3}
+.brandside .row2{display:flex;justify-content:space-between;padding:10px 0;font-size:14px;box-shadow:0 1px 0 #24262A}
+.brandside .row2 .num{color:#fff}
+.tdsec{width:360px;border-radius:12px;background:#fff;color:#141414;box-shadow:0 24px 64px rgba(0,0,0,.45);overflow:hidden;text-align:left}
+.tdsec .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;box-shadow:0 1px 0 #E4E7F0;font:600 13px/20px Inter,sans-serif}
+.tdsec .bd{padding:18px 16px;font-size:13px;line-height:20px;color:#3A3D46}
+.tdsec .otp{display:flex;gap:6px;margin:12px 0}.tdsec .otp i{display:grid;place-items:center;width:36px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px #C1BDDA;font:600 16px/20px "Geist Mono",monospace;font-style:normal}
+.tdsec .otp i.f{box-shadow:inset 0 0 0 2px #635BFF}
+.tdsec .go{width:100%;height:40px;border:0;border-radius:8px;background:#635BFF;color:#fff;font:600 14px/20px Inter,sans-serif}
+
+/* sidebar upgrade / usage card (same component as the Free upgrade card) */
+.upc{width:244px;padding:16px;border-radius:16px;background:#000;color:var(--t2);text-align:left}
+body.light .upc{background:#fff;box-shadow:0 12px 18px rgba(20,20,20,.10)}
+.upc b{display:block;color:var(--t1);font:600 14px/20px Inter,sans-serif}
+.upc p{margin:4px 0 12px;font-size:12px;line-height:18px}
+.upc .mt{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;line-height:18px}
+.upc .mt .num{color:var(--t1);font-weight:500}
+.upc .btn{width:100%}
+.composer{width:520px;max-width:100%;border-radius:16px;background:var(--float);box-shadow:0 0 0 1px var(--bd);overflow:hidden;text-align:left}
+body.light .composer{background:#fff}
+.composer .lim{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--wn-bg);color:var(--t1);font-size:13px;line-height:20px}
+.composer .lim svg{color:var(--wn);flex:none}
+.composer .in{display:flex;align-items:center;gap:8px;height:52px;padding:0 8px 0 16px;color:var(--t3);font-size:14px}
+.composer .in .grow{flex:1}
+.timer{color:var(--t1);font:500 12px/18px "Geist Mono",monospace}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}.nav{display:none}main{padding:16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Edge cases and error states</h1><div class="sub" id="cnt"></div></div>
+  <span class="grow"></span>
+  <div class="seg" role="group" aria-label="Theme"><button type="button" class="on" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div>
+</header>
+<div class="wrap"><nav class="nav" id="nav" aria-label="Edge cases"></nav><main id="main"></main></div>
+<script>/* FB206 · 17 Dec 2026 (Hamza): one plan component for the whole product.
+   window.SyntroperPlans = {
+     PLANS, GATES, plan(id), price(p,cycle),
+     cards({key,cycle,current,selected,cta(p,ctx)->html|null,onPick(id,cycle),onCycle(cycle)}) -> html string
+         the same four cards in onboarding ("Choose your plan") and in Billing › Plans. Clicks are delegated, so the html can be
+         dropped into any innerHTML; re-rendering with the same key keeps the handlers.
+     checkout({plan,cycle,email,org,onPaid,onCancel})  -> Stripe Checkout look-alike (hosted page, Syntroper branding)
+     paywall({gate,onUpgrade(planId),onCompare,onClose}) -> the standard "this is a paid feature" modal
+     meter(n,filled,cls) -> the gradient bar meter used in the modal hero and the sidebar card
+   }
+   Built into: Syntroper_Onboarding_Journey.html (build_onboarding.py) and the fb171 pages layer (build_v2.py).
+   Icons are Untitled UI paths filled in by plans_build.py at the marker below (never hand-drawn). */
+(function(){
+'use strict';
+if(window.SyntroperPlans) return;
+const IC={"alert-circle":[[2.0,2.0,"M 10 20 C 15.52 20 20 15.52 20 10 C 20 4.48 15.52 0 10 0 C 4.48 0 0 4.48 0 10 C 0 15.52 4.48 20 10 20 Z"],[2.0,2.0,"M 10 6 L 10 10 M 10 14 L 10.01 14"]],"alert-triangle":[[1.74,2.5,"M 0.65 15.6 L 8.88 1.4 C 9.33 0.61 9.56 0.22 9.86 0.09 C 10.12 -0.03 10.41 -0.03 10.67 0.09 C 10.97 0.22 11.19 0.61 11.65 1.4 L 19.87 15.6 C 20.33 16.39 20.56 16.78 20.52 17.11 C 20.49 17.39 20.35 17.65 20.12 17.81 C 19.85 18 19.4 18 18.49 18 L 2.04 18 C 1.13 18 0.67 18 0.41 17.81 C 0.18 17.65 0.03 17.39 0 17.11 C -0.03 16.78 0.2 16.39 0.65 15.6 Z"],[1.74,2.5,"M 10.26 6.5 L 10.26 10.5 M 10.26 14.5 L 10.27 14.5"]],"arrow-left":[[5,5,"M 7 14 L 0 7 L 7 0 M 14 7 L 0 7"]],"arrow-right":[[5,5,"M 7 0 L 14 7 L 7 14"],[5,5,"M 0 7 L 14 7"]],"bell-01":[[3.26,2,"M 14.739032745361328 6 C 14.739032745361328 4.408701062202454 14.106892466545105 2.8825775384902954 12.981674194335938 1.757359266281128 C 11.85645592212677 0.6321409940719604 10.330331683158875 8.881784197001252e-16 8.739032745361328 0 C 7.147733807563782 8.881784197001252e-16 5.621610045433044 0.6321409940719604 4.496391773223877 1.757359266281128 C 3.3711735010147095 2.8825775384902954 2.7390322685241717 4.408701062202454 2.73903226852417 6 C 2.73903226852417 9.090184926986694 1.959502398967743 11.205957055091858 1.0886971950531006 12.605412483215332 C 0.35415947437286377 13.785874962806702 -0.013109451567288488 14.376105904579163 0.000357318262103945 14.54075813293457 C 0.015268683026079088 14.723072782158852 0.053892478346824646 14.792597696185112 0.20080837607383728 14.901577949523926 C 0.333491250872612 15.000000335276127 0.9316229820251465 15 2.1278865337371826 15 L 15.350176811218262 15 C 16.546441316604614 15 17.144573137164116 15.000000350177288 17.27725601196289 14.901577949523926 C 17.424171909689903 14.792597688734531 17.462795559316874 14.723072782158852 17.477706909179688 14.54075813293457 C 17.491173666901886 14.376105889678001 17.12390559911728 13.78587532043457 16.389368057250977 12.605413436889648 C 15.5185626745224 11.205958008766174 14.739032745361328 9.090185403823853 14.739032745361328 6 Z M 6.093207836151123 19 C 6.7983410358428955 19.622363448143005 7.724586248397827 20 8.739032745361328 20 C 9.753479242324829 20 10.679723739624023 19.622363448143005 11.384857177734375 19"]],"check":[[4,6,"M 16 0 L 5 11 L 0 6"]],"check-circle":[[2,2,"M 10 20 C 15.52 20 20 15.52 20 10 C 20 4.48 15.52 0 10 0 C 4.48 0 0 4.48 0 10 C 0 15.52 4.48 20 10 20 Z M 5.5 10 L 8.5 13 L 14.5 7"]],"chevron-down":[[6,9,"M 0 0 L 6 6 L 12 0"]],"cloud-01":[[2,5,"M 4.5 14 C 2.01 14 0 11.99 0 9.5 C 0 7.16 1.79 5.23 4.08 5.02 C 4.55 2.17 7.02 0 10 0 C 12.98 0 15.45 2.17 15.92 5.02 C 18.21 5.23 20 7.16 20 9.5 C 20 11.99 17.99 14 15.5 14 C 11.11 14 8.34 14 4.5 14 Z"]],"copy-01":[[2.0,2.0,"M 7 10.2 C 7 9.08 7 8.52 7.22 8.09 C 7.41 7.72 7.72 7.41 8.09 7.22 C 8.52 7 9.08 7 10.2 7 L 16.8 7 C 17.92 7 18.48 7 18.91 7.22 C 19.28 7.41 19.59 7.72 19.78 8.09 C 20 8.52 20 9.08 20 10.2 L 20 16.8 C 20 17.92 20 18.48 19.78 18.91 C 19.59 19.28 19.28 19.59 18.91 19.78 C 18.48 20 17.92 20 16.8 20 L 10.2 20 C 9.08 20 8.52 20 8.09 19.78 C 7.72 19.59 7.41 19.28 7.22 18.91 C 7 18.48 7 17.92 7 16.8 L 7 10.2 Z"],[2.0,2.0,"M 3 13 C 2.07 13 1.6 13 1.23 12.85 C 0.74 12.64 0.36 12.26 0.15 11.77 C 0 11.4 0 10.93 0 10 L 0 3.2 C 0 2.08 0 1.52 0.22 1.09 C 0.41 0.72 0.72 0.41 1.09 0.22 C 1.52 0 2.08 0 3.2 0 L 10 0 C 10.93 0 11.4 0 11.77 0.15 C 12.26 0.36 12.64 0.74 12.85 1.23 C 13 1.6 13 2.07 13 3"]],"credit-card-02":[[2,5,"M 16.80000114440918 14 C 17.920106291770935 14.000000124625117 18.48015832901001 13.999999895691872 18.907981872558594 13.782012939453125 C 19.284306079149246 13.590266212821007 19.590268075466156 13.284305095672607 19.782014846801758 12.907980918884277 C 20.000001847743988 12.480157405138016 20 11.920105338096619 20 10.800000190734863 L 20 3.2000010013580322 C 20 2.0798962116241455 20.000001788139343 1.519843876361847 19.782014846801758 1.0920203924179077 C 19.59026812016964 0.7156962454319 19.2843060195446 0.40973515808582306 18.907981872558594 0.21798838675022125 C 18.480158418416977 0.0000014007091522216797 17.920105934143066 0.0000013513557988176217 16.80000114440918 0.0000012485370461945422 L 3.2000010013580322 1.4006218407303095e-10 C 2.0798956155776978 -1.0267874728242532e-7 1.5198428630828857 -1.4901161193847656e-7 1.0920193195343018 0.2179867923259735 C 0.7156951427459717 0.40973351895809174 0.4097340255975723 0.7156945466995239 0.21798725426197052 1.092018723487854 C 2.5331974029541016e-7 1.5198422372341156 2.4811654952827666e-7 2.079894781112671 2.2480162442661822e-7 3.1999998092651367 L 6.660775397904217e-8 10.79999828338623 C 4.3292835982811084e-8 11.920102953910828 2.9802322387695312e-8 12.480155527591705 0.21798697113990784 12.907979011535645 C 0.40973369777202606 13.284303158521652 0.7156946957111359 13.59026426076889 1.0920188426971436 13.782011032104492 C 1.5198422968387604 13.999998018145561 2.079894781112671 13.999997968026292 3.1999995708465576 13.999998092651367 L 16.80000114440918 14 Z M 20 4.999999523162842 L 0 4.999999523162842 M 9 9 L 4 9"]],"cube-01":[[3.0,2.14,"M 8.22 0.29 C 8.51 0.13 8.65 0.05 8.8 0.02 C 8.93 -0.01 9.07 -0.01 9.2 0.02 C 9.35 0.05 9.49 0.13 9.78 0.29 L 17.18 4.4 C 17.48 4.57 17.63 4.65 17.74 4.77 C 17.83 4.87 17.9 5 17.95 5.13 C 18 5.28 18 5.45 18 5.8 L 18 13.91 C 18 14.26 18 14.43 17.95 14.58 C 17.9 14.72 17.83 14.84 17.74 14.95 C 17.63 15.06 17.48 15.15 17.18 15.31 L 9.78 19.42 C 9.49 19.58 9.35 19.66 9.2 19.69 C 9.07 19.72 8.93 19.72 8.8 19.69 C 8.65 19.66 8.51 19.58 8.22 19.42 L 0.82 15.31 C 0.52 15.15 0.37 15.06 0.26 14.95 C 0.17 14.84 0.1 14.72 0.05 14.58 C 0 14.43 0 14.26 0 13.91 L 0 5.8 C 0 5.45 0 5.28 0.05 5.13 C 0.1 5 0.17 4.87 0.26 4.77 C 0.37 4.65 0.52 4.57 0.82 4.4 L 8.22 0.29 Z"],[3.0,2.14,"M 17.5 5.13 L 9 9.86 M 9 9.86 L 0.5 5.13 M 9 9.86 L 9 19.36"]],"dataflow-03":[[2.0,2.0,"M 7.5 8.3 C 7.5 8.02 7.5 7.88 7.55 7.77 C 7.6 7.68 7.68 7.6 7.77 7.55 C 7.88 7.5 8.02 7.5 8.3 7.5 L 11.7 7.5 C 11.98 7.5 12.12 7.5 12.23 7.55 C 12.32 7.6 12.4 7.68 12.45 7.77 C 12.5 7.88 12.5 8.02 12.5 8.3 L 12.5 11.7 C 12.5 11.98 12.5 12.12 12.45 12.23 C 12.4 12.32 12.32 12.4 12.23 12.45 C 12.12 12.5 11.98 12.5 11.7 12.5 L 8.3 12.5 C 8.02 12.5 7.88 12.5 7.77 12.45 C 7.68 12.4 7.6 12.32 7.55 12.23 C 7.5 12.12 7.5 11.98 7.5 11.7 L 7.5 8.3 Z"],[2.0,2.0,"M 15 15.8 C 15 15.52 15 15.38 15.05 15.27 C 15.1 15.18 15.18 15.1 15.27 15.05 C 15.38 15 15.52 15 15.8 15 L 19.2 15 C 19.48 15 19.62 15 19.73 15.05 C 19.82 15.1 19.9 15.18 19.95 15.27 C 20 15.38 20 15.52 20 15.8 L 20 19.2 C 20 19.48 20 19.62 19.95 19.73 C 19.9 19.82 19.82 19.9 19.73 19.95 C 19.62 20 19.48 20 19.2 20 L 15.8 20 C 15.52 20 15.38 20 15.27 19.95 C 15.18 19.9 15.1 19.82 15.05 19.73 C 15 19.62 15 19.48 15 19.2 L 15 15.8 Z"],[2.0,2.0,"M 0 0.8 C 0 0.52 0 0.38 0.05 0.27 C 0.1 0.18 0.18 0.1 0.27 0.05 C 0.38 0 0.52 0 0.8 0 L 4.2 0 C 4.48 0 4.62 0 4.73 0.05 C 4.82 0.1 4.9 0.18 4.95 0.27 C 5 0.38 5 0.52 5 0.8 L 5 4.2 C 5 4.48 5 4.62 4.95 4.73 C 4.9 4.82 4.82 4.9 4.73 4.95 C 4.62 5 4.48 5 4.2 5 L 0.8 5 C 0.52 5 0.38 5 0.27 4.95 C 0.18 4.9 0.1 4.82 0.05 4.73 C 0 4.62 0 4.48 0 4.2 L 0 0.8 Z"],[2.0,2.0,"M 9 2.5 L 16.3 2.5 C 17.42 2.5 17.98 2.5 18.41 2.72 C 18.78 2.91 19.09 3.22 19.28 3.59 C 19.5 4.02 19.5 4.58 19.5 5.7 L 19.5 7 C 19.5 7.93 19.5 8.4 19.35 8.77 C 19.14 9.26 18.76 9.64 18.27 9.85 C 17.9 10 17.43 10 16.5 10 M 11 17.5 L 3.7 17.5 C 2.58 17.5 2.02 17.5 1.59 17.28 C 1.22 17.09 0.91 16.78 0.72 16.41 C 0.5 15.98 0.5 15.42 0.5 14.3 L 0.5 13 C 0.5 12.07 0.5 11.6 0.65 11.23 C 0.86 10.74 1.24 10.36 1.73 10.15 C 2.1 10 2.57 10 3.5 10"]],"download-cloud-02":[[2.0,3.0,"M 6 14 L 10 18 M 10 18 L 14 14 M 10 18 L 10 9 M 18 13.74 C 19.22 12.73 20 11.21 20 9.5 C 20 6.46 17.54 4 14.5 4 C 14.28 4 14.08 3.89 13.97 3.7 C 12.66 1.48 10.25 0 7.5 0 C 3.36 0 0 3.36 0 7.5 C 0 9.57 0.84 11.44 2.19 12.79"]],"file-x-02":[[4.0,2.0,"M 10 9 L 4 9 M 6 13 L 4 13 M 12 5 L 4 5 M 16 10 L 16 4.8 C 16 3.12 16 2.28 15.67 1.64 C 15.39 1.07 14.93 0.61 14.36 0.33 C 13.72 0 12.88 0 11.2 0 L 4.8 0 C 3.12 0 2.28 0 1.64 0.33 C 1.07 0.61 0.61 1.07 0.33 1.64 C 0 2.28 0 3.12 0 4.8 L 0 15.2 C 0 16.88 0 17.72 0.33 18.36 C 0.61 18.93 1.07 19.39 1.64 19.67 C 2.28 20 3.12 20 4.8 20 L 8 20 M 12 14 L 17 19 M 17 14 L 12 19"]],"git-branch-01":[[3,3,"M 15 8 C 16.66 8 18 6.66 18 5 C 18 3.34 16.66 2 15 2 C 13.34 2 12 3.34 12 5 C 12 6.66 13.34 8 15 8 Z M 15 18 C 16.66 18 18 16.66 18 15 C 18 13.34 16.66 12 15 12 C 13.34 12 12 13.34 12 15 C 12 16.66 13.34 18 15 18 Z M 0 0 L 0 10.2 C 0 11.88 0 12.72 0.33 13.36 C 0.61 13.93 1.07 14.39 1.64 14.67 C 2.28 15 3.12 15 4.8 15 L 12 15 M 0 5 L 12 5"]],"globe-01":[[2,2,"M 10 0 C 12.501280307769775 2.7383527755737305 13.922752760350704 6.292033910751343 14 10 C 13.922752760350704 13.707966089248657 12.501280307769775 17.26164722442627 10 20 C 7.498719692230225 17.26164722442627 6.077247239649296 13.707966089248657 6 10 C 6.077247239649296 6.292033910751343 7.498719692230225 2.7383527755737305 10 0 Z M 10 20 C 15.522848129272461 20 20 15.522848129272461 20 10 C 20 4.477152347564697 15.522848129272461 0 10 0 C 4.477152347564697 0 0 4.477152347564697 0 10 C 0 15.522848129272461 4.477152347564697 20 10 20 Z M 0 10 L 20 10"]],"home-01":[[3.0,2.27,"M 0 8.3 C 0 7.72 0 7.44 0.07 7.17 C 0.14 6.94 0.25 6.72 0.39 6.52 C 0.56 6.3 0.78 6.12 1.24 5.77 L 8.02 0.5 C 8.37 0.22 8.54 0.09 8.74 0.03 C 8.91 -0.01 9.09 -0.01 9.26 0.03 C 9.46 0.09 9.63 0.22 9.98 0.5 L 16.76 5.77 C 17.22 6.12 17.44 6.3 17.61 6.52 C 17.75 6.72 17.86 6.94 17.93 7.17 C 18 7.44 18 7.72 18 8.3 L 18 15.53 C 18 16.65 18 17.21 17.78 17.64 C 17.59 18.02 17.28 18.32 16.91 18.52 C 16.48 18.73 15.92 18.73 14.8 18.73 L 3.2 18.73 C 2.08 18.73 1.52 18.73 1.09 18.52 C 0.72 18.32 0.41 18.02 0.22 17.64 C 0 17.21 0 16.65 0 15.53 L 0 8.3 Z"]],"hourglass-03":[[5.0,2.0,"M 12.4 0 L 1.6 0 C 1.04 0 0.76 0 0.55 0.11 C 0.36 0.2 0.2 0.36 0.11 0.55 C 0 0.76 0 1.04 0 1.6 L 0 3.67 C 0 4.16 0 4.41 0.06 4.64 C 0.1 4.84 0.19 5.04 0.29 5.22 C 0.42 5.42 0.59 5.59 0.94 5.94 L 3.87 8.87 C 4.26 9.26 4.46 9.46 4.54 9.69 C 4.6 9.89 4.6 10.11 4.54 10.31 C 4.46 10.54 4.26 10.74 3.87 11.13 L 0.94 14.06 C 0.59 14.41 0.42 14.58 0.29 14.78 C 0.19 14.96 0.1 15.16 0.06 15.36 C 0 15.59 0 15.84 0 16.33 L 0 18.4 C 0 18.96 0 19.24 0.11 19.45 C 0.2 19.64 0.36 19.8 0.55 19.89 C 0.76 20 1.04 20 1.6 20 L 12.4 20 C 12.96 20 13.24 20 13.45 19.89 C 13.64 19.8 13.8 19.64 13.89 19.45 C 14 19.24 14 18.96 14 18.4 L 14 16.33 C 14 15.84 14 15.59 13.94 15.36 C 13.9 15.16 13.81 14.96 13.71 14.78 C 13.58 14.58 13.41 14.41 13.06 14.06 L 10.13 11.13 C 9.74 10.74 9.54 10.54 9.46 10.31 C 9.4 10.11 9.4 9.89 9.46 9.69 C 9.54 9.46 9.74 9.26 10.13 8.87 L 13.06 5.94 C 13.41 5.59 13.58 5.42 13.71 5.22 C 13.81 5.04 13.9 4.84 13.94 4.64 C 14 4.41 14 4.16 14 3.67 L 14 1.6 C 14 1.04 14 0.76 13.89 0.55 C 13.8 0.36 13.64 0.2 13.45 0.11 C 13.24 0 12.96 0 12.4 0 Z"],[5.0,2.0,"M 4 16.5 L 10 16.5"]],"info-circle":[[2,2,"M 10 20 C 15.52 20 20 15.52 20 10 C 20 4.48 15.52 0 10 0 C 4.48 0 0 4.48 0 10 C 0 15.52 4.48 20 10 20 Z"],[2,2,"M 10 14 L 10 10 M 10 6 L 10.01 6"]],"layers-three-01":[[2,2.06,"M 0 9.94 L 9.64 14.76 C 9.77 14.83 9.84 14.86 9.91 14.87 C 9.97 14.88 10.03 14.88 10.09 14.87 C 10.16 14.86 10.23 14.83 10.36 14.76 L 20 9.94"],[2,2.06,"M 0 14.94 L 9.64 19.76 C 9.77 19.83 9.84 19.86 9.91 19.87 C 9.97 19.88 10.03 19.88 10.09 19.87 C 10.16 19.86 10.23 19.83 10.36 19.76 L 20 14.94"],[2,2.06,"M 10.36 0.12 C 10.23 0.05 10.16 0.02 10.09 0.01 C 10.03 0 9.97 0 9.91 0.01 C 9.84 0.02 9.77 0.05 9.64 0.12 L 0 4.94 L 9.64 9.76 C 9.77 9.83 9.84 9.86 9.91 9.87 C 9.97 9.88 10.03 9.88 10.09 9.87 C 10.16 9.86 10.23 9.83 10.36 9.76 L 20 4.94 L 10.36 0.12 Z"]],"link-broken-01":[[2.0,2.0,"M 7 2 L 7 0 M 13 18 L 13 20 M 2 7 L 0 7 M 18 13 L 20 13 M 2.91 2.91 L 1.5 1.5 M 17.09 17.09 L 18.5 18.5 M 10 15.66 L 7.88 17.78 C 6.32 19.34 3.78 19.34 2.22 17.78 C 0.66 16.22 0.66 13.68 2.22 12.12 L 4.34 10 M 15.66 10 L 17.78 7.88 C 19.34 6.32 19.34 3.78 17.78 2.22 C 16.22 0.66 13.68 0.66 12.12 2.22 L 10 4.34"]],"link-external-01":[[3.0,3.0,"M 18 6 L 18 0 L 12 0"],[3.0,3.0,"M 18 0 L 10 8 M 7 2 L 4.8 2 C 3.12 2 2.28 2 1.64 2.33 C 1.07 2.61 0.61 3.07 0.33 3.64 C 0 4.28 0 5.12 0 6.8 L 0 13.2 C 0 14.88 0 15.72 0.33 16.36 C 0.61 16.93 1.07 17.39 1.64 17.67 C 2.28 18 3.12 18 4.8 18 L 11.2 18 C 12.88 18 13.72 18 14.36 17.67 C 14.93 17.39 15.39 16.93 15.67 16.36 C 16 15.72 16 14.88 16 13.2 L 16 11"]],"loading-02":[[2,2,"M 10 0 L 10 4 M 10 16 L 10 20 M 4 10 L 0 10 M 20 10 L 16 10 M 17.08 17.08 L 14.25 14.25 M 17.08 3 L 14.25 5.83 M 2.92 17.08 L 5.75 14.25 M 2.92 3 L 5.75 5.83"]],"lock-01":[[4,3,"M 0 11.800000190734863 C 0 10.119842648506165 0 9.279763400554657 0.32698044180870056 8.638028144836426 C 0.6146005392074585 8.073541939258575 1.073542296886444 7.61460068821907 1.6380285024642944 7.3269805908203125 C 2.2797637581825256 7.000000149011612 3.119842529296875 7 4.800000190734863 7 L 11.199999809265137 7 C 12.880157470703125 7 13.720236599445343 7.000000149011612 14.361971855163574 7.3269805908203125 C 14.926458060741425 7.61460068821907 15.38539931178093 8.073541939258575 15.673019409179688 8.638028144836426 C 15.999999850988388 9.279763400554657 16 10.119842410087585 16 11.800000190734863 L 16 13.199999809265137 C 16 14.880157351493835 15.999999850988388 15.720235645771027 15.673019409179688 16.361970901489258 C 15.38539931178093 16.926457107067108 14.926458060741425 17.38539931178093 14.361971855163574 17.673019409179688 C 13.720236599445343 17.999999850988388 12.880157470703125 18 11.199999809265137 18 L 4.800000190734863 18 C 3.119842529296875 18 2.2797637581825256 17.999999850988388 1.6380285024642944 17.673019409179688 C 1.073542296886444 17.38539931178093 0.6146005392074585 16.926457107067108 0.32698044180870056 16.361970901489258 C 0 15.720235645771027 0 14.880157589912415 0 13.199999809265137 L 0 11.800000190734863 Z M 13 7 L 13 5 C 13 2.2385764122009277 10.761423587799072 0 8 0 C 5.238576412200928 0 3 2.2385761737823486 3 5 L 3 7 M 8 11.5 L 8 13.5"]],"mail-01":[[2,4,"M 0 4.800000190734863 C 0 3.119842529296875 0 2.2797637581825256 0.32698044180870056 1.6380285024642944 C 0.6146005392074585 1.073542296886444 1.073542296886444 0.6146005392074585 1.6380285024642944 0.32698044180870056 C 2.2797637581825256 0 3.119842529296875 0 4.800000190734863 0 L 15.199999809265137 0 C 16.880157470703125 0 17.720235645771027 0 18.361970901489258 0.32698044180870056 C 18.926457107067108 0.6146005392074585 19.38539931178093 1.073542296886444 19.673019409179688 1.6380285024642944 C 19.999999850988388 2.2797637581825256 20 3.119842529296875 20 4.800000190734863 L 20 11.199999809265137 C 20 12.880157470703125 19.999999850988388 13.720236599445343 19.673019409179688 14.361971855163574 C 19.38539931178093 14.926458060741425 18.926457107067108 15.38539931178093 18.361970901489258 15.673019409179688 C 17.720235645771027 15.999999850988388 16.880157470703125 16 15.199999809265137 16 L 4.800000190734863 16 C 3.119842529296875 16 2.2797637581825256 15.999999850988388 1.6380285024642944 15.673019409179688 C 1.073542296886444 15.38539931178093 0.6146005392074585 14.926458060741425 0.32698044180870056 14.361971855163574 C 0 13.720236599445343 0 12.880157470703125 0 11.199999809265137 L 0 4.800000190734863 Z M 0 3 L 8.164918899536133 8.715442657470703 C 8.826089859008789 9.178262710571289 9.156676292419434 9.409673690795898 9.516263961791992 9.499307632446289 C 9.833894729614258 9.57848310470581 10.166105270385742 9.57848310470581 10.483736038208008 9.499307632446289 C 10.843323707580566 9.409673690795898 11.173909187316895 9.178263664245605 11.835079193115234 8.715444564819336 L 20 3"]],"minus-circle":[[2.0,2.0,"M 10 20 C 15.52 20 20 15.52 20 10 C 20 4.48 15.52 0 10 0 C 4.48 0 0 4.48 0 10 C 0 15.52 4.48 20 10 20 Z"],[2.0,2.0,"M 6 10 L 14 10"]],"play-circle":[[2.0,2.0,"M 10 20 C 15.52 20 20 15.52 20 10 C 20 4.48 15.52 0 10 0 C 4.48 0 0 4.48 0 10 C 0 15.52 4.48 20 10 20 Z"],[2.0,2.0,"M 7.5 6.97 C 7.5 6.49 7.5 6.25 7.6 6.12 C 7.69 6 7.82 5.93 7.96 5.92 C 8.13 5.91 8.33 6.03 8.73 6.29 L 13.45 9.33 C 13.8 9.55 13.98 9.66 14.04 9.81 C 14.09 9.93 14.09 10.07 14.04 10.19 C 13.98 10.34 13.8 10.45 13.45 10.67 L 8.73 13.71 C 8.33 13.97 8.13 14.09 7.96 14.08 C 7.82 14.07 7.69 14 7.6 13.88 C 7.5 13.75 7.5 13.51 7.5 13.03 L 7.5 6.97 Z"]],"refresh-cw-01":[[2,3,"M 19 1 L 19 7 L 13 7 M 19 7 C 19 7 17 4.27 15.37 2.64 C 13.74 1.01 11.49 0 9 0 C 4.03 0 0 4.03 0 9 C 0 13.97 4.03 18 9 18 C 13.1 18 16.56 15.25 17.65 11.5"]],"search-lg":[[3.0,3.0,"M 8.5 17 C 13.19 17 17 13.19 17 8.5 C 17 3.81 13.19 0 8.5 0 C 3.81 0 0 3.81 0 8.5 C 0 13.19 3.81 17 8.5 17 Z"],[3.0,3.0,"M 18 18 L 14.5 14.5"]],"settings-01":[[2,2,"M 10 13 C 11.656854152679443 13 13 11.656854152679443 13 10 C 13 8.343145728111267 11.656854152679443 7 10 7 C 8.343145728111267 7 7 8.343145728111267 7 10 C 7 11.656854152679443 8.343145728111267 13 10 13 Z M 16.727272033691406 12.727272987365723 C 16.60625822097063 13.001469403505325 16.570160698145628 13.305630683898926 16.623632431030273 13.60053539276123 C 16.67710416391492 13.895440101623535 16.81769423186779 14.167565003037453 17.027273178100586 14.381818771362305 L 17.081819534301758 14.436363220214844 C 17.250867635011673 14.60522335767746 17.384974144399166 14.805749267339706 17.476472854614258 15.026473045349121 C 17.56797156482935 15.247196823358536 17.615066528320312 15.483790516853333 17.615066528320312 15.72272777557373 C 17.615066528320312 15.961665034294128 17.56797156482935 16.19825968146324 17.476472854614258 16.418983459472656 C 17.384974144399166 16.63970723748207 17.250867635011673 16.84023028612137 17.081819534301758 17.009090423583984 C 16.912959396839142 17.1781385242939 16.71243444085121 17.312246941030025 16.491710662841797 17.403745651245117 C 16.270986884832382 17.49524436146021 16.03439223766327 17.542339324951172 15.795454978942871 17.542339324951172 C 15.556517720222473 17.542339324951172 15.319924026727676 17.49524436146021 15.099200248718262 17.403745651245117 C 14.878476470708847 17.312246941030025 14.6779505610466 17.1781385242939 14.509090423583984 17.009090423583984 L 14.454545974731445 16.954545974731445 C 14.240292206406593 16.74496702849865 13.968167304992676 16.60437696054578 13.673262596130371 16.550905227661133 C 13.378357887268066 16.497433494776487 13.074196606874466 16.53353101760149 12.800000190734863 16.654544830322266 C 12.53111907839775 16.769783787429333 12.301803067326546 16.96113219857216 12.140279769897461 17.205032348632812 C 11.978756472468376 17.448932498693466 11.892075917799957 17.734739929437637 11.890909194946289 18.027273178100586 L 11.890909194946289 18.18181800842285 C 11.890909194946289 18.664029836654663 11.699350774288177 19.126491129398346 11.358375549316406 19.467466354370117 C 11.017400324344635 19.80844157934189 10.554939031600952 20 10.07272720336914 20 C 9.590515375137329 20 9.128054082393646 19.80844157934189 8.787078857421875 19.467466354370117 C 8.446103632450104 19.126491129398346 8.254545211791992 18.664029836654663 8.254545211791992 18.18181800842285 L 8.254545211791992 18.100000381469727 C 8.247506769839674 17.799096316099167 8.150108009576797 17.50726807117462 7.975009918212891 17.262454986572266 C 7.799911826848984 17.01764190196991 7.555214077234268 16.831166833639145 7.2727274894714355 16.727272033691406 C 6.998531073331833 16.60625822097063 6.694369792938232 16.570160698145628 6.399465084075928 16.623632431030273 C 6.104560375213623 16.67710416391492 5.8324354737997055 16.81769423186779 5.6181817054748535 17.027273178100586 L 5.563636302947998 17.081819534301758 C 5.394776165485382 17.250867635011673 5.19425168633461 17.384974144399166 4.973527908325195 17.476472854614258 C 4.752804130315781 17.56797156482935 4.516209959983826 17.615066528320312 4.277272701263428 17.615066528320312 C 4.03833544254303 17.615066528320312 3.801741510629654 17.56797156482935 3.5810177326202393 17.476472854614258 C 3.3602939546108246 17.384974144399166 3.1597692370414734 17.250867635011673 2.9909090995788574 17.081819534301758 C 2.8218609988689423 16.912959396839142 2.687753774225712 16.71243444085121 2.59625506401062 16.491710662841797 C 2.5047563537955284 16.270986884832382 2.4576606750488277 16.03439223766327 2.457660675048828 15.795454978942871 C 2.457660675048827 15.556517720222473 2.5047563537955284 15.319924026727676 2.59625506401062 15.099200248718262 C 2.687753774225712 14.878476470708847 2.8218609988689423 14.6779505610466 2.9909090995788574 14.509090423583984 L 3.045454502105713 14.454545974731445 C 3.2550334483385086 14.240292206406593 3.395623277872801 13.968167304992676 3.4490950107574463 13.673262596130371 C 3.5025667436420918 13.378357887268066 3.4664682671427727 13.074196606874466 3.345454454421997 12.800000190734863 C 3.23021549731493 12.53111907839775 3.0388687551021576 12.301803067326546 2.794968605041504 12.140279769897461 C 2.55106845498085 11.978756472468376 2.2652606666088104 11.892075917799957 1.9727274179458618 11.890909194946289 L 1.8181818723678589 11.890909194946289 C 1.3359700441360474 11.890909194946289 0.8735083937644958 11.699350774288177 0.5325331687927246 11.358375549316406 C 0.19155794382095337 11.017400324344635 2.0185873776588746e-16 10.554939031600952 0 10.07272720336914 C 0 9.590515375137329 0.19155794382095337 9.128054082393646 0.5325331687927246 8.787078857421875 C 0.8735083937644958 8.446103632450104 1.3359700441360474 8.25454521179199 1.8181818723678589 8.254545211791992 L 1.899999976158142 8.254545211791992 C 2.200904041528702 8.247506769839674 2.4927316904067993 8.150108009576797 2.7375447750091553 7.975009918212891 C 2.9823578596115112 7.799911826848984 3.168832451105118 7.555214077234268 3.2727272510528564 7.2727274894714355 C 3.393741063773632 6.998531073331833 3.429839540272951 6.694369792938232 3.3763678073883057 6.399465084075928 C 3.32289607450366 6.104560375213623 3.182306244969368 5.8324354737997055 2.9727272987365723 5.6181817054748535 L 2.918181896209717 5.563636302947998 C 2.7491337954998016 5.394776165485382 2.615026570856571 5.19425168633461 2.5235278606414795 4.973527908325195 C 2.432029150426388 4.752804130315781 2.3849334716796875 4.516209959983826 2.3849334716796875 4.277272701263428 C 2.3849334716796875 4.03833544254303 2.432029150426388 3.801741510629654 2.5235278606414795 3.5810177326202393 C 2.615026570856571 3.3602939546108246 2.7491337954998016 3.1597692370414734 2.918181896209717 2.9909090995788574 C 3.0870420336723328 2.8218609988689423 3.287566751241684 2.687753774225712 3.5082905292510986 2.59625506401062 C 3.7290143072605133 2.5047563537955284 3.965608239173889 2.457660675048828 4.204545497894287 2.457660675048828 C 4.443482756614685 2.457660675048828 4.68007692694664 2.5047563537955284 4.900800704956055 2.59625506401062 C 5.121524482965469 2.687753774225712 5.3220489621162415 2.8218609988689423 5.490909099578857 2.9909090995788574 L 5.545454502105713 3.045454502105713 C 5.759708270430565 3.2550334483385086 6.031832695007324 3.395623277872801 6.326737403869629 3.4490950107574463 C 6.621642112731934 3.5025667436420918 6.925803869962692 3.4664682671427727 7.200000286102295 3.345454454421997 L 7.2727274894714355 3.345454454421997 C 7.541608601808548 3.23021549731493 7.770925089716911 3.0388687551021576 7.932448387145996 2.794968605041504 C 8.09397168457508 2.55106845498085 8.180651285569184 2.2652606666088104 8.181818008422852 1.9727274179458618 L 8.181818008422852 1.8181818723678589 C 8.181818008422852 1.3359700441360474 8.373376429080963 0.8735083937644958 8.714351654052734 0.5325331687927246 C 9.055326879024506 0.19155794382095337 9.517788171768188 6.055762000627726e-16 10 0 C 10.482211828231812 2.0185873776588746e-16 10.944673120975494 0.19155794382095337 11.285648345947266 0.5325331687927246 C 11.626623570919037 0.8735083937644958 11.818181991577148 1.3359700441360474 11.818181991577148 1.8181818723678589 L 11.818181991577148 1.899999976158142 C 11.819348714430816 2.1925332248210907 11.906029269099236 2.4783414900302887 12.06755256652832 2.7222416400909424 C 12.229075863957405 2.966141790151596 12.45839187502861 3.1574882939457893 12.727272987365723 3.2727272510528564 C 13.001469403505325 3.393741063773632 13.305630683898926 3.429839540272951 13.60053539276123 3.3763678073883057 C 13.895440101623535 3.32289607450366 14.167565003037453 3.182306244969368 14.381818771362305 2.9727272987365723 L 14.436363220214844 2.918181896209717 C 14.60522335767746 2.7491337954998016 14.805749267339706 2.615026570856571 15.026473045349121 2.5235278606414795 C 15.247196823358536 2.432029150426388 15.483790516853333 2.3849334716796875 15.72272777557373 2.3849334716796875 C 15.961665034294128 2.384933471679687 16.19825968146324 2.432029150426388 16.418983459472656 2.5235278606414795 C 16.63970723748207 2.615026570856571 16.84023028612137 2.7491337954998016 17.009090423583984 2.918181896209717 C 17.1781385242939 3.0870420336723328 17.312246941030025 3.287566751241684 17.403745651245117 3.5082905292510986 C 17.49524436146021 3.7290143072605133 17.542339324951172 3.965608239173889 17.542339324951172 4.204545497894287 C 17.542339324951172 4.443482756614685 17.49524436146021 4.68007692694664 17.403745651245117 4.900800704956055 C 17.312246941030025 5.121524482965469 17.1781385242939 5.3220489621162415 17.009090423583984 5.490909099578857 L 16.954545974731445 5.545454502105713 C 16.74496702849865 5.759708270430565 16.60437696054578 6.031832695007324 16.550905227661133 6.326737403869629 C 16.497433494776487 6.621642112731934 16.53353101760149 6.925803869962692 16.654544830322266 7.200000286102295 L 16.654544830322266 7.2727274894714355 C 16.769783787429333 7.541608601808548 16.96113219857216 7.770925089716911 17.205032348632812 7.932448387145996 C 17.448932498693466 8.09397168457508 17.734739929437637 8.180651285569184 18.027273178100586 8.181818008422852 L 18.18181800842285 8.181818008422852 C 18.664029836654663 8.181818008422852 19.126491129398346 8.373376429080963 19.467466354370117 8.714351654052734 C 19.80844157934189 9.055326879024506 20 9.517788171768188 20 10 C 20 10.482211828231812 19.80844157934189 10.944673120975494 19.467466354370117 11.285648345947266 C 19.126491129398346 11.626623570919037 18.664029836654663 11.818181991577148 18.18181800842285 11.818181991577148 L 18.100000381469727 11.818181991577148 C 17.807467132806778 11.819348714430816 17.521659702062607 11.906029269099236 17.277759552001953 12.06755256652832 C 17.0338594019413 12.229075863957405 16.842510990798473 12.45839187502861 16.727272033691406 12.727272987365723 Z"]],"slash-circle-01":[[2.0,2.0,"M 10 20 C 15.52 20 20 15.52 20 10 C 20 4.48 15.52 0 10 0 C 4.48 0 0 4.48 0 10 C 0 15.52 4.48 20 10 20 Z"],[2.0,2.0,"M 2.93 2.93 L 17.07 17.07"]],"trash-01":[[3,2,"M 0 4 L 18 4 M 13 4 L 13 3.200000047683716 C 13 2.07989501953125 13 1.519842505455017 12.782012939453125 1.092018961906433 C 12.590266227722168 0.7156948447227478 12.284305095672607 0.40973371267318726 11.907980918884277 0.21798697113990784 C 11.480157375335693 0 10.92010498046875 0 9.800000190734863 0 L 8.199999809265137 0 C 7.079894781112671 0 6.519842624664307 0 6.092019081115723 0.21798697113990784 C 5.715694963932037 0.40973371267318726 5.409733802080154 0.7156948447227478 5.217987060546875 1.092018961906433 C 5.000000089406967 1.519842505455017 5 2.07989501953125 5 3.200000047683716 L 5 4 M 7 9.5 L 7 14.5 M 11 9.5 L 11 14.5 M 16 4 L 16 15.199999809265137 C 16 16.880157470703125 16 17.720237731933594 15.673019409179688 18.36197280883789 C 15.38539981842041 18.92645835876465 14.926457405090332 19.38539981842041 14.361971855163574 19.673019409179688 C 13.720236778259277 20 12.880157470703125 20 11.199999809265137 20 L 6.8000006675720215 20 C 5.119842529296875 20 4.27976381778717 20 3.638028621673584 19.673019409179688 C 3.073542356491089 19.38539981842041 2.6146004498004913 18.92645835876465 2.3269803524017334 18.36197280883789 C 1.9999999105930328 17.720237731933594 2 16.880157470703125 2 15.199999809265137 L 2 4"]],"users-01":[[2,3,"M 7.5 8 C 9.709138870239258 8 11.5 6.209138870239258 11.5 4 C 11.5 1.790860891342163 9.709138870239258 0 7.5 0 C 5.290860891342163 0 3.5 1.790860891342163 3.5 4 C 3.5 6.209138870239258 5.290860891342163 8 7.5 8 Z M 20 18 L 20 16 C 20 14.136160850524902 18.725227117538452 12.570060402154922 17 12.126017570495605 M 13.5 0.2907586097717285 C 14.965915203094482 0.884145975112915 16 2.3213109970092773 16 4 C 16 5.678689002990723 14.965915203094482 7.115853786468506 13.5 7.7092413902282715 M 15 18 C 15 16.136233806610107 15 15.204350233078003 14.695518493652344 14.469265937805176 C 14.289542198181152 13.489153742790222 13.510846138000488 12.71045732498169 12.530734062194824 12.304481506347656 C 11.795649528503418 11.999999642372131 10.86376667022705 12 9 12 L 6 12 C 4.136233806610107 12 3.204350471496582 11.999999642372131 2.469266176223755 12.304481506347656 C 1.4891539812088013 12.71045732498169 0.7104576826095581 13.489153742790222 0.3044818639755249 14.469265937805176 C 0 15.204350233078003 0 16.136233806610107 0 18"]],"users-plus":[[2,3,"M 7.5 8 C 9.709138870239258 8 11.5 6.209138870239258 11.5 4 C 11.5 1.790860891342163 9.709138870239258 0 7.5 0 C 5.290860891342163 0 3.5 1.790860891342163 3.5 4 C 3.5 6.209138870239258 5.290860891342163 8 7.5 8 Z M 17 18 L 17 12 M 14 15 L 20 15 M 10 12 L 6 12 C 4.136233806610107 12 3.204350471496582 11.999999642372131 2.469266176223755 12.304481506347656 C 1.4891539812088013 12.71045732498169 0.7104576826095581 13.489153742790222 0.3044818639755249 14.469265937805176 C 0 15.204350233078003 0 16.136233806610107 0 18 M 13.5 0.2907586097717285 C 14.965915203094482 0.884145975112915 16 2.3213109970092773 16 4 C 16 5.678689002990723 14.965915203094482 7.115853786468506 13.5 7.7092413902282715"]],"x-close":[[6,6,"M 12 0 L 0 12 M 0 0 L 12 12"]],"zap":[[3.57,2,"M 9.432478904724121 0 L 0.5259348750114441 10.68785285949707 C 0.1771264374256134 11.106422990560532 0.0027222237113164738 11.315708369016647 0.000056965931435115635 11.492461204528809 C -0.0022600202792091295 11.646117582917213 0.06621026992797852 11.792304664850235 0.18573567271232605 11.888893127441406 C 0.3232272118330002 12.000000022351742 0.5956556797027588 12 1.1405127048492432 12 L 8.432478904724121 12 L 7.432479381561279 20 L 16.33902359008789 9.31214714050293 C 16.68783202767372 8.893577009439468 16.86223723855801 8.684291630983353 16.86490249633789 8.507538795471191 C 16.867219482548535 8.353882417082787 16.79874750971794 8.207695335149765 16.679222106933594 8.111106872558594 C 16.54173056781292 7.999999977648258 16.26930332183838 8 15.724446296691895 8 L 8.432478904724121 8 L 9.432478904724121 0 Z"]]};
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function I(k,n){ n=n||16; const P=IC[k]; if(!P) return ''; return '<svg class="spl-i'+(k==='loading-02'?' spl-spin':'')+'" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P.map(p=>'<path transform="translate('+p[0]+' '+p[1]+')" d="'+p[2]+'"/>').join('')+'</svg>'; }
+
+/* ---------- plans: the single source (Billing › Plans used to keep its own copy) ---------- */
+const PLANS=[
+  {id:'free',name:'Free',sub:'Context snapshot',mo:0,yr:0,note:'Prove first value',
+    feat:['Up to 5 members','2 workloads, up to 3 environments each','1 AWS account snapshot (no Azure)','50 agent calls / month']},
+  {id:'live',name:'Founding Live Context',sub:'For small teams',mo:249,yr:2390,note:'Most teams start here',pop:1,
+    feat:['Up to 20 seats','Unlimited workloads (fair use)','AWS + Azure, up to 3 accounts','Scheduled refresh','25,000 AI credits / month']},
+  {id:'msp',name:'MSP Pilot',sub:'For partners',mo:2500,yr:24000,note:'Workflow proof + case study',
+    feat:['2–5 AWS or Azure accounts per client','Pilot calibration','100,000 AI credits / month','Named pilot team','Priority support']},
+  {id:'ent',name:'Enterprise',sub:'For large organizations',mo:-1,yr:-1,note:'Security review + SSO',
+    feat:['Unlimited accounts','SSO + SCIM','Custom AI credit pools','Dedicated success manager','99.9% uptime SLA']}];
+const plan=id=>PLANS.find(p=>p.id===id)||PLANS[1];
+const money=n=>'$'+n.toLocaleString('en-US');
+const money2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function price(p,cycle){ if(p.mo<0) return 'Custom'; if(p.mo===0) return '$0'; return money(cycle==='yr'?Math.round(p.yr/12):p.mo); }
+
+/* ---------- what the Free plan stops at ---------- */
+const GATES={
+  members:{icon:'users-plus',title:'Invite more than 5 members',lim:5,unit:'members',plan:'live',
+    body:'The Free plan includes 5 members, you included. Upgrade to invite up to 20 people and add seats whenever you need them.'},
+  workloads:{icon:'layers-three-01',title:'Create more than 2 workloads',lim:2,unit:'workloads',plan:'live',
+    body:'The Free plan includes 2 workloads. Upgrade for unlimited workloads across every environment.'},
+  azure:{icon:'cloud-01',title:'Connect Microsoft Azure',plan:'live',
+    body:'The Free plan reads one AWS account. Upgrade to map Azure subscriptions next to AWS in the same Galaxy.'}};
+
+/* ---------- the gradient (Hamza's reference: grey → indigo → violet → rose → orange) ---------- */
+const STOPS=[[0x3A,0x2F,0x72],[0x4A,0x2F,0xC0],[0x64,0x30,0xE8],[0x7B,0x3F,0xD6],[0xA0,0x4C,0x9C],[0xC6,0x5C,0x74],[0xE3,0x6F,0x55],[0xF5,0x85,0x3A]];
+function at(t){ t=Math.max(0,Math.min(1,t)); const s=t*(STOPS.length-1), i=Math.min(STOPS.length-2,Math.floor(s)), f=s-i, a=STOPS[i], b=STOPS[i+1];
+  return '#'+a.map((v,j)=>Math.round(v+(b[j]-v)*f).toString(16).padStart(2,'0')).join(''); }
+/* n bars stacked top → bottom; the bottom `filled` bars carry the gradient, the rest are empty grey */
+function meter(n,filled,cls){ let h='';
+  for(let i=0;i<n;i++){ const on=i>=n-filled; h+='<span class="spl-mb"'+(on?' style="background:'+at(i/(n-1))+'"':'')+'></span>'; }
+  return '<span class="spl-meter '+(cls||'')+'" aria-hidden="true">'+h+'</span>'; }
+
+/* ---------- CSS (one copy, self-installed; dark first, light via html.light / body.light) ---------- */
+const CSS=`
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&display=swap');
+.spl,.spl-ov,.spl-co{--s-card:#1C1D21;--s-card2:#24262A;--s-panel:#131417;--s-t1:#FFFFFF;--s-t2:#B4B6BC;--s-t3:#92959D;--s-bd:rgba(255,255,255,.07);--s-bd2:#34373E;
+  --s-pri:#FFFFFF;--s-on:#000000;--s-prih:#E4E4E7;--s-empty:#26272B;--s-ok:#B3EFBD;--s-okbg:rgba(52,199,89,.16);
+  --s-pc:#131417;--s-pcbd:#24262A;--s-grad:linear-gradient(160deg,#4A2FC0 0%,#6430E8 30%,#A04C9C 62%,#E36F55 86%,#F5853A 100%);font-family:Inter,system-ui,sans-serif}
+:is(html.light,body.light) :is(.spl,.spl-ov),.spl.light,.spl-ov.light{--s-card:#F5F5F5;--s-card2:#ECEDF1;--s-panel:#FFFFFF;--s-t1:#141414;--s-t2:#3A3D46;--s-t3:#60636B;--s-bd:rgba(0,0,0,.07);--s-bd2:#C1BDDA;
+  --s-pc:#FFFFFF;--s-pcbd:#E4E7F0;--s-pri:#000000;--s-on:#FFFFFF;--s-prih:#1C1C1C;--s-empty:#E4E7F0;--s-ok:#00400B;--s-okbg:rgba(52,199,89,.16)}
+.spl-i{flex:none;display:block}
+@keyframes splspin{to{transform:rotate(360deg)}}.spl-spin{animation:splspin .9s linear infinite}
+.spl-num{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.spl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:9999px;border:0;cursor:pointer;
+  font:600 12px/18px Inter,system-ui,sans-serif;white-space:nowrap;transition:background-color .12s,color .12s,box-shadow .12s}
+.spl-btn.lg{height:38px;padding:0 16px}
+.spl-btn.pri{background:var(--s-pri);color:var(--s-on)}.spl-btn.pri:hover{background:var(--s-prih)}
+.spl-btn.sec{background:transparent;color:var(--s-t1);box-shadow:inset 0 0 0 1px var(--s-bd2)}.spl-btn.sec:hover{background:var(--s-card2)}
+.spl-btn.gh{background:transparent;color:var(--s-t2)}.spl-btn.gh:hover{color:var(--s-t1);background:var(--s-card2)}
+.spl-btn.blk{width:100%}
+.spl-btn[disabled]{cursor:default;opacity:1;background:transparent;color:var(--s-t3);box-shadow:inset 0 0 0 1px var(--s-bd)}
+.spl-btn:focus-visible{outline:2px solid #8673F2;outline-offset:2px}
+
+/* plan cards */
+.spl-cyc{display:flex;justify-content:center;margin:0 0 24px}
+.spl-seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--s-card2)}
+.spl-seg button{height:28px;padding:0 14px;border:0;border-radius:9999px;background:transparent;color:var(--s-t2);font:500 12px/18px Inter,system-ui,sans-serif;cursor:pointer}
+.spl-seg button.on{background:#34373E;color:var(--s-t1)}
+.spl-seg button{display:inline-flex;align-items:center;gap:6px}
+.spl-seg button.yr{padding-right:4px}
+.spl-save{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:9999px;background:var(--s-okbg);color:var(--s-ok);font:500 12px/18px Inter,system-ui,sans-serif}
+:is(html.light,body.light) .spl-seg button.on{background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.spl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:12px;row-gap:12px}
+@media (max-width:1100px){.spl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spl-pc{position:relative;display:grid;grid-row:span 6;grid-template-rows:subgrid;align-content:start;gap:14px;padding:24px 20px 20px;border-radius:16px;background:var(--s-pc);color:var(--s-t2);text-align:left;
+  box-shadow:inset 0 0 0 1px var(--s-pcbd);transition:box-shadow .15s}
+.spl-pc.cur,.spl-pc.sel{box-shadow:inset 0 0 0 1.5px var(--s-t1)}
+/* FB206b (Hamza): the suggested plan and the sidebar upgrade card share one moving gradient stroke + soft violet glow */
+@property --spl-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes splRun{to{--spl-a:360deg}}
+/* FB211 (Hamza, Figma 25672:278272): stroke at 64%, violet glow off, one dark drop shadow */
+.spl-glow{position:relative;box-shadow:0 12px 18px 0 rgba(0,0,0,.40)!important}
+.spl-glow::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--spl-a),#4345CC 0deg,#4345CC 150deg,#8673F2 200deg,#E7D1FA 245deg,#C58BE6 280deg,#624ED5 320deg,#4345CC 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:splRun 6s linear infinite;opacity:.64}
+.spl-glow>*{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.spl-glow::before{animation:none}}
+:is(html.light,body.light) .spl-glow{box-shadow:0 12px 18px 0 rgba(20,20,20,.10)!important}
+.spl-pt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 8px;min-height:22px}
+.spl-pt b{flex:0 1 auto}
+.spl-pt .spl-chip{margin-top:0}
+.spl-pt b{color:var(--s-t1);font:600 14px/20px Inter,system-ui,sans-serif}
+.spl-sub{margin:-8px 0 0;align-self:start;color:var(--s-t3);font-size:12px;line-height:18px}
+.spl-pp{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;padding:4px 0 6px}
+.spl-pp b{font:400 28px/36px "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em;color:var(--s-t1)}
+.spl-pp b.tx{font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:-.01em}
+.spl-pp small{color:var(--s-t3);font-size:12px;line-height:18px;font-weight:400}
+.spl-pc ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:20px}
+.spl-pc li{display:flex;gap:8px}.spl-pc li .spl-i{color:var(--s-t1);margin-top:2px}
+.spl-chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;background:var(--s-card2);color:var(--s-t2);font:500 12px/18px Inter,system-ui,sans-serif;white-space:nowrap}
+.spl-chip.ok{background:var(--s-okbg);color:var(--s-ok)}
+.spl-chip .spl-meter{margin-right:2px}
+.spl-note{align-self:end;padding-top:4px;color:var(--s-t3);font-size:12px;line-height:18px}
+
+/* gradient meter */
+.spl-meter{display:inline-flex!important;flex-direction:column;justify-content:center;gap:2px;width:12px;height:auto;flex:none;margin:0;padding:0}
+.spl-meter .spl-mb{display:block!important;width:100%;height:2px;margin:0;padding:0;border-radius:2px;background:var(--s-empty,#26272B);box-shadow:none}
+.spl-meter.md{width:16px}
+.spl-meter.xl{width:112px;gap:3px}.spl-meter.xl .spl-mb{height:6px;border-radius:9999px}
+.spl-tile{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--s-grad);color:#fff;box-shadow:0 8px 24px rgba(100,48,232,.32)}
+
+/* paid-feature modal */
+.spl-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.64);opacity:0;transition:opacity .18s}
+:is(html.light,body.light) .spl-ov{background:rgba(6,11,21,.4)}
+.spl-ov.in{opacity:1}
+.spl-dlg:focus{outline:0}
+.spl-dlg{position:relative;width:440px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;border-radius:20px;background:var(--s-panel);color:var(--s-t2);
+  box-shadow:0 0 0 1px var(--s-bd),0 24px 64px rgba(0,0,0,.5);transform:translateY(8px) scale(.98);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.spl-ov.in .spl-dlg{transform:none}
+.spl-hero{position:relative;display:flex;align-items:center;justify-content:center;gap:24px;height:168px;overflow:hidden;background:#0B0B0D;border-radius:20px 20px 0 0}
+:is(html.light,body.light) .spl-hero{background:#F5F5F5}
+.spl-hero::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:120%;background:radial-gradient(closest-side,rgba(100,48,232,.30),rgba(227,111,85,.12) 60%,transparent);pointer-events:none}
+.spl-hero>*{position:relative}
+.spl-hero .lim b{display:block;color:var(--s-t1);font:600 32px/40px "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.spl-hero .lim small{display:block;color:var(--s-t3);font-size:12px;line-height:18px}
+.spl-x{position:absolute;top:12px;right:12px;z-index:2;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:9999px;background:rgba(255,255,255,.06);color:var(--s-t2);cursor:pointer}
+.spl-x:hover{background:rgba(255,255,255,.12);color:var(--s-t1)}
+:is(html.light,body.light) .spl-x{background:rgba(0,0,0,.05)}
+.spl-bd{padding:20px 24px 24px}
+.spl-bd .k{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--s-t2);font:500 12px/18px Inter,system-ui,sans-serif}
+.spl-bd h2{margin:0;color:var(--s-t1);font:600 18px/26px Inter,system-ui,sans-serif}
+.spl-bd p{margin:6px 0 0;font-size:14px;line-height:22px}
+.spl-up{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--s-card)}
+.spl-up .h{display:flex;align-items:baseline;gap:8px}
+.spl-up .h b{color:var(--s-t1);font:600 14px/20px Inter,system-ui,sans-serif}
+.spl-up .h .sp{flex:1}
+.spl-up .h .spl-num{color:var(--s-t1);font-size:14px;font-weight:600}
+.spl-up .h small{color:var(--s-t3);font-size:12px}
+.spl-up ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:13px;line-height:20px}
+.spl-up li{display:flex;gap:8px}.spl-up li .spl-i{color:var(--s-t1);margin-top:2px}
+.spl-acts{display:flex;align-items:center;gap:8px;margin-top:20px}
+.spl-acts .grow{flex:1}
+.spl-link{border:0;background:none;padding:0;color:var(--s-t2);font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer}
+.spl-link:hover{color:var(--s-t1);text-decoration:underline;text-underline-offset:3px}
+
+/* Stripe Checkout look-alike: dark Syntroper brand side, Stripe's white payment side */
+.spl-co{position:fixed;inset:0;z-index:2147483100;display:grid;grid-template-columns:1fr 1fr;background:#fff;opacity:0;transition:opacity .25s;overflow:auto}
+.spl-co.in{opacity:1}
+.spl-co .url{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:9999px;background:#1C1D21;box-shadow:0 0 0 1px #34373E;color:#B4B6BC;font:500 12px/18px Inter,system-ui,sans-serif}
+.spl-co .url b{color:#fff;font-weight:500}
+.co-l{display:flex;justify-content:flex-end;padding:72px 64px 40px;background:#0B0B0D;color:#B4B6BC}
+.co-r{display:flex;justify-content:flex-start;padding:72px 64px 40px;background:#FFFFFF;color:#3A3D46;box-shadow:-1px 0 0 rgba(0,0,0,.06)}
+.co-in{width:100%;max-width:400px;display:flex;flex-direction:column}
+.co-brand{display:flex;align-items:center;gap:10px;margin-bottom:40px}
+.co-back{display:inline-grid;place-items:center;width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#B4B6BC;cursor:pointer}
+.co-back:hover{background:#1C1D21;color:#fff}
+.co-brand svg.logo{width:22px;height:25px}
+.co-brand b{color:#fff;font:600 14px/20px Inter,system-ui,sans-serif}
+.co-brand .tst{margin-left:4px;height:20px;padding:0 8px;border-radius:6px;background:#1C1D21;color:#92959D;font:500 12px/20px Inter,system-ui,sans-serif}
+.co-l .what{font-size:16px;line-height:24px;color:#B4B6BC}
+.co-l .amt{display:flex;align-items:baseline;gap:8px;margin:6px 0 32px}
+.co-l .amt b{color:#fff;font:600 36px/44px "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.co-l .amt small{font-size:14px;line-height:20px;color:#92959D}
+.co-li{display:flex;gap:12px;padding:16px 0;box-shadow:0 1px 0 #24262A}
+.co-li .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--s-grad);color:#fff;flex:none}
+.co-li .tx{flex:1;min-width:0}
+.co-li .tx b{display:block;color:#fff;font:500 14px/20px Inter,system-ui,sans-serif}
+.co-li .tx small{display:block;color:#92959D;font-size:12px;line-height:18px}
+.co-li .v{color:#fff;font:500 14px/20px "Geist Mono",ui-monospace,monospace}
+.co-row{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;line-height:20px;box-shadow:0 1px 0 #24262A}
+.co-row .spl-num{color:#fff}
+.co-row.tot{box-shadow:none;color:#fff;font-weight:600}
+.co-promo{align-self:flex-start;margin:4px 0 4px;height:28px;padding:0 10px;border:0;border-radius:6px;background:#1C1D21;color:#B4B6BC;font:500 12px/18px Inter,system-ui,sans-serif;cursor:pointer}
+.co-foot{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:48px;color:#60636B;font-size:12px;line-height:18px}
+.co-foot b{color:#92959D;font-weight:600}
+.co-foot span+span{padding-left:12px;box-shadow:-1px 0 0 #34373E}
+.co-r h3{margin:0 0 20px;color:#141414;font:600 18px/26px Inter,system-ui,sans-serif}
+.co-wallet{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:8px;background:#000;color:#fff;font:600 15px/20px Inter,system-ui,sans-serif;border:0;cursor:pointer}
+.co-or{display:flex;align-items:center;gap:12px;margin:20px 0;color:#60636B;font-size:13px}
+.co-or::before,.co-or::after{content:"";flex:1;height:1px;background:#E4E7F0}
+.co-f{display:block;margin:0 0 16px;color:#3A3D46;font:500 13px/20px Inter,system-ui,sans-serif}
+.co-box{margin-top:4px;border-radius:8px;box-shadow:0 0 0 1px #E4E7F0,0 1px 2px rgba(0,0,0,.04);background:#fff;overflow:hidden}
+.co-box .r{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;color:#141414;font:400 15px/20px Inter,system-ui,sans-serif}
+.co-box .r+.r,.co-box .g .r+.r{box-shadow:0 -1px 0 #E4E7F0}
+.co-box .g{display:grid;grid-template-columns:1fr 1fr;box-shadow:0 -1px 0 #E4E7F0}
+.co-box .g .r+.r{box-shadow:-1px 0 0 #E4E7F0}
+.co-box .r .ph{color:#141414}.co-box .r .mu{color:#92959D}
+.co-box .r .sp{flex:1}
+.co-cards{display:flex;gap:4px}.co-cards i{display:block;width:26px;height:17px;border-radius:3px;background:#F5F5F5;box-shadow:inset 0 0 0 1px #E4E7F0;font:700 8px/17px Inter,system-ui,sans-serif;font-style:normal;text-align:center;color:#1A1F71}
+.co-cards i.mc{color:#EB001B}.co-cards i.ax{color:#2E77BC}
+.co-pay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin-top:8px;border:0;border-radius:8px;background:#141414;color:#fff;font:600 15px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .15s}
+.co-pay:hover{background:#2B2D33}
+.co-pay.ok{background:#1F8A3A}
+.co-legal{margin:16px 0 0;color:#60636B;font-size:12px;line-height:18px;text-align:center}
+.co-done{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:#000;color:#B4B6BC;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;font:400 14px/22px Inter,system-ui,sans-serif}
+.co-done.on{opacity:1;pointer-events:auto}
+.co-done b{display:block;margin-top:16px;color:#fff;font:600 18px/26px Inter,system-ui,sans-serif}
+.co-done .spl-tile{margin:auto}
+@media (max-width:900px){.spl-co{grid-template-columns:1fr}.co-l,.co-r{justify-content:center;padding:56px 24px 32px}}
+`;
+function css(){ if(document.getElementById('spl-css')) return; const s=document.createElement('style'); s.id='spl-css'; s.textContent=CSS; (document.head||document.documentElement).appendChild(s); }
+if(document.head) css(); else document.addEventListener('DOMContentLoaded',css);
+
+/* ---------- plan cards ---------- */
+const REG={};
+function cards(o){ css(); o=o||{}; const key=o.key||'main'; REG[key]=o; const cy=o.cycle||'mo', yr=cy==='yr';
+  const seg='<div class="spl-cyc"><span class="spl-seg" role="radiogroup" aria-label="Billing period">'+[['mo','Monthly'],['yr','Yearly<span class="spl-save">Save 20%</span>']].map(c=>
+    '<button type="button" role="radio" aria-checked="'+(cy===c[0])+'" class="'+c[0]+(cy===c[0]?' on':'')+'" data-spl="cyc" data-v="'+c[0]+'">'+c[1]+'</button>').join('')+'</span></div>';
+  const grid='<div class="spl-grid">'+PLANS.map(p=>{ const cur=o.current===p.id, sel=!cur&&o.selected===p.id;
+    const per=p.mo>0?'/ month'+(yr?', billed yearly':''):p.mo===0?'Free forever':'Talk to us';
+    /* with a current plan (Billing): Upgrade / Downgrade / Contact sales; without one (onboarding): Continue with Free / Choose plan */
+    const ord=PLANS.map(x=>x.id), ci=ord.indexOf(o.current), pi=ord.indexOf(p.id), up=ci>=0&&pi>ci&&p.id!=='ent';
+    const lbl=p.id==='ent'?'Contact sales':ci>=0?(pi<ci?'Downgrade':I('zap',16)+'Upgrade'):p.id==='free'?'Continue with Free':I('zap',16)+'Choose plan';
+    const pri=!!p.pop&&(ci<0||up);   /* FB206b: only the suggested plan's button is white; every other card has a secondary button */
+    const def=cur?'<button type="button" class="spl-btn blk" disabled>'+I('check',16)+'Current plan</button>'
+      :'<button type="button" class="spl-btn blk '+(pri?'pri':'sec')+'" data-spl="pick" data-id="'+p.id+'">'+lbl+'</button>';
+    const cta=(o.cta&&o.cta(p,{cur,sel,yr}))||def;
+    const badge=cur?'<span class="spl-chip ok">'+I('check',12)+'Current</span>':p.pop?'<span class="spl-chip">'+meter(5,5)+'Popular</span>':'';
+    return '<section class="spl-pc'+(p.pop?' spl-glow':cur?' cur':sel?' sel':'')+'" data-plan="'+p.id+'"><div class="spl-pt"><b>'+X(p.name)+'</b>'+badge+'</div><p class="spl-sub">'+X(p.sub)+'</p>'+
+      '<div class="spl-pp"><b'+(p.mo<0?' class="tx"':'')+'>'+price(p,cy)+'</b><small>'+per+'</small></div>'+cta+
+      '<ul>'+p.feat.map(f=>'<li>'+I('check',16)+X(f)+'</li>').join('')+'</ul><div class="spl-note">'+X(p.note)+'</div></section>'; }).join('')+'</div>';
+  return '<div class="spl" data-spl-key="'+X(key)+'">'+(o.noCycle?'':seg)+grid+'</div>'; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-spl]'); if(!b) return; const box=b.closest('.spl'); if(!box) return;
+  const o=REG[box.dataset.splKey]; if(!o) return; e.preventDefault(); e.stopPropagation();
+  if(b.dataset.spl==='cyc'){ o.cycle=b.dataset.v; if(o.onCycle) o.onCycle(o.cycle); const fresh=document.querySelector('.spl[data-spl-key="'+box.dataset.splKey+'"]'); if(fresh&&fresh.isConnected&&!o.noRedraw){ const t=document.createElement('div'); t.innerHTML=cards(o); fresh.replaceWith(t.firstChild); } return; }
+  if(b.dataset.spl==='pick'&&o.onPick) o.onPick(b.dataset.id,o.cycle||'mo'); },true);
+
+/* ---------- Syntroper logo (brand hexagon) ---------- */
+const LOGO='<svg class="logo" viewBox="0 0 112 128" aria-hidden="true"><path d="M108.98 29.6C110.91 30.71 112.09 32.77 112.09 34.99V92.52C112.09 94.74 110.91 96.8 108.98 97.91L59.16 126.68C57.23 127.79 54.86 127.79 52.94 126.68L3.11 97.91C1.19 96.8 0 94.74 0 92.52V34.99C0 32.77 1.19 30.71 3.11 29.6L52.94 .83C54.86 -.28 57.23 -.28 59.16 .83Z" fill="#624ED5"/></svg>';
+
+/* ---------- Stripe Checkout (hosted page with Syntroper branding) ---------- */
+let co=null;
+function checkout(o){ css(); o=o||{}; const p=plan(o.plan), cy=o.cycle||'mo', yr=cy==='yr'; if(co) co.remove();
+  const due=yr?p.yr:p.mo, per=yr?'per year':'per month';
+  co=document.createElement('div'); co.className='spl-co'; co.setAttribute('role','dialog'); co.setAttribute('aria-modal','true'); co.setAttribute('aria-label','Checkout');
+  co.innerHTML='<div class="url">'+I('lock-01',12)+'<b>checkout.stripe.com</b>/c/pay/cs_live_a1Syn…</div>'+
+    '<div class="co-l"><div class="co-in">'+
+      '<div class="co-brand"><button type="button" class="co-back" data-co="back" aria-label="Back to Syntroper">'+I('arrow-left',16)+'</button>'+LOGO+'<b>Syntroper</b></div>'+
+      '<div class="what">Subscribe to '+X(p.name)+'</div>'+
+      '<div class="amt"><b>'+money2(due)+'</b><small>'+per+'</small></div>'+
+      '<div class="co-li"><span class="ic">'+I('zap',18)+'</span><span class="tx"><b>'+X(p.name)+'</b><small>'+(yr?'Billed yearly · save 20%':'Billed monthly')+' · '+X(o.org||'Your organization')+'</small></span><span class="v">'+money2(due)+'</span></div>'+
+      '<div class="co-row"><span>Subtotal</span><span class="spl-num">'+money2(due)+'</span></div>'+
+      '<button type="button" class="co-promo" data-co="promo">Add promotion code</button>'+
+      '<div class="co-row"><span>Tax</span><span class="spl-num">$0.00</span></div>'+
+      '<div class="co-row tot"><span>Total due today</span><span class="spl-num">'+money2(due)+'</span></div>'+
+      '<div class="co-foot"><span>Powered by <b>stripe</b></span><span>Terms</span><span>Privacy</span></div>'+
+    '</div></div>'+
+    '<div class="co-r"><div class="co-in"><h3>Pay with card</h3>'+
+      '<label class="co-f">Email<div class="co-box"><div class="r"><span class="ph">'+X(o.email||'hamza@syntroper.com')+'</span></div></div></label>'+
+      '<label class="co-f">Card information<div class="co-box"><div class="r"><span class="ph">4242 4242 4242 4242</span><span class="sp"></span><span class="co-cards"><i>VISA</i><i class="mc">MC</i><i class="ax">AMEX</i></span></div>'+
+        '<div class="g"><div class="r"><span class="ph">12 / 28</span></div><div class="r"><span class="ph">123</span><span class="sp"></span>'+I('credit-card-02',16)+'</div></div></div></label>'+
+      '<label class="co-f">Cardholder name<div class="co-box"><div class="r"><span class="ph">'+X(o.name||'Hamza Mamba')+'</span></div></div></label>'+
+      '<label class="co-f">Country or region<div class="co-box"><div class="r"><span class="ph">United States</span><span class="sp"></span><span class="mu">'+I('chevron-down',16)+'</span></div><div class="r"><span class="ph">94612</span></div></div></label>'+
+      '<button type="button" class="co-pay" data-co="pay">Subscribe</button>'+
+      '<p class="co-legal">By confirming your subscription, you allow Syntroper to charge you for future payments in accordance with their terms. You can always cancel your subscription.</p>'+
+    '</div></div>'+
+    '<div class="co-done" aria-live="assertive"><div><span class="spl-tile">'+I('check',24)+'</span><b>Payment successful</b>Returning to Syntroper…</div></div>';
+  document.body.appendChild(co); requestAnimationFrame(()=>co&&co.classList.add('in'));
+  const me=co, shut=fn=>{ me.classList.remove('in'); setTimeout(()=>{ me.remove(); if(co===me) co=null; if(fn) fn(); },250); };
+  me.addEventListener('click',e=>{ const b=e.target.closest('[data-co]'); if(!b) return; const a=b.dataset.co;
+    if(a==='back') return shut(o.onCancel);
+    if(a==='promo'){ b.textContent='No promotion codes in this prototype'; return; }
+    if(a==='pay'&&!b.disabled){ b.disabled=true; b.innerHTML=I('loading-02',18)+'Processing…';
+      setTimeout(()=>{ b.classList.add('ok'); b.innerHTML=I('check',18)+'Paid'; },1200);
+      setTimeout(()=>{ me.querySelector('.co-done').classList.add('on'); },1700);
+      setTimeout(()=>shut(()=>o.onPaid&&o.onPaid({plan:p.id,cycle:cy})),3000); } });
+  const k=e=>{ if(e.key==='Escape'&&co===me){ document.removeEventListener('keydown',k,true); e.stopPropagation(); shut(o.onCancel); } }; document.addEventListener('keydown',k,true);
+  return me; }
+
+/* ---------- the standard paid-feature modal ---------- */
+let pw=null;
+function paywall(o){ css(); o=o||{}; const g=GATES[o.gate]||GATES.members, up=plan(o.plan||g.plan); if(pw) pw.remove();
+  const hero=g.lim?meter(12,12,'xl')+'<span class="lim"><b>'+g.lim+' of '+g.lim+'</b><small>'+g.unit+' on the Free plan</small></span>'
+    :'<span class="spl-tile">'+I('lock-01',22)+'</span>';
+  pw=document.createElement('div'); pw.className='spl-ov'; pw.setAttribute('role','dialog'); pw.setAttribute('aria-modal','true'); pw.setAttribute('aria-labelledby','splT');
+  pw.innerHTML='<div class="spl-dlg"><button type="button" class="spl-x" data-pw="close" aria-label="Close">'+I('x-close',16)+'</button>'+
+    '<div class="spl-hero">'+hero+'</div><div class="spl-bd">'+
+    '<div class="k">'+I(g.icon,14)+'Paid feature</div><h2 id="splT">'+X(o.title||g.title)+'</h2><p>'+X(o.body||g.body)+'</p>'+
+    '<div class="spl-up"><div class="h"><b>'+X(up.name)+'</b><span class="sp"></span><span class="spl-num">'+price(up,'mo')+'</span><small>/ month</small></div>'+
+      '<ul>'+up.feat.slice(0,3).map(f=>'<li>'+I('check',16)+X(f)+'</li>').join('')+'</ul></div>'+
+    '<div class="spl-acts"><button type="button" class="spl-link" data-pw="compare">Compare all plans</button><span class="grow"></span>'+
+      '<button type="button" class="spl-btn sec" data-pw="close">Not now</button><button type="button" class="spl-btn pri" data-pw="up">Upgrade'+I('arrow-right',16)+'</button></div>'+
+    '</div></div>';
+  document.body.appendChild(pw); requestAnimationFrame(()=>pw&&pw.classList.add('in'));
+  const me=pw, shut=fn=>{ document.removeEventListener('keydown',k,true); me.classList.remove('in'); setTimeout(()=>{ me.remove(); if(pw===me) pw=null; },180); if(fn) fn(); };
+  me.addEventListener('click',e=>{ if(e.target===me) return shut(o.onClose); const b=e.target.closest('[data-pw]'); if(!b) return; const a=b.dataset.pw;
+    if(a==='close') return shut(o.onClose);
+    if(a==='compare') return shut(o.onCompare);
+    if(a==='up') return shut(()=>o.onUpgrade&&o.onUpgrade(up.id)); });
+  const k=e=>{ if(e.key==='Escape'){ e.stopPropagation(); shut(o.onClose); } }; document.addEventListener('keydown',k,true);
+  me.querySelector('.spl-dlg').tabIndex=-1; setTimeout(()=>me.querySelector('.spl-dlg').focus({preventScroll:true}),30);
+  return me; }
+
+window.SyntroperPlans={PLANS,GATES,plan,price,cards,checkout,paywall,meter,grad:at,icon:I};
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const SP=window.SyntroperPlans; SP.cards({key:'ec-css'});   /* installs the shared plans.js CSS (co-box, co-pay, spl-meter…) */
+const I=(k,n)=>SP.icon(k,n||16);
+const GH='<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
+const AWS='<svg width="26" height="16" viewBox="0 0 54 32" aria-hidden="true"><text x="4" y="19" font-size="23" font-family="Arial" font-weight="700" fill="currentColor">aws</text><path d="M3 23Q24 35 48 22" stroke="#FF9900" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const AZ='<svg width="18" height="17" viewBox="0 0 32 32" aria-hidden="true"><path fill="#0078D4" d="M10 3h12l9 26H19l-4-6H9l-2 6H0Z"/><path d="M16 9l5 14H10Z" fill="#fff"/></svg>';
+
+/* ---------- helpers ---------- */
+const chip=(t,c,ic)=>'<span class="chip '+(c||'')+'">'+(ic?I(ic,12):'')+t+'</span>';
+const btn=(t,c,ic,after)=>'<button type="button" class="btn '+(c||'sec')+'"'+(c&&c.includes('dis')?' disabled':'')+'>'+(ic&&!after?I(ic,16):'')+t+(ic&&after?I(ic,16):'')+'</button>';
+const xb='<button type="button" class="ib x" aria-label="Close">'+I('x-close',16)+'</button>';
+const tile=(ic,c,lg)=>'<span class="tile '+(c||'')+(lg?' lg':'')+'">'+(ic.startsWith('<')?ic:I(ic,lg?24:20))+'</span>';
+const dlg=o=>'<div class="dlg '+(o.w||'')+'">'+(o.close===false?'':xb)+'<div class="bd">'+(o.tile||'')+'<h4>'+o.t+'</h4>'+(o.p?'<p>'+o.p+'</p>':'')+(o.x||'')+
+  '<div class="acts">'+(o.left||'')+'<span class="grow"></span>'+(o.a||'')+'</div></div>'+(o.foot?'<div class="foot">'+o.foot+'</div>':'')+'</div>';
+const ban=(c,ic,t,acts,close)=>'<div class="ban '+c+'"><span class="ic">'+I(ic,18)+'</span><span class="tx">'+t+'</span>'+(acts||'')+(close?'<button type="button" class="ib" aria-label="Dismiss">'+I('x-close',16)+'</button>':'')+'</div>';
+const toast=(c,ic,t,sub,act)=>'<div class="toast"><span class="ic '+c+'">'+(ic==='spin'?I('loading-02',18):I(ic,18))+'</span><span class="tx">'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(act||'')+'<button type="button" class="ib" aria-label="Dismiss">'+I('x-close',16)+'</button></div>';
+const fld=(lb,val,st,hint,ph,ic)=>'<div class="fld">'+(lb?'<label>'+lb+'</label>':'')+'<div class="inp '+(st||'')+'">'+(ic||'')+(val?'<span>'+val+'</span>':'<span class="ph">'+(ph||'')+'</span>')+'<span class="sp"></span>'+
+  (st==='err'?'<span style="color:var(--dg);display:flex">'+I('alert-circle',16)+'</span>':st==='load'?'<span style="color:var(--t3);display:flex">'+I('loading-02',16)+'</span>':st==='okk'?'<span style="color:var(--ok);display:flex">'+I('check-circle',16)+'</span>':'')+'</div>'+
+  (hint?'<div class="hint '+(st==='err'?'err':st==='okk'?'ok':'')+'">'+(st==='err'?I('alert-circle',14):'')+'<span>'+hint+'</span></div>':'')+'</div>';
+const callout=(c,ic,t,sub)=>'<div class="callout '+c+'">'+I(ic,16)+'<div>'+t+(sub?'<small>'+sub+'</small>':'')+'</div></div>';
+const cap=t=>'<span class="cap">'+t+'</span>';
+const colw=(w,inner,label)=>'<div class="col" style="width:'+w+'px;max-width:100%">'+(label?cap(label):'')+inner+'</div>';
+const RAIL=(on,bd)=>{ const ics=['home-01','globe-01','layers-three-01','dataflow-03','users-01','credit-card-02','settings-01'];
+  return '<div class="rail">'+ics.map((k,i)=>'<i class="'+(i===on?'on ':'')+(bd&&bd[i]?'bdg '+bd[i]:'')+'">'+I(k,18)+'</i>').join('')+'</div>'; };
+const crumbs=(parts,right)=>'<div class="crumb">'+parts.map((p,i)=>(i?'<span class="sl">/</span>':'')+(i===parts.length-1?'<b>'+p+'</b>':'<span>'+p+'</span>')).join('')+'<span class="grow"></span>'+(right||'')+'</div>';
+/* app({top, rail, h, cv:innerHTML, flat}) */
+const app=o=>'<div class="app">'+(o.top||'')+'<div class="body" style="--h:'+(o.h||380)+'px">'+RAIL(o.on==null?1:o.on,o.bd)+'<div class="cv'+(o.flat?' flat':'')+'">'+(o.cv||'')+'</div></div></div>';
+const node=(t,x,y,c,ic)=>'<span class="node '+(c||'')+'" style="left:'+x+'px;top:'+y+'px">'+(ic?I(ic,14):'')+t+'</span>';
+const meter=(n,f)=>SP.meter(n,f,'md');
+const tr=(a,b,c,d,e)=>'<div class="tr"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span><span>'+d+'</span><span>'+(e||'')+'</span></div>';
+
+/* ---------- content ---------- */
+const S=[
+{id:'billing', t:'Billing and plans', p:'Owner-facing first. Payment problems use one escalation path: toast at the moment it happens, then a banner above the app, then a read-only workspace. Amounts use Geist Mono like the plan cards.', items:[
+{n:1, t:'Card declined at checkout, with an inline error and a retry.', tags:['Inline error','Stripe Checkout'], note:'<b>When:</b> Stripe returns card_declined / insufficient_funds. The card field turns red, the message says what to do next, and Pay changes to Try again. Nothing is charged and the user stays on the page.',
+ h:()=>'<div class="stripe"><h6>Pay with card</h6><label class="co-f">Email<div class="co-box"><div class="r"><span class="ph">hamza@syntroper.com</span></div></div></label>'+
+  '<label class="co-f">Card information<div class="co-box err"><div class="r"><span class="ph">4000 0000 0000 0002</span><span class="sp"></span><span class="co-cards"><i>VISA</i></span></div><div class="g"><div class="r"><span class="ph">12 / 27</span></div><div class="r"><span class="ph">123</span></div></div></div>'+
+  '<div class="serr">'+I('alert-circle',16)+'<span>Your card was declined. Try another card, or ask your bank why the payment was blocked.</span></div></label>'+
+  '<button type="button" class="co-pay">'+I('refresh-cw-01',16)+'Try again</button><p class="co-legal">You weren’t charged. Founding Live Context, <span class="num">$249.00</span> / month.</p></div>'+
+  colw(320,toast('dg','alert-circle','Payment didn’t go through','Card declined by your bank','<button type="button" class="lnk">Use another card</button>'),'If the user leaves Checkout, back in Syntroper')},
+{n:2, t:'Payment failed on renewal: a past-due banner across the app with an "Update card" action.', tags:['Banner','Owner only'], note:'<b>Owners and billing admins</b> see the red banner on every page until the card works. Members don’t see it (they see nothing until the workspace goes read-only, see 4). The Billing rail icon gets a red dot.',
+ h:()=>app({top:ban('dg','alert-circle','We couldn’t charge Visa •••• 4242 for your plan<small>Payment failed on 17 Dec. We’ll try again on 20 Dec.</small>',btn('Retry payment','sec sm')+btn('Update card','pri sm')),on:1,bd:{5:'dg'},h:260,
+   cv:crumbs(['Square','Galaxy'])+node('Complete Checkout',260,120,'')+node('Payments',520,170,'')+node('Cart',380,210,'')})},
+{n:3, t:'Grace period ending: a countdown, then the account goes read-only.', tags:['Banner','Countdown'], note:'Grace period = 7 days after the first failed charge. The banner turns from red to a solid red strip on the last 3 days and adds the date. It can’t be dismissed on the last day.',
+ h:()=>app({top:ban('solid','clock','Your workspace becomes read-only in <span class="num">3 days</span><small>on 24 Dec, unless the payment goes through</small>',btn('Update card','pri sm')),on:1,bd:{5:'dg'},h:200,
+   cv:crumbs(['Square','Galaxy'])+'<div class="br">'+toast('dg','alert-circle','Retry on 20 Dec failed','Next try 22 Dec')+'</div>'})},
+{n:4, t:'Read-only or suspended account after non-payment: what each screen looks like when locked.', tags:['Locked state','Dialog'], note:'Everything stays visible; anything that writes (Sync now, Invite, Deploy, Add source, chat) is disabled with a lock chip in the crumb bar. Clicking a disabled action opens the dialog. Members get “Ask Arsalan to update the card”.',
+ h:()=>app({on:1,bd:{5:'dg'},h:440,cv:crumbs(['Square','Galaxy'],chip('Read-only','dg','lock-01')+'<span class="dis">'+btn('Sync now','sec sm','refresh-cw-01')+'</span>')+node('Complete Checkout',260,120)+node('Payments',520,170)+
+   '<div class="ov" style="top:64px">'+dlg({tile:tile('lock-01','dg'),t:'Your workspace is read-only',p:'The payment for Founding Live Context is 10 days overdue. You can still browse everything. Syncs, invites, deploys and agent calls are paused until the card is updated.',
+   x:'<div class="box"><div class="kv"><span>Amount due</span><b class="num">$249.00</b></div><div class="kv"><span>Overdue since</span><b>17 Dec</b></div></div>',left:'<button type="button" class="lnk">Contact support</button>',a:btn('Update card','pri','credit-card-02')})+'</div>'})},
+{n:5, t:'Card about to expire, warned before renewal.', tags:['Inline warning','Notification'], note:'Shown 30 days before expiry, on Billing › Payment method and as one notification. No banner, it isn’t urgent yet.',
+ h:()=>'<div class="card w5"><div class="hd"><span class="logo">'+I('credit-card-02',18)+'</span><div class="grow"><h5>Visa •••• 4242</h5><small>Expires 12/26</small></div>'+chip('Expires soon','wn','clock')+btn('Update','sec sm')+'</div>'+
+  callout('wn','alert-triangle','This card expires before your next renewal on 3 Jan.','Update it now so the payment doesn’t fail.')+'</div>'+
+  '<div class="pop" style="width:340px">'+'<div class="h5">Notifications</div><div class="row on">'+tile('credit-card-02','wn')+'<div><div>Your card expires this month</div><small style="margin:0">Billing · 2h ago</small></div></div></div>'},
+{n:6, t:'3D Secure / bank authentication step during checkout.', tags:['Stripe Checkout','Waiting'], note:'Stripe opens the bank’s challenge on top of Checkout. If the user closes it, we show the same inline error as 1 with “Authentication wasn’t completed”.',
+ h:()=>'<div style="position:relative;width:420px;height:420px;border-radius:16px;background:#fff;overflow:hidden">'+
+  '<div style="padding:32px;color:#3A3D46;filter:blur(1px);opacity:.5"><h6 style="margin:0 0 16px;color:#141414;font:600 18px/26px Inter">Pay with card</h6><div class="co-box"><div class="r"><span class="ph">4000 0027 6000 3184</span></div></div><button class="co-pay" style="margin-top:16px">'+I('loading-02',16)+'Processing…</button></div>'+
+  '<div style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,11,21,.4)"><div class="tdsec"><div class="hd"><span>Your bank · Secure check</span><span style="color:#60636B">'+I('x-close',16)+'</span></div><div class="bd">Enter the code we sent to •••• 0172 to confirm <b class="num">$249.00</b> to Syntroper.<div class="otp"><i>4</i><i>8</i><i>1</i><i class="f"></i><i></i><i></i></div><button type="button" class="go">Confirm</button></div></div></div></div>'+
+  colw(300,'<div class="stripe" style="width:300px;padding:20px"><div class="serr" style="margin:0">'+I('alert-circle',16)+'<span>Authentication wasn’t completed, so your bank didn’t approve the payment.</span></div><button type="button" class="co-pay" style="margin-top:12px">Try again</button></div>','If the user closes the bank window')},
+{n:7, t:'Cancel plan confirmation, with what you lose and when.', tags:['Dialog','Destructive'], note:'Danger button stays on the right. The reason is optional and doesn’t block. Cancel takes effect at the end of the period, the same rule as downgrades.',
+ h:()=>dlg({w:'w5',tile:tile('alert-triangle','dg'),t:'Cancel Founding Live Context?',p:'Your plan stays active until <b style="color:var(--t1)">31 Jan</b>. After that, Acme moves to Free.',
+  x:'<div class="box"><div class="cap" style="margin-bottom:10px">What changes on 31 Jan</div><ul class="list">'+
+  ['12 of your 15 members lose access (Free has 5 seats)','7 workloads become read-only (Free keeps 2)','Azure disconnects and scheduled syncs stop','Agent calls drop from 25,000 credits to 50 / month'].map(t=>'<li><span class="x0">'+I('x-close',16)+'</span>'+t+'</li>').join('')+'</ul></div>'+
+  '<div class="fld" style="margin-top:16px"><label>Why are you cancelling? (optional)</label><div class="inp"><span class="ph">Choose a reason</span><span class="sp"></span>'+I('chevron-down',16)+'</div></div>',
+  a:btn('Keep plan','sec')+btn('Cancel plan','dgf')})},
+{n:8, t:'Plan cancelled but still active until the period ends ("Your plan ends 31 Jan · Resume").', tags:['Plan card','Sidebar'], note:'Billing › Plan card gets the end date and Resume. The sidebar shows a quiet reminder for owners in the last 7 days only.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small><span class="num">$249</span> / month · Visa •••• 4242</small></div>'+chip('Ends 31 Jan','wn','calendar')+'</div><p style="margin-top:12px">You cancelled on 17 Dec. Everything keeps working until 31 Jan, then the workspace moves to Free.</p><div class="acts">'+btn('Resume plan','pri')+btn('See what changes','gh')+'</div></div>'+
+  '<div class="upc"><b>Your plan ends in 6 days</b><p>Acme moves to Free on 31 Jan.</p>'+btn('Resume plan','sec')+'</div>'},
+{n:9, t:'Downgrade blocked because usage is over the new plan’s limits (too many seats, repos or workloads), listing what to remove first.', tags:['Dialog','Checklist'], note:'Each row links to the page where the user fixes it and ticks itself once under the limit. Downgrade stays disabled until every row is green.',
+ h:()=>dlg({w:'w5',tile:tile('layers-three-01'),t:'Make room before moving to Free',p:'Free has smaller limits. Remove these first, or keep your plan.',
+  x:'<div class="box" style="padding:6px 16px">'+[['users-01','Members','8 of 5','dg','Manage members'],['layers-three-01','Workloads','4 of 2','dg','Manage workloads'],['cloud-01','AWS accounts','1 of 1','ok',''],[AZ,'Azure subscription','Not on Free','dg','Disconnect']].map(r=>
+  '<div class="syncrow" style="height:44px"><span class="st '+r[3]+'">'+(r[3]==='ok'?I('check',12):I('x-close',12))+'</span><span style="flex:1">'+r[1]+'</span>'+chip(r[2],r[3])+(r[4]?'<button type="button" class="lnk" style="margin-left:8px">'+r[4]+'</button>':'<span style="width:8px"></span>')+'</div>').join('')+'</div>',
+  a:btn('Keep plan','sec')+btn('Downgrade','dis')})},
+{n:10, t:'Pending downgrade shown on the plan card, with an option to undo it.', tags:['Plan card'], note:'Same slot as 8, violet instead of amber because nothing is wrong. Undo is one click, no dialog.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small><span class="num">$249</span> / month</small></div>'+chip('Current','ok')+'</div>'+callout('vi','calendar','Switching to Free on 31 Jan','You keep everything until then.')+'<div class="acts">'+btn('Undo','sec')+'</div></div>'+
+  colw(320,toast('ok','check-circle','Downgrade cancelled','You stay on Founding Live Context'),'After Undo')},
+{n:11, t:'Seat limit reached when inviting someone, with a buy-more-seats prompt.', tags:['Inline','Invite dialog'], note:'On paid plans the invite still works: the hint shows the extra cost and the button says so. On Free it’s the paywall (members gate) that already exists.',
+ h:()=>dlg({w:'w5',t:'Invite members',p:'They’ll get an email to join Acme.',x:'<div class="fld" style="margin-top:16px"><label>Email addresses</label><div class="inp foc" style="height:auto;min-height:40px;flex-wrap:wrap;padding:6px 8px">'+chip('sara@acme.com','line')+chip('li@acme.com','line')+'<span class="ph">Add more…</span></div>'+
+  '<div class="hint">'+I('info-circle',14)+'<span><b style="color:var(--t1);font-weight:500">20 of 20 seats used.</b> Inviting 2 people adds 2 seats, <span class="num">$24</span> / seat / month, prorated today.</span></div></div>',
+  left:'<span class="chip">'+meter(12,12)+'20 / 20 seats</span>',a:btn('Cancel','sec')+btn('Add 2 seats and invite','pri')})},
+{n:12, t:'Usage limit reached mid-task (syncs, scans, AI credits), at 80% (warning) and 100% (blocked).', tags:['Sidebar card','Composer','Meter'], note:'80%: the sidebar usage card appears with the gradient meter. 100%: the action itself is blocked where the user is (here the chat composer), with the reset date. Owners see Upgrade, members see Ask an owner.',
+ h:()=>colw(244,'<div class="upc"><b>Agent calls</b><div class="mt">'+meter(12,10)+'<span><span class="num">40</span> of 50 used · resets 1 Jan</span></div>'+btn('Upgrade','sec')+'</div>','80%')+
+  colw(520,'<div class="composer"><div class="lim">'+I('alert-triangle',16)+'<span style="flex:1">You’ve used all 50 agent calls this month. They reset on 1 Jan.</span>'+btn('Upgrade','pri sm')+'</div><div class="in"><span class="grow">Ask about Complete Checkout…</span><span class="dis">'+btn('','pri sm','arrow-right')+'</span></div></div>','100%, where the user is')},
+{n:13, t:'Trial ending in N days, trial ended, and a trial-to-paid conversion screen.', tags:['Sidebar card','Full-page dialog','Toast'], note:'Day −7 to −1: sidebar card with days left. Day 0: blocking dialog over a read-only workspace (same lock as 4). After paying: success toast and the card disappears.',
+ h:()=>colw(244,'<div class="upc spl-glow"><b>Trial ends in <span class="num">3</span> days</b><p>Add a card to keep Founding Live Context.</p>'+btn('Choose plan','pri')+'</div>','Ending')+
+  colw(440,dlg({close:false,tile:tile('hourglass-03','grad'),t:'Your 14-day trial has ended',p:'Pick a plan to keep syncing Square and your 9 workloads. Your data is safe for 30 days.',a:btn('Move to Free','sec')+btn('Choose plan','pri','arrow-right',1)}),'Ended')+
+  colw(320,toast('ok','check-circle','You’re on Founding Live Context','Thanks! Receipt sent to hamza@syntroper.com'),'Converted')},
+{n:14, t:'Invalid, expired or already-used promo code.', tags:['Inline error','Checkout'], note:'Error sits under the code field on the Syntroper side of Checkout. The total doesn’t change until a code is valid.',
+ h:()=>['Expired on 1 Dec','Already used on this workspace','Only works with yearly billing'].map((m,i)=>'<div class="brandside" style="width:300px"><div class="what" style="font-size:14px">Founding Live Context</div><div class="amt"><b>$249.00</b></div>'+
+  '<div class="promo"><div class="pin err">'+['FOUNDER50','WELCOME','YEAR20'][i]+'</div><button type="button" class="btn sec" style="color:#fff;box-shadow:inset 0 0 0 1px #34373E">Apply</button></div><div class="hint err" style="margin-top:6px">'+I('alert-circle',14)+'<span>'+m+'</span></div>'+
+  '<div class="row2" style="margin-top:12px"><span>Total due today</span><span class="num">$249.00</span></div></div>').join('')},
+{n:15, t:'VAT/tax ID that fails validation.', tags:['Inline error','Billing details'], note:'Three states: checking (spinner), invalid (format example for that country), service down (we save it and check later, no block).',
+ h:()=>colw(320,fld('VAT number','DE 1234 567','load','Checking with VIES…'),'Checking')+colw(320,fld('VAT number','DE 1234 567','err','This isn’t a valid German VAT number. It should look like DE123456789.'),'Invalid')+
+  colw(320,fld('VAT number','DE 123456789','','We couldn’t reach the EU VAT service. We saved it and will check again before your next invoice.'),'Service down')},
+{n:16, t:'Invoice download fails, or the invoice is still generating.', tags:['Table row','Toast'], note:'A new invoice shows “Generating” for up to a minute after payment. A failed download is a toast with Retry, the row stays as it was.',
+ h:()=>'<div class="col" style="width:680px;max-width:100%"><div class="tbl">'+'<div class="tr th"><span>Invoice</span><span>Plan</span><span>Amount</span><span>Status</span><span></span></div>'+
+  tr('<b>INV-0043</b>','Founding Live Context','<span class="num">$249.00</span>',chip('Generating','','loading-02'),'')+
+  tr('<b>INV-0042</b>','Founding Live Context','<span class="num">$249.00</span>',chip('Paid','ok'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+
+  tr('<b>INV-0041</b>','Founding Live Context','<span class="num">$249.00</span>',chip('Paid','ok'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+'</div>'+
+  '<div style="align-self:center;margin-top:16px">'+toast('dg','alert-circle','Couldn’t download INV-0042','','<button type="button" class="lnk">Retry</button>')+'</div></div>'},
+{n:17, t:'Refund issued, shown on the invoice row.', tags:['Table row','Chip'], note:'Full refund: amount struck through + Refunded chip. Partial: original amount, chip shows the refunded part. The credit note downloads from the same row.',
+ h:()=>'<div class="tbl">'+'<div class="tr th"><span>Invoice</span><span>Plan</span><span>Amount</span><span>Status</span><span></span></div>'+
+  tr('<b>INV-0040</b>','Founding Live Context','<s class="num">$249.00</s>',chip('Refunded','vi'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+
+  tr('<b>INV-0039</b>','Seats · 4 added','<span class="num">$96.00</span>',chip('<span class="num">$48.00</span>&nbsp;refunded','vi'),'<button type="button" class="ib">'+I('download-cloud-02',16)+'</button>')+'</div>'},
+{n:18, t:'A non-owner opens Billing: show "Only owners can manage billing" instead of the page.', tags:['Page state','Permissions'], note:'Members still see the current plan name (they need it to know what’s possible) but no card, invoices or actions. “Ask” sends the owner a notification.',
+ h:()=>app({on:5,flat:1,h:360,cv:'<div class="ctr" style="inset:12px">'+'<div style="text-align:center;max-width:380px">'+tile('lock-01','',1).replace('tile ','tile ')+'<h4 style="margin:16px 0 0;color:var(--t1);font:600 18px/26px Inter">Only owners can manage billing</h4><p style="margin:6px 0 0">Acme is on <b style="color:var(--t1);font-weight:500">Founding Live Context</b>. Arsalan K. manages the plan, payment method and invoices.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:20px">'+btn('Ask Arsalan','pri','mail-01')+btn('Compare plans','sec')+'</div></div></div>'})},
+{n:19, t:'Enterprise / "Contact sales" request submitted (confirmation state).', tags:['Dialog','Success'], note:'Replaces the form in the same dialog. The plan card shows “Request sent 17 Dec” so they don’t send it twice.',
+ h:()=>dlg({tile:tile('check-circle','ok'),t:'Thanks, we’ll be in touch',p:'Someone from our team will email hamza@syntroper.com within one business day.',x:'<div class="box"><ul class="list"><li><span class="c0">'+I('check',16)+'</span>A 30-minute call about your accounts and SSO</li><li><span class="c0">'+I('check',16)+'</span>A security review pack if you need one</li><li><span class="c0">'+I('check',16)+'</span>A quote within a week</li></ul></div>',a:btn('Done','pri')})+
+  '<div class="card" style="width:280px"><div class="hd"><div class="grow"><h5>Enterprise</h5><small>Custom</small></div></div><div class="acts">'+chip('Request sent 17 Dec','ok','check')+'</div></div>'},
+{n:20, t:'Plan change goes through but the Stripe webhook is late ("Updating your plan…").', tags:['Plan card','Toast','Waiting'], note:'Back from Checkout we trust the redirect and show the new plan as “Updating”. If the webhook hasn’t arrived after 60 s, the card says so and offers Refresh. No second charge is possible.',
+ h:()=>colw(440,'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small>Payment received</small></div>'+chip('Updating','','loading-02')+'</div><p style="margin-top:10px">We’re turning on your new limits. This usually takes a few seconds.</p></div>','0–60 s')+
+  colw(440,'<div class="card w4"><div class="hd"><div class="grow"><h5>Founding Live Context</h5><small>Payment received</small></div>'+chip('Still updating','wn','clock')+'</div><p style="margin-top:10px">This is taking longer than usual. You were charged once and your plan will update shortly.</p><div class="acts">'+btn('Refresh','sec','refresh-cw-01')+'<button type="button" class="lnk" style="align-self:center">Contact support</button></div></div>','After 60 s')},
+]},
+{id:'onboarding', t:'Onboarding and setup', p:'Errors live inside the step card the user is on, never in a separate page, so the 6-step axis stays visible. Retry is always the primary action; “Do this later” lets them keep going wherever possible.', items:[
+{n:21, t:'User closes the tab mid-onboarding: a resume-where-you-left-off state.', tags:['Welcome back card'], note:'Shown on the next sign-in if setup isn’t finished. Start over asks for confirmation only if a source is already connected.',
+ h:()=>'<div class="card w4"><div class="hd">'+tile('play-circle','vi')+'<div class="grow"><h5>Welcome back, Hamza</h5><small>You stopped at step 3 of 6 · Connect AWS</small></div></div><div class="steps"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i></div>'+
+  '<div class="sep"></div><div class="syncrow"><span class="st ok">'+I('check',12)+'</span>GitHub connected<small>3 repositories</small></div><div class="syncrow"><span class="st">'+I('clock',12)+'</span>AWS<small>Not connected</small></div><div class="acts">'+btn('Continue setup','pri','arrow-right',1)+btn('Start over','gh')+'</div></div>'},
+{n:22, t:'GitHub OAuth cancelled or denied by the user.', tags:['Source card','Inline'], note:'The card goes back to “not connected” with a calm note, not a red error, because the user chose it.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>GitHub</h5><small>Read code and pull requests</small></div>'+btn('Connect','pri sm')+'</div>'+callout('','info-circle','GitHub sign-in was cancelled.','Connect again when you’re ready, or skip GitHub and add it later.')+'</div>'+
+  '<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>GitHub</h5><small>Read code and pull requests</small></div>'+btn('Try again','pri sm')+'</div>'+callout('dg','alert-circle','GitHub returned an error (access_denied).','Your organization may block third-party apps. Ask a GitHub owner to allow Syntroper.')+'</div>'},
+{n:23, t:'GitHub app installed with zero repos selected.', tags:['Source card','Warning'], note:'Connected, but nothing to read. We can’t continue to mapping with zero repos, so the step’s Next button stays disabled with this reason.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>acme-org</h5><small>Installed 2 min ago</small></div>'+chip('0 repositories','wn')+'</div>'+callout('wn','alert-triangle','Syntroper is installed, but no repositories are selected.','Pick at least one on GitHub. We’ll see it here straight away.')+'<div class="acts">'+btn('Choose repositories on GitHub','pri','link-external-01',1)+'</div></div>'},
+{n:24, t:'A GitHub org admin has to approve the app install (pending-approval state).', tags:['Source card','Waiting'], note:'User can continue setup with AWS meanwhile. We email them when the admin approves and the card turns green on its own.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+GH+'</span><div class="grow"><h5>acme-org</h5><small>Requested 17 Dec, 10:42</small></div>'+chip('Waiting for approval','wn','clock')+'</div><p style="margin-top:12px">Only an owner of acme-org can approve Syntroper. We sent the request to <b style="color:var(--t1);font-weight:500">@arsalan-k</b> on GitHub.</p><div class="acts">'+btn('Copy request link','sec','copy-01')+btn('Use another account','gh')+'</div></div>'},
+{n:25, t:'AWS role or CloudFormation stack fails to create, or has the wrong permissions.', tags:['AWS dialog','Error with fix'], note:'We name the exact problem from the AWS error and show the fix as something they can copy. Retry re-checks without re-creating the stack.',
+ h:()=>dlg({w:'w5',tile:tile(AWS,'dg'),t:'We couldn’t use the SyntroperReadOnly role',p:'AWS said: <b style="color:var(--t1);font-weight:500">AccessDenied</b> on sts:AssumeRole in 1234-5678-9012.',
+  x:'<div class="box"><div class="cap">Most likely cause</div><div style="color:var(--t1);font-size:13px;line-height:20px">The role’s trust policy is missing our external ID.</div><div class="code" style="margin-top:10px">"Condition": { "StringEquals": {\n  "sts:ExternalId": "syn-7f3a-acme" } }</div></div>'+
+  '<div class="syncrow" style="margin-top:12px"><span class="st ok">'+I('check',12)+'</span>Stack SyntroperAccess<small>CREATE_COMPLETE</small></div><div class="syncrow"><span class="st dg">'+I('x-close',12)+'</span>Assume role<small>AccessDenied</small></div>',
+  left:'<button type="button" class="lnk">Open in AWS console</button>',a:btn('Copy fix','sec','copy-01')+btn('Check again','pri','refresh-cw-01')})+
+  '<div class="card w4"><div class="hd"><span class="logo">'+AWS+'</span><div class="grow"><h5>CloudFormation stack</h5><small>SyntroperAccess · us-east-1</small></div>'+chip('Rolled back','dg')+'</div>'+callout('dg','alert-circle','ROLLBACK_COMPLETE: you don’t have iam:CreateRole.','Ask an AWS admin to run the stack, or send them this link.')+'<div class="acts">'+btn('Send to admin','pri','mail-01')+btn('Copy link','sec','copy-01')+'</div></div>'},
+{n:26, t:'AWS credentials connect fine but the account has no resources.', tags:['Scan result','Empty'], note:'Usually the wrong region. We list which regions we scanned and offer to scan all of them.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+AWS+'</span><div class="grow"><h5>Connected · 1234-5678-9012</h5><small>Scanned 2 regions</small></div>'+chip('0 resources','wn')+'</div>'+callout('wn','search-lg','We didn’t find any resources in us-east-1 or eu-west-1.','Your workloads may run in another region, or in a different account.')+'<div class="acts">'+btn('Scan all regions','pri','refresh-cw-01')+btn('Connect another account','sec')+'</div></div>'},
+{n:27, t:'Azure tenant consent needs an admin.', tags:['Source card','Waiting'], note:'Same pattern as 24 so both clouds feel the same.',
+ h:()=>'<div class="card w4"><div class="hd"><span class="logo">'+AZ+'</span><div class="grow"><h5>Microsoft Azure</h5><small>Tenant acme.onmicrosoft.com</small></div>'+chip('Needs admin consent','wn','clock')+'</div><p style="margin-top:12px">Your Azure tenant only lets admins approve new apps. Send this link to a Global Administrator.</p>'+fld('','https://login.microsoftonline.com/…/adminconsent','ro')+'<div class="acts">'+btn('Copy link','sec','copy-01')+btn('Send to admin','pri','mail-01')+'</div></div>'},
+{n:28, t:'First sync or scan fails part way, with a partial result and a retry.', tags:['Sync card','Partial'], note:'We still build the Galaxy from what worked. Failed items keep their own reason and retry individually.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>First sync</h5><small>Finished with problems · 4 min</small></div>'+chip('12 of 14','wn')+'</div><div class="sep"></div>'+
+  '<div class="syncrow"><span class="st ok">'+I('check',12)+'</span>Read repositories<small>12 of 14</small></div><div class="syncrow"><span class="st dg">'+I('x-close',12)+'</span>legacy-billing<small>Clone timed out</small></div><div class="syncrow"><span class="st dg">'+I('x-close',12)+'</span>payments-sdk<small>Permission removed</small></div>'+
+  '<div class="syncrow"><span class="st ok">'+I('check',12)+'</span>Map AWS resources<small>212</small></div><div class="syncrow"><span class="st ok">'+I('check',12)+'</span>Build Galaxy<small>Done</small></div><div class="acts">'+btn('Open Galaxy','pri','arrow-right',1)+btn('Retry 2 failed','sec','refresh-cw-01')+'</div></div>'},
+{n:29, t:'First sync takes very long (large monorepo): leave and get notified.', tags:['Sync card','Notify'], note:'After 2 minutes we show the estimate and the leave option. The sync keeps running on our side; the notification and email open the finished Galaxy.',
+ h:()=>'<div class="card w4"><div class="hd"><div class="grow"><h5>Mapping acme-monorepo</h5><small>48,210 files · about <span class="num">25 min</span> left</small></div>'+chip('Running','','loading-02')+'</div><div class="bar" style="margin-top:14px"><i style="width:34%"></i></div>'+
+  callout('vi','info-circle','This is a big one. You don’t have to wait here.','We’ll send a notification and an email to hamza@syntroper.com when it’s ready.')+'<div class="acts">'+btn('Leave and notify me','pri','bell-01')+btn('Keep watching','gh')+'</div></div>'+
+  colw(320,toast('ok','check-circle','Your Galaxy is ready','acme-monorepo · 31 use cases found','<button type="button" class="lnk">Open</button>'),'Later, anywhere in the app')},
+{n:30, t:'Unsupported language or empty repo: "We couldn’t map anything here."', tags:['Repo row','Card'], note:'The repo stays connected (it may get code later) but is marked so nobody expects use cases from it.',
+ h:()=>'<div class="card w4" style="padding:8px 16px">'+[['storefront','TypeScript · 1,240 files',chip('Mapped','ok')],['legacy-billing','COBOL · 310 files',chip('Language not supported','wn')],['infra-notes','No code',chip('Empty repository','')]].map(r=>'<div class="syncrow" style="height:48px"><span class="logo" style="width:28px;height:28px">'+I('git-branch-01',14)+'</span><div><div>'+r[0]+'</div><small style="margin:0">'+r[1]+'</small></div><span style="margin-left:auto">'+r[2]+'</span></div>').join('')+'</div>'+
+  '<div class="card w4"><div class="hd">'+tile('file-x-02')+'<div class="grow"><h5>We couldn’t map anything in legacy-billing</h5><small>COBOL isn’t supported yet</small></div></div><p style="margin-top:10px">We read Java, TypeScript, Python, Go, C# and Ruby. You can still link this repo to a workload by hand.</p><div class="acts">'+btn('Link to workload','sec')+btn('Request COBOL','gh')+'</div></div>'},
+{n:31, t:'Invite link opened while signed in as a different account.', tags:['Full page'], note:'Never auto-join with the wrong account. Switch account signs out and returns to the same invite.',
+ h:()=>dlg({close:false,tile:tile('users-01','vi'),t:'This invite is for sara@acme.com',p:'You’re signed in as <b style="color:var(--t1);font-weight:500">hamza@syntroper.com</b>. Switch to the invited account to join Acme.',a:btn('Stay signed in','gh')+btn('Switch account','pri')})},
+{n:32, t:'Invite link expired, revoked or already used.', tags:['Full page'], note:'One page, three messages. Each one offers the shortest way to a working invite.',
+ h:()=>[['clock','Expired','This invite expired on 10 Dec. Invites last 7 days.','Ask Arsalan for a new one'],['slash-circle-01','Revoked','Arsalan K. cancelled this invite.','Contact Arsalan'],['check-circle','Already used','sara@acme.com already joined Acme.','Sign in']].map(r=>
+  '<div class="card" style="width:300px;text-align:center;padding:24px">'+'<div style="display:flex;justify-content:center">'+tile(r[0],r[1]==='Already used'?'':'wn')+'</div><div style="margin-top:12px">'+chip(r[1],r[1]==='Already used'?'':'wn')+'</div><h5 style="margin-top:10px">This invite can’t be used</h5><p>'+r[2]+'</p><div class="acts" style="justify-content:center">'+btn(r[3],'pri')+'</div></div>').join('')},
+{n:33, t:'Email not verified yet: a blocked state with a resend link.', tags:['Full page','Cooldown'], note:'Resend has a 60-second cooldown shown as a timer. The page checks every few seconds and moves on by itself once verified.',
+ h:()=>dlg({close:false,tile:tile('mail-01','vi',1),t:'Check your inbox',p:'We sent a link to <b style="color:var(--t1);font-weight:500">hamza@syntroper.com</b>. Click it to finish creating your account.',x:'<div class="hint" style="margin-top:16px">'+I('loading-02',14)+'<span>Waiting for you to click the link…</span></div>',left:'<button type="button" class="lnk">Change email</button>',a:'<button type="button" class="btn sec" disabled>Resend in <span class="timer">0:42</span></button>'})},
+]},
+{id:'galaxy', t:'Galaxy and canvas', p:'Canvas problems stay on the canvas: a centred state in the empty area, a chip in the crumb bar, or a message in the left detail card. Nothing covers the map unless the map can’t be shown at all.', items:[
+{n:45, t:'Map failed to load or render (with Retry), separate from the empty state.', tags:['Canvas state'], note:'Different from the empty state: we say it’s our fault, give a reference ID for support, and keep the sidebar usable.',
+ h:()=>app({h:400,cv:crumbs(['Square','Galaxy'])+'<div class="ctr"><div style="text-align:center;max-width:360px">'+'<div style="display:flex;justify-content:center">'+tile('alert-triangle','dg',1)+'</div><h4 style="margin:16px 0 0;color:var(--t1);font:600 18px/26px Inter">The Galaxy couldn’t load</h4><p style="margin:6px 0 0">Your data is fine. Something went wrong while drawing the map.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:20px">'+btn('Try again','pri','refresh-cw-01')+btn('Contact support','sec')+'</div><p style="margin:16px 0 0;color:var(--t3);font-size:12px">Reference <span class="num">gx-7f3a-91c2</span></p></div></div>'})},
+{n:46, t:'A huge org where the Galaxy gets slow: a simplified view or a warning.', tags:['Canvas chip','Toast'], note:'Over 2,000 items we draw clusters first and say so. The chip stays in the crumb bar; “Show everything” warns once that it may be slow.',
+ h:()=>app({h:360,cv:crumbs(['Acme','Galaxy'],chip('Simplified view','vi','layers-three-01'))+node('Payments · 412',200,110)+node('Checkout · 318',460,150)+node('Catalogue · 1,204',300,230)+node('Identity · 96',620,240)+
+  '<div class="bc">'+toast('','info-circle','4,210 items. We grouped them so the map stays fast.','Zoom in or open a group to see everything inside','<button type="button" class="lnk">Show everything</button>')+'</div>'})},
+{n:47, t:'A deep link to a node that no longer exists (404 inside the canvas).', tags:['Detail card','Canvas'], note:'The map opens normally; the left detail card explains what happened and links to the sync that removed it.',
+ h:()=>app({h:380,cv:crumbs(['Square','checkout-service'])+'<div class="side"><div class="hd" style="display:flex;gap:10px">'+tile('link-broken-01','wn')+'</div><div class="ttl" style="margin-top:12px">This item no longer exists</div><p style="margin:4px 0 0;font-size:13px;line-height:20px">checkout-service was removed in the sync on 12 Dec, when the repo stopped exporting it.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">'+btn('Go to Square','pri')+btn('See that sync','sec')+'</div></div>'+node('Complete Checkout',340,120)+node('Payments',560,190)+node('Cart',420,250)})},
+{n:48, t:'Search with no results.', tags:['Search popover','Empty'], note:'Offer a spelling fix first, then widen the scope (all layers, all business systems). Never a dead end.',
+ h:()=>'<div class="pop"><div class="srch">'+I('search-lg',16)+'<span>paymnt</span><span class="sp" style="flex:1"></span>'+chip('Square · L2','line')+'</div><div style="padding:20px 10px 12px;text-align:center"><div style="color:var(--t1);font-weight:500">No matches for “paymnt”</div><div style="font-size:12px;line-height:18px;color:var(--t3);margin-top:2px">in Square, Level 2</div></div><div class="h5">Try</div>'+
+  '<div class="row on">'+I('search-lg',16)+'Search “payment”<small>12 results</small></div><div class="row">'+I('layers-three-01',16)+'Search all levels</div><div class="row">'+I('globe-01',16)+'Search all business systems</div></div>'},
+{n:49, t:'Search results the user doesn’t have access to.', tags:['Search popover','Permissions'], note:'We don’t show names they can’t see, only the count and the team. Request access notifies that team’s owner.',
+ h:()=>'<div class="pop"><div class="srch">'+I('search-lg',16)+'<span>refund</span></div><div class="h5">Results</div><div class="row on">'+I('dataflow-03',16)+'Refund payment<small>Use case</small></div><div class="row">'+I('cube-01',16)+'RefundService<small>Component</small></div>'+
+  '<div class="h5">Not visible to you</div><div class="row lk">'+I('lock-01',16)+'3 more results in Finance team<small><button type="button" class="lnk">Request access</button></small></div></div>'},
+{n:50, t:'Stale map: "Last synced 9 days ago" with a sync-now prompt.', tags:['Crumb chip','Popover'], note:'Chip shows after 72 h without a sync (amber after 7 days). It opens a small popover explaining why, e.g. the webhook stopped.',
+ h:()=>app({h:340,cv:crumbs(['Square','Galaxy'],chip('Synced 9 days ago','wn','clock'))+'<div style="position:absolute;top:60px;right:12px">'+'<div class="pop" style="width:320px"><div style="padding:10px"><div style="color:var(--t1);font-weight:600">This map may be out of date</div><p style="margin:4px 0 0;font-size:13px;line-height:20px">The last sync was 8 Dec. Push syncs stopped because the GitHub webhook is failing.</p><div style="display:flex;gap:8px;margin-top:12px">'+btn('Sync now','pri sm','refresh-cw-01')+btn('Fix webhook','sec sm')+'</div></div></div></div>'+node('Complete Checkout',120,130)+node('Payments',300,220)})},
+{n:51, t:'Conflicting data between sources (code says X, AWS says Y).', tags:['Detail card','Review'], note:'Shown on the item’s detail card and as a count in Review. Picking one records who decided, so it doesn’t come back next sync.',
+ h:()=>'<div class="card w4"><div class="hd">'+tile('alert-triangle','wn')+'<div class="grow"><h5>Code and AWS disagree</h5><small>Payments · database</small></div></div><div class="box" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd)">'+
+  '<div class="kv"><span style="display:flex;gap:6px;align-items:center">'+GH+'Code (payment-provider.ts)</span><b>PostgreSQL · payments-db</b></div><div class="kv"><span style="display:flex;gap:6px;align-items:center">'+AWS+'AWS (eu-west-1)</span><b>Aurora · payments-prod</b></div></div><div class="acts">'+btn('Use code','sec')+btn('Use AWS','sec')+btn('They’re the same','gh')+'</div></div>'},
+{n:52, t:'Selected item deleted by another user while you’re viewing it.', tags:['Detail card','Live update'], note:'The card freezes (no edits), says who and when. If the user was typing a comment it stays so they can copy it.',
+ h:()=>app({h:360,cv:crumbs(['Square','Refund order'])+'<div class="side"><div class="callout dg" style="margin:0">'+I('trash-01',16)+'<div>Ryan S. deleted this use case a moment ago.</div></div><div class="ttl dis" style="margin-top:14px">Refund order</div><p class="dis" style="margin:4px 0 0;font-size:13px">Customer requests a refund and the payment is reversed.</p><div style="display:flex;gap:8px;margin-top:16px">'+btn('Close','pri')+btn('Ask Ryan','sec')+'</div></div>'+node('Complete Checkout',360,140)+node('Refund order',540,220,'ghost')})},
+{n:53, t:'A level (L1–L4) with no data for the selected item.', tags:['Canvas state','Levels'], note:'The level chip still switches; the canvas explains why it’s empty and offers the nearest level that has something.',
+ h:()=>app({h:360,cv:crumbs(['Square','Cart'],chip('L3','vi')+I('chevron-down',14))+'<div class="ctr"><div style="text-align:center;max-width:360px"><div style="display:flex;justify-content:center">'+tile('layers-three-01','',1)+'</div><h4 style="margin:16px 0 0;color:var(--t1);font:600 16px/24px Inter">Nothing at Level 3 for Cart</h4><p style="margin:6px 0 0">Level 3 shows components. Cart is a single module, so it has none to show.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:16px">'+btn('Go to Level 2','pri')+btn('Go to Level 4 · Code','sec')+'</div></div></div>'})},
+{n:54, t:'A lens (Structure/Performance) with no metrics yet.', tags:['Lens','Legend'], note:'Nodes render grey (not green) so “no data” is never mistaken for “healthy”. The legend says what’s missing.',
+ h:()=>app({h:340,cv:crumbs(['Square','Galaxy'],'<span class="seg"><button type="button">Structure</button><button type="button" class="on">Performance</button></span>')+node('Complete Checkout',140,120,'','minus-circle')+node('Payments',380,180,'','minus-circle')+node('Cart',240,240,'','minus-circle')+
+  '<div class="br"><div class="card" style="width:300px"><h5>No performance data yet</h5><p>Grey means we have no metrics, not that it’s healthy. Connect CloudWatch to see latency and errors.</p><div class="acts">'+btn('Connect CloudWatch','pri sm')+'</div></div></div>'})},
+]},
+];
+const TODO=[
+ ['Integrations and sources',[34,'Token expired or revoked on the provider side'],[35,'Permissions lowered on the provider side'],[36,'Provider outage or rate limit'],[37,'Connecting the same account twice'],[38,'Disconnecting a source others depend on'],[39,'Stale data after a disconnect'],[40,'Webhook delivery failing'],[41,'Sync stuck in Running'],[42,'Repo renamed, moved or archived'],[43,'Repo deleted on GitHub'],[44,'Default branch changed or deleted']],
+ ['Workloads, sandboxes, packages, code',[55,'Deploy failed or rolled back'],[56,'Sandbox creation failed'],[57,'Sandbox expired'],[58,'Snapshot restore failed'],[59,'Package version yanked'],[60,'Package publish rejected'],[61,'Share link revoked'],[62,'Embed opened without access'],[63,'File too large for the code view'],[64,'Branch or commit not found']],
+ ['Teams, roles and access',[65,'Page the role can’t see'],[66,'Role changed while signed in'],[67,'Removing the last admin'],[68,'Removed member’s session'],[69,'Invite to an existing member'],[70,'Invite bounced'],[71,'SSO enforced'],[72,'SSO misconfigured'],[73,'2FA lost device'],[74,'Deleting a team that owns things']],
+ ['Account, org and general',[75,'Session expired mid-task'],[76,'Signed out in another tab'],[77,'Offline or flaky network'],[78,'Generic 500'],[79,'404 page'],[80,'Maintenance banner'],[81,'Unsaved changes'],[82,'Edit conflict on save'],[83,'Delete organisation'],[84,'Org deletion pending'],[85,'Data export'],[86,'Switching orgs mid-task'],[87,'User with no org'],[88,'Notification to a deleted item'],[89,'Chat or AI answer fails'],[90,'Very long names'],[91,'Small screens']]];
+
+/* ---------- render ---------- */
+const main=document.getElementById('main'), nav=document.getElementById('nav'); let h='', nv='', count=0;
+S.forEach(sec=>{ nv+='<h4>'+sec.t+'</h4>'; h+='<section class="sec" id="'+sec.id+'"><h2>'+sec.t+'</h2><p>'+sec.p+'</p>';
+  sec.items.forEach(it=>{ count++; nv+='<a href="#ec'+it.n+'"><b>'+it.n+'</b><span>'+it.t.replace(/[,:(].*$/,'').replace(/\.$/,'')+'</span></a>';
+    let body=''; try{ body=it.h(); }catch(e){ body='<div class="chip dg">Render error: '+e.message+'</div>'; console.error(it.n,e); }
+    h+='<article class="ec" id="ec'+it.n+'"><div class="ec-h"><span class="ec-n">'+it.n+'</span><div><h3>'+it.t+'</h3><div class="ec-tags">'+it.tags.map(t=>chip(t,'line')).join('')+'</div></div></div>'+
+      '<p class="ec-note">'+it.note+'</p><div class="stage">'+body+'</div></article>'; });
+  h+='</section>'; });
+let todo=0; h+='<section class="sec" id="next"><h2>Next batches</h2><p>Still to design, in this order. Numbers match the 17 Dec list.</p>';
+TODO.forEach(g=>{ nv+='<h4>'+g[0]+' · next</h4>'; h+='<h3 style="margin:24px 0 8px;color:var(--t1);font:600 14px/20px Inter">'+g[0]+'</h3><div style="display:flex;flex-wrap:wrap;gap:6px">';
+  g.slice(1).forEach(r=>{ todo++; nv+='<a class="todo"><b>'+r[0]+'</b><span>'+r[1]+'</span></a>'; h+=chip(r[0]+' · '+r[1],'line'); }); h+='</div>'; });
+h+='</section>'; main.innerHTML=h; nav.innerHTML=nv;
+document.getElementById('cnt').textContent='Batch 1 · Billing, onboarding, Galaxy · '+count+' of '+(count+todo)+' designed';
+document.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b)); document.body.classList.toggle('light',b.dataset.th==='light'); document.documentElement.classList.toggle('light',b.dataset.th==='light'); }));
+const links=[...nav.querySelectorAll('a[href]')], io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-80px 0px -70% 0px'});
+document.querySelectorAll('.ec').forEach(a=>io.observe(a));
+})();
+</script>
+</body>
+</html>
