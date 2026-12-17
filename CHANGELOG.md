@@ -11,6 +11,36 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB211c · Code editor redesign, Repo keeps the sidebar, three Code tabs in index.html (17 Dec, Hamza)
+
+- **One colour rule everywhere:** a row, tab, folder, file or crumb that isn't selected has its icon AND text in text/secondary (#B4B6BC dark, #3A3D46 light). Hover turns both text/primary. Selected = text/primary on bg/surface #2B2D33, plus a 2px white edge on the selected file row. Folders are no longer white.
+- **Type:** tree rows and tabs Inter 14/22 (rows 32px, 16px icons); card title 18/26 semibold; Back link 14/22; path bar, status bar, branch line and evidence chip 12/18; code JetBrains Mono 14/22.
+- **Cleaner surfaces:** no strokes anywhere in the editor. The tabs strip is 52px with 36px rounded tabs, and the close × only shows on the active tab or on hover. The indent guides are plain #24262A verticals (no elbows). The repo switcher is a plain row, and the scope switch is a pill on a black track. The evidence card in the code is #131417 with no border. Its height is now measured with the new type, so it no longer overlaps line 7.
+- **Repo (Code · Repo):** Browse code keeps the sidebar exactly as it is: the Square bar and the Repositories list. The tree card (280px) and the editor card replace the repository page card. The location bar reads Square / repository / Code, and clicking the repository crumb closes the code. Picking another repository in the list keeps the code open on that repository. Back to repository, the sidebar's Go back, or any other page closes the code. The tree card header shows the repository name and branch · commit; the repo switcher and scope switch are hidden (the list is the switcher).
+- **index.html:** three new tabs after Codona V2 · Free: **Code · A**, **Code · B**, **Code · Repo**. Each is the Codona V2 tab plus the FB211 layer (`src-fb211`, the `t.f211` loader line, injected last). **Not** added to the developer review guide (`Codona_V2_Dev.html` / `dev/build_dev.py` untouched).
+- **Chain:** `build_v2.py` now runs `build_fb211_code.py` at the end, so the normal chain writes the three standalone files too.
+
+Source: `source/fb211_code.patch.html` (style block rewritten; Repo mode JS rewritten: `S.side` stays `{v:'repos',id}`, `renderCanvas` wrapped), `source/build_index.py`, `source/build_v2.py`. Full chain built.
+
+**Verified (headless Chromium 1440×900):** A, B and Repo screenshots, plus B in light theme. Repo flow: Browse code → switch repository from the list → repository crumb → Browse code → Back to repository → Browse code → sidebar Go back; each step leaves the right state. The three index tabs load with the layer and open on the right view; the Codona V2 tab is unaffected (no FB211). No page errors. **Not checked:** A and Repo in light theme, narrow windows (the Repo tree card is fixed at 280px).
+
+---
+
+### FB211 · Upgrade card per Figma + three code editor proposals (17 Dec, Hamza)
+
+- **Upgrade card (in the main build):** matches Figma node 25672:278272. Background #000 (was #131417), the moving gradient stroke drops to 64% opacity, the violet glows are gone and there's a single dark shadow `0 12px 18px rgba(0,0,0,.40)`. The price chip is #3C3E43. The "Popular" plan card in Billing and onboarding shares `.spl-glow`, so it changes the same way. In light theme the card stays white with a soft `rgba(20,20,20,.10)` shadow. Source: `source/plans.js` (`.spl-glow`), `source/fb206.patch.html` (`--u-bg`, `--u-chip`). Full chain built.
+- **Code editor proposals (separate files, not in index.html):** `Codona_V2_Code_A.html`, `Codona_V2_Code_B.html`, `Codona_V2_Code_Repo.html`. Each one is Codona_V2.html plus `source/fb211_code.patch.html`, written by `source/build_fb211_code.py`. Run that after the chain. It isn't part of the chain. A and B open straight into Complete Checkout › Level 4 › Code. Repo opens on Repositories. Add `?fb211=off` to skip the auto-open.
+  - **A:** the Square bar and the Complete Checkout sidebar step aside. There's a tree card (340px, holding Back to steps, Complete Checkout · Level 4 · Code, an L0–L4 switch, the repo switcher, This use case / All files, and the tree) and an editor card, 8px apart inside the 12px V2 frame.
+  - **B:** the Square bar stays and keeps its L0–L4. The tree card sits in the Complete Checkout sidebar's slot under it, and the editor card is on the right.
+  - **Repo:** repository page › **Browse code** (next to Open on GitHub) opens the whole repository in the A layout. The location bar reads Square / repo / Code with no level switchers. The tree header has Back to repository, the scope switch is hidden (All files) and the use-case evidence (purple lines, card, dots) is left out. Switching repository updates the location bar.
+  - **Shared theme:** Mapped Dark/Light hexes throughout. Code uses JetBrains Mono 14/22 (DS code/md) and the tree uses Inter 12/18. Rounded 32px tabs (active = bg/surface), a 36px path bar with a violet-tag Evidence chip, and a 28px status bar. Syntax colours: keywords #D3BDFF, strings #B3EFBD, types and numbers #F5853A, function calls #8673F2 (FB211 adds these as decorations because Monaco's TS grammar doesn't mark them), comments #92959D, punctuation #B4B6BC, identifiers #E4E4E7. Light: #4A2FC0 / #1A7F37 / #B4500F / #624ED5 / #60636B. The offline read-only view uses the same colours and type.
+
+- **FB211b (same day):** the code body is pure black (#000, bg/canvas) in all three files, covering the Monaco editor, gutter, minimap, sticky scroll and the read-only view. The current line is #131417. There's no stroke under the path bar or above the status bar (the status bar is black too). The evidence card inside the code is now #131417 with no border, so it still stands out on black. Tabs and the path bar stay #131417. In light theme the code body stays white.
+
+**Verified (headless Chromium 1440×900):** upgrade card computed bg #000, shadow and 64% stroke (screenshot). A and B layout screenshots. Back to steps and L2 in A. Opening a file from the tree. Function decorations present. Repo: Browse code → editor → switch repo → location bar back to the repo page. Repo in light theme. A with Monaco blocked (read-only fallback). No page errors. **Not checked:** the B tree card when the Square bar grows taller (search chip wrap), the collapsed navigation, and light theme for A/B.
+
+---
+
 ### FB210 · Workloads inside the rounded canvas, no stroke on the workload panels (17 Dec, Hamza)
 
 - **Same shell as the Galaxy:** opening Workloads no longer drops the V2 frame. Rail, crumb bar, the 24px rounded canvas (#v2Rim) and the collapse button all stay; the workloads sidebar sits 12px inside the canvas under the crumb bar, exactly where the Galaxy sidebar sits (80,62 → 420,876 at 1440×900). Collapsing the sidebar goes full bleed as on the Galaxy.

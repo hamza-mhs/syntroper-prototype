@@ -18,7 +18,7 @@ pages = {'codona': 'Codona_Prototype_final.html', 'website': 'Syntroper_Website.
          'fb166': 'fb166.patch.html',
          'fb167': 'fb167.patch.html',
          'fb168': 'fb168.patch.html',
-         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html', 'fb178': 'fb178_galaxy.patch.html', 'fb190': 'fb190.patch.html', 'fb199': 'fb199.patch.html', 'fb202': 'fb202.patch.html', 'fb205': 'fb205.patch.html', 'fb206': 'fb206.patch.html', 'fb207': 'fb207.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
+         'fb169': 'fb169.patch.html', 'fb171': 'fb171.patch.html', 'fb172': 'fb172.patch.html', 'fb173': 'fb173.patch.html', 'fb178': 'fb178_galaxy.patch.html', 'fb190': 'fb190.patch.html', 'fb199': 'fb199.patch.html', 'fb202': 'fb202.patch.html', 'fb205': 'fb205.patch.html', 'fb206': 'fb206.patch.html', 'fb207': 'fb207.patch.html', 'fb211': 'fb211_code.patch.html'}  # FB169: business system card spacing; injected by the loader when t.v2  # FB168: contextual search bar; injected by the loader when t.v2  # FB167: breadcrumb switchers, search bars, jump-to rows; injected by the loader when t.v2  # FB166: V2 sidebar row padding; injected by the loader when t.v2  # FB165: V2 dots 16%, levels bar, smooth card; injected by the loader when t.v2  # FB164: infinite dots, injected by the loader into every Codona tab (t.fl)
   # FB162: V2 card, levels, tools pill; injected by the loader when t.v2  # FB161: V2 pill buttons, injected by the loader when t.v2
 s = index.read_text()
 if 'id="src-fb162"' not in s:  # FB162: create the block once, right after src-fb161
@@ -163,6 +163,21 @@ if "id:'onboarding-free'" not in s:
 if "id:'codona-v2-free'" not in s:
     m = re.search(r"\n  \{id:'codona-v2', label:[^\n]*\},", s); assert m
     s = s[:m.end()] + "\n  {id:'codona-v2-free', label:'Codona V2 · Free', src:'Codona_V2.html?free', fl:1, fv:3, nf:1, v2:1, uui:1, v2free:1, inner:'#/codona'}," + s[m.end():]
+# FB211 (17 Dec, Hamza): three code editor tabs (Code · A / B / Repo) = Codona V2 + the FB211 layer, injected last.
+# Not in the developer review guide (Codona_V2_Dev.html has its own tab list in dev/build_dev.py).
+if 'id="src-fb211"' not in s:
+    k = s.find('<script type="application/json" id="src-fb207">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb211">""</script>' + s[e:]
+if 'FB211 loader' not in s:
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.f211){ const tag='scr'+'ipt'; const LK='<'+tag+'>window.FB211=\"'+t.f211+'\";</'+tag+'>'+JSON.parse(document.getElementById('src-fb211').textContent); const jk2=doc.lastIndexOf('</bo'+'dy>'); doc=jk2>0?doc.slice(0,jk2)+LK+doc.slice(jk2):doc+LK; }   /* FB211 loader: code editor tabs */\n" + a, 1)
+if "id:'code-a'" not in s:
+    m = re.search(r"\n  \{id:'codona-v2-free', label:[^\n]*\},", s); assert m
+    s = s[:m.end()] + "\n  /* FB211 (17 Dec): code editor proposals: A = editor replaces both left bars, B = Square bar stays, Repo = Repositories › Browse code */" + \
+        "\n  {id:'code-a', label:'Code · A', src:'Codona_V2_Code_A.html', key:'codona', fl:1, fv:3, nf:1, v2:1, uui:1, f211:'a', inner:'#/codona'}," + \
+        "\n  {id:'code-b', label:'Code · B', src:'Codona_V2_Code_B.html', key:'codona', fl:1, fv:3, nf:1, v2:1, uui:1, f211:'b', inner:'#/codona'}," + \
+        "\n  {id:'code-repo', label:'Code · Repo', src:'Codona_V2_Code_Repo.html', key:'codona', fl:1, fv:3, nf:1, v2:1, uui:1, f211:'repo', inner:'#/codona'}," + s[m.end():]
 import scrollbars as SB
 for key, fn in pages.items():
     doc = (here / fn).read_text()

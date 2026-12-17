@@ -1,0 +1,259 @@
+<!-- FB211 (17 Dec 2026, Hamza): code editor proposals. Injected only into the three comparison files by build_fb211_code.py:
+       Codona_V2_Code_A.html     window.FB211='a'     Level 4 · Code: Square bar and Complete Checkout sidebar give way to the editor (tree card + editor card)
+       Codona_V2_Code_B.html     window.FB211='b'     Level 4 · Code: Square bar stays, the tree takes the Complete Checkout sidebar slot, editor floats on the right
+       Codona_V2_Code_Repo.html  window.FB211='repo'  Repositories › a repository › Browse code: the whole repository in the A layout, no use case
+     Shared by all three: Syntroper design-system theme for the editor (Mapped Dark / Light hexes, JetBrains Mono code/md 14/22,
+     Inter regular/sm 12/18 in the tree), syntax colours built from DS hexes, function-call colouring, restyled read-only fallback.
+     Not in the main chain until Hamza picks one. -->
+<style id="fb211">
+/* FB211c (17 Dec, Hamza): redesign. One rule for every row, tab and crumb: not selected = icon AND text in text/secondary
+   (#B4B6BC dark / #3A3D46 light); hover = text/primary; selected = text/primary on bg/surface. Inter 14/22 for the tree and tabs,
+   12/18 for path + status, JetBrains Mono 14/22 for code. No strokes: surfaces are told apart by fill only
+   (cards bg/panel #131417, code body bg/canvas #000). */
+html.cv2 #cIde{--c-canvas:#000;--c-panel:#131417;--c-surface:#2B2D33;--c-pressed:#34373E;--c-guide:#24262A;
+  --c-t1:#FFFFFF;--c-t2:#B4B6BC;--c-t3:#92959D;--c-vbg:#19004A;--c-vt:#D3BDFF;--c-hov:rgba(43,45,51,.5);
+  --c-ev:rgba(134,115,242,.12);--c-evbar:#8673F2;--c-warn:#F5853A;--c-code:#000;
+  --x-kw:#D3BDFF;--x-str:#B3EFBD;--x-ty:#F5853A;--x-fn:#8673F2;--x-com:#92959D;--x-id:#E4E4E7;
+  --c-sh:var(--fb211-sh,0 12px 18px 0 rgba(0,0,0,.40))}
+html.cv2 body.light #cIde{--c-canvas:#F5F5F5;--c-panel:#FFFFFF;--c-surface:#F5F5F5;--c-pressed:#E4E7F0;--c-guide:#E4E7F0;
+  --c-t1:#141414;--c-t2:#3A3D46;--c-t3:#60636B;--c-vbg:#D3BDFF;--c-vt:#19004A;--c-hov:rgba(245,245,245,.8);
+  --c-ev:rgba(98,78,213,.08);--c-evbar:#624ED5;--c-code:#FFFFFF;
+  --x-kw:#4A2FC0;--x-str:#1A7F37;--x-ty:#B4500F;--x-fn:#624ED5;--x-com:#60636B;--x-id:#141414}
+
+/* ---------- frame: floating cards, 8px apart, inside the 12px V2 frame ---------- */
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde{left:12px;top:12px;right:12px;bottom:12px;gap:8px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;pointer-events:none}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde>*{pointer-events:auto}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-side{width:340px;border:0;border-radius:16px;background:var(--c-panel);box-shadow:var(--c-sh);overflow:hidden}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-main{border-radius:16px;background:var(--c-panel);box-shadow:var(--c-sh);overflow:hidden}
+/* A: the Square bar and the Complete Checkout sidebar step aside */
+html.fb211-a:not(.fb211-rm) body #vCodona.coding #cPanel{display:none!important}
+html:is(.fb211-a,.fb211-b) body #vCodona.coding #cxItem{display:none!important}
+/* B: the Square bar stays; the tree card takes the Complete Checkout sidebar slot */
+html.fb211-b body #vCodona.coding #cPanel #cBody{display:none!important}
+html.fb211-b body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-side{margin-top:var(--fb211-sq,100px)}
+/* Repo: sidebar (Square bar + Repositories list) stays; tree + editor replace the repository page card */
+html.fb211-rm body:not(#_z):not(#_y):not(#_x) #vCodona #cIde{left:360px}
+html.fb211-rm body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-side{width:280px}
+html.fb211-rm body #vCodona #cPage{display:none!important}
+html.fb211-rm #cIde .ide-repo,html.fb211-rm #cIde .ide-scope{display:none!important}
+
+/* ---------- tree card ---------- */
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .f211-h{display:flex;flex-direction:column;gap:4px;padding:16px 16px 12px}
+html.cv2 #cIde .f211-back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:22px;margin-bottom:8px;padding:0;border:0;background:none;color:var(--c-t2);font:500 14px/22px Inter,system-ui,sans-serif;cursor:pointer}
+html.cv2 #cIde .f211-back:hover{color:var(--c-t1)}
+html.cv2 #cIde .f211-t{margin:0;color:var(--c-t1);font:600 18px/26px Inter,system-ui,sans-serif;letter-spacing:-.01em}
+html.cv2 #cIde .f211-s{display:flex;align-items:center;gap:6px;margin:0;color:var(--c-t2);font:400 12px/18px Inter,system-ui,sans-serif}
+html.cv2 #cIde .f211-h .v162-lv{width:100%;margin-top:12px}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-repo{padding:4px 8px 8px;border:0}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-rb{gap:12px;height:52px;padding:8px;border-radius:12px;background:transparent;color:var(--c-t2)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-rb:hover{background:var(--c-hov)}
+html.cv2 #cIde .rk{width:36px;height:36px;border-radius:10px;background:var(--c-surface);color:var(--c-t1);font:600 12px/18px Inter,system-ui,sans-serif}
+html.cv2 #cIde .ide-rb b{font:600 14px/22px Inter,system-ui,sans-serif;color:var(--c-t1)}
+html.cv2 #cIde .ide-rb small{font:400 12px/18px Inter,system-ui,sans-serif;color:var(--c-t2)}
+html.cv2 #cIde .ide-rb>.ic,html.cv2 #cIde .ide-rb>svg{color:var(--c-t2)}
+html.cv2 #cIde .ide-menu{top:64px;left:8px;right:8px}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-scope{padding:0 16px 12px}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-scope .seg{gap:0;padding:2px;height:36px;border-radius:9999px;background:var(--c-canvas)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-scope .seg button{height:32px;border-radius:9999px;color:var(--c-t2);font:500 14px/22px Inter,system-ui,sans-serif}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-scope .seg button:hover{color:var(--c-t1)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-scope .seg button.on{background:var(--c-surface);color:var(--c-t1);font-weight:600}
+html.cv2 body.light:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-scope .seg button.on{background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+html.cv2 #cIde .ide-scope .seg .n{margin-left:6px;color:inherit;opacity:.72;font-weight:400}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-tree{padding:0 0 16px}
+/* rows: icon + text one colour */
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .tr{height:32px;gap:8px;padding-right:16px;border-radius:0;color:var(--c-t2);font:400 14px/22px Inter,system-ui,sans-serif}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .tr span{color:inherit;font-weight:inherit}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .tr :is(.tw,.fi,.ic,svg){color:inherit;width:16px;height:16px}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .tr:hover{background:var(--c-hov);color:var(--c-t1)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .tr.file.on{background:var(--c-surface);color:var(--c-t1);font-weight:500}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .tr.file.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c-t1)}
+/* indent guides: plain verticals, no elbows */
+html.cv2 #cIde .tr .tg{background:var(--c-guide)}
+html.cv2 #cIde .tr .te{border-bottom:0;border-radius:0;width:0;height:100%;border-left:1px solid var(--c-guide)}
+html.cv2 #cIde .tr .te.on{border-left-color:var(--c-guide)}
+html.cv2 #cIde .tr .tg.half{top:0}
+html.cv2 #cIde .tr .de{width:6px;height:6px;background:var(--c-evbar)}
+html.cv2 #cIde .tr .dm{width:6px;height:6px;background:var(--c-warn)}
+html.cv2 #cIde .ide-empty{padding:16px;color:var(--c-t2);font:400 14px/22px Inter,system-ui,sans-serif}
+
+/* ---------- editor card ---------- */
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-tabs{gap:4px;height:52px;align-items:center;padding:0 10px;background:var(--c-panel);border:0}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-tabs .tabx{height:36px;gap:8px;padding:0 8px 0 12px;border:0;border-radius:10px;background:transparent;color:var(--c-t2);font:500 14px/22px Inter,system-ui,sans-serif;box-shadow:none!important}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-tabs .tabx :is(.ic,svg){color:inherit}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-tabs .tabx>span{color:inherit}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-tabs .tabx:hover{background:var(--c-hov);color:var(--c-t1)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-tabs .tabx.on{background:var(--c-surface);color:var(--c-t1);font-weight:600}
+html.cv2 #cIde .ide-tabs .tabx small{color:inherit;opacity:.72;font:400 12px/18px Inter,system-ui,sans-serif}
+html.cv2 #cIde .ide-tabs .tc{width:20px;height:20px;border-radius:6px;color:inherit;opacity:0}
+html.cv2 #cIde .ide-tabs .tabx:hover .tc,html.cv2 #cIde .ide-tabs .tabx.on .tc,html.cv2 #cIde .ide-tabs .tc.dirty{opacity:1}
+html.cv2 #cIde .ide-tabs .tc:hover{background:var(--c-pressed);color:var(--c-t1)}
+html.cv2 #cIde .ide-tabs .tc.dirty i{background:var(--c-warn)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-bar{height:36px;padding:0 12px 0 20px;border:0;background:var(--c-panel)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-bar .crumbs{gap:4px;font:400 12px/18px Inter,system-ui,sans-serif;color:var(--c-t2)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-bar .crumbs :is(.ic,svg){color:var(--c-t2)}
+html.cv2 #cIde .ide-bar .crumbs .cur{color:var(--c-t1);font-weight:500}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-bar .tag{height:24px;padding:0 10px;border-radius:9999px;border:0;background:var(--c-vbg);color:var(--c-vt);font:500 12px/18px Inter,system-ui,sans-serif}
+html.cv2 #cIde .ide-bar .ib{width:28px;height:28px;color:var(--c-t2);border-radius:8px} html.cv2 #cIde .ide-bar .ib:hover{background:var(--c-surface);color:var(--c-t1)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-ed,html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-ro{background:var(--c-code)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-status{height:32px;gap:20px;padding:0 20px;border:0;background:var(--c-code);color:var(--c-t2);font:400 12px/18px Inter,system-ui,sans-serif}
+html.cv2 #cIde .ide-status :is(.ic,svg){color:inherit}
+html.cv2 #cIde .ide-status .wd{color:var(--c-warn)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #vCodona #cIde .ide-changes{border:0;background:var(--c-panel);color:var(--c-t2);font:400 12px/18px Inter,system-ui,sans-serif}
+html.cv2 #cIde .ide-changes b{color:var(--c-t1)} html.cv2 #cIde .ide-changes .dmk{background:var(--c-warn)}
+html.cv2 #cIde .ide-load{color:var(--c-t2);font:400 14px/22px Inter,system-ui,sans-serif;background:var(--c-code)}
+/* evidence lines + the evidence card in the code */
+html.cv2 #cIde .monaco-editor .ide-ev,html.cv2 #cIde .ide-ev{background:var(--c-ev)!important}
+html.cv2 #cIde .monaco-editor .ide-evg,html.cv2 #cIde .ide-evg{background:var(--c-evbar)!important;width:2px!important;margin-left:4px}
+html.cv2 body:not(#_z):not(#_y):not(#_x) .ide-zone .evc{background:var(--c-panel,#131417);border:0;border-radius:12px;box-shadow:none;padding:16px}
+html.cv2 body.light:not(#_z):not(#_y):not(#_x) .ide-zone .evc{background:var(--c-surface,#F5F5F5)}
+html.cv2 body:not(#_z):not(#_y) .ide-zone .evc .h{display:flex;align-items:center;gap:8px;color:var(--c-t1);font:600 14px/22px Inter,system-ui,sans-serif}
+html.cv2 body:not(#_z):not(#_y) .ide-zone .evc .tag{background:var(--c-vbg);color:var(--c-vt);border:0;border-radius:9999px;font:500 12px/18px Inter,system-ui,sans-serif}
+html.cv2 body:not(#_z):not(#_y) .ide-zone .evc p{margin:6px 0 12px;color:var(--c-t2);font:400 14px/22px Inter,system-ui,sans-serif}
+html.cv2 #cIde .monaco-editor .syn-fn{color:var(--x-fn)!important}
+html.cv2 #cIde .monaco-editor .sticky-widget{box-shadow:none!important}
+/* read-only fallback */
+html.cv2 #cIde .ide-ro-note{background:var(--c-panel);color:var(--c-t2);font:400 12px/18px Inter,system-ui,sans-serif}
+html.cv2 #cIde .ide-ro .code{font-variant-ligatures:none;padding:12px 0 24px;font:400 14px/22px "JetBrains Mono",ui-monospace,Menlo,monospace}
+html.cv2 #cIde .ide-ro .ln .no{width:60px;padding-right:20px;color:var(--c-t3);opacity:.7}
+html.cv2 #cIde .ide-ro .ln .src{color:var(--x-id)}
+html.cv2 body:not(#_z):not(#_y):not(#_x) #cIde .ide-ro .ln.ev{background:var(--c-ev);box-shadow:inset 2px 0 0 var(--c-evbar)!important}
+html.cv2 #cIde .tk-k{color:var(--x-kw)} html.cv2 #cIde .tk-s{color:var(--x-str)} html.cv2 #cIde .tk-f{color:var(--x-fn)}
+html.cv2 #cIde .tk-t{color:var(--x-ty)} html.cv2 #cIde .tk-c{color:var(--x-com)}
+html.cv2 #cIde :is(.ide-tree,.ide-ro){scrollbar-width:thin;scrollbar-color:var(--c-pressed) transparent}
+html.fb211-rm #cIde .ide-bar .tag,html.fb211-rm #cIde .tr .de{display:none}
+.f211-bc{display:inline-flex;align-items:center;gap:8px}
+#pbA .pb-i.f211-code{cursor:default}
+</style>
+<script id="fb211js">
+(function(){
+  var V=window.FB211; if(!V||window.__fb211) return; window.__fb211=1;
+  var H=document.documentElement; H.classList.add(V==='b'?'fb211-b':'fb211-a');
+  var $=function(s,r){return (r||document).querySelector(s);};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var light=function(){return document.body.classList.contains('light');};
+  var CODE_ICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>';
+  var GIT_ICON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="8" r="3"/><path d="M6 9v6M18 11c0 4-6 3-9 6"/></svg>';
+  var BACK_ICON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+
+  /* ---------- Monaco theme from the design system ---------- */
+  var DARK={base:'vs-dark',inherit:true,rules:[
+      {token:'',foreground:'E4E4E7'},{token:'identifier',foreground:'E4E4E7'},{token:'keyword',foreground:'D3BDFF'},{token:'string',foreground:'B3EFBD'},{token:'string.escape',foreground:'B3EFBD'},
+      {token:'comment',foreground:'92959D',fontStyle:''},{token:'number',foreground:'F5853A'},{token:'type',foreground:'F5853A'},{token:'type.identifier',foreground:'F5853A'},
+      {token:'delimiter',foreground:'B4B6BC'},{token:'delimiter.bracket',foreground:'B4B6BC'},{token:'regexp',foreground:'B3EFBD'},{token:'key',foreground:'D3BDFF'},{token:'tag',foreground:'D3BDFF'},{token:'attribute.name',foreground:'F5853A'}],
+    colors:{'editor.background':'#000000','editor.foreground':'#E4E4E7','editor.lineHighlightBackground':'#131417','editor.lineHighlightBorder':'#00000000',
+      'editorLineNumber.foreground':'#92959D99','editorLineNumber.activeForeground':'#B4B6BC','editor.selectionBackground':'#624ED566','editor.inactiveSelectionBackground':'#624ED533',
+      'editor.selectionHighlightBackground':'#8673F222','editor.wordHighlightBackground':'#8673F222','editorCursor.foreground':'#8673F2',
+      'editorIndentGuide.background1':'#24262A','editorIndentGuide.activeBackground1':'#34373E','editorWhitespace.foreground':'#24262A',
+      'editorBracketMatch.background':'#8673F222','editorBracketMatch.border':'#8673F266','editorGutter.background':'#000000',
+      'editorWidget.background':'#131417','editorWidget.border':'#34373E','editorHoverWidget.background':'#131417','editorHoverWidget.border':'#34373E',
+      'editorStickyScroll.background':'#000000','editorStickyScrollHover.background':'#131417','minimap.background':'#000000','minimapSlider.background':'#34373E55',
+      'editorOverviewRuler.border':'#00000000','scrollbar.shadow':'#00000000','scrollbarSlider.background':'#34373E99','scrollbarSlider.hoverBackground':'#34373E','scrollbarSlider.activeBackground':'#92959D66',
+      'focusBorder':'#00000000'}};
+  var LIGHT={base:'vs',inherit:true,rules:[
+      {token:'',foreground:'141414'},{token:'identifier',foreground:'141414'},{token:'keyword',foreground:'4A2FC0'},{token:'string',foreground:'1A7F37'},{token:'string.escape',foreground:'1A7F37'},
+      {token:'comment',foreground:'60636B',fontStyle:''},{token:'number',foreground:'B4500F'},{token:'type',foreground:'B4500F'},{token:'type.identifier',foreground:'B4500F'},
+      {token:'delimiter',foreground:'3A3D46'},{token:'delimiter.bracket',foreground:'3A3D46'},{token:'regexp',foreground:'1A7F37'},{token:'key',foreground:'4A2FC0'},{token:'tag',foreground:'4A2FC0'},{token:'attribute.name',foreground:'B4500F'}],
+    colors:{'editor.background':'#FFFFFF','editor.foreground':'#141414','editor.lineHighlightBackground':'#F5F5F5','editor.lineHighlightBorder':'#00000000',
+      'editorLineNumber.foreground':'#60636B99','editorLineNumber.activeForeground':'#3A3D46','editor.selectionBackground':'#624ED533','editor.inactiveSelectionBackground':'#624ED51A',
+      'editor.selectionHighlightBackground':'#624ED51A','editor.wordHighlightBackground':'#624ED51A','editorCursor.foreground':'#624ED5',
+      'editorIndentGuide.background1':'#E4E7F0','editorIndentGuide.activeBackground1':'#C1BDDA','editorWhitespace.foreground':'#E4E7F0',
+      'editorBracketMatch.background':'#624ED51A','editorBracketMatch.border':'#624ED566','editorGutter.background':'#FFFFFF',
+      'editorWidget.background':'#FFFFFF','editorWidget.border':'#E4E7F0','editorHoverWidget.background':'#FFFFFF','editorHoverWidget.border':'#E4E7F0',
+      'editorStickyScroll.background':'#FFFFFF','editorStickyScrollHover.background':'#F5F5F5','minimap.background':'#FFFFFF','minimapSlider.background':'#C1BDDA55',
+      'editorOverviewRuler.border':'#00000000','scrollbar.shadow':'#00000000','scrollbarSlider.background':'#C1BDDA99','scrollbarSlider.hoverBackground':'#C1BDDA','scrollbarSlider.activeBackground':'#60636B66',
+      'focusBorder':'#00000000'}};
+  function applyTheme(){ if(!window.monaco) return; monaco.editor.defineTheme('codona', light()?LIGHT:DARK); monaco.editor.setTheme('codona'); }
+  window.defineTheme=function(){ monaco.editor.defineTheme('codona', light()?LIGHT:DARK); };
+
+  /* function calls: name( → DS violet. Keywords and declarations excluded. */
+  var NOT={'if':1,'for':1,'while':1,'switch':1,'catch':1,'return':1,'function':1,'typeof':1,'await':1,'new':1,'super':1,'import':1,'export':1,'async':1,'constructor':1};
+  var fnDecos=new WeakMap();
+  function decorateFns(m){ if(!m||!window.monaco) return; var lang=m.getLanguageId&&m.getLanguageId(); if(lang&&!/typescript|javascript/.test(lang)){ fnDecos.set(m,m.deltaDecorations(fnDecos.get(m)||[],[])); return; }
+    var out=[], n=m.getLineCount();
+    for(var i=1;i<=n;i++){ var t=m.getLineContent(i), ci=t.indexOf('//'); var re=/\b([A-Za-z_$][\w$]*)\s*(?=\()/g, k;
+      while((k=re.exec(t))){ if(ci>=0&&k.index>ci) break; if(NOT[k[1]]) continue; if(/^[A-Z]/.test(k[1])) continue;
+        var pre=t.slice(0,k.index); if((pre.match(/"/g)||[]).length%2||(pre.match(/'/g)||[]).length%2||(pre.match(/`/g)||[]).length%2) continue;
+        out.push({range:new monaco.Range(i,k.index+1,i,k.index+1+k[1].length),options:{inlineClassName:'syn-fn'}}); } }
+    fnDecos.set(m,m.deltaDecorations(fnDecos.get(m)||[],out)); }
+  var tuned=false, hooked=new WeakSet();
+  function tune(){ if(typeof IDE==='undefined'||!IDE.ed) return;
+    if(!tuned){ tuned=true; IDE.ed.updateOptions({fontFamily:'"JetBrains Mono", ui-monospace, Menlo, monospace',fontSize:14,lineHeight:22,letterSpacing:0,padding:{top:12,bottom:12},
+        renderLineHighlight:'line',minimap:{enabled:true,renderCharacters:false,scale:1,showSlider:'mouseover'},scrollbar:{verticalScrollbarSize:8,horizontalScrollbarSize:8,useShadows:false},
+        guides:{indentation:true},overviewRulerBorder:false,hideCursorInOverviewRuler:true,lineNumbersMinChars:4,lineDecorationsWidth:12,cursorBlinking:'smooth',cursorSmoothCaretAnimation:'on'});
+      applyTheme(); if(document.fonts) document.fonts.ready.then(function(){ try{ monaco.editor.remeasureFonts(); }catch(e){} }); }
+    var m=IDE.ed.getModel(); if(m&&!hooked.has(m)){ hooked.add(m); var tm; m.onDidChangeContent(function(){ clearTimeout(tm); tm=setTimeout(function(){ decorateFns(m); },120); }); }
+    decorateFns(m); }
+
+  /* ---------- Repo mode (FB211c) ----------
+     Repositories › a repository › Browse code. The sidebar stays exactly as it is (Square bar + the Repositories list);
+     the repository page card on the right is replaced by the file tree card + the editor card. S.side stays {v:'repos',id}. */
+  var RM=function(){ return !!(S.ide&&S.ide.rm); };
+  function setRM(on){ S.ide.rm=on?1:0; rmSide=on?JSON.stringify(S.side):null; H.classList.toggle('fb211-rm',!!on);
+    if(!on){ var t=$('#pbA .pb-trail'), c=t&&$('.f211-code',t); if(c){ var sp=c.previousElementSibling; if(sp&&sp.classList.contains('pb-sep')) sp.remove(); c.remove(); }
+      var rp=t&&$('[data-f211r]',t); if(rp){ rp.removeAttribute('data-f211r'); rp.removeAttribute('data-act'); rp.classList.add('cur'); rp.title=''; } } }
+  ACT.f211code=function(id){ buildFS(); id=id||(S.side&&S.side.id)||'md'; setRM(true); S.ide.repo=id; S.ide.scope='all'; S.ide.menu=false; render(); };
+  ACT.f211exit=function(){ setRM(false); render(); };
+  if(V==='repo' && typeof repoPageHTML==='function'){ var _rp=repoPageHTML;
+    repoPageHTML=function(r){ var h=_rp.apply(this,arguments); var gh=h.indexOf('<button class="btn" data-act="toast" data-arg="Opens github.com/');
+      if(gh<0) return h; var end=h.indexOf('</button>',gh)+9;
+      return h.slice(0,gh)+'<span class="f211-bc"><button class="btn" data-act="f211code" data-arg="'+esc(r.id)+'">'+CODE_ICON+'Browse code</button>'+h.slice(gh,end)+'</span>'+h.slice(end); }; }
+  /* picking another repository in the list while the code is open switches the code, not back to the page */
+  var _ar=ACT.repo; if(_ar) ACT.repo=function(a){ var keep=RM(); var r=_ar.apply(this,arguments); if(keep&&a&&FS&&FS[a]){ S.ide.repo=a; setRM(true); render(); } return r; };
+  /* the use-case evidence (purple lines, card in the code) belongs to Complete Checkout, so Repo mode leaves it out */
+  var _ev=window.ideEvidence;
+  if(typeof _ev==='function') window.ideEvidence=function(f){ if(!RM()) return _ev.apply(this,arguments);
+    var ed=IDE.ed, m=ed.getModel(); m.__decos=m.deltaDecorations(m.__decos||[],[]); ed.changeViewZones(function(acc){ if(IDE.zone!=null) acc.removeZone(IDE.zone); IDE.zone=null; }); IDE.zoneFile=null; };
+  /* canvas: in Repo mode the editor shows instead of the Galaxy behind the repository page */
+  var _rc=window.renderCanvas;
+  window.renderCanvas=function(){ if(!RM()) return _rc.apply(this,arguments);
+    ideShow(true); var g=$('#gxC'); if(g) g.style.display='none'; var w=$('#wStage'); if(w) w.hidden=true; WZ.key='ide'; renderIde(); };
+  /* location bar: Square / medusajs/medusa / Code; the repository crumb closes the code */
+  function trimBar(){ if(!RM()) return; var t=$('#pbA .pb-trail'); if(!t) return; var nm=REPO_BY[S.ide.repo].name;
+    var items=t.querySelectorAll('.pb-i'); var last=items[items.length-1]; if(!last) return;
+    if(!$('.f211-code',t)){ last.classList.remove('cur'); last.setAttribute('data-f211r',''); if(last.hasAttribute('data-pbj')) last.removeAttribute('data-pbj');
+      last.setAttribute('data-pbgo',''); last.setAttribute('data-act','f211exit'); last.disabled=false; last.removeAttribute('aria-current');
+      t.insertAdjacentHTML('beforeend','<span class="pb-sep" aria-hidden="true">/</span><span class="pb-i cur f211-code"><span>Code</span></span>'); }
+    var rp=$('[data-f211r]',t); if(rp){ var sx=$('span',rp)||rp; if(sx.textContent!==nm) sx.textContent=nm; rp.title='Back to '+nm; } }
+  (function watch(){ var n=$('#pbA'); if(!n){ setTimeout(watch,300); return; } new MutationObserver(function(){ trimBar(); }).observe(n,{childList:true,subtree:true}); })();
+  var _bk=ACT.back; if(_bk) ACT.back=function(){ if(RM()){ setRM(false); render(); return; } return _bk.apply(this,arguments); };
+  /* any change of page while the code is open closes the code (sidebar Go back, Galaxy, other pages);
+     only picking another row in the Repositories list, or the repo switcher, keeps it open on that repository */
+  var rmSide=null, keepRow=0;
+  window.addEventListener('pointerdown',function(e){ if(RM() && e.target.closest && e.target.closest('#cPanel .rrow')) keepRow=Date.now(); },true);
+  var _ir=ACT.iderepo; if(_ir) ACT.iderepo=function(a){ var r=_ir.apply(this,arguments); if(RM()){ S.side={v:'repos',id:a}; rmSide=JSON.stringify(S.side); render(); } return r; };
+  /* leaving the Repositories page any other way (Go back, Galaxy, another page) switches Repo mode off */
+  var _r=window.render;
+  window.render=function(){ if(RM()){ var sj=JSON.stringify(S.side); if(S.side.v!=='repos') setRM(false); else if(sj!==rmSide){ if(Date.now()-keepRow<1500){ rmSide=sj; } else setRM(false); } } if(RM() && S.side.id && FS && FS[S.side.id]) S.ide.repo=S.side.id; var r=_r.apply(this,arguments); if(RM()){ var c=$('#cPage'); if(c) c.hidden=true; trimBar(); } else if(V==='repo' && !(S.level===4&&S.l4.tab==='code') && !$('#cIde').hidden){ ideShow(false); } return r; };
+
+  /* ---------- header of the tree card (A and Repo): way back + levels, because the Square bar is hidden ---------- */
+  function header(){ var side=$('#cIde .ide-side'); if(!side) return; var hd=$('.f211-h',side);
+    var want = RM() || V!=='b';
+    if(!want){ if(hd) hd.remove(); return; }
+    if(!hd){ hd=document.createElement('div'); hd.className='f211-h'; side.insertBefore(hd, side.firstChild); }
+    var html = RM()
+      ? '<button type="button" class="f211-back" data-act="f211exit">'+BACK_ICON+'Back to repository</button><h2 class="f211-t">'+esc(REPO_BY[S.ide.repo].name.split('/').pop())+'</h2><p class="f211-s">'+GIT_ICON+esc(REPO_BY[S.ide.repo].branch)+' · '+esc(REPO_BY[S.ide.repo].commit)+'</p>'
+      : '<button type="button" class="f211-back" data-act="l4tab" data-arg="steps">'+BACK_ICON+'Back to steps</button><h2 class="f211-t">Complete Checkout</h2><p class="f211-s">Level 4 · Code</p>'+
+        '<div class="v162-lv" role="tablist" aria-label="Level">'+[0,1,2,3,4].map(function(n){ return '<button type="button" role="tab" data-v162l="'+n+'" class="'+(n===4?'on':'')+'" aria-selected="'+(n===4)+'" tabindex="'+(n===4?0:-1)+'" title="Level '+n+'">L'+n+'</button>'; }).join('')+'</div>';
+    if(hd.__h!==html){ hd.innerHTML=html; hd.__h=html; } }
+  /* B: the tree card starts where the Complete Checkout sidebar started (under the Square bar) */
+  function geometry(){ var sys=$('#cPanel .card.sys'), ide=$('#cIde'); if(ide&&sys&&V==='b'){ var a=sys.getBoundingClientRect(), b=ide.getBoundingClientRect(); if(a.height) ide.style.setProperty('--fb211-sq', Math.round(a.bottom-b.top+10)+'px'); }
+    var ref=$('#cPanel .card.sys')||$('#cPanel .card'); if(ref&&ide){ var sh=getComputedStyle(ref).boxShadow; if(sh&&sh!=='none') ide.style.setProperty('--fb211-sh', sh); } }
+
+  var _ri=window.renderIde;
+  window.renderIde=function(){ if(RM()) S.ide.scope='all'; var r=_ri.apply(this,arguments); header(); geometry(); return r; };
+  var _im=window.ideMount;
+  window.ideMount=function(){ var r=_im.apply(this,arguments); tune(); return r; };
+  var _ro=window.ideReadonly;
+  if(typeof _ro==='function') window.ideReadonly=function(f){ var r=_ro.apply(this,arguments); var n=$('#cIde .ide-ro-note'); if(n) n.lastChild.textContent=' The editor couldn’t load (offline or blocked), so this is a read-only view.'; return r; };
+  new MutationObserver(function(){ applyTheme(); geometry(); }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',geometry);
+
+  /* open the proposal straight away so the three files can be compared side by side */
+  function boot(tries){ if(typeof S==='undefined'||typeof ACT==='undefined'){ if(tries<40) setTimeout(function(){ boot(tries+1); },150); return; }
+    try{
+      if(V==='repo'){ var b=document.querySelector('[data-nvp="repos"]'); if(b) b.click(); else { S.side={v:'repos',id:'md'}; render(); } }
+      else { S.side={v:'item',sel:{t:'uc',id:'checkout'}}; render(); enterLevels(4); S.l4.tab='code'; render(); }
+    }catch(e){ console.error('fb211 boot',e); } }
+  if(!/[?&]fb211=off/.test(location.search)) window.addEventListener('load',function(){ setTimeout(function(){ boot(0); },900); });
+})();
+</script>

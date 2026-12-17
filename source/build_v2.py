@@ -233,3 +233,7 @@ for mode, fn, title in (('guided', 'Codona_V2_Empty_Guided.html', 'Codona V2 · 
     i = d.rfind('</body>'); d = d[:i] + es + d[i:]
     (here.parent / fn).write_text(SB.apply(d), encoding='utf-8')
 print('Codona_V2_Empty_Guided.html + Codona_V2_Empty_Cards.html written')
+
+# FB211 (17 Dec, Hamza): the three code editor files (Code A / B / Repo) are Codona_V2.html + fb211_code.patch.html
+import runpy
+runpy.run_path(str(here / 'build_fb211_code.py'))
