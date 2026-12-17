@@ -11,6 +11,24 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB205 · One popup component, Sources detail + disconnect, Activity filters, My profile, Themes, Teams table + canvas (17 Dec, Hamza)
+
+- **One popup component.** Account menu, breadcrumb layer and item menus, Level 4 views, implementation levels, row ··· menus, filter menus and the new date picker share one look: 1px stroke at 7 % white (7 % black in light), the same soft shadow, 12px radius, 6px padding, 32px rows with 6/12 padding, 14/20 text, one heading style. Rows are sidebar grey (`--v2-text-2`), hover = `--v2-hover` + white, selected = `--v2-input` + white + 600 with a white check: the layer switcher's colours. No purple selection anywhere; divider lines are now a 4px gap.
+- **Account menu:** no avatar/email header, no dividers. Order: My Account, Organization, Sources, Dark Mode, Sign out (Sign out is grey like the rest).
+- **Sources:** each row opens a detail page (also via ··· › View details / Edit settings). GitHub: GitHub App on square-dev, installation ID, webhooks, sync (push / daily / manual), default branch, open PRs, ignore paths; tabs Repositories, Permissions, Sync history. AWS: Organization via the Syntroper Integration StackSet, role ARN, External ID (reveal, copy, rotate), regions, scan schedule, auto-add accounts; tabs Accounts, Permissions (CloudWatch missing in Production with the fix), Scan history. No API keys are shown because none are stored (GitHub = hourly installation token, AWS = read-only role + External ID), said on the page.
+- **Test connection:** checks run one by one (AWS ends with the CloudWatch warning and a link to the fix).
+- **Disconnect** (4 steps + result): what stops → keep the last snapshot (recommended) or delete what was read → remove access on the provider side (GitHub: Syntroper uninstalls the app for you, or the 3 steps on GitHub; AWS: Syntroper can't delete its own role, so the StackSet steps + "I'll do it later") → type `square-dev` / the account ID → result checklist. The row then shows Disconnected with Reconnect, the detail page explains what's left, and Activity gets an entry.
+- **Activity:** tabs All / Mentions / Needs attention; search; Date (presets, calendar range, from/to times), Type, People, Team menus with counts; removable filter chips + Clear all; summary line; events grouped by day with type badge, team, business system, time, Mentions you / Needs attention tags; events with changes expand to a before → after table with Open in… / View on GitHub; Export CSV. 28 events across code, cloud, Galaxy, comments, people, access, sources, billing.
+- **My profile:** hero (photo, verified email, role, number of orgs), "one profile, every organization" note, personal details (name, display name, job title, email, time zone, language/date format), organizations (role, your teams, sign-in incl. SSO, joined, Switch/Leave), sign-in and security (method, password, two-step, passkeys, recovery codes), connected accounts (Google, GitHub, Slack, Microsoft), sessions with sign out, recent sign-ins (one blocked), delete account (blocked while you own the org).
+- **Themes:** three equal full-width cards, each with a Codona skeleton (rail, business system card, navigation rows, crumbs, Galaxy rings + cards on dots, chat bar); System is split dark/light; radio + description.
+- **Teams:** opens as a table (tree with expand/collapse, lead, member stack + totals, sub-teams, owns, ··· menu, search, Collapse all) in the same panel as Members. **Canvas view** switch: the table row collapses (grid 1fr → 0fr, 0.5 s), the panel keeps only the title, text and buttons, and the team map fades in across the whole canvas, behind the settings menu and the panel; switching off expands the table back. The map fits into the free area below the panel (`window.ES_ROOM` + `__es.fit` added to the map).
+
+Source: `source/fb205_pages.js` (new, injected into `fb171_pages.js` at `/*@P205@*/` by `build_v2.py`), `source/fb205.patch.html` (new, appended by `build_v2.py`, "FB205 loader" in `build_index.py`), `source/fb171_pages.js` (EXT hooks), `source/Codona_Prototype_final.html` (account menu), `source/Syntroper_Org_Empty_States.html` (ES_ROOM, fit), `source/build_v2.py` (also reads extra Untitled UI icons from `ds_docs/figma/icon_library.json`), `source/build_index.py`. Full chain built.
+
+**Verified (headless Chromium, 1440×900):** account menu dark + light; Level 4 views + implementation levels menus; Sources list → GitHub/AWS detail, every tab; test connection; whole AWS disconnect to Disconnected row; GitHub steps 1–3; Activity date range + type filter + Mentions; profile at 3 scroll points; themes; Teams table → canvas → table; V2 · Empty cards Sources empty state; index.html V2 tab carries fb205. **Not checked:** Firefox; narrow windows under 1100px; every other filter/menu popup in the app for the new padding (only the shell is applied to those).
+
+---
+
 ### FB204 · Integrate AWS dialog height, raised option cards, sleek scrollbars everywhere (17 Dec, Hamza)
 
 - **Integrate AWS dialog** is 760px tall (was 680), capped at window height − 48px. Measured every step: the tallest (Deploy CloudFormation · Auto) needs 746px, so no step scrolls on a normal window.
@@ -65,6 +83,32 @@ Source: `source/fb173.patch.html`, `source/build_v2.py`. Full chain built.
 **Verified:** headless Chromium on `Codona_V2.html` — Activity, Billing, Sandboxes, Stories and My profile open with no `nodots` class and the dots visible behind the cards. The change is in `index.html` too.
 
 ---
+
+## 17 Dec 2026
+
+### @syntroper/diagram-kit 0.1.0 · the AWS diagram as a reusable package (`packages/diagram-kit/`, new)
+
+Build: `cd packages/diagram-kit && npm run build && npm test`. Hand-off: `handoff/syntroper-diagram-kit-0.1.0.tgz` (`npm install ./syntroper-diagram-kit-0.1.0.tgz`). Demo: `Syntroper_AWS_Diagram_Package.html` (single file).
+
+- **What's in it:** the AWS infrastructure diagram from the diagram kit preview, ported to TypeScript with the same layout, routing, cards, colours and interaction. The styling is unchanged.
+- **API:**
+  - `renderAwsDiagram(spec)` → SVG string. Pure, so it runs on a server (Next.js Server Components, route handlers, Node).
+  - `buildAwsDiagram` / `renderDiagramSvg` are the two steps separately.
+  - `validateAwsSpec` returns fix-it messages.
+  - `attachDiagram(el)` adds pan, zoom, hover and select in the browser. The `/client` entry has no icons and no layout engine.
+  - `createDiagramComponent(React)` is the React adapter (React is injected, not a dependency).
+  - `describeSelection` feeds a detail panel, and `computeStates` holds the 5 states as a pure function.
+- **Spec:** documented TypeScript types (`src/types.ts`), a JSON Schema (`schema/aws-diagram.schema.json`) and the reference spec `dataPipelineSample`.
+- **Output:** self-contained SVG, with styles embedded and no CSS variables, so it renders the same in `<img>`, PDFs and Figma. Dark and light are switchable with `data-theme`.
+- **Icons:** all 307 official AWS service icons are bundled (`AWS_ICON_NAMES`).
+- **Docs:** `README.md` for developers (Next.js, vanilla, Node examples) and `CLAUDE.md` for AI assistants (how to write a spec, rules, fixing layout issues).
+
+Verified:
+- 15 tests pass, covering: zero layout issues, deterministic output, everything on the 8 px grid, both AZs aligned, validation, the states, `attachDiagram` in a stub DOM, and the vanilla example.
+- The tarball installs into a fresh project and its types check.
+- librsvg renders of dark, light and the selected state match the approved preview.
+
+Not seen in a real browser yet.
 
 ## 16 Dec 2026
 

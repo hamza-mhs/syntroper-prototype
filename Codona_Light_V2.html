@@ -22369,14 +22369,14 @@ function railMine(){ const ws=!inSys(); const sp=safe(()=>SPACES.find(x=>x.cur),
   const me=`<button class="fnr me ${S.nav.me?'on':''}" data-act="nvme" aria-expanded="${!!S.nav.me}" aria-label="Your account">${pAv(ME,32)}<span class="tipx"><b>${X(ME)}</b><small>Profile, organizations, dark mode</small></span></button>`;
   return `<div class="nvp-rail" aria-label="Business systems">${org}<div class="sep"></div>${tiles}${add}<div class="sp"></div><div class="bot">${rv}<div class="sep"></div>${bell}${me}</div></div>${S.nav.me?meMenu():''}`; }
 function meMenu(){ const light=document.body.classList.contains('light');
-  const orgs=safe(()=>SPACES,[]).map(sp=>`<button class="tb-org" data-act="nvspace" data-arg="${X(sp.id)}">${spaceAv(sp,28)}<span class="tx">${X(sp.name)}<small>${sp.personal?'Free plan':X(sp.plan||'')}</small></span>${sp.cur?`<span class="ck">${ic('check',16)}</span>`:''}</button>`).join('');
-  return `<div class="tb-menu fnr-menu" role="menu"><div class="tb-who">${pAv(ME,44)}<span><b>${X(ME)}</b><small>${X(safe(()=>CXP[ME].mail,''))}</small></span></div>
-    <div class="tb-ph">Organizations</div>${orgs}<div class="tb-dv"></div>
+  /* FB205 (17 Dec, Hamza): same menu as the breadcrumb layer switcher: no avatar header, no dividers; My Account first */
+  return `<div class="tb-menu fnr-menu m205" role="menu">
+    <button data-nvp="me" role="menuitem">${ic('me',18)}My Account</button>
     <button data-nvp="org" role="menuitem">${ic('org',18)}Organization</button>
-    <button data-fnv="apps" role="menuitem">${ic('apps',18)}Apps</button>
-    <button data-nvp="me" role="menuitem">${ic('me',18)}My Account</button><div class="tb-dv"></div>
+    <button data-fnv="apps" role="menuitem">${ic('apps',18)}Sources</button>
     <button data-act="theme" role="menuitemcheckbox" aria-checked="${!light}">${I('moon',18)}Dark Mode<span class="sp"></span><span class="tb-sw ${light?'':'on'}"></span></button>
-    <div class="tb-dv"></div><button class="bad" data-act="toast" data-arg="Sign out is not part of this prototype." role="menuitem">${I('logout',18)}Sign out</button></div>`; }
+    <button data-act="toast" data-arg="Sign out is not part of this prototype." role="menuitem">${I('logout',18)}Sign out</button></div>`; }
+
 
 /* ---------- hook the shell ---------- */
 let _top0=()=>'';

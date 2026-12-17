@@ -83,8 +83,21 @@ def _icon_sets():
                     if d == 0: break
             try: out[n] = _ast.literal_eval(t[i:j+1])
             except Exception: pass
+    # FB205: any other Untitled UI icon straight from the Figma library dump (ds_docs/figma/icon_library.json, translate-only paths)
+    try:
+        lib = _json.loads((here / 'ds_docs' / 'figma' / 'icon_library.json').read_text(encoding='utf-8'))
+        for v in lib.values():
+            n = v.get('nm'); svg = v.get('svg', '')
+            if not n or n in out or 'stroke="currentColor"' not in svg: continue
+            ps = []
+            for m in _re.finditer(r'<path d="([^"]+)" transform="matrix\(1 0 0 1 ([-\d.]+) ([-\d.]+)\)"', svg):
+                ps.append([float(m.group(2)), float(m.group(3)), m.group(1)])
+            if ps: out[n] = ps
+    except FileNotFoundError: pass
     return out
 _js = (here / 'fb171_pages.js').read_text(encoding='utf-8')
+assert _js.count('/*@P205@*/') == 1, 'P205 marker'
+_js = _js.replace('/*@P205@*/', (here / 'fb205_pages.js').read_text(encoding='utf-8'), 1)  # FB205: Sources detail, Activity, Profile, Themes, Teams
 _need = sorted(set(_re.findall(r"I\('([a-z0-9-]+)'", _js)))
 _all = _icon_sets(); _miss = [n for n in _need if n not in _all]; assert not _miss, ('fb171 icons missing', _miss)
 _need = sorted(set(_need) | {k for k in _all if ("'%s'" % k) in _js})
@@ -135,6 +148,11 @@ FB202 = (here / 'fb202.patch.html').read_text(encoding='utf-8')
 if 'id="fb202"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB202 + src[i:]
+# FB205 (17 Dec, Hamza): one popup component, account menu, Sources detail + disconnect, Activity, My profile, Themes, Teams canvas view
+FB205 = (here / 'fb205.patch.html').read_text(encoding='utf-8')
+if 'id="fb205"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB205 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults

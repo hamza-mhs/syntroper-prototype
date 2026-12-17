@@ -17,6 +17,7 @@ const LOGO={
   confluence:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1868DB" d="M2.6 17.3c-.3.4-.6.9-.8 1.3-.2.3-.1.7.2.9l4.2 2.6c.3.2.7.1.9-.2.2-.3.4-.7.7-1.1 1.8-3 3.6-2.6 6.9-1.1l4.2 2c.3.2.7 0 .9-.3l2-4.5c.2-.3 0-.7-.3-.9-.9-.4-2.6-1.2-4.2-2C11.3 11.3 6 11.5 2.6 17.3Z"/><path fill="#1868DB" d="M21.4 6.7c.3-.4.6-.9.8-1.3.2-.3.1-.7-.2-.9L17.8 1.9c-.3-.2-.7-.1-.9.2-.2.3-.4.7-.7 1.1-1.8 3-3.6 2.6-6.9 1.1l-4.2-2c-.3-.2-.7 0-.9.3l-2 4.5c-.2.3 0 .7.3.9.9.4 2.6 1.2 4.2 2 6 2.7 11.3 2.5 14.7-3.3Z"/></svg>',
   google:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.29a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.29 6.6l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/></svg>'};
 const tick=I('check',12);
+const EXT={}; /* FB205: hooks for fb205_pages.js (act, esc, after, teams) */
 const B=(lbl,cls,attrs)=>'<button type="button" class="p-btn '+(cls||'sec')+'" '+(attrs||'')+'>'+lbl+'</button>';
 const ACTB=(lbl,cls,act,arg)=>B(lbl,cls,'data-p171="'+act+'"'+(arg!=null?' data-arg="'+X(arg)+'"':''));
 const TOAST=(lbl,cls,msg,aria)=>B(lbl,cls,'data-act="toast" data-arg="'+X(msg)+'"'+(aria?' aria-label="'+X(aria)+'"':''));
@@ -238,11 +239,11 @@ function paint(focus){ if(!ensure()) return; const B=document.body;
   B.classList.add('p171-on'); B.classList.toggle('p171-side',!sys); B.classList.toggle('p171-sys',sys);
   B.classList.toggle('p171-stories',sys&&P.page==='stories'); B.classList.toggle('p171-snap',sys&&P.page==='snap');
   side.hidden=sys; if(!sys) side.innerHTML=sideHTML();
-  const fill=P.page==='teams';
+  const fill=P.page==='teams'&&!EXT.teams;
   card.dataset.page=P.page; card.dataset.btab=P.page==='billing'?(P.tab||'overview'):''; card.innerHTML='<div class="p-scroll'+(fill?' fill':'')+'"><div class="p-wrap'+(P.page==='billing'?' wide':'')+'">'+(PAGES[P.page]?PAGES[P.page]():'')+'</div></div>';
   card.setAttribute('aria-label',TITLES[P.page]||'Page');
   if(fill){ const f=$('.p-map iframe',card), src=esSrc(); if(f){ if(src){ f.addEventListener('load',mapTheme); f.srcdoc=src; } else f.replaceWith(Object.assign(document.createElement('div'),{className:'p-empty',innerHTML:'<b>Teams map</b><p>The map is added when the prototype is built.</p>'})); } }
-  place(); requestAnimationFrame(()=>{ card.classList.add('in'); if(!sys) side.classList.add('in'); });
+  place(); if(EXT.after) try{ EXT.after(P.page); }catch(x){ console.error('p205 after',x); } requestAnimationFrame(()=>{ card.classList.add('in'); if(!sys) side.classList.add('in'); });
   if(focus){ const h1=$('h1',card); if(h1) h1.focus({preventScroll:true}); } }
 function closeMenus(){ try{ if(S.nav&&S.nav.me){ S.nav.me=false; render(); } }catch(e){} try{ if(S.cx) S.cx.pop=null; }catch(e){} }
 function open(area,page){ closeMenus(); if(P.area!==area||P.page!==page) P.tab='overview'; P.area=area; P.page=page; paint(true);
@@ -319,6 +320,7 @@ addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) retu
     if(a==='theme'){ const want=g==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):g; if((want==='light')!==isLight()){ try{ ACT.theme(); }catch(x){ document.body.classList.toggle('light'); } } return; }
     if(a==='addint') return dlgOpen();
     if(a==='dclose') return dlgClose();
+    if(EXT.act&&EXT.act(a,g,mine,e)) return;
     return; }
   if(dlg&&t===dlg){ dlgClose(); return; }
   if(t.closest('.p171,.p171side,.p171dlg')) return;
@@ -333,11 +335,12 @@ addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) retu
   if(P.area==='sys'&&t.closest('#cPanel,#rail,.nvp-rail,#cCrumb')) close();
   if(P.area&&P.area!=='sys'&&t.closest('#rail,.nvp-rail')&&!t.closest('[data-act="nvme"],.tb-menu,[data-act="theme"]')) close();
 },true);
-addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(dlg){ dlgClose(); e.stopPropagation(); return; } if(P.area&&!document.querySelector('.tb-menu')){ close(); e.stopPropagation(); } },true);
+addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(EXT.esc&&EXT.esc()){ e.stopPropagation(); return; } if(dlg){ dlgClose(); e.stopPropagation(); return; } if(P.area&&!document.querySelector('.tb-menu')){ close(); e.stopPropagation(); } },true);
 /* theme changes from anywhere repaint the open page (themes picker, map colours) */
 let wasLight=isLight();
 new MutationObserver(()=>{ const L=isLight(); if(L===wasLight) return; wasLight=L; if(P.area){ mapTheme(); if(P.page==='themes') paint(false); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
 /* Organization settings links elsewhere in Codona open the same page */
 try{ const was=ACT.cxorg; ACT.cxorg=function(a){ open('org',({members:'members',users:'members',billing:'billing',activity:'activity',integrations:'apps',apps:'apps'})[a]||'teams'); }; ACT.cxorg.__was=was; }catch(e){}
+/*@P205@*/
 window.P171={open,close,state:()=>({area:P.area,page:P.page,tab:P.tab})};
 })();
