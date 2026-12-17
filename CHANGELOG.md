@@ -31,6 +31,19 @@ Source: `source/galaxy_v7.js` (new engine; doesn't define `window.show`, so `gal
 
 ---
 
+### FB215 · Teams table: no sub-teams, Owner column, expandable member list (17 Dec, Hamza)
+
+- **No sub-teams in the table.** Every team is now a flat row: no indent, no "in Checkout / Top-level team" line, and no Sub-teams column. This follows Arsalan's rule from 15/16/17 Dec that a team never owns a team; a *person* owns a team.
+- **Columns:** Team · Owner · Members · Owns. "Lead" is renamed Owner. Members shows a user-group icon and "N members" only (the avatar stack and "x direct" are gone).
+- **Click a row to expand** its member list inline (the chevron rotates, and you can open more than one). Each person shows an avatar, name and email, plus status chips: **Owner** (outlined, star) or **Member**, and an **Owns X** chip with the team colour square when they own other teams (e.g. Priya Nair in Checkout: Member · Owns Payments). Expand all / Collapse all opens or closes every row.
+- **Data:** the former parent→child links are now people. Each former sub-team's owner is a member of the former parent team. Fulfilment went from 3 to 4 members so all three owners fit. Other members are unique generated names.
+- **Copy:** the row menu's "Add a sub-team" is now "Change owner". Archive says "Its members stay in the organization." Create team says "Name the new team and pick its owner."
+- Source: `source/fb205_pages.js` (Teams section, `tmx`/`tmall` actions, team menu), `source/fb205.patch.html` (FB215 CSS after `.st5k em`). Full chain built.
+
+**Verified (headless Chromium 1440×900):** headers read Team|Owner|Members|Owns, 23 rows, 2 rows expanded on click, no page errors. Screenshots taken dark and light. **Not changed:** the Canvas view map (`Syntroper_Org_Empty_States.html`) still draws sub-teams. The Owner chip's outline doesn't show in light (star + no fill still tell it apart).
+
+---
+
 ### FB214 · Edge cases tab complete: all 91 (17 Dec, Hamza)
 
 - **Batches 2–4 added to the Edge cases tab** (`Codona_V2_Edge_Cases.html`), so every item from the 17 Dec list now has a UI, in number order: Integrations and sources 34–44 (reconnect, lowered permissions, rate limit/outage, duplicate account, disconnect impact + type to confirm, greyed stale data, failing webhook, stuck sync, renamed/moved/archived/deleted repo, branch gone). Workloads, sandboxes, packages, code 55–64 (partly deployed, sandbox AWS limit + plan quota, expiry, restore failure, yanked/deprecated versions, publish rejected, revoked share link, embed without access, file too big, branch not found). Teams, roles and access 65–74 (no-access page + request, role changed, last owner, removed member, duplicate/bounced invites, SSO enforced/broken, 2FA recovery, delete team with reassign). Account, org and general 75–91 (session expired, signed out elsewhere, offline, 500, 404, maintenance, unsaved changes, edit conflict, delete org + billing, pending deletion, export, switching orgs, no org, deleted notification target, chat failure, long names, phone).

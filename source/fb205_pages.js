@@ -317,27 +317,36 @@ PAGES.themes=function(){ const L=isLight(), cur=P.thsys?'system':L?'light':'dark
       '<span class="lb5"><i class="rd5"></i><span><b>'+c[1]+'</b><small>'+c[2]+'</small></span></span></button>').join('')+'</div>'; };
 
 /* ================= 5 · Teams: table view, canvas view ================= */
-/* [name, colour, parent index, lead, members, owns] — same hierarchy as the Teams map (P171_STRESS) */
-const TM=[['Commerce','#0d9488',-1,'Sarah Reid',4,'Storefront, Checkout'],['Checkout','#0d9488',0,'Sarah Reid',6,'Cart, Orders'],['Payments','#db2777',1,'Priya Nair',5,'Payments, Refunds'],['Fraud and risk','#e11d48',1,'Omar Haddad',3,'Risk'],
-  ['Storefront','#14b8a6',0,'Liam Carter',5,'Catalog, Search'],['Search','#0891b2',4,'Amy Nguyen',4,'Search'],['Catalog','#0284c7',4,'Noah Brooks',4,'Catalog, Pricing'],
-  ['Fulfilment','#ea580c',-1,'Zoe Kim',3,'Warehouse, Shipping'],['Warehouse','#f97316',7,'Ryan Shah',6,'Warehouse, Stock'],['Shipping','#d97706',7,'Mia Lopez',4,'Shipping'],['Returns','#ca8a04',7,'Ethan Wu',3,'Returns'],
-  ['Platform','#2563eb',-1,'Oliver Fox',4,'Inventory, Customers'],['Infrastructure','#3b82f6',11,'Daniel Kim',5,'AWS, Kubernetes'],['Site reliability','#6366f1',12,'Hana Sato',4,'On-call, SLOs'],['Data platform','#7c3aed',11,'Lucas Silva',5,'Analytics, Kafka'],['Developer experience','#8b5cf6',11,'Grace Obi',3,'CI/CD'],
-  ['Finance systems','#16a34a',-1,'Ben Ito',3,'Ledger, Tax'],['Ledger','#22c55e',16,'Aisha Khan',4,'Ledger'],['Tax','#65a30d',16,'Elena Meyer',3,'Tax'],
-  ['Customer','#c026d3',-1,'Felix Rossi',3,'Accounts, Loyalty'],['Support tools','#a21caf',19,'Ines Novak',4,'Service desk'],['Loyalty','#db2777',19,'Jonas Reed',3,'Loyalty, Offers'],['Security','#475569',-1,'Kofi Haddad',4,'IAM, Audit']];
-const TS={cv:false,closed:new Set(),q:''};
-const kids=i=>TM.map((t,j)=>t[2]===i?j:-1).filter(j=>j>=0);
-const depth=i=>{ let d=0,p=TM[i][2]; while(p>=0){ d++; p=TM[p][2]; } return d; };
-const visible=i=>{ let p=TM[i][2]; while(p>=0){ if(TS.closed.has(p)) return false; p=TM[p][2]; } return true; };
-const stack=(n,c)=>{ const N=['Sarah Reid','Priya Nair','Oliver Fox','Daniel Kim','Maya Chen']; return '<span class="st5k">'+N.slice(0,Math.min(3,n)).map((x,i)=>'<span style="z-index:'+(3-i)+'">'+avatar(N[(i+c)%N.length],22)+'</span>').join('')+(n>3?'<em>+'+(n-3)+'</em>':'')+'</span>'; };
-function teamRows(){ return TM.map((t,i)=>{ if(!visible(i)) return ''; const k=kids(i), d=depth(i), tot=t[4]+k.reduce((a,j)=>a+TM[j][4],0);
-  return '<tr data-t5="'+i+'"><td><div class="tn5" style="padding-left:'+(d*24)+'px">'+(k.length?'<button type="button" class="tx5'+(TS.closed.has(i)?'':' op')+'" data-p171="tmx" data-arg="'+i+'" aria-expanded="'+!TS.closed.has(i)+'" aria-label="'+(TS.closed.has(i)?'Show':'Hide')+' sub-teams of '+X(t[0])+'">'+I('chevron-right',14)+'</button>':'<span class="tx5 no"></span>')+
-    '<span class="tl5" style="background:'+t[1]+'">'+X(t[0][0])+'</span><span><b>'+X(t[0])+'</b><small>'+(t[2]>=0?'in '+X(TM[t[2]][0]):'Top-level team')+'</small></span></div></td>'+
-    '<td><div class="p-who">'+avatar(t[3],24)+'<span>'+X(t[3])+'</span></div></td><td><div class="mb5">'+stack(t[4],i)+'<span><b class="t5n">'+tot+'</b>'+(k.length?'<small>'+t[4]+' direct</small>':'')+'</span></div></td><td>'+(k.length||'—')+'</td><td>'+X(t[5])+'</td><td class="r">'+more5('team:'+i,t[0])+'</td></tr>'; }).join(''); }
-PAGES.teams=function(){
-  return '<div class="t5'+(TS.cv?' cv':'')+'">'+head('Teams',TM.length+' teams and '+TM.reduce((a,t)=>a+t[4],0)+' people own the parts of '+X(orgName())+'.',
-      '<label class="cvt5"><span>Canvas view</span>'+sw(TS.cv,'tcv',null,'Canvas view')+'</label>'+TOAST(I('users-plus',16)+'Invite members','sec','Invitation sent.')+TOAST(I('plus',16)+'Create team','pri','Pick a parent team, then name the new team.'))+
-    '<div class="tb5w"><div class="tb5i"><div class="tb5">'+srch('Search teams')+'<span class="sp"></span>'+ACTB(I('layers-three-01',16)+(TS.closed.size?'Expand all':'Collapse all'),'gh','tmall')+'</div>'+
-    '<div class="p-box">'+table([['Team'],['Lead'],['Members'],['Sub-teams'],['Owns'],['','r']],[teamRows()])+'</div></div></div></div>'+
+/* FB215 (17 Dec, Hamza ← Arsalan 15/16/17 Dec): no sub-teams. Every team is flat and has one owner (a person).
+   A person is a member of a team and can own other teams, shown as "Owns X" chips on their row.
+   [name, colour, owner, member count, owns, named members (people who own another team)] */
+const TM=[['Commerce','#0d9488','Sarah Reid',4,'Storefront, Checkout',['Liam Carter']],['Checkout','#0d9488','Sarah Reid',6,'Cart, Orders',['Priya Nair','Omar Haddad']],['Payments','#db2777','Priya Nair',5,'Payments, Refunds',[]],['Fraud and risk','#e11d48','Omar Haddad',3,'Risk',[]],
+  ['Storefront','#14b8a6','Liam Carter',5,'Catalog, Search',['Amy Nguyen','Noah Brooks']],['Search','#0891b2','Amy Nguyen',4,'Search',[]],['Catalog','#0284c7','Noah Brooks',4,'Catalog, Pricing',[]],
+  ['Fulfilment','#ea580c','Zoe Kim',4,'Warehouse, Shipping',['Ryan Shah','Mia Lopez','Ethan Wu']],['Warehouse','#f97316','Ryan Shah',6,'Warehouse, Stock',[]],['Shipping','#d97706','Mia Lopez',4,'Shipping',[]],['Returns','#ca8a04','Ethan Wu',3,'Returns',[]],
+  ['Platform','#2563eb','Oliver Fox',4,'Inventory, Customers',['Daniel Kim','Lucas Silva','Grace Obi']],['Infrastructure','#3b82f6','Daniel Kim',5,'AWS, Kubernetes',['Hana Sato']],['Site reliability','#6366f1','Hana Sato',4,'On-call, SLOs',[]],['Data platform','#7c3aed','Lucas Silva',5,'Analytics, Kafka',[]],['Developer experience','#8b5cf6','Grace Obi',3,'CI/CD',[]],
+  ['Finance systems','#16a34a','Ben Ito',3,'Ledger, Tax',['Aisha Khan','Elena Meyer']],['Ledger','#22c55e','Aisha Khan',4,'Ledger',[]],['Tax','#65a30d','Elena Meyer',3,'Tax',[]],
+  ['Customer','#c026d3','Felix Rossi',3,'Accounts, Loyalty',['Ines Novak','Jonas Reed']],['Support tools','#a21caf','Ines Novak',4,'Service desk',[]],['Loyalty','#db2777','Jonas Reed',3,'Loyalty, Offers',[]],['Security','#475569','Kofi Haddad',4,'IAM, Audit',[]]];
+const TS={cv:false,open:new Set(),q:''};
+/* members per team: owner first, then the named members, then other people (each used once across the org) */
+const TMM=(()=>{ const F=['Adam','Bilal','Chloe','Dev','Eva','Farah','Gabe','Hiba','Ivan','Jade','Kai','Lena','Marco','Nadia','Owen','Pia','Rafi','Sana','Theo','Uma','Vik','Wren','Yara','Zain','Alba','Bram','Cleo','Dara','Emre','Faye','Gus','Isla','Jon','Kira','Luca','Mina'],
+    L=['Ali','Berg','Costa','Diaz','Evans','Ford','Gupta','Hale','Ibe','Jung','Khan','Lund','Malik','Ng','Ortiz','Park','Quinn','Rossi','Shah','Toma','Vos','Wade','Young','Zhou','Bose','Cruz','Dahl','Erikson','Frey','Gomez','Holt','Iqbal','Jansen','Kaur','Lowe','Moss'];
+  let f=0; return TM.map(t=>{ const m=[[t[2],'own']].concat(t[5].map(n=>[n,'mem'])); while(m.length<t[3]){ m.push([F[f%F.length]+' '+L[(f*7)%L.length],'mem']); f++; } return m; }); })();
+const mail5=n=>n.toLowerCase().split(' ')[0]+'@syntroper.com';
+const owns5=(n,i)=>TM.map((t,j)=>t[2]===n&&j!==i?j:-1).filter(j=>j>=0);
+function memRows(i){ return '<div class="tm5">'+TMM[i].map(m=>{ const o=owns5(m[0],i);
+  return '<div class="tmr5"><div class="p-who">'+avatar(m[0],24)+'<span><b>'+X(m[0])+'</b><small>'+X(mail5(m[0]))+'</small></span></div>'+
+    '<div class="tmc5">'+(m[1]==='own'?'<span class="p-chip own5">'+I('star-01',12)+'Owner</span>':'<span class="p-chip">Member</span>')+
+    (o.length?'<span class="p-chip ow5">Owns '+o.map(j=>'<i style="background:'+TM[j][1]+'"></i>'+X(TM[j][0])).join(', ')+'</span>':'')+'</div></div>'; }).join('')+'</div>'; }
+function teamRows(){ const q=TS.q.trim().toLowerCase(); return TM.map((t,i)=>{ if(q&&t[0].toLowerCase().indexOf(q)<0) return ''; const op=TS.open.has(i);
+  return '<tr class="tr5'+(op?' op':'')+'" data-p171="tmx" data-arg="'+i+'" aria-expanded="'+op+'"><td><div class="tn5"><span class="tx5'+(op?' op':'')+'" aria-hidden="true">'+I('chevron-right',14)+'</span>'+
+    '<span class="tl5" style="background:'+t[1]+'">'+X(t[0][0])+'</span><b>'+X(t[0])+'</b></div></td>'+
+    '<td><div class="p-who">'+avatar(t[2],24)+'<span>'+X(t[2])+'</span></div></td><td><div class="mb5">'+I('users-01',16)+'<span>'+t[3]+' member'+(t[3]===1?'':'s')+'</span></div></td><td>'+X(t[4])+'</td><td class="r">'+more5('team:'+i,t[0])+'</td></tr>'+
+    (op?'<tr class="trm5"><td colspan="5">'+memRows(i)+'</td></tr>':''); }).join(''); }
+PAGES.teams=function(){ const ppl=TMM.reduce((a,m)=>a+m.length,0)-TM.filter((t,i)=>TM.findIndex(u=>u[2]===t[2])!==i).length;
+  return '<div class="t5'+(TS.cv?' cv':'')+'">'+head('Teams',TM.length+' teams and '+ppl+' people own the parts of '+X(orgName())+'.',
+      '<label class="cvt5"><span>Canvas view</span>'+sw(TS.cv,'tcv',null,'Canvas view')+'</label>'+TOAST(I('users-plus',16)+'Invite members','sec','Invitation sent.')+TOAST(I('plus',16)+'Create team','pri','Name the new team and pick its owner.'))+
+    '<div class="tb5w"><div class="tb5i"><div class="tb5">'+srch('Search teams')+'<span class="sp"></span>'+ACTB(I('layers-three-01',16)+(TS.open.size?'Collapse all':'Expand all'),'gh','tmall')+'</div>'+
+    '<div class="p-box">'+table([['Team'],['Owner'],['Members'],['Owns'],['','r']],[teamRows()])+'</div></div></div></div>'+
 ''; };
 let MAP=null;
 function mapEnsure(){ const h=host(); if(!h) return null; if(MAP&&MAP.isConnected&&MAP.parentElement===h) return MAP;
@@ -367,7 +376,7 @@ EXT.act=function(a,g,el,e){
       menu5(el,L); return true; }
     if(kind==='repo'){ const r=SRC5.github.repos[+id]; menu5(el,[{t:'Sync this repository',ic:'refresh-cw-01',f:()=>say5(r[0]+' sync started.')},{t:'Open on GitHub',ic:'link-external-01',f:()=>say5('Opens github.com/square-dev/'+r[0]+'.')},'-',{t:'Stop reading this repository',ic:'x-circle',dg:1,f:()=>{ SRC5.github.repos.splice(+id,1); SRC5.github.scope='square-dev · '+SRC5.github.repos.length+' repositories'; paint(false); say5(r[0]+' removed. Its Galaxy items keep their last snapshot.'); }}]); return true; }
     if(kind==='acct'){ const r=SRC5.aws.accts[+id]; menu5(el,[{t:'Scan this account',ic:'refresh-cw-01',f:()=>say5(r[0]+' scan started.')},{t:'Copy account ID',ic:'copy-01',f:()=>say5('Account ID copied.')},'-',{t:'Exclude from scans',ic:'x-circle',dg:1,f:()=>{ SRC5.aws.accts.splice(+id,1); paint(false); say5(r[0]+' excluded. The role stays until the StackSet removes it.'); }}]); return true; }
-    if(kind==='team'){ const t=TM[+id]; menu5(el,[{t:'Open on the map',ic:'atom-01',f:()=>{ if(!TS.cv) teamsCanvas(true); }},{t:'Add members',ic:'user-plus-01',f:()=>say5('Pick people to add to '+t[0]+'.')},{t:'Add a sub-team',ic:'plus',f:()=>say5('Name the new sub-team of '+t[0]+'.')},{t:'Rename',ic:'edit-05',f:()=>say5('Rename '+t[0]+'.')},'-',{t:'Archive team',ic:'trash-01',dg:1,f:()=>say5('Sub-teams of '+t[0]+' move up a level when it is archived.')}]); return true; }
+    if(kind==='team'){ const t=TM[+id]; menu5(el,[{t:'Open on the map',ic:'atom-01',f:()=>{ if(!TS.cv) teamsCanvas(true); }},{t:'Add members',ic:'user-plus-01',f:()=>say5('Pick people to add to '+t[0]+'.')},{t:'Change owner',ic:'user-right-01',f:()=>say5('Pick a new owner for '+t[0]+'.')},{t:'Rename',ic:'edit-05',f:()=>say5('Rename '+t[0]+'.')},'-',{t:'Archive team',ic:'trash-01',dg:1,f:()=>say5(t[0]+' is archived. Its members stay in the organization.')}]); return true; }
     return true; }
   /* sources */
   if(a==='stab5'){ P.tab=g; paint(false); return true; }
@@ -416,8 +425,8 @@ EXT.act=function(a,g,el,e){
   if(a==='theme5'){ P.thsys=g==='system'; const want=g==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):g; if((want==='light')!==isLight()){ try{ ACT.theme(); }catch(x){ document.body.classList.toggle('light'); } } paint(false); return true; }
   /* teams */
   if(a==='tcv'){ teamsCanvas(!TS.cv); return true; }
-  if(a==='tmx'){ const i=+g; if(TS.closed.has(i)) TS.closed.delete(i); else TS.closed.add(i); const tb=card.querySelector('.t5 tbody'); if(tb){ tb.innerHTML=teamRows(); } return true; }
-  if(a==='tmall'){ if(TS.closed.size) TS.closed.clear(); else TM.forEach((t,i)=>{ if(kids(i).length&&t[2]<0) TS.closed.add(i); }); paint(false); return true; }
+  if(a==='tmx'){ const i=+g; if(TS.open.has(i)) TS.open.delete(i); else TS.open.add(i); const tb=card.querySelector('.t5 tbody'); if(tb){ tb.innerHTML=teamRows(); } const ea=card.querySelector('.t5 [data-p171="tmall"]'); if(ea) ea.innerHTML=I('layers-three-01',16)+(TS.open.size?'Collapse all':'Expand all'); return true; }
+  if(a==='tmall'){ if(TS.open.size) TS.open.clear(); else TM.forEach((t,i)=>TS.open.add(i)); paint(false); return true; }
   return false; };
 function reconnect(k){ const s=SRC5[k]; if(k==='aws'&&window.AwsConnect&&AwsConnect.open){ AwsConnect.open({onDone:()=>{ s.on=true; paint(false); say5('AWS reconnected. The first scan picks up from the last snapshot.'); },onClose:()=>{}}); return; }
   s.on=true; paint(false); say5(s.name+' reconnected. Syncing picks up from the last snapshot.'); }
