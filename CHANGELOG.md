@@ -11,6 +11,18 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB201 · Dots behind every org, account, story and sandbox page (17 Dec, Hamza)
+
+- The Org on dots variation is approved and is now the default. FB177 "plain pages" is retired: `plain()` in `source/fb173.patch.html` never adds `v176-plain` / `nodots` now, so Teams, Members, Billing, Activity, Sources, My account, Stories and Sandboxes all sit on the dotted canvas.
+- `source/build_v2.py` no longer writes `Codona_V2_Org_Dots.html`. The file is removed from the repo.
+- Not changed: the Galaxy diagram still shows behind a selected repository (Hamza said to leave it for now).
+
+Source: `source/fb173.patch.html`, `source/build_v2.py`. Full chain built.
+
+**Verified:** headless Chromium on `Codona_V2.html` — Activity, Billing, Sandboxes, Stories and My profile open with no `nodots` class and the dots visible behind the cards. The change is in `index.html` too.
+
+---
+
 ## 16 Dec 2026
 
 ### Design system docs · components sit inside their cells, subtle stroke on every cell

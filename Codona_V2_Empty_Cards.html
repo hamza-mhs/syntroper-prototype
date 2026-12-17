@@ -27434,7 +27434,7 @@ html.cv2 body.v176-plain:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):n
   /* FB176 variation: org pages other than Teams switch the dots off (nodots also stops the FB164 painter) */
   /* FB177: approved — every page except Teams is plain (no dots) */
   var mine=false;
-  function plain(){ var pg=B.getAttribute('data-p171page')||''; var want=!window.V199_DOTS&&!!pg&&pg!=='teams'; /* FB199: the dotted-org variation file keeps the canvas dots */
+  function plain(){ var pg=B.getAttribute('data-p171page')||''; var want=false; /* FB201 (17 Dec, Hamza): dots behind every org, account, story and sandbox page — FB177 plain pages retired */
     if(want&&!mine){ mine=true; B.classList.add('v176-plain','nodots'); } else if(!want&&mine){ mine=false; B.classList.remove('v176-plain','nodots'); } }
   tick();
 

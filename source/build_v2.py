@@ -133,10 +133,7 @@ if 'id="fb199"' not in src:
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 (here.parent / 'Codona_V2.html').write_text(src, encoding='utf-8')
-# FB199 (16 Dec, Hamza): variation to look at — the organization pages on the dotted canvas (Codona V2 keeps them plain)
-_dots = src.replace('<head>', '<head><script>window.V199_DOTS=1;(function go(n){if(window.P171&&document.querySelector("#cPanel .row.fnv-i")){try{P171.open("org","billing");return}catch(e){}}if(n<60)setTimeout(function(){go(n+1)},200)})(0);</script>', 1).replace('<title>Codona V2</title>', '<title>Codona V2 · Organization on dots</title>', 1)
-(here.parent / 'Codona_V2_Org_Dots.html').write_text(_dots, encoding='utf-8')
-print('Codona_V2_Org_Dots.html written')
+# FB201 (17 Dec, Hamza): org-on-dots variation approved and made the default (no separate file)
 # FB174: both FB173 variations were approved and merged into Codona V2 (no separate files)
 # FB177: the FB176 org-plain variation is approved and is now the default (no separate file)
 print('Codona_V2.html written (Untitled UI icons)')
