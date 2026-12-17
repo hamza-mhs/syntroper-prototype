@@ -254,11 +254,12 @@ dialog .actions{justify-content:flex-end}
 
 /* ---------- open-galaxy hand-off ---------- */
 /* FB206 (17 Dec, Hamza): "Choose your plan" is one centred screen: no form side, no art side */
-#app.full{grid-template-columns:100%}
+#app.full{display:block}
 #app.full #right{display:none}
-#app.full #left header,#app.full #main{width:min(92%,1120px)}
+#app.full #left{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;min-height:100vh}
+#app.full #left header{flex:none;height:72px;width:min(92%,1120px);margin:0 auto}
+#app.full #main{flex:none;width:min(92%,1120px);margin:0 auto;align-items:stretch}
 #app.full #left footer{display:none}
-#app.full #left{grid-template-rows:72px 1fr}
 #main.plan-v{padding-top:max(24px,5vh);text-align:center}
 #main.plan-v .lead{max-width:560px;margin-left:auto;margin-right:auto}
 #main.plan-v .spl{margin-top:8px}

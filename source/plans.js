@@ -55,9 +55,9 @@ const CSS=`
 @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&display=swap');
 .spl,.spl-ov,.spl-co{--s-card:#1C1D21;--s-card2:#24262A;--s-panel:#131417;--s-t1:#FFFFFF;--s-t2:#B4B6BC;--s-t3:#92959D;--s-bd:rgba(255,255,255,.07);--s-bd2:#34373E;
   --s-pri:#FFFFFF;--s-on:#000000;--s-prih:#E4E4E7;--s-empty:#26272B;--s-ok:#B3EFBD;--s-okbg:rgba(52,199,89,.16);
-  --s-grad:linear-gradient(160deg,#4A2FC0 0%,#6430E8 30%,#A04C9C 62%,#E36F55 86%,#F5853A 100%);font-family:Inter,system-ui,sans-serif}
+  --s-pc:#131417;--s-pcbd:#24262A;--s-grad:linear-gradient(160deg,#4A2FC0 0%,#6430E8 30%,#A04C9C 62%,#E36F55 86%,#F5853A 100%);font-family:Inter,system-ui,sans-serif}
 :is(html.light,body.light) :is(.spl,.spl-ov),.spl.light,.spl-ov.light{--s-card:#F5F5F5;--s-card2:#ECEDF1;--s-panel:#FFFFFF;--s-t1:#141414;--s-t2:#3A3D46;--s-t3:#60636B;--s-bd:rgba(0,0,0,.07);--s-bd2:#C1BDDA;
-  --s-pri:#000000;--s-on:#FFFFFF;--s-prih:#1C1C1C;--s-empty:#E4E7F0;--s-ok:#00400B;--s-okbg:rgba(52,199,89,.16)}
+  --s-pc:#FFFFFF;--s-pcbd:#E4E7F0;--s-pri:#000000;--s-on:#FFFFFF;--s-prih:#1C1C1C;--s-empty:#E4E7F0;--s-ok:#00400B;--s-okbg:rgba(52,199,89,.16)}
 .spl-i{flex:none;display:block}
 @keyframes splspin{to{transform:rotate(360deg)}}.spl-spin{animation:splspin .9s linear infinite}
 .spl-num{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -76,19 +76,35 @@ const CSS=`
 .spl-seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--s-card2)}
 .spl-seg button{height:28px;padding:0 14px;border:0;border-radius:9999px;background:transparent;color:var(--s-t2);font:500 12px/18px Inter,system-ui,sans-serif;cursor:pointer}
 .spl-seg button.on{background:#34373E;color:var(--s-t1)}
+.spl-seg button{display:inline-flex;align-items:center;gap:6px}
+.spl-seg button.yr{padding-right:4px}
+.spl-save{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:9999px;background:var(--s-okbg);color:var(--s-ok);font:500 12px/18px Inter,system-ui,sans-serif}
 :is(html.light,body.light) .spl-seg button.on{background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .spl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:12px;row-gap:12px}
 @media (max-width:1100px){.spl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.spl-pc{position:relative;display:grid;grid-row:span 6;grid-template-rows:subgrid;align-content:start;gap:12px;padding:16px;border-radius:20px;background:var(--s-card);color:var(--s-t2);text-align:left;transition:box-shadow .15s}
-.spl-pc.cur{box-shadow:inset 0 0 0 1.5px var(--s-t1)}
-.spl-pc.sel{box-shadow:inset 0 0 0 1.5px var(--s-t1)}
-.spl-pt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:22px}
+.spl-pc{position:relative;display:grid;grid-row:span 6;grid-template-rows:subgrid;align-content:start;gap:14px;padding:24px 20px 20px;border-radius:16px;background:var(--s-pc);color:var(--s-t2);text-align:left;
+  box-shadow:inset 0 0 0 1px var(--s-pcbd);transition:box-shadow .15s}
+.spl-pc.cur,.spl-pc.sel{box-shadow:inset 0 0 0 1.5px var(--s-t1)}
+/* FB206b (Hamza): the suggested plan and the sidebar upgrade card share one moving gradient stroke + soft violet glow */
+@property --spl-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes splRun{to{--spl-a:360deg}}
+.spl-glow{position:relative;box-shadow:0 0 32px 4px rgba(231,209,250,.12),0 12px 32px 4px rgba(98,78,213,.18)!important}
+.spl-glow::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--spl-a),#4345CC 0deg,#4345CC 150deg,#8673F2 200deg,#E7D1FA 245deg,#C58BE6 280deg,#624ED5 320deg,#4345CC 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:splRun 6s linear infinite}
+.spl-glow>*{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.spl-glow::before{animation:none}}
+:is(html.light,body.light) .spl-glow{box-shadow:0 0 32px 4px rgba(98,78,213,.10),0 12px 32px 4px rgba(98,78,213,.12)!important}
+.spl-pt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 8px;min-height:22px}
+.spl-pt b{flex:0 1 auto}
 .spl-pt .spl-chip{margin-top:0}
 .spl-pt b{color:var(--s-t1);font:600 14px/20px Inter,system-ui,sans-serif}
 .spl-sub{margin:-8px 0 0;align-self:start;color:var(--s-t3);font-size:12px;line-height:18px}
-.spl-pp b{display:block;font:600 24px/32px "Geist Mono",ui-monospace,monospace;letter-spacing:-.02em;color:var(--s-t1)}
-.spl-pp b.tx{font-family:Inter,system-ui,sans-serif;letter-spacing:0}
-.spl-pp small{display:block;min-height:18px;color:var(--s-t3);font-size:12px;line-height:18px}
+.spl-pp{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;padding:4px 0 6px}
+.spl-pp b{font:400 28px/36px "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em;color:var(--s-t1)}
+.spl-pp b.tx{font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:-.01em}
+.spl-pp small{color:var(--s-t3);font-size:12px;line-height:18px;font-weight:400}
 .spl-pc ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:20px}
 .spl-pc li{display:flex;gap:8px}.spl-pc li .spl-i{color:var(--s-t1);margin-top:2px}
 .spl-chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;background:var(--s-card2);color:var(--s-t2);font:500 12px/18px Inter,system-ui,sans-serif;white-space:nowrap}
@@ -198,19 +214,19 @@ if(document.head) css(); else document.addEventListener('DOMContentLoaded',css);
 /* ---------- plan cards ---------- */
 const REG={};
 function cards(o){ css(); o=o||{}; const key=o.key||'main'; REG[key]=o; const cy=o.cycle||'mo', yr=cy==='yr';
-  const seg='<div class="spl-cyc"><span class="spl-seg" role="radiogroup" aria-label="Billing period">'+[['mo','Monthly'],['yr','Yearly · save 20%']].map(c=>
-    '<button type="button" role="radio" aria-checked="'+(cy===c[0])+'" class="'+(cy===c[0]?'on':'')+'" data-spl="cyc" data-v="'+c[0]+'">'+c[1]+'</button>').join('')+'</span></div>';
+  const seg='<div class="spl-cyc"><span class="spl-seg" role="radiogroup" aria-label="Billing period">'+[['mo','Monthly'],['yr','Yearly<span class="spl-save">Save 20%</span>']].map(c=>
+    '<button type="button" role="radio" aria-checked="'+(cy===c[0])+'" class="'+c[0]+(cy===c[0]?' on':'')+'" data-spl="cyc" data-v="'+c[0]+'">'+c[1]+'</button>').join('')+'</span></div>';
   const grid='<div class="spl-grid">'+PLANS.map(p=>{ const cur=o.current===p.id, sel=!cur&&o.selected===p.id;
     const per=p.mo>0?'/ month'+(yr?', billed yearly':''):p.mo===0?'Free forever':'Talk to us';
     /* with a current plan (Billing): Upgrade / Downgrade / Contact sales; without one (onboarding): Continue with Free / Choose plan */
     const ord=PLANS.map(x=>x.id), ci=ord.indexOf(o.current), pi=ord.indexOf(p.id), up=ci>=0&&pi>ci&&p.id!=='ent';
     const lbl=p.id==='ent'?'Contact sales':ci>=0?(pi<ci?'Downgrade':I('zap',16)+'Upgrade'):p.id==='free'?'Continue with Free':I('zap',16)+'Choose plan';
-    const pri=ci>=0?up:(sel||(!o.selected&&p.pop));
+    const pri=!!p.pop&&(ci<0||up);   /* FB206b: only the suggested plan's button is white; every other card has a secondary button */
     const def=cur?'<button type="button" class="spl-btn blk" disabled>'+I('check',16)+'Current plan</button>'
       :'<button type="button" class="spl-btn blk '+(pri?'pri':'sec')+'" data-spl="pick" data-id="'+p.id+'">'+lbl+'</button>';
     const cta=(o.cta&&o.cta(p,{cur,sel,yr}))||def;
     const badge=cur?'<span class="spl-chip ok">'+I('check',12)+'Current</span>':p.pop?'<span class="spl-chip">'+meter(5,5)+'Popular</span>':'';
-    return '<section class="spl-pc'+(cur?' cur':'')+(sel?' sel':'')+'" data-plan="'+p.id+'"><div class="spl-pt"><b>'+X(p.name)+'</b>'+badge+'</div><p class="spl-sub">'+X(p.sub)+'</p>'+
+    return '<section class="spl-pc'+(p.pop?' spl-glow':cur?' cur':sel?' sel':'')+'" data-plan="'+p.id+'"><div class="spl-pt"><b>'+X(p.name)+'</b>'+badge+'</div><p class="spl-sub">'+X(p.sub)+'</p>'+
       '<div class="spl-pp"><b'+(p.mo<0?' class="tx"':'')+'>'+price(p,cy)+'</b><small>'+per+'</small></div>'+cta+
       '<ul>'+p.feat.map(f=>'<li>'+I('check',16)+X(f)+'</li>').join('')+'</ul><div class="spl-note">'+X(p.note)+'</div></section>'; }).join('')+'</div>';
   return '<div class="spl" data-spl-key="'+X(key)+'">'+(o.noCycle?'':seg)+grid+'</div>'; }

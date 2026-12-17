@@ -11,6 +11,20 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB206b · Upgrade card + plan cards restyled, moving gradient stroke, Save 20% chip (17 Dec, Hamza)
+
+- **Moving gradient stroke** (`.spl-glow` in `source/plans.js`): 1px conic stroke, mostly #4345CC with one lilac highlight (#8673F2 → #E7D1FA → #C58BE6) that travels round the card once every 6 s, plus Hamza's glow (`0 0 32px 4px rgba(231,209,250,.12), 0 12px 32px 4px rgba(98,78,213,.18)`). Used on the suggested plan (Founding Live Context) in onboarding and Billing › Plans, and on the sidebar upgrade card. Stops for reduced motion.
+- **Sidebar upgrade card** (Hamza's spec): #131417, 16 radius, 16 padding, 12 gap; "Upgrade to Founding" + $249 chip, "Connect Azure, create unlimited workloads and invite up to 20 people with unlimited teams.", white 38px Upgrade plan with the filled bolt he sent. The chevron still collapses it to the title row for the rest of the visit.
+- **Plan cards:** background #131417 with a 1px border/default stroke (so they stay visible on the #131417 billing panel), radius 16, more padding (24/20) and row gap. Price in Geist Mono 400 at 28px with "/ month", "Free forever" or "Talk to us" next to it on the same line. Only the suggested plan's button is white; every other card has a secondary button. Plan name and chip wrap instead of squeezing the name into three lines.
+- **Yearly · Save 20%:** "Save 20%" is a green success chip inside the Yearly option.
+- **Choose your plan is centred** without the two-column grid (flex column, auto margins).
+
+Source: `source/plans.js`, `source/fb206.patch.html`, `source/onboarding_journey.src.html`. Full chain built.
+
+**Verified (headless Chromium):** onboarding plan view at 1384×1172 (centred, 132px each side); Billing › Plans on Free; sidebar card expanded + collapsed; stroke angle advances 90° in 1.5 s. **Not checked:** light theme.
+
+---
+
 ### FB207b · Workload tabs: final picks (17 Dec, Hamza)
 
 - Codona V2 › Workloads now uses: **Overview, Cost, Pipeline, Deployments, Environments = dev design**; **History + Analytics = the proposal design**; **Sync = empty** (no content).

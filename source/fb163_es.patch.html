@@ -1026,6 +1026,8 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',function(){ s
      · onboarding_journey.src.html  — Connect your source of truth › Amazon Web Services › Connect
      · fb163_es.src.html (V2 · Empty cards) — Connect your cloud environments › AWS
    API: window.AwsConnect.open({ onDone(result), onClose() })  result = { id, name, partition, mode, accounts:[label…] }
+   FB204 (17 Dec): dialog 760px tall so no step scrolls on a normal window, option cards on the raised card colour (#1A1B1F, = V2 card hover),
+   no line above the footer buttons, sleek scrollbar (no arrows).
    Nothing is validated and nothing leaves the page: "Deploy in AWS" buttons only mark the step as opened. */
 (function(){
   if(window.AwsConnect) return;
@@ -1033,15 +1035,15 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',function(){ s
   var MEMBERS=[{n:'Dev',id:'318204957163',c:1284},{n:'UAT',id:'402817356920',c:312},{n:'Prod',id:'559031728846',c:4463},{n:'Security',id:'610482937105',c:87}];
   var CSS=[
 '.awc{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:var(--awc-ov);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--awc-t);',
-'  --awc-ov:rgba(0,0,0,.64);--awc-panel:#131417;--awc-in:#000000;--awc-bd:#24262A;--awc-bd2:#34373E;--awc-pick:#24262A;--awc-t:#FFFFFF;--awc-t2:#B4B6BC;--awc-t3:#92959D;',
+'  --awc-ov:rgba(0,0,0,.64);--awc-panel:#131417;--awc-in:#000000;--awc-bd:#24262A;--awc-bd2:#34373E;--awc-pick:#24262A;--awc-raise:#1A1B1F;--awc-on:#24262A;--awc-t:#FFFFFF;--awc-t2:#B4B6BC;--awc-t3:#92959D;',
 '  --awc-pa:#FFFFFF;--awc-pa-h:#E4E4E7;--awc-on-pa:#000000;--awc-ok:#34C759;--awc-ok-sub:rgba(52,199,89,.16);--awc-ok-t:#B3EFBD;--awc-warn:#F5B83D;--awc-warn-sub:rgba(245,184,61,.14);--awc-warn-t:#FFE1A3;',
 '  --awc-bad:#EA4D44;--awc-bad-sub:rgba(234,77,68,.16);--awc-bad-t:#FFAFA3;--awc-track:#24262A;--awc-sh:0 24px 48px rgba(0,0,0,.4);animation:awcFade .2s ease both}',
-'.awc.light{--awc-ov:rgba(6,11,21,.40);--awc-panel:#FFFFFF;--awc-in:#FFFFFF;--awc-bd:#E4E7F0;--awc-bd2:#C1BDDA;--awc-pick:#F5F5F5;--awc-t:#141414;--awc-t2:#3A3D46;--awc-t3:#60636B;',
+'.awc.light{--awc-ov:rgba(6,11,21,.40);--awc-panel:#FFFFFF;--awc-in:#FFFFFF;--awc-bd:#E4E7F0;--awc-bd2:#C1BDDA;--awc-pick:#F5F5F5;--awc-raise:#F5F5F5;--awc-on:#FFFFFF;--awc-t:#141414;--awc-t2:#3A3D46;--awc-t3:#60636B;',
 '  --awc-pa:#000000;--awc-pa-h:#1C1C1C;--awc-on-pa:#FFFFFF;--awc-ok:#00A86B;--awc-ok-sub:rgba(52,199,89,.16);--awc-ok-t:#00400B;--awc-warn:#B7791F;--awc-warn-sub:rgba(245,184,61,.18);--awc-warn-t:#4D3300;',
 '  --awc-bad:#EA4D44;--awc-bad-sub:rgba(234,77,68,.12);--awc-bad-t:#4D0A00;--awc-track:#E4E7F0;--awc-sh:0 24px 48px rgba(0,0,0,.12)}',
 '@keyframes awcFade{from{opacity:0}}@keyframes awcIn{from{opacity:0;transform:translateY(8px) scale(.98)}}@keyframes awcSpin{to{transform:rotate(360deg)}}@keyframes awcStep{from{opacity:0;transform:translateX(12px)}}',
 '.awc *{box-sizing:border-box}',
-'.awc-d{width:min(480px,100%);height:min(680px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:24px;background:var(--awc-panel);box-shadow:var(--awc-sh),0 0 0 1px var(--awc-bd);animation:awcIn .3s cubic-bezier(.22,1,.36,1) both;overflow:hidden}',
+'.awc-d{width:min(480px,100%);height:min(760px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:24px;background:var(--awc-panel);box-shadow:var(--awc-sh),0 0 0 1px var(--awc-bd);animation:awcIn .3s cubic-bezier(.22,1,.36,1) both;overflow:hidden}',
 '.awc-h{flex:none;padding:20px 24px 0}',
 '.awc-h .t{display:flex;align-items:center;gap:10px}',
 '.awc-h .t h2{flex:1;margin:0;font:600 18px/26px inherit;font-family:inherit}',
@@ -1062,9 +1064,9 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',function(){ s
 '.awc-fd select option{background:var(--awc-panel)}',
 '.awc-fd .ic{flex:none;color:var(--awc-t3);display:grid}',
 '.awc-hint{margin-top:4px;font:400 12px/18px inherit;font-family:inherit;color:var(--awc-t3)}',
-'.awc-opt{display:flex;gap:12px;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:var(--awc-in);box-shadow:inset 0 0 0 1px var(--awc-bd);color:var(--awc-t);text-align:left;cursor:pointer;font-family:inherit;transition:box-shadow .15s,background-color .15s}',
+'.awc-opt{display:flex;gap:12px;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:var(--awc-raise);box-shadow:inset 0 0 0 1px var(--awc-bd);color:var(--awc-t);text-align:left;cursor:pointer;font-family:inherit;transition:box-shadow .15s,background-color .15s}',
 '.awc-opt:hover{box-shadow:inset 0 0 0 1px var(--awc-bd2)}',
-'.awc-opt.on{background:var(--awc-pick);box-shadow:inset 0 0 0 1.5px var(--awc-t)}',
+'.awc-opt.on{background:var(--awc-on);box-shadow:inset 0 0 0 1.5px var(--awc-t)}',
 '.awc-opt .rd{flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--awc-bd2);display:grid;place-items:center}',
 '.awc-opt.on .rd{box-shadow:inset 0 0 0 5px var(--awc-t)}',
 '.awc-opt b{display:flex;align-items:center;gap:8px;font:500 14px/22px inherit;font-family:inherit}',
@@ -1104,7 +1106,7 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',function(){ s
 '.awc-man li{counter-increment:m;display:flex;gap:12px;padding:6px 0;font:400 14px/22px inherit;font-family:inherit}',
 '.awc-man li::before{content:counter(m);flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--awc-bd2);display:grid;place-items:center;font:500 12px/1 inherit;font-family:inherit;color:var(--awc-t2)}',
 '.awc-man .awc-fd{margin-top:6px}',
-'.awc-f{flex:none;display:flex;flex-direction:column;gap:8px;padding:16px 24px 20px;box-shadow:0 -1px 0 var(--awc-bd)}',
+'.awc-f{flex:none;display:flex;flex-direction:column;gap:8px;padding:16px 24px 20px}',
 '.awc-f .row{display:flex;align-items:center;gap:8px}.awc-f .row .g{flex:1}',
 '.awc-f .note{font:400 12px/18px inherit;font-family:inherit;color:var(--awc-t2)}',
 '.awc-or{display:flex;align-items:center;gap:12px;font:400 12px/18px inherit;font-family:inherit;color:var(--awc-t3)}.awc-or::before,.awc-or::after{content:"";flex:1;height:1px;background:var(--awc-bd)}',
@@ -1121,6 +1123,9 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',function(){ s
 '.awc-win h3{margin:20px 0 0;font:600 18px/26px inherit;font-family:inherit}',
 '.awc-win .lst{margin-top:16px;display:flex;flex-direction:column;gap:8px;text-align:left}',
 '.awc-win .lst div{display:flex;align-items:center;gap:10px;font:400 14px/22px inherit;font-family:inherit;color:var(--awc-t2)}',
+'.awc ::-webkit-scrollbar{width:10px;height:10px;background:transparent}.awc ::-webkit-scrollbar-track{background:transparent}.awc ::-webkit-scrollbar-button{display:none;width:0;height:0}.awc ::-webkit-scrollbar-corner{background:transparent}',
+'.awc ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border:3px solid transparent;border-radius:9999px;background-clip:padding-box;min-height:32px}.awc ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28);background-clip:padding-box}',
+'.awc.light ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);background-clip:padding-box}.awc.light ::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.32);background-clip:padding-box}',
 '@media (prefers-reduced-motion:reduce){.awc,.awc-d,.awc-b>.in{animation:none}.awc-bar i{transition:none}}'
   ].join('\n');
   function I(n,s){ s=s||16; var p={

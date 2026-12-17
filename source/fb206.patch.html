@@ -7,28 +7,30 @@
      3. Upgrade = Billing › Plans or Stripe Checkout; after paying the Free layer switches itself off. -->
 <style id="fb206">
 #cPanel .fnv-card>.up206{flex:none}
-.up206{--u-bg:#1C1D21;--u-t1:#FFFFFF;--u-t2:#B4B6BC;--u-t3:#92959D;--u-hov:rgba(255,255,255,.06);
-  position:relative;margin:8px;border-radius:16px;overflow:hidden;color:var(--u-t2);font-family:Inter,system-ui,sans-serif;
-  background:radial-gradient(90% 70% at 100% 100%,rgba(245,133,58,.16),transparent 70%),radial-gradient(80% 70% at 0% 100%,rgba(100,48,232,.20),transparent 70%),var(--u-bg)}
-body.light .up206{--u-bg:#F5F5F5;--u-t1:#141414;--u-t2:#3A3D46;--u-t3:#60636B;--u-hov:rgba(0,0,0,.05);
-  background:radial-gradient(90% 70% at 100% 100%,rgba(245,133,58,.14),transparent 70%),radial-gradient(80% 70% at 0% 100%,rgba(100,48,232,.12),transparent 70%),var(--u-bg)}
-.up206 .u2h{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:8px 8px 8px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.up206 .u2h .u2t{flex:1;min-width:0;color:var(--u-t1);font:600 14px/20px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.up206 .u2h .u2c{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:9999px;background:rgba(255,255,255,.08);color:var(--u-t2);font:500 12px/18px Inter,system-ui,sans-serif}
-body.light .up206 .u2h .u2c{background:rgba(0,0,0,.06)}
-.up206 .u2h .u2g{display:grid;place-items:center;width:24px;height:24px;border-radius:9999px;color:var(--u-t2);transition:transform .25s cubic-bezier(.2,.8,.2,1),background-color .12s}
+.up206{--u-bg:#131417;--u-t1:#FFFFFF;--u-t2:#B4B6BC;--u-chip:#2B2D33;--u-hov:rgba(255,255,255,.06);
+  display:flex;flex-direction:column;align-items:flex-start;gap:12px;align-self:stretch;margin:12px;padding:16px;border-radius:16px;background:var(--u-bg);color:var(--u-t2);font-family:Inter,system-ui,sans-serif;
+  transition:gap .3s cubic-bezier(.2,.8,.2,1),padding .3s cubic-bezier(.2,.8,.2,1)}
+body.light .up206{--u-bg:#FFFFFF;--u-t1:#141414;--u-t2:#3A3D46;--u-chip:#F5F5F5;--u-hov:rgba(0,0,0,.05)}
+.up206.cl{gap:0;padding-top:12px;padding-bottom:12px}
+.up206 .u2h{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.up206 .u2t{min-width:0;color:var(--u-t1);font:600 16px/24px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up206 .u2c{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:9999px;background:var(--u-chip);color:var(--u-t1);font:600 13px/20px Inter,system-ui,sans-serif}
+.up206 .u2s{flex:1}
+.up206 .u2g{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:9999px;color:var(--u-t2);transition:transform .25s cubic-bezier(.2,.8,.2,1),background-color .12s}
 .up206 .u2h:hover .u2g{background:var(--u-hov);color:var(--u-t1)}
-.up206.cl .u2h .u2g{transform:rotate(180deg)}
-.up206 .u2b{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+.up206.cl .u2g{transform:rotate(180deg)}
+.up206 .u2b{display:grid;grid-template-rows:1fr;width:100%;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
 .up206.cl .u2b{grid-template-rows:0fr}
 .up206 .u2b>div{min-height:0;overflow:hidden}
-.up206 .u2i{padding:0 12px 12px;transition:opacity .2s}
+.up206 .u2i{display:flex;flex-direction:column;gap:12px;transition:opacity .2s}
 .up206.cl .u2i{opacity:0}
-.up206 .u2i p{margin:0 0 12px;font-size:13px;line-height:20px}
-.up206 .u2i .u2go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:32px;border:0;border-radius:9999px;background:var(--u-t1);color:var(--u-bg);font:600 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:opacity .12s}
-body.light .up206 .u2i .u2go{background:#000;color:#fff}
-.up206 .u2i .u2go:hover{opacity:.9}
-.up206 .u2h:focus-visible,.up206 .u2go:focus-visible{outline:2px solid #8673F2;outline-offset:-2px}
+.up206 .u2i p{margin:0;font-size:14px;line-height:22px;color:var(--u-t2)}
+.up206 .u2go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:38px;border:0;border-radius:9999px;background:#FFFFFF;color:#000;font:600 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s}
+.up206 .u2go:hover{background:#E4E4E7}
+body.light .up206 .u2go{background:#000;color:#fff}
+body.light .up206 .u2go:hover{background:#1C1C1C}
+.up206 .u2go svg{flex:none}
+.up206 .u2h:focus-visible,.up206 .u2go:focus-visible{outline:2px solid #8673F2;outline-offset:2px;border-radius:8px}
 /* Billing overview on Free: the usage bar carries the upgrade gradient */
 .b-bar.g206 i{background:linear-gradient(90deg,#4A2FC0,#6430E8 30%,#A04C9C 60%,#E36F55 85%,#F5853A)!important}
 /* Azure in "Add a source": locked on Free */
@@ -48,10 +50,14 @@ try{ cl=sessionStorage.getItem(KEY)==='closed'; }catch(e){}
 const say=m=>{ const b=document.createElement('button'); b.type='button'; b.dataset.act='toast'; b.dataset.arg=m; b.style.display='none'; document.body.appendChild(b); b.click(); b.remove(); };
 
 /* ---------- 1. upgrade card in the left navigation ---------- */
-function card(){ const d=document.createElement('section'); d.className='up206'+(cl?' cl':''); d.setAttribute('aria-label','Upgrade your plan');
-  d.innerHTML='<button type="button" class="u2h" data-u206="tog" aria-expanded="'+!cl+'">'+SP.meter(6,6,'md')+'<span class="u2t">'+(cl?'Upgrade plan':'Upgrade your plan')+'</span><span class="u2c">Free</span><span class="u2g">'+I('chevron-down',16)+'</span></button>'+
-    '<div class="u2b"><div><div class="u2i"><p>Connect Azure, create unlimited workloads and invite up to 20 people.</p>'+
-    '<button type="button" class="u2go" data-u206="go">Upgrade plan'+I('arrow-right',16)+'</button></div></div></div>';
+/* FB206b (Hamza, 17 Dec): his card: #131417, 16 radius, 16 padding, 12 gap, moving gradient stroke + violet glow (.spl-glow from plans.js),
+   title + price chip, one line, white Upgrade plan with the filled bolt. The chevron collapses it for the rest of the visit. */
+const BOLT='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6.50042 1L2.04715 6.34393C1.87274 6.55321 1.78554 6.65785 1.78421 6.74623C1.78305 6.82306 1.81728 6.89615 1.87705 6.94445C1.94579 7 2.08201 7 2.35444 7H6.00042L5.50042 11L9.95369 5.65607C10.1281 5.44679 10.2153 5.34215 10.2166 5.25377C10.2178 5.17694 10.1836 5.10385 10.1238 5.05555C10.055 5 9.91883 5 9.6464 5H6.00042L6.50042 1Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function card(){ const d=document.createElement('section'); d.className='up206 spl-glow'+(cl?' cl':''); d.setAttribute('aria-label','Upgrade your plan');
+  const p=SP.plan('live');
+  d.innerHTML='<button type="button" class="u2h" data-u206="tog" aria-expanded="'+!cl+'" aria-label="'+(cl?'Show':'Hide')+' the upgrade card"><span class="u2t">Upgrade to Founding</span><span class="u2c">'+SP.price(p,'mo')+'</span><span class="u2s"></span><span class="u2g">'+I('chevron-down',16)+'</span></button>'+
+    '<div class="u2b"><div><div class="u2i"><p>Connect Azure, create unlimited workloads and invite up to 20 people with unlimited teams.</p>'+
+    '<button type="button" class="u2go" data-u206="go">'+BOLT+'Upgrade plan</button></div></div></div>';
   return d; }
 function ensure(){ if(!free) return; const nav=document.querySelector('#cPanel .fnv-card'); if(!nav) return;
   let c=nav.querySelector(':scope>.up206'); if(!c){ c=card(); nav.appendChild(c); }
@@ -60,7 +66,7 @@ let q=0; const mo=new MutationObserver(()=>{ if(q) return; q=requestAnimationFra
 function boot(){ const p=document.getElementById('cPanel')||document.body; mo.observe(p,{childList:true,subtree:true}); ensure(); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 function toggle(c){ cl=!cl; try{ sessionStorage.setItem(KEY,cl?'closed':'open'); }catch(e){}
-  c.classList.toggle('cl',cl); const h=c.querySelector('.u2h'); h.setAttribute('aria-expanded',String(!cl)); h.querySelector('.u2t').textContent=cl?'Upgrade plan':'Upgrade your plan'; }
+  c.classList.toggle('cl',cl); const h=c.querySelector('.u2h'); h.setAttribute('aria-expanded',String(!cl)); h.setAttribute('aria-label',(cl?'Show':'Hide')+' the upgrade card'); }
 
 /* ---------- 2. paid-feature modal ---------- */
 function plans(){ try{ window.P171.openTab('org','billing','plans'); }catch(e){ console.error('fb206 plans',e); } }
