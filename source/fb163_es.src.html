@@ -733,7 +733,8 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
   /* ---------- keep in step with the prototype's own redraws ---------- */
   var pending=false; function soon(){ if(pending) return; pending=true; requestAnimationFrame(function(){ pending=false; try{ paint(); }catch(e){ console.error('fb163es',e); } if($('#esTour.on')) place(); }); }
   try{ var _rs=renderShell; renderShell=function(){ var r=_rs.apply(this,arguments); try{ decorate(); }catch(e){} return r; }; }catch(e){}
-  function boot(){ paint(); syncTest(); new MutationObserver(function(m){ if(m.every(function(x){ var n=x.target; return n.closest&&n.closest('#esView,#esL,#esFloat,#esDlg,#esTour,#esToast,#esTest'); })) return; soon(); }).observe(B,{childList:true,subtree:true});
+  /* FB227 (18 Dec, Hamza): the walkthrough is on by default (not in the onboarding Galaxy embed); untick Walkthrough to hide it */
+  function boot(){ paint(); syncTest(); if(!B.classList.contains('es-embed')) setTimeout(function(){ try{ if(!E.walk&&!$('#esTour.on')) tour(0); }catch(e){} },900); new MutationObserver(function(m){ if(m.every(function(x){ var n=x.target; return n.closest&&n.closest('#esView,#esL,#esFloat,#esDlg,#esTour,#esToast,#esTest'); })) return; soon(); }).observe(B,{childList:true,subtree:true});
     document.addEventListener('transitionend',function(e){ if(e.propertyName==='--v2-open'||e.target===B) place(); }); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else setTimeout(boot,0);
 })();

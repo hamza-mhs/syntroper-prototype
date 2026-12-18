@@ -181,6 +181,12 @@ FB210 = (here / 'fb210.patch.html').read_text(encoding='utf-8')
 if 'id="fb210"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB210 + src[i:]
+# FB226 (18 Dec, Hamza): Galaxy = V8 Sidebar diagram in an iframe, V8 data in the V2 sidebar, legend card, purple package chips
+import build_fb226
+FB226 = build_fb226.build()
+if 'id="fb226"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB226 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults

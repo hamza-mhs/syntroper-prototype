@@ -172,3 +172,9 @@ open(start,false);
 '''
 (root / 'Codona_Galaxy_Explorer.html').write_text(shell, encoding='utf-8')
 print('wrote Codona_Galaxy_Explorer.html', len(shell), 'bytes,', len(TABS), 'tabs')
+
+# FB226 (18 Dec 2026, Hamza): the Codona V2 canvas Galaxy = V8's diagram without any chrome (galaxy_g8embed.js), transparent,
+# loaded in an iframe by fb226.patch.html. Written here so it always matches the V8 tab; build_fb226.py packs it.
+g8page = theirs(engine(LG.V7, 'window.GX_EMBED_NOLEGEND=1', 'transparent', after_v7('galaxy_g8embed.js')))
+(here / 'fb226_galaxy.page.html').write_text(g8page, encoding='utf-8')
+print('wrote source/fb226_galaxy.page.html', len(g8page), 'bytes')

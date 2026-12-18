@@ -735,6 +735,10 @@ const CSS=`
 .co-done.on{opacity:1;pointer-events:auto}
 .co-done b{display:block;margin-top:16px;color:#fff;font:600 18px/26px Inter,system-ui,sans-serif}
 .co-done .spl-tile{margin:auto}
+/* FB227 (18 Dec, Hamza): payment success = the green round check used for done steps and success chips (bg/success-subtle + text/success), no gradient tile */
+.co-ok{display:grid;place-items:center;width:48px;height:48px;margin:auto;border-radius:9999px;background:rgba(52,199,89,.16);color:#B3EFBD;animation:coOk .42s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes coOk{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.co-ok{animation:none}}
 @media (max-width:900px){.spl-co{grid-template-columns:1fr}.co-l,.co-r{justify-content:center;padding:56px 24px 32px}}
 `;
 function css(){ if(document.getElementById('spl-css')) return; const s=document.createElement('style'); s.id='spl-css'; s.textContent=CSS; (document.head||document.documentElement).appendChild(s); }
@@ -793,7 +797,7 @@ function checkout(o){ css(); o=o||{}; const p=plan(o.plan), cy=o.cycle||'mo', yr
       '<button type="button" class="co-pay" data-co="pay">Subscribe</button>'+
       '<p class="co-legal">By confirming your subscription, you allow Syntroper to charge you for future payments in accordance with their terms. You can always cancel your subscription.</p>'+
     '</div></div>'+
-    '<div class="co-done" aria-live="assertive"><div><span class="spl-tile">'+I('check',24)+'</span><b>Payment successful</b>Returning to Syntroper…</div></div>';
+    '<div class="co-done" aria-live="assertive"><div><span class="co-ok">'+I('check',24)+'</span><b>Payment successful</b>Returning to Syntroper…</div></div>';
   document.body.appendChild(co); requestAnimationFrame(()=>co&&co.classList.add('in'));
   const me=co, shut=fn=>{ me.classList.remove('in'); setTimeout(()=>{ me.remove(); if(co===me) co=null; if(fn) fn(); },250); };
   me.addEventListener('click',e=>{ const b=e.target.closest('[data-co]'); if(!b) return; const a=b.dataset.co;

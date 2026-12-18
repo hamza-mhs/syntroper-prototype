@@ -180,6 +180,23 @@ if 'id="src-edge"' not in s:
 if "label:'Edge cases'" not in s:
     m = re.search(r"\n  \{id:'onboarding-free', label:[^\n]*\},", s); assert m
     s = s[:m.end()] + "\n  {id:'edge', label:'Edge cases', src:'Codona_V2_Edge_Cases.html'}," + s[m.end():]
+# FB226 (18 Dec, Hamza): V8 Galaxy + merged sidebar layer for V2 tabs (the layer skips itself in the empty-state tabs)
+pages['fb226'] = 'fb226.patch.html'
+if 'id="src-fb226"' not in s:
+    k = s.find('<script type="application/json" id="src-fb210">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb226">""</script>' + s[e:]
+if 'FB226 loader' not in s:
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const L26=JSON.parse(document.getElementById('src-fb226').textContent); const j26=doc.lastIndexOf('</bo'+'dy>'); doc=j26>0?doc.slice(0,j26)+L26+doc.slice(j26):doc+L26; }   /* FB226 loader: V8 Galaxy + sidebar */\n" + a, 1)
+# FB226 (18 Dec, Hamza): "Codona V2 old" = frozen copy of Codona V2 before the V8 Galaxy + sidebar merge (static file, not rebuilt)
+pages['v2old'] = '../Codona_V2_Old.html'
+if 'id="src-v2old"' not in s:
+    k = s.find('<script type="application/json" id="src-edge">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-v2old">""</script>' + s[e:]
+if "id:'v2-old'" not in s:
+    m = re.search(r"\n  \{id:'codona-v2-free', label:[^\n]*\},", s); assert m
+    s = s[:m.end()] + "\n  {id:'v2-old', label:'Codona V2 old', src:'Codona_V2_Old.html', key:'v2old', inner:'#/codona'}," + s[m.end():]
 import scrollbars as SB
 for key, fn in pages.items():
     doc = (here / fn).read_text()

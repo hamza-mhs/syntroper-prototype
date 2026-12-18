@@ -9,6 +9,83 @@ cd source
 python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.py && python3 build_index.py
 ```
 
+FB226 adds a step before that chain when the Galaxy engine changes: `python3 build_galaxy_explorer.py` (it writes `source/fb226_galaxy.page.html`, which `build_v2.py` packs).
+
+---
+
+### FB226 · Codona V2 Galaxy = V8 Sidebar diagram, V8 data in the V2 sidebar, legend card, Codona V2 old tab (18 Dec, Hamza)
+
+- **Backup:** new tab **Codona V2 old** (`Codona_V2_Old.html`, `#v2-old`). It's a frozen copy of Codona V2 from before this change, a static file that no build rewrites.
+- **Galaxy:** the V2 canvas now shows the V8 Sidebar diagram (V7 engine, Structure lens only). It runs in an iframe on the canvas, so its CSS and globals can't clash with V2. It's transparent over the V2 dots, and the dots follow its camera. It's centred in the free canvas to the right of the sidebar, the zoom pill drives it, and the centre reads the business system name (Square).
+  - Hover shows a one-line name chip.
+  - Click selects and opens the detail in the sidebar. Esc steps back.
+  - Leaving a detail or opening a list flies back to the whole map.
+- **Nav (merged):**
+  - **Business domain:** Galaxy, Actor personas, Channel apps, Use cases, Bounded contexts. Stories is hidden.
+  - **Integrations:** Integrations, Integration points, APIs, API calls, Events, Partner APIs.
+  - **Health:** Modern, Obsolete and Critical risk contexts.
+  - **Code**, **Cloud** and **Review** are unchanged, except that Review shows only Questions.
+  - Counts come from the galaxy, groups collapse as before, and V2 icons are reused (Actor personas uses the Untitled UI user icon). Rows with no icon show a coloured dot.
+  - The Structure / Performance toggle, bundling slider, Colours and the keyboard hints are gone.
+- **Lists:**
+  - Layout is V2's own: Go back, "Title (n)", and a filter button with Health, Type (integration lists) and "Group by bounded context". Groups collapse, and there's a Collapse all button. There's no search field.
+  - **Rows:** dot first, then the name, then one useful fact on the right ("110 use cases", "2 connections"). Integration rows show "Sender ▸ Receivers" on the far right, with a small filled triangle with rounded corners. The repeated type text ("API call", "Event") is gone.
+  - **Bounded contexts** and the three Health lists use one card per context: name, DS chip on the right, and one line ("10 use cases · 26 connections").
+  - Personas no longer list their apps.
+- **Detail:**
+  - The type label above the title is gone. The title has a DS chip with no dot (success, warning or danger subtle).
+  - Below it: the sentence, then a plain facts list (grey label, white value). Use cases, Connections and Bounded contexts are rows in that list, not metric cards.
+  - Tabs are underline only, with no side padding and no fill on the active tab.
+  - The pin button flies to the item. The back button names where you came from.
+  - Both breadcrumbs read "Square / Actor personas / Shopper", and the list segment is clickable. The search-bar chip × steps up one level.
+- **Legend card:** "How to read the galaxy" floats bottom left, just right of the sidebar. It has 10 one-liners: purple = selected, white/lighter/grey = degree, green/orange/red = health, arcs, ticks, dotted orbits, cyan/pink/silver = type, filled/hollow = sends/receives, bundled curves, pin. The chevron collapses it.
+- **External packages:** "Update available" is the DS purple chip (bg/tag-violet-subtle #19004A, text #D3BDFF; reversed in light).
+- **Not in this change:**
+  - **Empty-state files:** the layer turns itself off there (`window.V2_ES`), because their first-sync build-in animates the FB178 galaxy.
+  - **Light mode:** the new galaxy is dark only.
+  - **Collapsed toolbar:** it still shows the old Business domain and Integrations icons.
+  - **Top search:** "Search business system" still searches the Square (Medusa) data, not the galaxy.
+- **Gotchas:**
+  - FB172 rewrites every "Use cases" in the sidebar to "Use case specs", so the galaxy's labels use a no-break space ("Use\u00a0cases").
+  - V7's `show` is a `const`, so `galaxy_fast.js` can't wrap its hover. I tried exposing it: the overlay lost the dim and the purple selection, and the pointer got no faster, so that is left off.
+- Source:
+  - `source/galaxy_g8embed.js` (new; runs after `galaxy_v7.js`, no chrome, builds the sidebar HTML, `window.G8` API)
+  - `source/fb226.src.html` (new; iframe, nav merge, list/detail card, crumbs, filter menu, legend, zoom pill, package chip)
+  - `source/build_fb226.py` (new)
+  - `build_galaxy_explorer.py` (writes `fb226_galaxy.page.html`)
+  - `build_v2.py` (appends fb226 after fb210)
+  - `build_index.py` (fb226 loader for V2 tabs, plus the Codona V2 old tab)
+- The Explorer file is byte-identical.
+
+**Verified (headless Chromium 1440×900):**
+- Codona V2 and Codona V2 · Free standalone and in `index.html`: every nav list opens. Each list's first row opens its detail. Back, crumbs, the chip ×, Esc, the filter menu (Critical risk → 30 of 240), tabs, following a row inside a detail, canvas hover chip, canvas click → detail, zoom pill in/out/fit, legend collapse, purple package chips. No page errors.
+- Codona V2 old and V2 · Empty cards load without the layer.
+
+**Speed:** pan and zoom are fine, through galaxy_fast's compositor camera. Hover is the weak spot. In headless software rendering a hover costs about 50 ms against about 17 ms for the old canvas galaxy (the cost is SVG paint, not JS). Hover is now limited to one highlight per frame. If it feels slow on a real machine, the fix is a canvas port of V7, as FB182 did for V5. That is not done.
+
+---
+
+### FB227 · Onboarding: invite teammates with seats, smoother steps, land on V2 · Empty cards (18 Dec, Hamza)
+
+- **Hand-off:** "Open Galaxy" now lands on **V2 · Empty cards** (index tab `#v2-empty-cards`, or `Codona_V2_Empty_Cards.html` on its own), for both Paid and Free. The walkthrough opens by default there, about 0.9 s after load. Untick Walkthrough in the TEST bar to hide it. It doesn't run in the onboarding Galaxy embed.
+- **Choose your plan:** no white stroke round the picked card. The button already says which plan you're on.
+- **Set up your organization:** the plan badge ("Founding Live Context · Paid monthly via Stripe · Change" and "Free · Free plan · Upgrade") is gone.
+- **Payment successful:** the gradient tile is replaced by a 48 px green round check (bg/success-subtle + text/success, the same as done steps and success chips). This comes from `plans.js`, so Billing checkout in Codona V2 gets it too.
+- **Connect your source of truth:** the heading breaks after "Connect your".
+- **Invite teammates, redesigned:**
+  - A seats row: a small ring that fills as you invite, "N of 5 seats used" (Free) or "N of 20" (Founding Live Context), with you counted as one seat. "Need more seats?" on the right opens the upgrade popup on Free, or an add-seats note on paid.
+  - One invite row: a long email field, a short role select (Member, Admin, Viewer) and an Invite button. Enter also invites.
+  - "Invited members" below: avatar initials, a name taken from the email, the email in grey, a role chip on the right and a ⋯ menu with "Cancel invitation". There are no dividers between people.
+  - When every seat is used, the row is disabled and a hint explains how to get more.
+- **Ready step:** "Your business system is ready". The Commerce platform card shows the Square mark (the same drawing as the V2 business-system logo, in text colour) with no tile or border.
+- **Motion:**
+  - Moving between screens: the old screen lifts and fades out (160 ms), then the new one rises in (360 ms). Redraws on the same screen, like inviting or connecting, don't animate.
+  - Starting the scan: the Milky Way fades out while the dot grid and the Galaxy build-in fade in (700 ms), instead of a hard cut.
+  - Reduced motion switches all of it off.
+- Source: `source/onboarding_journey.src.html` (FB227 CSS block, `stepFx`, `seats`/`invite`/`memMenu`, `SQ_MARK`), `source/fb163_es.src.html` (`boot`), `source/plans.js` (`.co-ok`), `source/onb_uui_icons.js` (+chevron-down, +dots-horizontal). Built: `build_v2.py`, `build_onboarding.py`, `build_index.py`.
+
+**Verified (headless Chromium 1440×900, Paid + Free):** each changed screen was screenshotted, including mid-transition frames. Seat limit on Free: 5 of 5 disables the invite. The hand-off opens Empty cards with the walkthrough open. No page errors. **Not checked:** light theme, the index-hub hash hand-off (standalone file only), the "Need more seats?" upgrade popup and paid seats dialog, keyboard use of the ⋯ menu, reduced motion.
+
 ---
 
 ### FB225 · Workloads test tab: 10 more sample workloads (18 Dec, Hamza)
