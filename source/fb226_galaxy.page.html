@@ -682,7 +682,9 @@ window.G8={
   isUc,
   list:()=>view.list,
   html(){return pinned?detailHTML(pinned):view.mode==='list'?listHTML():''},
-  crumbs(){let c=[];if(view.list)c.push({k:'list',t:LISTS[view.list].t});if(pinned)c.push({k:'item',t:short(pinned)});return c},
+  /* FB232: Galaxy / list / every item you followed / the current one. Nothing is replaced */
+  crumbs(){let c=[{k:'home',t:'Galaxy'}];if(view.list)c.push({k:'list',t:LISTS[view.list].t});if(pinned){trail.forEach((n,i)=>c.push({k:'trail',i,t:short(n)}));c.push({k:'item',t:short(pinned)})}return c},
+  toTrail(i){i=+i;let n=trail[i];if(!n)return;trail=trail.slice(0,i);view.tab=0;select(n,true)},
   openList(k){view=fresh(k);trail=[];if(pinned){pinned=null}applyMap();overview();tell('changed')},
   home(quiet){let was=pinned||view.mode!=='nav';view=fresh();trail=[];pinned=null;applyMap();if(was&&!quiet)overview();tell('changed')},
   toList(){if(!view.list)return this.home();trail=[];pinned=null;view.mode='list';applyMap();overview();tell('changed')},

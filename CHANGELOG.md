@@ -13,6 +13,22 @@ FB226 adds a step before that chain when the Galaxy engine changes: `python3 bui
 
 ---
 
+### FB232 · Galaxy breadcrumb keeps every step; DS tag chip for "Update available" (18 Dec, Hamza)
+
+- **Breadcrumb** (both crumb bars in Codona V2): it now reads Square / Galaxy / list / every item you followed / current item, e.g. "Square / Galaxy / API calls / Browse catalog / Catalog". Following a link no longer replaces the last crumb. Galaxy, the list and each earlier item are clickable. Clicking an earlier item goes back to it and drops the crumbs after it.
+- **External packages "Update available":** now the DS tag. That's bg/accent-subtle (#624ED5) at 32%, text/on-accent-subtle, 18 px high, 6 px side padding, full radius, medium 12/18. The text hex is #D3CCFF, read by eye from the Figma tag. Swap it if the token says otherwise. Light: #624ED5 at 16% with #3B2D99.
+- Source: `source/galaxy_g8embed.js` (`crumbs`, `toTrail`), `source/fb226.src.html` (crumb `data-i`, `[data-g8c=trail]`, `.pkg-update-badge`). Built: `build_galaxy_explorer.py`, `build_v2.py`, `build_index.py`.
+
+**Verified (headless Chromium):**
+- The crumb grows API calls → Browse catalog → Catalog → Browse catalog.
+- Clicking the first Browse catalog crumb goes back to it, and Galaxy goes home.
+- The chip computes rgba(98,78,213,.32) / rgb(211,204,255), 18 px.
+- No page errors.
+
+**Not checked:** a very long trail overflowing the crumb bar.
+
+---
+
 ### FB231 · Galaxy use cases: chat room, Explore implementation / Show evidence, Steps summary, levels; sliding tabs (18 Dec, Hamza)
 
 - **Use case detail** (Codona V2 Galaxy sidebar): under the facts, it now has the extras Codona V2 old had.

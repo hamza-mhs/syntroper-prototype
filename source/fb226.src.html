@@ -89,8 +89,8 @@ body.g8-on.fb178-on:not(.p171-on) #g8leg{display:block}
 #g8leg .li b{font-weight:500;color:var(--text,#fff)}
 
 /* ---- External packages: "Update available" = DS purple chip ---- */
-html.cv2 .pkg-update-badge,html.cv2 .pkg-update-badge.urgent,html.cv2 .pkg-update-badge.standard{display:inline-flex!important;align-items:center;height:20px!important;padding:0 8px!important;border:0!important;box-shadow:none!important;border-radius:9999px!important;background:#19004A!important;color:#D3BDFF!important;font:500 12px/18px var(--font,Inter)!important;white-space:nowrap}
-html.cv2 body.light .pkg-update-badge{background:#D3BDFF!important;color:#19004A!important}
+html.cv2 .pkg-update-badge,html.cv2 .pkg-update-badge.urgent,html.cv2 .pkg-update-badge.standard{display:inline-flex!important;align-items:center;height:18px!important;padding:0 6px!important;border:0!important;box-shadow:none!important;border-radius:9999px!important;background:rgba(98,78,213,.32)!important;color:#D3CCFF!important;font:500 12px/18px var(--font,Inter)!important;white-space:nowrap}   /* FB232: DS tag = bg/accent-subtle @32% + text/on-accent-subtle */
+html.cv2 body.light .pkg-update-badge{background:rgba(98,78,213,.16)!important;color:#3B2D99!important}
 </style>
 <script type="application/json" id="fb226page">/*@G8PAGE@*/</script>
 <script id="fb226js">
@@ -183,7 +183,7 @@ function paintCrumb(){
   const cr=g.crumbs(), old=c.querySelector('[data-g8w]');
   if(!cr.length||g.mode()==='nav'){ if(old) old.outerHTML='<span class="ci cur">Galaxy</span>'; return; }
   const sep=c.querySelector('.sep'); const sp=sep?sep.outerHTML:'<span class="sep">/</span>';
-  const h=cr.map((x,i)=>i<cr.length-1?`<button class="ci" data-g8c="${x.k}">${X(x.t)}</button>${sp}`:`<span class="ci cur">${X(x.t)}</span>`).join('');
+  const h=cr.map((x,i)=>i<cr.length-1?`<button class="ci" data-g8c="${x.k}"${x.i!=null?` data-i="${x.i}"`:''}>${X(x.t)}</button>${sp}`:`<span class="ci cur">${X(x.t)}</span>`).join('');
   if(old){ if(old.dataset.h!==h){ old.innerHTML=h; old.dataset.h=h; } return; }
   const curEl=[...c.querySelectorAll('.ci.cur')].pop(); if(!curEl) return;
   const w=document.createElement('span'); w.style.display='contents'; w.dataset.g8w='1'; w.dataset.h=h; w.innerHTML=h; curEl.replaceWith(w);
@@ -193,7 +193,7 @@ function paintPb(){
   const g=G(), tr=document.querySelector('#pbA .pb-trail'); if(!g||!tr||!onHome()) return;
   const cr=g.crumbs(), old=tr.querySelector('[data-g8w]'), dd=tr.querySelector('.v167-dd');
   if(!cr.length||g.mode()==='nav'){ if(old){ old.outerHTML='<span class="pb-i cur" aria-current="location" title="Galaxy"><span>Galaxy</span></span>'; } if(dd) dd.style.display=''; return; }
-  const h=cr.map((x,i)=>i<cr.length-1?`<button type="button" class="pb-i" data-g8c="${x.k}" title="${X(x.t)}"><span>${X(x.t)}</span></button><span class="pb-sep" aria-hidden="true">/</span>`:`<span class="pb-i cur" aria-current="location" title="${X(x.t)}"><span>${X(x.t)}</span></span>`).join('');
+  const h=cr.map((x,i)=>i<cr.length-1?`<button type="button" class="pb-i" data-g8c="${x.k}"${x.i!=null?` data-i="${x.i}"`:''} title="${X(x.t)}"><span>${X(x.t)}</span></button><span class="pb-sep" aria-hidden="true">/</span>`:`<span class="pb-i cur" aria-current="location" title="${X(x.t)}"><span>${X(x.t)}</span></span>`).join('');
   if(dd) dd.style.display='none';
   if(old){ if(old.dataset.h!==h){ old.innerHTML=h; old.dataset.h=h; } return; }
   const curEl=[...tr.querySelectorAll('.pb-i.cur')].pop(); if(!curEl) return;
@@ -246,7 +246,7 @@ window.addEventListener('click',e=>{
   if(hit('#cBody [data-g8all]',()=>g.collapseAll())) return;
   if(hit('#cBody [data-g8clr]',()=>g.clearFilters())) return;
   if(hit('#cBody [data-g8f]',el=>openMenu(el))) return;
-  if(hit('#cCrumb [data-g8c],#pbA [data-g8c]',el=>el.dataset.g8c==='list'?g.toList():g.home())) return;
+  if(hit('#cCrumb [data-g8c],#pbA [data-g8c]',el=>{ const k=el.dataset.g8c; k==='list'?g.toList():k==='trail'?g.toTrail(el.dataset.i):g.home(); })) return;
   /* the search bar chip's × steps one level up while the galaxy owns the sidebar */
   if(g.mode()!=='nav'&&onHome()&&hit('#cPanel [data-fb7="unpin"]',()=>g.back())) return;
   /* anything else in the nav (Galaxy, Code, Cloud, Review) leaves the galaxy list first */
