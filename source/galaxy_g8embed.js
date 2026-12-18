@@ -130,6 +130,7 @@ function detailHTML(it){
   }else if(it.layer<=2){let u=it.uc,T=tech(u.ctx)
     h+='<p class="g8p">'+(it.layer===2?'Entry point for “'+esc(u.name)+'” in '+esc(u.ctx)+'.':esc(u.persona)+' does this in '+list(u.apps)+'.')+(u.links.length?'':' No integrations, it is served inside '+esc(u.ctx)+'.')+'</p>'
     h+=facts([it.layer===2?['Use case',esc(u.name)]:['API',esc(u.api)],['Actor persona',esc(u.persona)],['Channel apps',list(u.apps)],['Bounded context',esc(u.ctx)],['Owned by',TEAM_OF[u.ctx]||'Unassigned'],['Stack',T[1]]])
+    if(it.layer===1)h+=ucExtras(u)   /* FB231: chat room, Explore implementation / Show evidence, Steps summary (from Codona V2 old) */
     let rel=[perItem[u.persona],...u.apps.map(a=>appItem[a]),CTX[u.ctx],it.layer===2?u.item:u.apiItem].filter(Boolean)
     tabs=[['Connections',L.length,()=>L.length?it.ranked.map(x=>rowHTML(PTS.get(x).find(n=>n.layer===5),true)).join(''):'<div class="g8e">No integrations. This use case is served inside its own bounded context.</div>'],
           ['Related',rel.length,()=>rel.map(n=>rowHTML(n,true)).join('')]]
@@ -145,6 +146,25 @@ function detailHTML(it){
   if(view.tab>=tabs.length)view.tab=0
   h+='<div class="g8tabs" role="tablist">'+tabs.map((t,i)=>'<button role="tab" data-g8t="'+i+'" aria-selected="'+(i===view.tab)+'" class="'+(i===view.tab?'on':'')+'">'+t[0]+'<span class="count">'+t[1]+'</span></button>').join('')+'</div><div class="g8tc">'+tabs[view.tab][2]()+'</div></div>'
   return h}
+
+/* ---------- FB231 (18 Dec, Hamza): the use case extras Codona V2 old had. Test data = Complete Checkout (its room, levels,
+   evidence file), so the buttons use the V2 shell's own actions (data-act) and work the same for every use case ---------- */
+const SPK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="g8spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path fill="url(#g8spk)" d="M10 2.5l1.9 5.1 5.1 1.9-5.1 1.9L10 16.5l-1.9-5.1L3 9.5l5.1-1.9zM18 13l.95 2.55L21.5 16.5l-2.55.95L18 20l-.95-2.55L14.5 16.5l2.55-.95zM18.5 2l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg>'
+const USERS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V21M9 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-1.5a4 4 0 0 0-3-3.87M16 3.63a4 4 0 0 1 0 7.75"/></svg>'
+const CHEVR='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
+const chipS=t=>'<span class="g8sc">'+esc(t)+'</span>'
+function stepsSummary(u){let L=u.links,ctxs=uniq(L.flatMap(e=>[e.source,...e.receivers]).filter(c=>c!==u.ctx))
+  let s=esc(u.persona)+' starts “'+esc(u.name)+'” in '+list(u.apps)+'. '+esc(u.ctx)+' handles it through '+chipS(u.api)
+  if(L.length){let ev=L.filter(e=>e.type===1).length,pa=L.filter(e=>e.type===2).length
+    s+=', which reaches '+ctxs.slice(0,3).map(chipS).join(' ')+(ctxs.length>3?' and '+(ctxs.length-3)+' more':'')+'. '+n_(L.length,'integration','integrations')+(ev?', '+n_(ev,'event','events'):'')+(pa?', '+n_(pa,'partner call','partner calls'):'')+'.'}
+  else s+='. It stays inside '+esc(u.ctx)+'.'
+  return s}
+function ucExtras(u){
+  return '<button class="rme rme2 g8room" data-g8room aria-label="Open the chat room for '+esc(u.name)+'"><span class="hash">'+USERS+'</span><span class="tx"><b>'+esc(u.name)+' · chat</b><span class="ppl"><span class="stack">'+
+    [['HM','#624ed5'],['OF','#8a5a1f'],['SR','#7a2f6b']].map(([t,c])=>'<span class="cx-av" style="width:18px;height:18px;font-size:7px;background:'+c+'">'+t+'</span>').join('')+'</span>4 people</span></span>'+CHEVR+'</button>'+
+    '<div class="g8acts"><button class="btn primary" data-act="explore">Explore implementation</button><button class="btn" data-act="evidence">Show evidence</button></div>'+
+    '<div class="aisum g8sum"><div><small>'+SPK+'Steps summary</small><button class="btn primary aisb" data-g8lv="4">Open sequence steps</button><p>'+stepsSummary(u)+'</p></div></div>'}
+const isUc=()=>!!pinned&&(pinned.layer===1||pinned.layer===2)
 
 /* ---------- engine hooks (as V8) ---------- */
 select=function(it,keep=false,how){
@@ -179,6 +199,7 @@ window.G8={
   cam:()=>({x:CX()+x,y:CY()+y,k:scale,z}),
   counts:()=>Object.fromEntries(Object.keys(LISTS).map(k=>[k,LISTS[k].get().length])),
   mode:()=>pinned?'detail':view.mode,
+  isUc,
   list:()=>view.list,
   html(){return pinned?detailHTML(pinned):view.mode==='list'?listHTML():''},
   crumbs(){let c=[];if(view.list)c.push({k:'list',t:LISTS[view.list].t});if(pinned)c.push({k:'item',t:short(pinned)});return c},

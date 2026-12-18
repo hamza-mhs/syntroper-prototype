@@ -13,6 +13,58 @@ FB226 adds a step before that chain when the Galaxy engine changes: `python3 bui
 
 ---
 
+### FB231 · Galaxy use cases: chat room, Explore implementation / Show evidence, Steps summary, levels; sliding tabs (18 Dec, Hamza)
+
+- **Use case detail** (Codona V2 Galaxy sidebar): under the facts, it now has the extras Codona V2 old had.
+  - **Chat room card:** "‹use case› · chat", 4 people.
+  - **Buttons:** **Explore implementation** (primary, opens Level 1) and **Show evidence** (opens the code evidence file).
+  - **Steps summary card:** sparkle and gradient, with an "Open sequence steps" button that opens Level 4. The text is built from the galaxy data: persona, apps, context, an API chip, the reached-context chips and the integration counts.
+- **Test data:** Complete Checkout is the only use case with modelled levels, room and evidence, so every use case opens those.
+  - **Levels bar:** L0–L4 shows in the business-system card for every use case or API picked in the galaxy. Going back to L0 returns to the same galaxy use case.
+  - **Room:** opens Complete Checkout's room in the sidebar. Its back button returns to the galaxy use case.
+- **Tabs** in galaxy details: one underline that slides to the picked tab (280 ms) instead of jumping.
+- Source: `source/galaxy_g8embed.js` (`ucExtras`, `stepsSummary`, `isUc`), `source/fb226.src.html` (`G8_UC`, `paint.lv`/`paint.room`, `[data-g8room]`, `[data-g8lv]`, `.g8ind`), `source/fb163.patch.html` (`ucSelected` also true for `window.G8_UC`). Built: full chain plus `build_galaxy_explorer.py`.
+
+**Verified (headless Chromium 1440×900):**
+- Browse catalog shows the levels bar and all three extras.
+- L1 opens the Complete Checkout context map, and L0 returns to the Browse catalog detail.
+- The room opens and its back button returns to the galaxy detail.
+- The tab underline slides.
+- No page errors. All index tabs load.
+
+**Not checked:** light mode, Show evidence's file panel visually.
+
+---
+
+### FB230 · Onboarding: wider forms, multi-email invite, green finish; sliding plan toggle; walkthrough card (18 Dec, Hamza)
+
+- **Onboarding forms:** every screen is 500 px wide (was 400), from sign up through to the Ready step, so the buttons always sit in the same place. "Your business system is ready" fits on one line. The "Choose your plan" lead is one line at 1440.
+- **Invite by email:** the field takes several addresses.
+  - Comma, space, semicolon or Enter turns what you typed into a chip with ×. Pasting a list does the same.
+  - Backspace on an empty field removes the last chip. There's no validation (FB170).
+  - The field grows down as chips wrap, while Role and Invite stay top right.
+  - Invite (or Continue) adds every chip in one go, up to the seat limit. On Free, past the limit the upgrade gate opens and the extra chips are dropped.
+  - 32 px of space before "Invited members".
+- **Scan finish:** when mapping completes, the ring around the source icon turns the same green as the done ticks (text/success) for the ~0.9 s before Ready.
+- **Monthly / Yearly** (`plans.js`, so onboarding, Codona V2 Billing › Plans and Edge cases): one fill that slides between the two (280 ms) instead of jumping. "Save 20%" stays inside Yearly. Reduced motion switches the slide off.
+- **V2 walkthrough card:**
+  - Step dots replace "N of 7", and the dots row at the bottom is gone.
+  - "Skip all" sits on the left, with Back and Next on the right.
+  - The highlight ring no longer travels between targets. It appears at the new one with a fade and slight settle (260 ms).
+- Source: `source/onboarding_journey.src.html` (`mchips`/`chipIn`/`paintChips`/`invite`, FB230 CSS), `source/plans.js` (`spl-ind`, `placeSeg`, `SEGFROM`), `source/fb163_es.src.html` (`tour()`, `.ring.f230`). Built: `build_onboarding.py`, `build_v2.py`, `build_index.py`.
+
+**Verified (headless Chromium 1440×900):**
+- The plan lead is one line, and the toggle fill moves across over ~250 ms.
+- 5 chips made the field grow, with Role and Invite still top-aligned. Backspace removed the last chip.
+- Invite added 4 members at once.
+- The scan ring turns green, and the Ready title is on one line.
+- Walkthrough: 7 dots on top, none at the bottom, Skip all on the left, the ring fades in.
+- No page errors.
+
+**Not checked:** light mode; the toggle in V2 Billing and Edge cases (bundled, not opened); the Free seat limit with chips; reduced motion.
+
+---
+
 ### FB229 · Secondary buttons filled with #131417 (18 Dec, Hamza)
 
 - Outlined (secondary) buttons in dark mode now have a bg/panel fill (#131417) behind their stroke, so they no longer look like input fields. Hover and press are unchanged: #2B2D33 in onboarding, and V2's own hover. Light mode is unchanged: white in onboarding, V2 as before.

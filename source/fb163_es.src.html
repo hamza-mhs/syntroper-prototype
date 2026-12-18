@@ -274,7 +274,11 @@ body.light #esTest{outline-color:#D9A400}
 #esTour.on{display:block}
 #esTour .dim{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:opacity .2s}
 body.light #esTour .dim{background:rgba(6,11,21,.32)}
-#esTour .ring{position:absolute;border-radius:16px;box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(255,255,255,.18);pointer-events:none;transition:left .35s var(--es-ease),top .35s var(--es-ease),width .35s var(--es-ease),height .35s var(--es-ease)}
+#esTour .ring{position:absolute;border-radius:16px;box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(255,255,255,.18);pointer-events:none;transition:none}
+/* FB230 (18 Dec, Hamza): the ring doesn't travel from one target to the next; it appears at the new one (fade + settle) */
+#esTour .ring.f230{animation:f230In .26s var(--es-ease) both}
+@keyframes f230In{from{opacity:0;transform:scale(1.02)}}
+#esTour .ring.f230o{opacity:0;transition:opacity .12s ease}
 body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.12)}
 #esTour .pop{position:absolute;width:320px;border-radius:20px;background:var(--es-float);color:var(--es-t);box-shadow:0 24px 48px rgba(0,0,0,.35);overflow:hidden;transition:left .35s var(--es-ease),top .35s var(--es-ease)}
 #esTour .pop .es-im{height:132px;display:grid;place-items:center;background:var(--es-in);padding:12px 24px}
@@ -286,6 +290,8 @@ body.light #esTour .ring{box-shadow:0 0 0 2px #141414,0 0 0 6px rgba(20,20,20,.1
 #esTour .pop .es-ft{display:flex;align-items:center;gap:8px;margin-top:16px}
 #esTour .pop .es-ft .es-grow{flex:1}
 #esTour .pop .es-dots{display:flex;gap:4px}
+#esTour .pop .es-k.es-dots{height:18px;align-items:center}
+#esTour .pop .es-skipall{margin-left:-8px}
 #esTour .pop .es-dots i{width:6px;height:6px;border-radius:50%;background:var(--es-bd2)}
 #esTour .pop .es-dots i.on{background:var(--es-t);width:14px;border-radius:9999px}
 #esTour .pop .es-pin{animation:esIn .3s var(--es-ease) both}
@@ -707,11 +713,11 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
     return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'; }
   function tour(i){ if(!STEPS.length) return; tIx=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[tIx], el=tgt(s.s);
     /* FB198 (Hamza): never skip. A step whose target isn't on screen (setup cards after setup) shows centred with no highlight, so Back/Next move one step and N of 7 is true */
-    E.walk=true; syncTest(); var T=$('#esTour'); T.classList.add('on'); place();
+    E.walk=true; syncTest(); var T=$('#esTour'), rg0=T&&T.querySelector('.ring'); if(rg0&&rg0.dataset.ix!==String(tIx)){ rg0.dataset.ix=String(tIx); rg0.classList.remove('f230'); rg0.style.opacity='0'; requestAnimationFrame(function(){ rg0.style.opacity=''; void rg0.offsetWidth; rg0.classList.add('f230'); }); }
+    T.classList.add('on'); place();
     var last=tIx===STEPS.length-1;
-    T.querySelector('.pop').innerHTML='<div class="es-pin">'+(E.img?'<div class="es-im">'+(FIG170[s.art]?figArt(s.art):art(s.art,{code:true,cloud:s.art==='cloud',team:s.art==='team'}))+'</div>':'')+'<div class="es-tb"><div class="es-k">'+(tIx+1)+' of '+STEPS.length+'</div><h4>'+s.t+'</h4><p>'+s.p+'</p><div class="es-ft">'+
-      '<div class="es-dots">'+STEPS.map(function(_,k){ return '<i class="'+(k===tIx?'on':'')+'"></i>'; }).join('')+'</div><span class="es-grow"></span>'+
-      (last?'':'<button type="button" class="es-btn es-gh" data-es="tend">Skip</button>')+(tIx?'<button type="button" class="es-btn sec" data-es="tback">Back</button>':'')+
+    T.querySelector('.pop').innerHTML='<div class="es-pin">'+(E.img?'<div class="es-im">'+(FIG170[s.art]?figArt(s.art):art(s.art,{code:true,cloud:s.art==='cloud',team:s.art==='team'}))+'</div>':'')+'<div class="es-tb"><div class="es-k es-dots" role="img" aria-label="Step '+(tIx+1)+' of '+STEPS.length+'">'+STEPS.map(function(_,k){ return '<i class="'+(k===tIx?'on':'')+'"></i>'; }).join('')+'</div><h4>'+s.t+'</h4><p>'+s.p+'</p><div class="es-ft">'+
+      (last?'':'<button type="button" class="es-btn es-gh es-skipall" data-es="tend">Skip all</button>')+'<span class="es-grow"></span>'+(tIx?'<button type="button" class="es-btn sec" data-es="tback">Back</button>':'')+
       '<button type="button" class="es-btn pri" data-es="'+(last?'tend':'tnext')+'">'+(last?'Got it':'Next')+'</button></div></div></div>';
     place(); var n=T.querySelector('.es-btn.pri'); if(n) n.focus({preventScroll:true}); }
   function place(){ var T=$('#esTour'); if(!T||!T.classList.contains('on')) return; var s=STEPS[tIx], g=tgt(s.s), dim=T.querySelector('.dim'), rg=T.querySelector('.ring'), p=T.querySelector('.pop');

@@ -69,7 +69,7 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
     a.onfinish=function(){ closing=false; quiet=true; try{ ACT.cmdmenu(); }catch(err){ s.cx.dmenu=false; try{ renderChrome(); }catch(e2){} } }; },true);
 
   /* ---------- 3 · levels bar only for a selected use case (or inside L1–L4) ---------- */
-  function ucSelected(){ var s=st(); if(!s||!s.side) return false; if(s.side.v==='level') return true;
+  function ucSelected(){ var s=st(); if(!s||!s.side) return false; if(s.side.v==='level') return true; if(window.G8_UC&&s.side.v==='home') return true;   /* FB231: a use case picked in the FB226 galaxy sidebar */
     return s.side.v==='item'&&!!s.side.sel&&s.side.sel.t==='uc'; }
   function levels(){ var c=$('#cPanel > .card.sys'); if(!c) return; var on=ucSelected(); if(c.classList.contains('v163-lv-on')!==on) c.classList.toggle('v163-lv-on',on);
     var lv=c.querySelector('.v162-lv'); if(lv){ var h=on?'false':'true'; if(lv.getAttribute('aria-hidden')!==h){ lv.setAttribute('aria-hidden',h); lv.inert=!on; } } }

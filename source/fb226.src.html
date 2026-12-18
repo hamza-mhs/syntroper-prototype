@@ -51,7 +51,15 @@ body.light .g8chip.g8-ok{color:#00400B}body.light .g8chip.g8-warn{color:#4A3500}
 #cBody .g8card .g8tabs{display:flex;gap:20px;margin:16px 14px 4px;box-shadow:inset 0 -1px var(--v2-border,#2B2D33)}
 #cBody .g8card .g8tabs button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 0;font:500 13px/20px var(--font,Inter);color:var(--text-2,#B4B6BC);background:none!important}
 #cBody .g8card .g8tabs button:hover{color:var(--text,#fff)}
-#cBody .g8card .g8tabs button.on{color:var(--text,#fff);box-shadow:inset 0 -2px var(--text,#fff)}
+#cBody .g8card .g8tabs{position:relative}
+#cBody .g8card .g8tabs button.on{color:var(--text,#fff)}
+#cBody .g8card .g8tabs .g8ind{position:absolute;left:0;bottom:0;height:2px;border-radius:2px;background:var(--text,#fff);pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+/* FB231: use case extras (chat room card, actions, steps summary) */
+#cBody .g8card .g8room{margin:12px 14px 0;width:calc(100% - 28px)}
+#cBody .g8card .g8acts{display:flex;gap:8px;margin:12px 14px 0}
+#cBody .g8card .g8acts .btn{flex:1}
+#cBody .g8card .g8sum{margin:12px 14px 0}
+#cBody .g8card .g8sum .g8sc{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:6px;font:500 12px/18px var(--font,Inter);vertical-align:1px}
 #cBody .g8card .g8tabs button:focus-visible{outline:2px solid var(--v2-focus,#B4B6BC);outline-offset:2px;border-radius:4px}
 #cBody .g8card .g8tabs .count{font-weight:400;color:var(--text-3,#92959D)}
 #cBody .g8card .g8tc{padding-bottom:12px}
@@ -155,13 +163,19 @@ let lastKey='';
 function paintCard(){
   const g=G(), body=document.getElementById('cBody'); if(!g||!body) return;
   const mode=g.mode(); let card=body.querySelector(':scope > .g8card');
-  if(mode==='nav'||!onHome()){ if(card) card.remove(); body.querySelectorAll(':scope > .g8hide').forEach(c=>c.classList.remove('g8hide')); return; }
+  const rp=(()=>{ try{ return !!S.rpn; }catch(e){ return false; } })();   /* FB231: a chat room (or other right panel) opened from the card takes the sidebar until it closes */
+  if(mode==='nav'||!onHome()||rp){ if(card) card.remove(); body.querySelectorAll(':scope > .g8hide').forEach(c=>c.classList.remove('g8hide')); return; }
   body.querySelectorAll(':scope > section.card:not(.g8card)').forEach(c=>c.classList.add('g8hide'));
   if(!card){ card=document.createElement('section'); card.className='card fill f5-hc g8card'; card.style.position='relative'; body.appendChild(card); }
   const cr=g.crumbs(), key=mode+'|'+cr.map(c=>c.t).join('/');
   const s0=card.querySelector('.g8s'), y=s0&&key===lastKey?s0.scrollTop:0;
+  const oi=card.querySelector('.g8tabs .g8ind'), from=oi&&key===lastKey?{l:oi.offsetLeft,w:oi.offsetWidth}:null;
   card.innerHTML='<button type="button" class="f5-lc" data-fnv="col" aria-label="Collapse links" title="Collapse links"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16M15.5 10l-2 2 2 2"></path></svg></button>'+g.html();
   const s1=card.querySelector('.g8s'); if(s1) s1.scrollTop=y; lastKey=key;
+  /* FB231: one underline that slides to the picked tab */
+  const tb=card.querySelector('.g8tabs'); if(tb){ const on=tb.querySelector('button.on'); if(on){ const ind=document.createElement('i'); ind.className='g8ind'; tb.appendChild(ind);
+    const to={l:on.offsetLeft,w:on.offsetWidth}; const put=p=>{ ind.style.transform='translateX('+p.l+'px)'; ind.style.width=p.w+'px'; };
+    if(from&&(from.l!==to.l||from.w!==to.w)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ ind.style.transition='none'; put(from); void ind.offsetWidth; ind.style.transition=''; put(to); } else put(to); } }
 }
 /* crumbs: Square / Actor personas / Shopper */
 function paintCrumb(){
@@ -187,7 +201,13 @@ function paintPb(){
 }
 function paint(){ if(busy) return; busy=true;
   try{ if(!mount()) return; const g=G(); if(!g) return;
-    if(!onHome()&&g.mode()!=='nav'){ g.home(true); }
+    const lvl=(()=>{ try{ return S.level>0||(S.side&&S.side.v==='level'); }catch(e){ return false; } })();
+    if(lvl&&g.isUc()) paint.lv=1;
+    if(paint.room){ const open=(()=>{ try{ return !!S.rpn; }catch(e){ return false; } })(); if(open) return; paint.room=0; try{ S.side={v:'home'}; S.rpn=null; }catch(e){} setTimeout(()=>{ try{ render(); }catch(e){} },0); return; }   /* room closed = back to the galaxy use case */
+    if(!lvl&&paint.lv){ paint.lv=0; if(!onHome()){ try{ S.side={v:'home'}; S.level=0; }catch(e){} setTimeout(()=>{ try{ render(); }catch(e){} },0); return; } }   /* back from levels = back to the galaxy use case */
+    if(!onHome()&&!lvl&&g.mode()!=='nav'){ g.home(true); }   /* levels (FB231) keep the galaxy selection for the way back */
+    window.G8_UC=!!g.isUc();
+    const sc=document.querySelector('#cPanel > .card.sys'); if(sc){ const on=window.G8_UC||lvl; sc.classList.toggle('v163-lv-on',on); const lv=sc.querySelector('.v162-lv'); if(lv){ lv.setAttribute('aria-hidden',on?'false':'true'); lv.inert=!on; } }
     paintNav(); paintCard(); paintCrumb(); paintPb(); inset(); pct(); }
   catch(e){ console.error(e); } finally{ busy=false; } }
 window.G8P={ changed(){ closeMenu(); paint(); }, ready(){ inset(); paint(); }, cam(){ pct(); } };
@@ -219,6 +239,9 @@ window.addEventListener('click',e=>{
   if(hit('#cBody [data-g8i]',el=>{ if(!el.disabled) g.click(el.dataset.g8i); })) return;
   if(hit('#cBody [data-g8t]',el=>g.tab(el.dataset.g8t))) return;
   if(hit('#cBody [data-g8pin]',()=>g.locate())) return;
+  /* FB231: the room is Complete Checkout's (test data): open it the way Codona V2 old does, come back to the galaxy after */
+  if(hit('#cBody [data-g8room]',()=>{ try{ paint.room=1; S.side={v:'item',sel:{t:'uc',id:'checkout'}}; ACT.roomopen('checkout'); }catch(err){ paint.room=0; console.error(err); } })) return;
+  if(hit('#cBody [data-g8lv]',el=>{ const b=document.querySelector('.v162-lv [data-v162l="'+el.dataset.g8lv+'"]'); if(b) b.click(); })) return;
   if(hit('#cBody [data-g8g]',el=>g.toggleGroup(el.dataset.g8g))) return;
   if(hit('#cBody [data-g8all]',()=>g.collapseAll())) return;
   if(hit('#cBody [data-g8clr]',()=>g.clearFilters())) return;

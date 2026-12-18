@@ -79,6 +79,12 @@ const CSS=`
 .spl-seg button.yr{padding-right:4px}
 .spl-save{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:9999px;background:var(--s-okbg);color:var(--s-ok);font:500 12px/18px Inter,system-ui,sans-serif}
 :is(html.light,body.light) .spl-seg button.on{background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* FB230 (18 Dec, Hamza): one fill that slides between Monthly and Yearly instead of jumping */
+.spl-seg{position:relative}.spl-seg button{position:relative;z-index:1}
+.spl-seg .spl-ind{position:absolute;left:0;top:2px;bottom:2px;width:0;border-radius:9999px;background:#34373E;opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+:is(html.light,body.light) .spl-seg .spl-ind{background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.spl-seg.ind-on .spl-ind{opacity:1}.spl-seg.ind-on button.on{background:transparent!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){.spl-seg .spl-ind{transition:none}}
 .spl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:12px;row-gap:12px}
 @media (max-width:1100px){.spl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .spl-pc{position:relative;display:grid;grid-row:span 6;grid-template-rows:subgrid;align-content:start;gap:14px;padding:24px 20px 20px;border-radius:16px;background:var(--s-pc);color:var(--s-t2);text-align:left;
@@ -225,7 +231,7 @@ if(document.head) css(); else document.addEventListener('DOMContentLoaded',css);
 /* ---------- plan cards ---------- */
 const REG={};
 function cards(o){ css(); o=o||{}; const key=o.key||'main'; REG[key]=o; const cy=o.cycle||'mo', yr=cy==='yr';
-  const seg='<div class="spl-cyc"><span class="spl-seg" role="radiogroup" aria-label="Billing period">'+[['mo','Monthly'],['yr','Yearly<span class="spl-save">Save 20%</span>']].map(c=>
+  const seg='<div class="spl-cyc"><span class="spl-seg" role="radiogroup" aria-label="Billing period" data-k="'+X(key)+'"><i class="spl-ind" aria-hidden="true"></i>'+[['mo','Monthly'],['yr','Yearly<span class="spl-save">Save 20%</span>']].map(c=>
     '<button type="button" role="radio" aria-checked="'+(cy===c[0])+'" class="'+c[0]+(cy===c[0]?' on':'')+'" data-spl="cyc" data-v="'+c[0]+'">'+c[1]+'</button>').join('')+'</span></div>';
   const grid='<div class="spl-grid">'+PLANS.map(p=>{ const cur=o.current===p.id, sel=!cur&&o.selected===p.id;
     const per=p.mo>0?'/ month'+(yr?', billed yearly':''):p.mo===0?'Free forever':'Talk to us';
@@ -243,8 +249,21 @@ function cards(o){ css(); o=o||{}; const key=o.key||'main'; REG[key]=o; const cy
   return '<div class="spl" data-spl-key="'+X(key)+'">'+(o.noCycle?'':seg)+grid+'</div>'; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-spl]'); if(!b) return; const box=b.closest('.spl'); if(!box) return;
   const o=REG[box.dataset.splKey]; if(!o) return; e.preventDefault(); e.stopPropagation();
-  if(b.dataset.spl==='cyc'){ o.cycle=b.dataset.v; if(o.onCycle) o.onCycle(o.cycle); const fresh=document.querySelector('.spl[data-spl-key="'+box.dataset.splKey+'"]'); if(fresh&&fresh.isConnected&&!o.noRedraw){ const t=document.createElement('div'); t.innerHTML=cards(o); fresh.replaceWith(t.firstChild); } return; }
+  if(b.dataset.spl==='cyc'){ const sg=b.closest('.spl-seg'), ind=sg&&sg.querySelector('.spl-ind'); if(ind&&sg.classList.contains('ind-on')) SEGFROM[box.dataset.splKey]={x:ind.offsetLeft+(new DOMMatrix(getComputedStyle(ind).transform).m41),w:ind.offsetWidth};
+    o.cycle=b.dataset.v; if(o.onCycle) o.onCycle(o.cycle); const fresh=document.querySelector('.spl[data-spl-key="'+box.dataset.splKey+'"]'); if(fresh&&fresh.isConnected&&!o.noRedraw){ const t=document.createElement('div'); t.innerHTML=cards(o); fresh.replaceWith(t.firstChild); } return; }
   if(b.dataset.spl==='pick'&&o.onPick) o.onPick(b.dataset.id,o.cycle||'mo'); },true);
+
+/* FB230: place the sliding fill on every Monthly/Yearly control that appears; after a click it starts where the old one was */
+const SEGFROM={};
+function placeSeg(sg,tries){ const ind=sg.querySelector('.spl-ind'), on=sg.querySelector('button.on'); if(!ind||!on) return;
+  if(!on.offsetWidth){ if((tries||0)<30) requestAnimationFrame(()=>placeSeg(sg,(tries||0)+1)); return; }
+  const k=sg.dataset.k, f=SEGFROM[k]; delete SEGFROM[k];
+  if(f){ ind.style.transition='none'; ind.style.transform='translateX('+f.x+'px)'; ind.style.width=f.w+'px'; void ind.offsetWidth; ind.style.transition=''; }
+  ind.style.transform='translateX('+on.offsetLeft+'px)'; ind.style.width=on.offsetWidth+'px'; sg.classList.add('ind-on'); }
+function sweepSegs(){ document.querySelectorAll('.spl-seg:not([data-placed])').forEach(sg=>{ sg.dataset.placed='1'; placeSeg(sg); }); }
+if(window.MutationObserver){ const go=()=>{ new MutationObserver(sweepSegs).observe(document.documentElement,{childList:true,subtree:true}); sweepSegs(); };
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go(); }
+addEventListener('resize',()=>document.querySelectorAll('.spl-seg.ind-on').forEach(sg=>{ const ind=sg.querySelector('.spl-ind'), on=sg.querySelector('button.on'); if(ind&&on){ ind.style.transition='none'; ind.style.transform='translateX('+on.offsetLeft+'px)'; ind.style.width=on.offsetWidth+'px'; void ind.offsetWidth; ind.style.transition=''; } }));
 
 /* ---------- Syntroper logo (brand hexagon) ---------- */
 const LOGO='<svg class="logo" viewBox="0 0 112 128" aria-hidden="true"><path d="M108.98 29.6C110.91 30.71 112.09 32.77 112.09 34.99V92.52C112.09 94.74 110.91 96.8 108.98 97.91L59.16 126.68C57.23 127.79 54.86 127.79 52.94 126.68L3.11 97.91C1.19 96.8 0 94.74 0 92.52V34.99C0 32.77 1.19 30.71 3.11 29.6L52.94 .83C54.86 -.28 57.23 -.28 59.16 .83Z" fill="#624ED5"/></svg>';
