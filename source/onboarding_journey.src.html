@@ -54,7 +54,7 @@
   color-scheme:dark;
 }
 html.light{
-  --dlg:#FFFFFF; --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --src-bg:#F5F5F5; --sy-bd2:#D4D4D8; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
+  --sbtn:#FFFFFF; --dlg:#FFFFFF; --canvas:#F5F5F5; --body:#FFFFFF; --raised:#F5F5F5; --src-bg:#F5F5F5; --sy-bd2:#D4D4D8; --hover:#F5F5F5; --pressed:#E4E7F0; --disabled:#F5F5F5;
   --border:#E4E7F0; --border-strong:#C1BDDA; --input-b:#E4E7F0; --input-bh:#C1BDDA; --accent:#624ED5; --focus:#624ED5;
   --text:#141414; --text-2:#3A3D46; --text-3:#60636B; --text-dis:#60636B; --icon-2:#3A3D46;
   --pa:#000000; --pa-h:#1C1C1C; --pa-p:#393939; --on-pa:#FFFFFF; --inverse:#000000;
@@ -120,7 +120,7 @@ a:hover,.link:hover{text-decoration-color:var(--text)}
 .btn.primary:hover:not(:disabled){background:var(--pa-h)}
 .btn.primary:active:not(:disabled){background:var(--pa-p)}
 /* Secondary = no fill + border/default stroke (hover bg/surface); Tertiary (.ghost) = no fill, text/primary (hover bg/hover) */
-.btn.secondary{box-shadow:inset 0 0 0 1px var(--border);color:var(--text)}
+.btn.secondary{box-shadow:inset 0 0 0 1px var(--border);color:var(--text);background:var(--sbtn,#131417)}   /* FB229: filled with bg/panel so it doesn't read as an input */
 .btn.secondary:hover:not(:disabled){background:var(--raised)}
 .btn.secondary:active:not(:disabled){background:var(--pressed)}
 .btn.ghost{color:var(--text)}
@@ -284,7 +284,8 @@ dialog .actions{justify-content:flex-end}
 /* ready card: the Square mark on its own, no tile behind it. Drawn in text colour so it reads on the dark card */
 .sq-mark{width:32px;height:32px;flex:none;color:var(--text)}
 /* invite teammates: seats row, one invite row, invited members list without dividers */
-.seats{display:flex;align-items:center;gap:10px;margin:0 0 20px}
+.seats{display:flex;align-items:center;gap:10px;margin:14px 0 0}
+#main .lead+label.f[for="mate"]{margin-top:28px!important}   /* FB228: room under the paragraph */
 .seats .rg{width:20px;height:20px;flex:none}
 .seats .rg circle{fill:none;stroke-width:2.5}
 .seats .rg .bg{stroke:var(--border-strong)}
@@ -325,6 +326,13 @@ dialog .actions{justify-content:flex-end}
 #right.scan{background-image:none}
 #right.scan:before{opacity:1}
 #scanFrame{transition:opacity .7s ease .15s}
+/* FB228: page-to-page de-blur */
+::view-transition-old(root){animation:pgOut .32s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:pgIn .56s cubic-bezier(.2,.8,.2,1) .08s both}
+@keyframes pgOut{to{opacity:0;filter:blur(10px);transform:scale(.985)}}
+@keyframes pgIn{from{opacity:0;filter:blur(14px);transform:scale(1.015)}}
+#app.deblur{animation:pgIn .56s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),#app.deblur{animation:none}}
 @media (prefers-reduced-motion:reduce){#main>.ghost{display:none}#main.enter>:not(.ghost),.mem.new,.mmenu{animation:none}#art,#right:before,#scanFrame,.seats .rg .fg{transition:none}}
 </style>
 </head>
@@ -479,7 +487,7 @@ function srcCard(k){ const c=SRC[k], on=S.con[k], busy=S.busyK===k, n=S.sel[k].s
   return '<div class="src'+(on?' on':'')+'" data-src="'+k+'"><span class="src-logo">'+logoOf(k)+'</span><div class="src-tx"><b>'+c.name+'</b><div class="sub">'+sub+'</div></div><div class="src-side">'+side+'</div></div>'; }
 function setupView(){
   const st=S.step, k=st===SOURCES?S.src:null;
-  const titles=['Set up your organization','Invite teammates','Connect your<br>source of truth','Review your resources','Mapping your system','Your business system is ready'];
+  const titles=['Set up your organization','Invite members to your org','Connect your<br>source of truth','Review your resources','Mapping your system','Your business system is ready'];
   const leads=['Choose a name and address for the workspace your team will share.','Invite people by email and choose their role. You can also invite people later from Settings.',
     'Syntroper reads your code and cloud to map the system. Connect one now and add the others any time.',
     'Check your sources before Syntroper maps their dependencies.',
@@ -495,13 +503,13 @@ function setupView(){
     h+='<div class="err" id="err" role="alert"></div>';
   }
   if(st===1){   /* FB227 (18 Dec, Hamza): seats used + one invite row + invited members (avatar, name, email, role chip, menu) */
-    const lim=seats(), used=1+S.invites.length, full=used>=lim, C=2*Math.PI*8;
-    h+='<div class="seats'+(full?' full':'')+'"><svg class="rg" viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="8"/><circle class="fg" cx="10" cy="10" r="8" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+(C*(1-Math.min(1,used/lim))).toFixed(2)+'" transform="rotate(-90 10 10)"/></svg>'+
-      '<span class="tx" role="status"><b>'+used+' of '+lim+'</b> seats used</span><button class="link" type="button" data-act="seats">Need more seats?</button></div>';
+    const lim=seats(), used=S.invites.length, full=used>=lim, C=2*Math.PI*8;   /* FB228: starts at 0 of 5 */
     h+='<label class="f" for="mate" style="margin-top:0">Invite by email</label><div class="invrow">'+
       '<div class="field">'+I('mail-01',16)+'<input id="mate" type="email" placeholder="name@company.com" aria-label="Work email"'+(full?' disabled':'')+'></div>'+
       '<div class="field role"><select id="role" aria-label="Role"'+(full?' disabled':'')+'>'+['Member','Admin','Viewer'].map(r=>'<option'+(r===S.role?' selected':'')+'>'+r+'</option>').join('')+'</select>'+I('chevron-down',16,'chev')+'</div>'+
       B('Invite','invite','primary',full?'disabled':'')+'</div>';
+    h+='<div class="seats'+(full?' full':'')+'"><svg class="rg" viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="8"/><circle class="fg" cx="10" cy="10" r="8" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+(C*(1-Math.min(1,used/lim))).toFixed(2)+'" transform="rotate(-90 10 10)"/></svg>'+
+      '<span class="tx" role="status"><b>'+used+' of '+lim+'</b> seats used</span><button class="link" type="button" data-act="seats">Need more seats?</button></div>';
     if(full) h+='<div class="invhint">All '+lim+' seats are in use. '+(isFree()?'Upgrade to invite up to 20 people.':'Add seats in Billing to invite more people.')+'</div>';
     if(S.invites.length) h+='<div class="invt">Invited members</div><div id="invlist">'+S.invites.map((v,i)=>'<div class="mem'+(v.fresh?' new':'')+'"><span class="avatar">'+esc(initials(v.name))+'</span><span class="who"><b>'+esc(v.name)+'</b><span>'+esc(v.email)+'</span></span><span class="chip">'+v.role+'</span>'+
       B(I('dots-horizontal',16),'memmenu','ghost icon','data-i="'+i+'" aria-label="Invitation options for '+esc(v.name)+'" aria-haspopup="menu"')+'</div>').join('')+'</div>';
@@ -554,11 +562,20 @@ function dots(){ const nav=$('#steps'), setup=S.view==='setup'; nav.hidden=!setu
 let lastKey='';
 function stepFx(){ const m=$('#main'), key=S.view+'|'+S.step+'|'+(S.src||''), was=lastKey; lastKey=key;
   m.querySelectorAll('.ghost').forEach(g=>g.remove());
-  if(!was||was===key||S.view==='plan'||was.startsWith('plan|')||matchMedia('(prefers-reduced-motion:reduce)').matches||!m.firstElementChild) return null;
+  if(!was||was===key||was.split('|')[0]!==S.view||S.view==='plan'||was.startsWith('plan|')||matchMedia('(prefers-reduced-motion:reduce)').matches||!m.firstElementChild) return null;
   const g=document.createElement('div'); g.className='ghost'; g.inert=true; g.setAttribute('aria-hidden','true');
   [...m.childNodes].forEach(n=>g.appendChild(n.cloneNode(true))); g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
   return g; }
+/* FB228 (18 Dec, Hamza): changing screen type (sign up → check your email → choose your plan → setup, and back) = the whole page
+   blurs and fades out while the new one comes into focus. View Transitions where the browser has them, a CSS fallback otherwise. */
+let lastView=null;
 function render(focus=true){
+  const v=S.view, changed=lastView!==null&&lastView!==v, rm=matchMedia('(prefers-reduced-motion:reduce)').matches; lastView=v;
+  if(changed&&!rm&&document.startViewTransition&&!render.vt){ render.vt=1; const t=document.startViewTransition(()=>{ render.vt=0; paintNow(focus); }); t.finished.finally(()=>{ render.vt=0; }); return; }
+  paintNow(focus);
+  if(changed&&!rm&&!document.startViewTransition){ const a=$('#app'); a.classList.remove('deblur'); void a.offsetWidth; a.classList.add('deblur'); setTimeout(()=>a.classList.remove('deblur'),700); }
+}
+function paintNow(focus){
   const setup=S.view==='setup', ghost=stepFx(), M=$('#main');
   M.classList.remove('enter');
   $('#main').innerHTML=S.view==='plan'?planView():S.view==='verify'?verifyView():S.view==='workspace'?workspaceView():setup?setupView():authView();
@@ -602,7 +619,7 @@ function initials(n){ const w=n.trim().split(/\s+/); return ((w[0]||'')[0]||'').
 function invite(quiet){ const f=$('#mate'); if(!f||f.disabled) return; const a=f.value.trim().toLowerCase(); S.role=$('#role').value;
   if(!a){ return quiet?null:f.focus(); }
   if(S.invites.some(v=>v.email===a)){ f.value=''; return quiet?null:f.focus(); }
-  if(1+S.invites.length>=seats()){ if(!quiet&&isFree()) gate('members'); return; }   /* FB206: Free = 5 members, you included */
+  if(S.invites.length>=seats()){ if(!quiet&&isFree()) gate('members'); return; }   /* FB206: Free = 5 members, you included */
   S.invites.push({email:a,name:nameOf(a),role:S.role,fresh:true});
   if(quiet) return; render(false); const m=$('#mate'); if(m&&!m.disabled) m.focus(); }
 function memMenu(b){ const open=b.parentNode.querySelector('.mmenu'); $$('.mmenu').forEach(x=>x.remove()); if(open) return;

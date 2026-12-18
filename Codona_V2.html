@@ -25774,6 +25774,8 @@ html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
 html.cv2 body.light:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .btn.primary{box-shadow:none!important}
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) .tundo{color:var(--text)!important}
 html.cv2 body.light{--text:#141414}
+/* FB229 (18 Dec, Hamza): outlined (secondary) buttons are filled with bg/panel #131417 in dark so they don't read as inputs; hover/press unchanged */
+html.cv2 body:not(.light) .btn:not(.primary):not(.ghost):not(.danger):not(.link):not(:hover):not(:active){background-color:#131417!important}
 </style>
 <style id="fb162">
 /* FB162 · 15 Dec 2026 (Hamza, after the 15 Dec call with Arsalan). Codona V2 only (html.cv2).

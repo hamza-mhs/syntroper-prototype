@@ -13,6 +13,38 @@ FB226 adds a step before that chain when the Galaxy engine changes: `python3 bui
 
 ---
 
+### FB229 · Secondary buttons filled with #131417 (18 Dec, Hamza)
+
+- Outlined (secondary) buttons in dark mode now have a bg/panel fill (#131417) behind their stroke, so they no longer look like input fields. Hover and press are unchanged: #2B2D33 in onboarding, and V2's own hover. Light mode is unchanged: white in onboarding, V2 as before.
+- Where:
+  - Onboarding `.btn.secondary` (Skip for now, Connect, Upgrade, Upload logo …).
+  - Every Codona V2 tab: outlined `.btn` that isn't primary, ghost, danger or link.
+  - Codona V2 old is frozen and keeps the old look.
+- Source: `source/onboarding_journey.src.html` (`--sbtn`), `source/fb161_buttons.patch.html`. Built: `build_v2.py`, `build_onboarding.py`, `build_index.py`.
+
+**Verified (headless Chromium):** Skip for now reads rgb(19,20,23) normally and rgb(43,45,51) on hover. V2 `.btn` / `.btn.sm` read rgb(19,20,23), and primary is still white. **Not checked:** every dialog one by one. Inside cards that are already #131417 the fill is invisible, which is expected.
+
+---
+
+### FB228 · Onboarding: de-blur between pages, Invite members to your org (18 Dec, Hamza)
+
+- **Page transitions:** a change of screen type now blurs and fades the whole page out (320 ms, blur 10 px, scale .985), and the new page comes into focus (560 ms, from blur 14 px, scale 1.015). This covers sign up → Check your email → Choose your plan → Set up your organization, and Back along the same path. It uses View Transitions, with a CSS fallback on `#app` where the browser lacks them. Steps inside setup keep the FB227 lift-and-rise. Reduced motion switches both off.
+- **Invite step:**
+  - The title is "Invite members to your org".
+  - The seat count starts at "0 of 5 seats used" (or 0 of 20), counting invites only.
+  - There's more room under the paragraph.
+  - The invite row (email · role · Invite) comes first. The seats row (ring · "N of 5 seats used" · Need more seats?) sits under it.
+- Source: `source/onboarding_journey.src.html` (`render` → `paintNow`, `lastView`, FB228 CSS, `seats`/`invite`). Built: `build_onboarding.py`, `build_index.py`.
+
+**Verified (headless Chromium 1440×900, Paid + Free):**
+- The view transition runs 4 times on the way to setup, and the mid-transition frame is blurred.
+- The invite screen reads 0 of 5 / 0 of 20, and 1 of 5 after one invite.
+- No page errors.
+
+**Not checked:** the CSS fallback path (the test browser has View Transitions), light theme.
+
+---
+
 ### FB226 · Codona V2 Galaxy = V8 Sidebar diagram, V8 data in the V2 sidebar, legend card, Codona V2 old tab (18 Dec, Hamza)
 
 - **Backup:** new tab **Codona V2 old** (`Codona_V2_Old.html`, `#v2-old`). It's a frozen copy of Codona V2 from before this change, a static file that no build rewrites.
