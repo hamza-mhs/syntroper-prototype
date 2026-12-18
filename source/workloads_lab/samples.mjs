@@ -3,6 +3,7 @@
 // Each valid sample is a different kind of system, written to the spec format, not tuned to pass
 // the layout checker. Broken samples are the mistakes GPT tends to make, to test the error display.
 import fs from 'node:fs';
+import { moreSamples } from './samples_more.mjs';
 
 const N = (id, icon, title, subtitle, extra = {}) => ({ id, ...(icon.startsWith('g:') ? { glyph: icon.slice(2) } : { icon }), title, ...(subtitle ? { subtitle } : {}), ...extra });
 const C = (kind, id, label, sublabel, direction, children, extra = {}) => ({ type: 'container', kind, id, label, ...(sublabel ? { sublabel } : {}), direction, children, ...extra });
@@ -483,6 +484,7 @@ const samples = [
   { key: 'rag', name: 'GenAI support assistant', kind: 'valid', blurb: 'Bedrock RAG: WebSocket API, OpenSearch vectors, Kendra, document ingest workflow, VPC endpoint. Bedrock has no icon, so it is a glyph.', text: j(rag()) },
   { key: 'media', name: 'Live sport streaming', kind: 'valid', blurb: 'MediaConnect, dual-pipeline MediaLive in two zones without a VPC, MediaPackage, ad insertion, VOD and highlights.', text: j(media()) },
   { key: 'saas', name: 'Multi-tenant SaaS', kind: 'valid', blurb: 'AppSync, Cognito, Cedar policies, pooled and silo DynamoDB, tenant onboarding, Stripe billing. Serverless only.', text: j(saas()) },
+  ...moreSamples.map(s => ({ key: s.key, name: s.name, kind: 'valid', blurb: s.blurb, text: j(s.spec()) })), // FB225
   { key: 'bad-json', name: 'Broken: not valid JSON', kind: 'broken', blurb: 'What GPT often pastes: code fences, a // comment and a trailing comma. Tests the JSON error with line and column.', text: brokenSyntax },
   { key: 'bad-spec', name: 'Broken: GPT mistakes', kind: 'broken', blurb: 'Valid JSON, wrong spec: made-up icon keys (s3, alb, bedrock), duplicate ids, missing nodes, bad kinds and sides. Try auto-fix.', text: j(brokenSpec) },
   { key: 'bad-format', name: 'Broken: a different format', kind: 'broken', blurb: 'GPT ignored the format and invented its own (services + connections). Tests what happens with no layout at all.', text: j(otherFormat) },

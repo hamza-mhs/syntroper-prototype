@@ -11,6 +11,17 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB225 · Workloads test tab: 10 more sample workloads (18 Dec, Hamza)
+
+- **Galaxy Explorer → Test · Workloads** now has 16 valid workloads plus the 3 broken ones. New: patient records (HIPAA, private-only FHIR), platform CI/CD across 3 accounts to a 3-zone EKS, multiplayer game backend (GameLift fleets in 3 regions), equities trading (MSK across 3 zones, FSx Lustre backtests), Windows ERP lift and shift (4 subnets per zone, Managed AD trust), warm standby DR (two mirrored regions, Route 53 ARC), lakehouse + Redshift with Oracle CDC, AI contact centre (Connect, Lex, Transcribe), event-driven microservices (4 bounded contexts, VPC Lattice, saga), smart factory (Snowball Edge, Panorama, Outposts, Wavelength). These use gaps of 96 px, per the prompt rule from FB217.
+- Source: `source/workloads_lab/samples_more.mjs` (new), imported by `samples.mjs`. Run `node samples.mjs`, then `python3 build_galaxy_explorer.py`.
+
+**Results (Test all):** 16 of 16 drew. 2 clean (DR, contact centre), 2 with 1 issue, the rest 2 to 13. Kit findings beyond label space: "no clean route" fallbacks in the HIPAA sample (Transit Gateway to a left-docked NLB), and "nodes overlap: igw × alb" in microservices, where the docked internet gateway lands on the ALB. The kit doesn't add padding for docks, so 48 px left padding is too little.
+
+**Verified (headless Chromium 1440×900):** Test all, plus DR, microservices, factory and trading drawn and screenshotted. No page errors.
+
+---
+
 ### FB222 · Galaxy colours panel shows where each colour is used (18 Dec, Hamza)
 
 (FB221 was taken by another chat.)
