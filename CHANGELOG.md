@@ -13,6 +13,59 @@ FB226 adds a step before that chain when the Galaxy engine changes: `python3 bui
 
 ---
 
+### FB233 · Settings clean-up, black pill toggles + sliding tabs, Galaxy chat room row + checkbox filters, forgot password + strength meter (18 Dec, Hamza)
+
+- **Pill toggles on #131417** (levels bar, Billing › Plans Monthly/Yearly, workload environment switch): track #000, active chip #34373E. Dark only.
+- **Sliding indicator** on every pill toggle (levels bar, Billing, Workloads) and every underline tab row in settings (Activity, Billing, Sources detail): one fill or underline slides 280 ms, the same as Choose your plan. It remembers its last spot when a page redraws the group. Reduced motion turns it off.
+- **Settings inputs:** every field inside org/account settings and their dialogs is #000 with a #24262A stroke (#34373E on hover).
+- **Teams:** Expand all is gone. Search teams sits in the header before Invite members, and it now filters the table (it didn't before). It's hidden in Canvas view.
+- **Activity:** search on the left, All time / Type / People / Team (and Clear all) on the far right.
+- **My account:**
+  - No Verified chip, no "Owner in Square · member of 3 organizations · joined Oct 2026" line.
+  - The "One profile, every organization" note has a Got it button. It hides the note for the rest of the visit.
+  - Full name · Job title · Email in one row. Display name removed. Time zone · Language in one row. "Activity, sync times and digests use this." removed.
+  - Organizations: "3 organizations associated with this email", no row lines in the table.
+- **Security › Delete account:** one full-width card with the red chip fill (rgba(240,68,56,.14)). The button is live and explains that ownership must be transferred first.
+- **Themes:** the galaxy is gone from the three previews, and they're black, white and grey only.
+- **Galaxy use case detail** (fork): a "Chat room" fact row with 4 avatars and a "+3 new messages" DS tag that opens the room. The "Browse catalog · chat" card is removed. The tag wraps under the avatars when the column is narrow.
+- **Galaxy Connections / Related:** no purple line on the left of rows.
+- **Galaxy list filters** (fork): per-list filter sets rebuilt from Codona V2 old, with square checkboxes. OR within a section, AND across sections, with counts, Clear all and Done. Two bugs fixed: FB162 rounded every `.ck` (so they looked like radios), and the menu closed after each tick.
+- **How to read the galaxy:** no bold, 12 px between items, smooth open/close (~320 ms).
+- **Onboarding** (fork):
+  - Forms are 460 px wide (was 500).
+  - The divider reads "OR".
+  - Choose your plan has a Back button under "Billed securely through Stripe".
+  - Forgot password: with an email typed it goes straight to "Check your email". Empty, it asks for the email first. "Open reset link" stands in for the email and leads to Set a new password, which returns to Log in with a toast.
+  - Password strength bar (red / orange / green) plus 5 ✓/✕ criteria under the password on Create account and Set a new password.
+- **Edge cases:** content is one centred column, max 1160 px with 64 px side padding. That's the narrowest width that fits the 1040 px app mockups inside a stage.
+- **Tabs:** Codona V2 old is hidden (`Codona_V2_Old.html` stays in the repo). Codona V2 · Free stays.
+- Source: new `source/fb233.patch.html` (CSS + indicator script, appended in `build_v2.py`, `src-fb233` block + loader in `build_index.py`), `source/fb205_pages.js` (profile, security, themes `skel`, teams, activity, `note233`), `source/galaxy_g8embed.js` + `source/fb226.src.html` (`roomFact`, `FX`/`FSETS`, `.g8cb`, `keep()`), `source/onboarding_journey.src.html` (`forgotView`/`sentView`/`newpwView`, `pwMeter`, `.pback`), `source/edge_cases.src.html`. Built: full chain plus `build_galaxy_explorer.py`.
+
+**Verified (headless Chromium 1440×900, no page errors):**
+- Settings fields compute rgb(0,0,0) with a 1 px #24262A inset stroke on Teams, Activity and My account.
+- The Activity underline slid from x 114 to 125 mid-transition. The levels bar track is #000, its chip is #34373E, and it slid on L0→L2.
+- The Plans toggle track is #000 and its fill #34373E.
+- Got it removes the note. "pay" in Search teams leaves 1 row.
+- Galaxy filters: 240 → 38 → 80 → 46 use cases.
+- Onboarding: meter Very weak → Weak → Strong, and both forgot-password paths work.
+- Screenshots looked at: My account, Teams, Security, Themes, Activity, Edge cases at 2000 px, use case sidebar.
+
+**Not checked:** light mode for any of this, the workload environment switch slide, plan Back from setup, reduced motion.
+
+---
+
+### FB234 · Edge cases 92–182, collapsible index, no meter icon; plan cards without stroke (18 Dec, Hamza)
+
+- **91 new edge cases (92–182)** in the Edge cases tab, in 11 new categories. Loading (skeletons, staged heavy-diagram load, slow load, one card failing, button busy, load more, image fallback, empty filters). Connectivity (slow, queued send, reconnecting, offline first load). Errors ours vs third party (Stripe down, email down, save timeout, rate limit, server field errors, one error layout). Duplicates (name taken, pending invite, bulk invite summary, same service from two sources, shared repo, saved card). Success (saved + Undo, delete Undo, invites sent, source connected, partial bulk, copied). Permissions + plan (member paywall "Ask an owner", role check before plan, viewer tooltip, hide vs disable rule). Billing plan moves (free → paid success, prorated upgrade, choose who keeps access on Free, monthly ↔ yearly, resubscribe, seat floor, only card, bounced billing email, abandoned checkout). Forms and auth (email format, existing account, work email, password checklist, mismatch, wrong password, lockout, forgot password, expired link, link Google account, required fields + summary, character limit, taken address, upload errors). Connecting and importing (AWS stack stuck, partial AWS Organizations, partial permissions, Azure Reader role, disabled subscription, GitHub SAML, GHES unreachable, huge repo/submodules, blocked pop-up, cancel import, second AWS account on Free, no use cases found). Chat (no sources, suggestions, interrupted, stopped, not sent, too long, locked/deleted citations, clarify, out of scope, stale data, feedback, history error, attachments, delete, share). Chat actions / MCP, marked Later (confirm card, typed confirm for destructive, blocked by role, progress + Undo, other org).
+- **Left index:** every category collapses and expands, with Collapse all / Expand all and a count per category. Rows and headers are pills.
+- **Meter icon removed** from the page (seat and sandbox chips are plain text, the usage card has a progress bar). Every button is a pill, including the Stripe-side ones. Captioned items line up with uncaptioned neighbours.
+- **Onboarding › Choose your plan:** no stroke on Free, MSP Pilot and Enterprise (selected included). Only the popular card keeps its moving gradient stroke. Source: `source/onboarding_journey.src.html` (FB234 rule after FB227's).
+- Source: `source/edge_cases.src.html` (S3 array + CSS). `index.html`: only the `src-edge` and `src-onboarding` blocks were swapped.
+
+**Verified (headless Chromium 1440×900):** 182 items, no page errors, no square buttons, collapse all → expand one works. Screenshots: 93, 128, 164, 181, index. The onboarding plan cards compute `box-shadow: none` on all four, with the popular card's stroke drawn by `.spl-glow::before`. **Not checked:** light theme for 92–182.
+
+---
+
 ### FB232 · Galaxy breadcrumb keeps every step; DS tag chip for "Update available" (18 Dec, Hamza)
 
 - **Breadcrumb** (both crumb bars in Codona V2): it now reads Square / Galaxy / list / every item you followed / current item, e.g. "Square / Galaxy / API calls / Browse catalog / Catalog". Following a link no longer replaces the last crumb. Galaxy, the list and each earlier item are clickable. Clicking an earlier item goes back to it and drops the crumbs after it.

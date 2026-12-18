@@ -1,0 +1,90 @@
+<!-- FB233 (18 Dec 2026, Hamza): Codona V2 tabs.
+     1. Pill toggles that sit on #131417 (bg/panel): track #000, active chip #34373E (dark only; light unchanged).
+     2. One sliding indicator for pill toggles (levels bar, billing, workloads) and underline tabs (settings pages, Sources detail),
+        the same 280 ms slide as Choose your plan. The indicator remembers where it was when a page redraws the group.
+     3. Settings clean-up CSS: inputs #000 + border/input stroke, My account rows, Got it note, Delete account card, Teams search,
+        black-and-white theme previews. -->
+<style id="fb233">
+/* 1 · pill toggles on bg/panel */
+html.cv2 body:not(.light){--v162-lv-bg:#000000;--v162-lv-on:#34373E}
+html.cv2 body:not(.light) :is(.b-seg,.spl-seg,.w6seg:not(.w6pill .w6seg)){background:#000000!important}
+html.cv2 body:not(.light) :is(.b-seg,.w6seg:not(.w6pill .w6seg)) button.on{background:#34373E}
+html.cv2 body:not(.light) .spl-seg .spl-ind,html.cv2 body:not(.light) .spl-seg button.on{background:#34373E}
+
+/* 2 · sliding indicator */
+.s233{position:relative}
+.s233>:not(.i233){position:relative;z-index:1}
+.s233>.i233{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:9999px;opacity:0}
+.s233>.i233.an{transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),opacity .15s}
+.v162-lv.s233>button.on{background:transparent!important;box-shadow:none!important}
+.v162-lv>.i233{background:var(--v162-lv-on)}
+body.light .v162-lv>.i233{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.b-seg.s233>button.on{background:transparent!important}
+.b-seg>.i233{background:var(--v2-float)}
+html.cv2 body:not(.light) .b-seg>.i233{background:#34373E}
+.w6seg.s233>button.on{background:transparent!important}
+.w6seg>.i233{background:var(--w6-hv)}
+html.cv2 body:not(.light) .w6seg:not(.w6pill .w6seg)>.i233{background:#34373E}
+.w6pill .w6seg>.i233{background:#3A2236}
+.p-tabs.s233 .p-tab.on:after{display:none}
+.p-tabs>.i233.ln{top:auto!important;bottom:0;height:2px!important;border-radius:2px;background:var(--v2-text)}
+@media (prefers-reduced-motion:reduce){.s233>.i233.an{transition:none}}
+
+/* 3 · settings: inputs on bg/panel are bg/canvas with a border/input stroke (ID-chain beats the FB162/FB219 :not(#_…) rules) */
+html.cv2 body:not(.light):not(#_z0):not(#_z1):not(#_z2):not(#_z3):not(#_z4):not(#_z5):not(#_z6):not(#_z7):not(#_z8):not(#_z9):not(#_z10):not(#_z11):not(#_z12):not(#_z13):not(#_z14):not(#_z15):not(#_z16):not(#_z17):not(#_z18):not(#_z19):not(#_z20):not(#_z21):not(#_z22):not(#_z23) :is(.p171,.p171dlg) .p-in,html.cv2 body:not(.light):not(#_z0):not(#_z1):not(#_z2):not(#_z3):not(#_z4):not(#_z5):not(#_z6):not(#_z7):not(#_z8):not(#_z9):not(#_z10):not(#_z11):not(#_z12):not(#_z13):not(#_z14):not(#_z15):not(#_z16):not(#_z17):not(#_z18):not(#_z19):not(#_z20):not(#_z21):not(#_z22):not(#_z23) :is(.p171,.p171dlg) label.p-in.srch{background:#000000!important;box-shadow:inset 0 0 0 1px #24262A!important}
+html.cv2 body:not(.light):not(#_z0):not(#_z1):not(#_z2):not(#_z3):not(#_z4):not(#_z5):not(#_z6):not(#_z7):not(#_z8):not(#_z9):not(#_z10):not(#_z11):not(#_z12):not(#_z13):not(#_z14):not(#_z15):not(#_z16):not(#_z17):not(#_z18):not(#_z19):not(#_z20):not(#_z21):not(#_z22):not(#_z23) :is(.p171,.p171dlg) .p-in:hover,html.cv2 body:not(.light):not(#_z0):not(#_z1):not(#_z2):not(#_z3):not(#_z4):not(#_z5):not(#_z6):not(#_z7):not(#_z8):not(#_z9):not(#_z10):not(#_z11):not(#_z12):not(#_z13):not(#_z14):not(#_z15):not(#_z16):not(#_z17):not(#_z18):not(#_z19):not(#_z20):not(#_z21):not(#_z22):not(#_z23) :is(.p171,.p171dlg) label.p-in.srch:hover{box-shadow:inset 0 0 0 1px #34373E!important}
+/* Teams: search sits in the header, before Invite members */
+.p171 .p-in.srch.ts233{width:220px;height:32px}
+.p171 .t5.cv .ts233{display:none}
+.p171 .t5 .tb5i{padding-top:12px}
+.p171 .t5 .p-head{flex-wrap:nowrap}
+.p171 .t5 .p-head>.tx{flex:1;min-width:0}
+.p171 .t5 .p-head>.p-acts{flex:none;flex-wrap:nowrap}
+.p171 .p-in>.p-btn{align-self:center;margin-top:0!important;margin-bottom:0!important}
+/* Activity: search left, filters right */
+.p171 .fl5{flex-wrap:nowrap}
+.p171 .fl5 .q5{flex:0 1 320px}
+/* My account */
+.p-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+.p171 .pc5 .p-grid3.g233{margin-top:6px}
+.p171 .pc5 .p-grid2.g233{margin-top:16px}
+.p171 .note5.n233{align-items:center;max-width:none;transition:opacity .22s ease,transform .22s ease}
+.p171 .note5.n233>span{flex:1;min-width:0}
+.p171 .note5.n233>.p-btn{flex:none}
+.p171 .note5.n233.out{opacity:0;transform:translateY(-4px)}
+.p171[data-page=profile] .p-tbl th,.p171[data-page=profile] .p-tbl td{border-bottom:0!important}
+/* Security › Delete account: one full-width red card, same fill as the red chips */
+.p171 .dz233{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;margin-top:40px;padding:16px 20px;border-radius:16px;background:rgba(240,68,56,.14)}
+.p171 .dz233 .v{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.p171 .dz233 b{color:#FDA29B;font:600 14px/20px var(--p-font)}
+.p171 .dz233 small{color:var(--v2-text-2);font:400 14px/20px var(--p-font)}
+.p171 .dz233 .p-btn.dz{flex:none;background:transparent;color:#FDA29B;box-shadow:inset 0 0 0 1px rgba(253,162,155,.4)}
+.p171 .dz233 .p-btn.dz:hover{background:rgba(240,68,56,.2)}
+body.light .p171 .dz233{background:#FEF3F2}
+body.light .p171 .dz233 b,body.light .p171 .dz233 .p-btn.dz{color:#B42318}
+body.light .p171 .dz233 .p-btn.dz{box-shadow:inset 0 0 0 1px rgba(180,35,24,.35)}
+/* Themes: black and white previews, no galaxy */
+.sk5 .rl i.av{background:var(--l2)!important}
+.sk5 .bs .sync{background:var(--l2)!important;opacity:1!important}
+</style>
+<script id="fb233js">(function(){
+  var PILL='.v162-lv,.b-seg,.w6seg', LINE='.p-tabs', SEL=PILL+','+LINE, last=new Map(), q=0;
+  function onBtn(g){ for(var i=0;i<g.children.length;i++){ var b=g.children[i]; if(b.classList.contains('i233')) continue;
+    if(b.classList.contains('on')||b.getAttribute('aria-selected')==='true'||b.getAttribute('aria-checked')==='true') return b; } return null; }
+  function key(g){ var p=document.querySelector('.p171'); return (g.className.split(' ')[0])+'|'+(g.getAttribute('aria-label')||'')+'|'+(p&&p.dataset.page||''); }
+  function put(ind,r,line){ ind.style.transform='translate('+r.x+'px,'+r.y+'px)'; ind.style.width=r.w+'px'; if(!line) ind.style.height=r.h+'px'; ind.style.opacity=r.w?1:0; }
+  function place(g){ if(g.closest('.spl-seg')) return; var line=g.matches(LINE), ind=null, fresh=false;
+    for(var i=0;i<g.children.length;i++) if(g.children[i].classList.contains('i233')) ind=g.children[i];
+    var b=onBtn(g); if(!b||!b.offsetWidth){ if(ind) ind.style.opacity=0; return; }
+    if(!ind){ fresh=true; ind=document.createElement('span'); ind.className='i233'+(line?' ln':''); ind.setAttribute('aria-hidden','true'); g.classList.add('s233'); g.insertBefore(ind,g.firstChild); }
+    var r={x:b.offsetLeft,y:line?0:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight}, k=key(g);
+    if(fresh){ var pv=last.get(k); put(ind,pv&&pv.w?pv:r,line); ind._r=r; last.set(k,r);
+      if(pv&&pv.w&&(pv.x!==r.x||pv.w!==r.w)){ void ind.offsetWidth; ind.classList.add('an'); put(ind,r,line); } else requestAnimationFrame(function(){ ind.classList.add('an'); });
+      return; }
+    var o=ind._r; if(!o||o.x!==r.x||o.y!==r.y||o.w!==r.w||o.h!==r.h) put(ind,r,line); ind._r=r; last.set(k,r); }
+  function scan(){ q=0; document.querySelectorAll(SEL).forEach(function(g){ try{ place(g); }catch(e){} }); }
+  function soon(){ if(!q) q=requestAnimationFrame(scan); }
+  new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var t=ms[i].target; if(t.nodeType===1&&(t.closest('.s233,'+SEL)||ms[i].type==='childList')){ soon(); return; } } })
+    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-selected','aria-checked']});
+  addEventListener('resize',soon); addEventListener('load',soon); setTimeout(soon,600);
+})();</script>

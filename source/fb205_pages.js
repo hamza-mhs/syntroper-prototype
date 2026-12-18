@@ -268,9 +268,8 @@ PAGES.activity=function(){
   const fil=AF.cats.size+AF.ppl.size+AF.teams.size+(AF.preset!=='all'?1:0)+(AF.q?1:0);
   let h=head('Activity','Every change across '+X(orgName())+': code, cloud, the Galaxy, people and access.',ACTB(I('download-01',16)+'Export CSV','sec','afx'))+
     tabs5(AF.tab,'atab',[['all','All activity',EV.length],['m','Mentions',nm],['a','Needs attention',na]],'Activity')+
-    '<div class="fl5"><label class="p-in srch q5">'+I('search-sm',16)+'<input type="search" placeholder="Search people, repositories, items" aria-label="Search activity" value="'+X(AF.q)+'" data-a5q="1"></label>'+
-      fBtn('date','calendar',X(dateLbl()),0)+fBtn('cat','filter-lines','Type',AF.cats.size)+fBtn('ppl','user-01','People',AF.ppl.size)+fBtn('team','users-01','Team',AF.teams.size)+
-      (fil?'<button type="button" class="p-btn gh" data-p171="aclr">Clear all</button>':'')+'</div>';
+    '<div class="fl5"><label class="p-in srch q5">'+I('search-sm',16)+'<input type="search" placeholder="Search people, repositories, items" aria-label="Search activity" value="'+X(AF.q)+'" data-a5q="1"></label><span class="sp"></span>'+(fil?'<button type="button" class="p-btn gh" data-p171="aclr">Clear all</button>':'')+   /* FB233: filters on the far right */
+      fBtn('date','calendar',X(dateLbl()),0)+fBtn('cat','filter-lines','Type',AF.cats.size)+fBtn('ppl','user-01','People',AF.ppl.size)+fBtn('team','users-01','Team',AF.teams.size)+'</div>';
   const chips=[...AF.cats].map(c=>['cat',c,CAT[c][0]]).concat([...AF.ppl].map(p=>['ppl',p,p]),[...AF.teams].map(t=>['team',t,t+' team']));
   if(chips.length) h+='<div class="chips5 ac5">'+chips.map(c=>'<span class="p-chip">'+X(c[2])+'<button type="button" data-p171="arm" data-arg="'+c[0]+'|'+X(c[1])+'" aria-label="Remove filter '+X(c[2])+'">'+I('x-close',12)+'</button></span>').join('')+'</div>';
   /* FB213: summary row removed */
@@ -306,15 +305,15 @@ const orgAv=o=>{ if(typeof spaceAv==='function'){ try{ return spaceAv(o.s,28); }
 PAGES.profile=function(){ const O=ORGS5(), on=O.filter(o=>!o.personal).length;
   const sec=(t,sub,body,acts)=>'<section class="c5 pc5"><div class="ch5"><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sp"></span>'+(acts||'')+'</div>'+body+'</section>';
   let h=head('My account','Your personal account. It is the same in every organization you belong to.',TOAST('Save changes','pri','Profile saved. It updates in all '+O.length+' organizations.'));
-  h+='<div class="hero5">'+avatar(me(),72)+'<div class="hx5"><b>'+X(me())+'</b><span>'+X(mail())+'<span class="p-chip ok">'+I('check',12)+'Verified</span></span><small>'+X(O[0].role)+' in '+X(orgName())+' · member of '+O.length+' organization'+(O.length>1?'s':'')+' · joined Oct 2026</small></div><span class="sp"></span>'+
+  h+='<div class="hero5">'+avatar(me(),72)+'<div class="hx5"><b>'+X(me())+'</b><span>'+X(mail())+'</span></div><span class="sp"></span>'+
     TOAST(I('upload-01',16)+'Change photo','sec','Choose a PNG or JPG under 2 MB.')+TOAST('Remove','gh','Photo removed.')+'</div>';
-  h+='<div class="note5">'+I('info-circle',16)+'<span><b>One profile, every organization.</b> Name, photo, time zone, sign-in and security apply in '+O.map(o=>X(o.name)).join(', ')+'. Roles and teams are set by each organization’s admins.</span></div>';
+  if(!PF.noteOff) h+='<div class="note5 n233">'+I('info-circle',16)+'<span><b>One profile, every organization.</b> Name, photo, time zone, sign-in and security apply in '+O.map(o=>X(o.name)).join(', ')+'. Roles and teams are set by each organization’s admins.</span>'+ACTB('Got it','sec sm','note233')+'</div>';
   h+=sec('Personal details','Shown to people in all your organizations.',
-    '<div class="p-grid2"><div class="p-fld"><label for="p5n">Full name</label><span class="p-in"><input id="p5n" value="'+X(me())+'"></span></div><div class="p-fld"><label for="p5d">Display name</label><span class="p-in"><input id="p5d" value="'+X(me().split(' ')[0])+'"></span></div>'+
-    '<div class="p-fld"><label for="p5j">Job title</label><span class="p-in"><input id="p5j" value="Product designer"></span></div><div class="p-fld"><label for="p5e">Email</label><span class="p-in ro">'+I('mail-01',16)+'<input id="p5e" value="'+X(mail())+'" readonly>'+TOAST('Change','gh sm5','We’ll send a link to the new address.')+'</span></div>'+
-    '<div class="p-fld"><label for="p5tz">Time zone</label><span class="p-in">'+I('globe-01',16)+'<select id="p5tz"><option>(GMT+05:00) Karachi</option><option>(GMT+00:00) London</option><option>(GMT+01:00) Berlin</option><option>(GMT−05:00) New York</option><option>(GMT−08:00) San Francisco</option></select></span><small class="hl5">Activity, sync times and digests use this.</small></div>'+
+    '<div class="p-grid3 g233"><div class="p-fld"><label for="p5n">Full name</label><span class="p-in"><input id="p5n" value="'+X(me())+'"></span></div>'+
+    '<div class="p-fld"><label for="p5j">Job title</label><span class="p-in"><input id="p5j" value="Product designer"></span></div><div class="p-fld"><label for="p5e">Email</label><span class="p-in ro">'+I('mail-01',16)+'<input id="p5e" value="'+X(mail())+'" readonly>'+TOAST('Change','gh sm5','We’ll send a link to the new address.')+'</span></div></div>'+
+    '<div class="p-grid2 g233"><div class="p-fld"><label for="p5tz">Time zone</label><span class="p-in">'+I('globe-01',16)+'<select id="p5tz"><option>(GMT+05:00) Karachi</option><option>(GMT+00:00) London</option><option>(GMT+01:00) Berlin</option><option>(GMT−05:00) New York</option><option>(GMT−08:00) San Francisco</option></select></span></div>'+
     '<div class="p-fld"><label for="p5l">Language and date format</label><span class="p-in">'+I('translate-01',16)+'<select id="p5l"><option>English · 17 Dec 2026</option><option>English · Dec 17, 2026</option><option>English · 2026-12-17</option></select></span></div></div>');
-  h+=sec('Organizations',on+' organization'+(on===1?'':'s')+' and a personal workspace use this email.',
+  h+=sec('Organizations',O.length+' organization'+(O.length===1?'':'s')+' associated with this email',
     table([['Organization'],['Your role'],['Your teams'],['Sign-in'],['Joined'],['','r']],O.map(o=>'<tr><td><div class="p-who">'+orgAv(o)+'<span><b>'+X(o.name)+'</b>'+(o.cur?'<small>Current</small>':o.personal?'<small>Personal workspace</small>':'')+'</span></div></td><td>'+o.role+'</td><td>'+X(o.teams)+'</td><td>'+o.sso+'</td><td>'+o.joined+'</td>'+
       '<td class="r" style="white-space:nowrap">'+(o.cur?'<span class="p-mut">You’re here</span>':TOAST('Switch','sec','Switching to '+o.name+'.'))+(o.role==='Owner'&&!o.personal?'':o.personal?'':TOAST('Leave','gh','Leaving '+o.name+' needs a confirmation in the full product.'))+'</td></tr>')),
     TOAST(I('plus',16)+'Create organization','sec','Create organization is not part of this prototype.'));
@@ -341,8 +340,7 @@ PAGES.security=function(){ const O=ORGS5(), sec=secS5;
     TOAST(I('log-out-01',16)+'Sign out of other sessions','sec','Signed out of 2 other sessions.'));
   const LG=[['Today 09:02','Google','Chrome · Windows','Karachi, PK','ok'],['Yesterday 21:40','Passkey','Safari · iPhone','Lahore, PK','ok'],['15 Dec 18:12','Google','Chrome · Windows','Karachi, PK','ok'],['14 Dec 23:55','Google · two-step code','Firefox · Linux','Frankfurt, DE','bad'],['14 Dec 10:30','Google','Desktop app · macOS','Karachi, PK','ok']];
   h+=sec('Recent sign-ins','The last 30 days. Something you don’t recognize? Sign out everywhere and change your Google password.',table([['When'],['Method'],['Device'],['Location'],['Result','r']],LG.map(l=>'<tr><td>'+l[0]+'</td><td>'+l[1]+'</td><td>'+l[2]+'</td><td>'+l[3]+'</td><td class="r">'+(l[4]==='ok'?chipS(['ok','Signed in']):chipS(['bad','Blocked · wrong code']))+'</td></tr>')));
-  h+=sec('Delete account','',
-    '<div class="k5"><span class="v"><b>Delete your Syntroper account</b><small>You own '+X(orgName())+'. Transfer ownership first, then your account and personal workspace can be deleted.</small></span>'+B(I('trash-01',16)+'Delete account','sec dg5','disabled')+'</div>');
+  h+='<section class="dz233" aria-labelledby="dz233h"><span class="v"><b id="dz233h">Delete your Syntroper account</b><small>You own '+X(orgName())+'. Transfer ownership first, then your account and personal workspace can be deleted.</small></span>'+TOAST(I('trash-01',16)+'Delete account','dz','Transfer ownership of '+orgName()+' first, then you can delete your account.')+'</section>';   /* FB233 */
   return h; };
 
 /* ================= 4 · Themes ================= */
@@ -350,8 +348,7 @@ function skel(t){ /* a small Codona screen: rail, business system card + navigat
   const rows=['w60','w45','w70','w55','w50','w65','w40','w58'].map((w,i)=>'<i class="r '+w+(i===0?' on':'')+'"><u></u><s></s>'+(i>1&&i<6?'<em></em>':'')+'</i>').join('');
   return '<div class="sk5 '+t+'"><div class="rl"><b></b><i></i><i></i><i></i><i class="sp"></i><i class="av"></i></div>'+
     '<div class="sb"><div class="bs"><i class="t"></i><i class="sync"></i><i class="q"></i></div><div class="nv"><i class="hd"></i>'+rows+'</div></div>'+
-    '<div class="mn"><div class="cr"><i></i><i></i><i></i><span></span><i class="tp"></i></div><div class="gx"><span class="o3"></span><span class="o2"></span><span class="o1"></span><span class="c"></span>'+
-    [[18,30],[72,22],[84,58],[60,84],[22,74],[40,12],[90,36],[10,50]].map((p,i)=>'<em style="left:'+p[0]+'%;top:'+p[1]+'%" class="n'+(i%4)+'"></em>').join('')+'</div><div class="ch"><i></i><b></b></div></div></div>'; }
+    '<div class="mn"><div class="cr"><i></i><i></i><i></i><span></span><i class="tp"></i></div><div class="gx"></div><div class="ch"><i></i><b></b></div></div></div>'; }
 PAGES.themes=function(){ const L=isLight(), cur=P.thsys?'system':L?'light':'dark';
   const C=[['dark','Dark','Black canvas and soft charcoal cards. Easiest on the eyes for long sessions.'],['light','Light','White cards on a light grey canvas. Best in bright rooms and for screen sharing.'],['system','System','Follows your computer: light by day, dark at night.']];
   return head('Themes','Pick how Syntroper looks on this device. Other devices keep their own choice.','')+
@@ -394,10 +391,11 @@ addEventListener('change',e=>{ const t=e.target; if(!(t instanceof HTMLInputElem
   if(t.closest('thead')){ TS.sel.clear(); if(t.checked) TM.forEach((x,i)=>TS.sel.add(i)); card.querySelectorAll('.t5 td[data-tsr] input').forEach(c=>c.checked=t.checked); return; }
   const a=t.closest('[data-tsr]'); if(a){ const i=+a.dataset.tsr; if(t.checked) TS.sel.add(i); else TS.sel.delete(i); tmAll5(); return; }
   const p=t.closest('[data-tsp]'); if(p){ if(t.checked) TS.psel.add(p.dataset.tsp); else TS.psel.delete(p.dataset.tsp); } },true);
+addEventListener('input',e=>{ const t=e.target; if(!(t instanceof HTMLInputElement)||!t.dataset.ts233) return; TS.q=t.value; const tb=card&&card.querySelector('.t5 tbody'); if(tb) tb.innerHTML=teamRows(); },true);   /* FB233: Search teams filters the table */
 PAGES.teams=function(){ const ppl=TMM.reduce((a,m)=>a+m.length,0)-TM.filter((t,i)=>TM.findIndex(u=>u[2]===t[2])!==i).length;
   return '<div class="t5'+(TS.cv?' cv':'')+'">'+head('Teams',TM.length+' teams and '+ppl+' people own the parts of '+X(orgName())+'.',
-      '<label class="cvt5"><span>Canvas view</span>'+sw(TS.cv,'tcv',null,'Canvas view')+'</label>'+TOAST(I('users-plus',16)+'Invite members','sec','Invitation sent.')+TOAST(I('plus',16)+'Create team','pri','Name the new team and pick its owner.'))+
-    '<div class="tb5w"><div class="tb5i"><div class="tb5">'+srch('Search teams')+'<span class="sp"></span>'+ACTB(I('layers-three-01',16)+(TS.open.size?'Collapse all':'Expand all'),'gh','tmall')+'</div>'+
+      '<label class="cvt5"><span>Canvas view</span>'+sw(TS.cv,'tcv',null,'Canvas view')+'</label>'+'<label class="p-in srch ts233">'+I('search-sm',16)+'<input type="search" placeholder="Search teams" aria-label="Search teams" value="'+X(TS.q)+'" data-ts233="1"></label>'+TOAST(I('users-plus',16)+'Invite members','sec','Invitation sent.')+TOAST(I('plus',16)+'Create team','pri','Name the new team and pick its owner.'))+
+    '<div class="tb5w"><div class="tb5i">'+
     '<div class="p-box">'+table([[ck(TS.sel.size===TM.length).replace('aria-label="Select"','aria-label="Select all teams"'),'w0'],['Team'],['Owner'],['Members'],['Owns'],['','r']],[teamRows()])+'</div></div></div></div>'+
 ''; };
 let MAP=null;
@@ -417,6 +415,7 @@ EXT.after=function(page){ if(page==='teams'){ card.classList.toggle('cv5',!!TS.c
 
 /* ================= actions ================= */
 EXT.act=function(a,g,el,e){
+  if(a==='note233'){ PF.noteOff=true; const n=card&&card.querySelector('.n233'); if(n){ n.classList.add('out'); setTimeout(()=>paint(false),260); } else paint(false); return true; }   /* FB233: Got it hides the note for the rest of the visit */
   if(a==='m5i'){ const it=M5&&M5._items&&M5._items[+g]; const keep=it&&it.keep; if(!keep) m5Close(); if(it&&it.f) it.f(el); return true; }
   if(a==='m5'){ const [kind,id]=String(g).split(':'); if(M5&&M5._btn===el){ m5Close(); return true; }
     if(kind==='src'||kind==='srcd'){ const s=SRC5[id], gh5=id==='github'; const L=[];

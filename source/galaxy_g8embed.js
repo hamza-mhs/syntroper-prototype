@@ -67,12 +67,34 @@ const LISTS={
 ;['Modern contexts','Obsolete contexts','Critical risk contexts'].forEach((t,i)=>LISTS['h'+i]={t,health:i,ctx:1,get:()=>items.filter(n=>n.layer===3&&tech(n.name)[0]===i)})
 
 /* ---------- view state ---------- */
-const fresh=k=>({mode:k?'list':'nav',list:k||null,tab:0,fh:[],ft:[],grp:true,shut:{}})
+const fresh=k=>({mode:k?'list':'nav',list:k||null,tab:0,f:{},grp:true,shut:{}})
 let view=fresh()
 const short=n=>n.layer===4||n.layer===5?n.links[0].use:n.name
 const lvOf=n=>n.layer===1||n.layer===2?ucLv(n.uc):hl(n)
+/* FB233 (18 Dec, Hamza): every list has its own filters, as Codona V2 old had (per-layer sections, checkboxes, counts).
+   Several ticks in one section = any of them (OR); ticks in different sections must all hold (AND). */
+const ctxsOf=n=>n.layer===1||n.layer===2?[n.uc.ctx]:n.layer===3?[n.name]:n.layer===4?[n.name.split(' · ')[0]]:n.layer===5?[n.links[0].source,...n.links[0].receivers]:uniq(ucsOf(n).map(u=>u.ctx))
+const FX={
+  health:{t:'Health',v:n=>[lvOf(n)].filter(l=>l>=0),all:()=>[0,1,2],lbl:i=>S_STATES[i],c:i=>palette[i]},
+  type:{t:'Integration type',v:n=>[n.links[0]&&n.links[0].type],all:()=>[0,1,2],lbl:i=>types[i],c:i=>colors[i]},
+  method:{t:'HTTP method',v:n=>[n.uc.api.split(' ')[0]]},
+  owner:{t:'Owner',v:n=>n.layer===0?[APP_TEAM[n.name]]:uniq(ctxsOf(n).map(c=>TEAM_OF[c]||'Unassigned'))},
+  persona:{t:'Actor persona',v:n=>n.layer===1||n.layer===2?[n.uc.persona]:uniq(ucsOf(n).map(u=>u.persona))},
+  app:{t:'Channel app',v:n=>n.layer===1||n.layer===2?n.uc.apps:uniq(ucsOf(n).flatMap(u=>u.apps))},
+  ctx:{t:'Bounded context',v:ctxsOf},
+  stack:{t:'Stack',v:n=>[tech(n.name)[1]]},
+  ints:{t:'Integrations',v:n=>[n.uc.links.length?'Has integrations':'No integrations'],all:()=>['Has integrations','No integrations']},
+  sender:{t:'Sender',v:n=>[n.links[0].source]},
+  recv:{t:'Receiver',v:n=>n.links[0].receivers},
+}
+const FSETS={persona:['app','ctx','health'],app:['owner','persona','health'],uc:['owner','persona','app','ctx','ints','health'],ctx:['owner','stack','health'],
+  conn:['type','sender','recv','health'],point:['type','ctx','health'],api:['method','ctx','owner','health'],type0:['sender','recv','health'],type1:['sender','recv','health'],type2:['sender','recv','health'],
+  h0:['owner','stack'],h1:['owner','stack'],h2:['owner','stack']}
+const fv=(k,n)=>FX[k].v(n).filter(x=>x!=null&&x!=='').map(String)
+const fOk=(n,skip)=>Object.entries(view.f).every(([k,a])=>k===skip||!a.length||fv(k,n).some(v=>a.includes(v)))
+const fN=()=>Object.values(view.f).reduce((a,x)=>a+x.length,0)
 const filtered=()=>{let L=LISTS[view.list],all=L.get()
-  return all.filter(n=>(!view.fh.length||view.fh.includes(lvOf(n)))&&(!view.ft.length||!n.links[0]||view.ft.includes(n.links[0].type)))}
+  return all.filter(n=>fOk(n))}
 function applyMap(){if(pinned)return SHOW(pinned)
   filter=-1;rank=-1
   if(view.mode==='list'){let L=LISTS[view.list];if(L.layer!=null)filter=L.layer;if(L.type!=null)filter=7+L.type;if(L.health!=null)rank=L.health}
@@ -100,7 +122,7 @@ function grouped(list,group,key,inDetail){
 const head=(back,title,tools)=>'<div class="ch"><button class="back g8back" data-g8b>'+ICB.back+esc(back)+'</button><div class="ch-row"><h2>'+title+'</h2>'+(tools||'')+'</div></div>'
 
 /* ---------- list ---------- */
-function listHTML(){let L=LISTS[view.list],rows=filtered(),all=L.get().length,f=view.fh.length+view.ft.length
+function listHTML(){let L=LISTS[view.list],rows=filtered(),all=L.get().length,f=fN()
   let tools='<button class="ib cx-ibtn fbtn'+(f?' on':'')+'" data-g8f aria-label="Filter '+esc(L.t)+'" title="Filter">'+ICB.filter+(f?'<i class="g8fn">'+f+'</i>':'')+'</button>'
   if(L.group&&view.grp)tools+='<button class="ib cx-ibtn" data-g8all aria-label="Collapse all groups" title="Collapse all">'+ICB.coll+'</button>'
   return head('Go back',esc(L.t)+' ('+(rows.length===all?all:rows.length+' of '+all)+')',tools)+
@@ -129,7 +151,7 @@ function detailHTML(it){
           ['Connections',L.length,()=>L.length?it.ranked.map(x=>rowHTML(PTS.get(x).find(n=>n.layer===5),true)).join(''):'<div class="g8e">No connections.</div>']]
   }else if(it.layer<=2){let u=it.uc,T=tech(u.ctx)
     h+='<p class="g8p">'+(it.layer===2?'Entry point for “'+esc(u.name)+'” in '+esc(u.ctx)+'.':esc(u.persona)+' does this in '+list(u.apps)+'.')+(u.links.length?'':' No integrations, it is served inside '+esc(u.ctx)+'.')+'</p>'
-    h+=facts([it.layer===2?['Use case',esc(u.name)]:['API',esc(u.api)],['Actor persona',esc(u.persona)],['Channel apps',list(u.apps)],['Bounded context',esc(u.ctx)],['Owned by',TEAM_OF[u.ctx]||'Unassigned'],['Stack',T[1]]])
+    h+=facts([it.layer===2?['Use case',esc(u.name)]:['API',esc(u.api)],['Actor persona',esc(u.persona)],['Channel apps',list(u.apps)],['Bounded context',esc(u.ctx)],['Owned by',TEAM_OF[u.ctx]||'Unassigned'],['Stack',T[1]],it.layer===1?['Chat room',roomFact(u)]:null])
     if(it.layer===1)h+=ucExtras(u)   /* FB231: chat room, Explore implementation / Show evidence, Steps summary (from Codona V2 old) */
     let rel=[perItem[u.persona],...u.apps.map(a=>appItem[a]),CTX[u.ctx],it.layer===2?u.item:u.apiItem].filter(Boolean)
     tabs=[['Connections',L.length,()=>L.length?it.ranked.map(x=>rowHTML(PTS.get(x).find(n=>n.layer===5),true)).join(''):'<div class="g8e">No integrations. This use case is served inside its own bounded context.</div>'],
@@ -159,10 +181,12 @@ function stepsSummary(u){let L=u.links,ctxs=uniq(L.flatMap(e=>[e.source,...e.rec
     s+=', which reaches '+ctxs.slice(0,3).map(chipS).join(' ')+(ctxs.length>3?' and '+(ctxs.length-3)+' more':'')+'. '+n_(L.length,'integration','integrations')+(ev?', '+n_(ev,'event','events'):'')+(pa?', '+n_(pa,'partner call','partner calls'):'')+'.'}
   else s+='. It stays inside '+esc(u.ctx)+'.'
   return s}
+/* FB233 (18 Dec, Hamza): the chat room is one row of the facts list (4 people + "+3 new messages" DS tag); the big room card is gone */
+function roomFact(u){
+  return '<button class="g8rf" data-g8room aria-label="Open the chat room for '+esc(u.name)+', 4 people, 3 new messages"><span class="g8avs">'+
+    [['HM','#624ed5'],['OF','#8a5a1f'],['SR','#7a2f6b'],['LC','#1f6f8a']].map(([t,c])=>'<span class="g8av" style="background:'+c+'">'+t+'</span>').join('')+'</span><span class="g8tag">+3 new messages</span></button>'}
 function ucExtras(u){
-  return '<button class="rme rme2 g8room" data-g8room aria-label="Open the chat room for '+esc(u.name)+'"><span class="hash">'+USERS+'</span><span class="tx"><b>'+esc(u.name)+' · chat</b><span class="ppl"><span class="stack">'+
-    [['HM','#624ed5'],['OF','#8a5a1f'],['SR','#7a2f6b']].map(([t,c])=>'<span class="cx-av" style="width:18px;height:18px;font-size:7px;background:'+c+'">'+t+'</span>').join('')+'</span>4 people</span></span>'+CHEVR+'</button>'+
-    '<div class="g8acts"><button class="btn primary" data-act="explore">Explore implementation</button><button class="btn" data-act="evidence">Show evidence</button></div>'+
+  return '<div class="g8acts"><button class="btn primary" data-act="explore">Explore implementation</button><button class="btn" data-act="evidence">Show evidence</button></div>'+
     '<div class="aisum g8sum"><div><small>'+SPK+'Steps summary</small><button class="btn primary aisb" data-g8lv="4">Open sequence steps</button><p>'+stepsSummary(u)+'</p></div></div>'}
 const isUc=()=>!!pinned&&(pinned.layer===1||pinned.layer===2)
 
@@ -217,13 +241,17 @@ window.G8={
   locate(){if(pinned)locate(pinned)},
   toggleGroup(k){view.shut[k]=!view.shut[k];tell('changed')},
   collapseAll(){let L=LISTS[view.list];if(!L||!L.group)return;let gs=uniq(filtered().map(L.group)),all=gs.every(g=>view.shut[view.list+'::'+g]);gs.forEach(g=>view.shut[view.list+'::'+g]=!all);tell('changed')},
-  filters(){let L=LISTS[view.list];if(!L)return [];let S=[]
-    if(L.health==null)S.push({t:'Health',items:[0,1,2].map(i=>({k:'h',v:i,t:S_STATES[i],c:palette[i],on:view.fh.includes(i)}))})
-    if(L.types)S.push({t:'Type',items:[0,1,2].map(i=>({k:'t',v:i,t:types[i],c:colors[i],on:view.ft.includes(i)}))})
-    if(L.group)S.push({t:'Group',items:[{k:'g',v:1,t:'Group by '+(view.list==='point'?'bounded context':'bounded context'),on:view.grp}]})
+  /* FB233: [{t, items:[{k, v, t, c, n, on}]}]; n = how many rows you'd see with this tick, given the other sections */
+  filters(){let L=LISTS[view.list];if(!L)return [];let all=L.get(),S=[]
+    ;(FSETS[view.list]||[]).forEach(k=>{let F=FX[k],sel=view.f[k]||[],base=all.filter(n=>fOk(n,k))
+      let vals=F.all?F.all().map(String):uniq(all.flatMap(n=>fv(k,n))).sort((a,b)=>a.localeCompare(b))
+      let its=vals.map(v=>({k,v,t:F.lbl?F.lbl(+v):v,c:F.c?F.c(+v):null,n:base.filter(n=>fv(k,n).includes(v)).length,on:sel.includes(v)})).filter(i=>i.n||i.on)
+      if(its.length>1||sel.length)S.push({t:F.t,items:its})})
+    if(L.group)S.push({t:'Group',items:[{k:'g',v:'1',t:'Group by bounded context',on:view.grp}]})
     return S},
-  toggleFilter(k,v){v=+v;if(k==='g')view.grp=!view.grp;else{let a=k==='h'?view.fh:view.ft,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}tell('changed')},
-  clearFilters(){view.fh=[];view.ft=[];tell('changed')},
+  nFilters:fN,
+  toggleFilter(k,v){v=String(v);if(k==='g')view.grp=!view.grp;else{let a=view.f[k]||(view.f[k]=[]),i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}tell('changed')},
+  clearFilters(){view.f={};tell('changed')},
   zoomBy(k){zoom(k)},fit(){fly(0,0,1)},pct:()=>Math.round(z*100),
 }
 update();applyMap();tell('ready')

@@ -194,9 +194,21 @@ pages['v2old'] = '../Codona_V2_Old.html'
 if 'id="src-v2old"' not in s:
     k = s.find('<script type="application/json" id="src-edge">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
     s = s[:e] + '\n<script type="application/json" id="src-v2old">""</script>' + s[e:]
-if "id:'v2-old'" not in s:
+if False and "id:'v2-old'" not in s:  # FB233: tab hidden
     m = re.search(r"\n  \{id:'codona-v2-free', label:[^\n]*\},", s); assert m
     s = s[:m.end()] + "\n  {id:'v2-old', label:'Codona V2 old', src:'Codona_V2_Old.html', key:'v2old', inner:'#/codona'}," + s[m.end():]
+# FB233 (18 Dec, Hamza): hide the Codona V2 old tab (the file Codona_V2_Old.html stays in the repo)
+s = re.sub(r"\n  \{id:'v2-old',[^\n]*\}(,|(?=\n\]))", "", s, count=1)
+s = re.sub(r",(\n\];\n\nconst nav=)", r"\1", s, count=1)
+# FB233 (18 Dec, Hamza): pill toggles black on #131417, sliding indicators, settings clean-up CSS — V2 tabs
+pages['fb233'] = 'fb233.patch.html'
+if 'id="src-fb233"' not in s:
+    k = s.find('<script type="application/json" id="src-fb226">'); e = s.find('</script>', k) + len('</script>'); assert k > 0
+    s = s[:e] + '\n<script type="application/json" id="src-fb233">""</script>' + s[e:]
+if 'FB233 loader' not in s:
+    a = "  if(t.es2){ const tag='scr'+'ipt';"
+    assert s.count(a) == 1
+    s = s.replace(a, "  if(t.v2){ const L33=JSON.parse(document.getElementById('src-fb233').textContent); const j33=doc.lastIndexOf('</bo'+'dy>'); doc=j33>0?doc.slice(0,j33)+L33+doc.slice(j33):doc+L33; }   /* FB233 loader: pill toggles, sliding tabs */\n" + a, 1)
 import scrollbars as SB
 for key, fn in pages.items():
     doc = (here / fn).read_text()

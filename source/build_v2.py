@@ -187,6 +187,11 @@ FB226 = build_fb226.build()
 if 'id="fb226"' not in src:
     i = src.rfind('</body>'); assert i > 0
     src = src[:i] + FB226 + src[i:]
+# FB233 (18 Dec, Hamza): pill toggles black on #131417 with a #34373E chip, sliding indicators on pill + underline tabs
+FB233 = (here / 'fb233.patch.html').read_text(encoding='utf-8')
+if 'id="fb233"' not in src:
+    i = src.rfind('</body>'); assert i > 0
+    src = src[:i] + FB233 + src[i:]
 if 'v173-boot' not in src.split('</head>', 1)[0]:
     src = src.replace('<head>', '<head>' + BOOT, 1)
 import scrollbars as SB  # FB204: sleek scrollbars, no browser defaults

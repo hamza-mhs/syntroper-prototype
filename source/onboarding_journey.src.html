@@ -77,7 +77,7 @@ svg{display:block;flex:none}
 /* ---------- layout: form column on the body colour, art on the canvas ---------- */
 #app{display:grid;grid-template-columns:minmax(440px,1fr) 1fr;/* FB163: equal halves */min-height:100%;height:100%}
 #left{display:grid;grid-template-rows:72px 1fr 72px;min-height:0;overflow:auto;background:var(--body)}
-#left header,#left footer,#main{width:min(88%,500px);margin:0 auto}   /* FB230: every onboarding form 400 → 500 px, so buttons sit in the same place on every screen */
+#left header,#left footer,#main{width:min(88%,460px);margin:0 auto}   /* FB230: every onboarding form 400 → 500 px, so buttons sit in the same place on every screen; FB233 (18 Dec, Hamza): 500 → 460, slightly narrower */
 #left header{display:flex;align-items:center;gap:12px}
 #left footer{display:flex;align-items:center;justify-content:flex-start}   /* FB170: dots left, on the form's edge */
 /* FB177: every step starts its heading at the same height and keeps Back / Skip / Continue on the same line at the bottom */
@@ -135,6 +135,30 @@ a:hover,.link:hover{text-decoration-color:var(--text)}
 .social .btn:hover{background:var(--pressed)}
 .or{display:flex;align-items:center;gap:12px;margin:20px 0 4px;color:var(--text-3);font:400 12px/18px var(--font)}
 .or:before,.or:after{content:'';flex:1;height:1px;background:var(--border)}
+/* FB233 (18 Dec, Hamza): password strength, live as you type (sign up + set a new password). Track = grey, fill red → orange → green */
+.pwm{--pwt:#2B2D33;--pw-weak:#F79009;margin-top:8px}
+html.light .pwm{--pwt:#E4E7F0;--pw-weak:#DC6803}
+.pwm[hidden]{display:none}
+.pwm .bar{position:relative;height:4px;border-radius:9999px;background:var(--pwt);overflow:hidden}
+.pwm .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--danger);transition:width .28s cubic-bezier(.2,.8,.2,1),background-color .28s ease}
+.pwm[data-s="1"] .bar i{background:var(--danger)}
+.pwm[data-s="2"] .bar i{background:var(--pw-weak)}
+.pwm[data-s="3"] .bar i{background:var(--success)}
+.pwm .lv{display:flex;justify-content:space-between;margin-top:6px;color:var(--text-3);font:400 12px/18px var(--font)}
+.pwm .lv b{font-weight:500;color:var(--text-2)}
+.pwm[data-s="1"] .lv b{color:var(--danger-text)}
+.pwm[data-s="3"] .lv b{color:var(--success-text)}
+.pwm ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 0;padding:0;list-style:none}
+.pwm li{display:flex;align-items:center;gap:4px;color:var(--text-3);font:400 12px/18px var(--font);transition:color .2s}
+.pwm li svg{flex:none;color:var(--text-3);transition:color .2s}
+.pwm li.ok{color:var(--text-2)}
+.pwm li.ok svg{color:var(--success-text)}
+.otoast{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--border),var(--shadow);color:var(--text);font:500 14px/20px var(--font);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.otoast.on{opacity:1;transform:none}
+.otoast svg{color:var(--success-text)}
+.mailnote{display:flex;gap:10px;align-items:center;margin-top:20px;padding:12px;border-radius:12px;background:var(--src-bg)}
+.mailnote .sub{flex:1}
+.pback{display:flex;justify-content:center;margin-top:16px}
 
 /* ---------- Input/Field: 32px, radius/8, padding 10, gap 8, bg/canvas + border/input; hover border/input-hover; focused bg/accent; error bg/danger ---------- */
 label.f{display:block;margin-top:16px;font:500 14px/22px var(--font);color:var(--text)}
@@ -282,6 +306,8 @@ dialog .actions{justify-content:flex-end}
 /* ---------- FB227 (18 Dec, Hamza) ---------- */
 /* pricing: no white stroke round the picked card (the button already says which one you're on) */
 #main .spl-pc.sel{box-shadow:inset 0 0 0 1px var(--s-pcbd)!important}
+/* FB234 (18 Dec, Hamza): Choose your plan: no stroke on any card except the popular one (its moving gradient stroke stays) */
+#main .spl-pc:not(.spl-glow),#main .spl-pc.sel:not(.spl-glow){box-shadow:none!important}
 /* ready card: the Square mark on its own, no tile behind it. Drawn in text colour so it reads on the dark card */
 .sq-mark{width:32px;height:32px;flex:none;color:var(--text)}
 /* invite teammates: seats row, one invite row, invited members list without dividers */
@@ -448,15 +474,16 @@ function head(title,lead){ return '<h1 tabindex="-1">'+title+'</h1><p class="lea
 function authView(){
   const up=S.view==='signup';
   let h=head(up?'Create your account':'Log in to Syntroper',up?'Map your business system in minutes. No credit card needed.':'Welcome back. Pick up where your team left off.');
-  h+='<div class="social">'+B(LOGO.google+'Google','social','secondary')+B(LOGO.github+'GitHub','social','secondary')+B(LOGO.microsoft+'Microsoft','social','secondary')+B(LOGO.linkedin+'LinkedIn','social','secondary')+'</div><div class="or">or continue with email</div>';
+  h+='<div class="social">'+B(LOGO.google+'Google','social','secondary')+B(LOGO.github+'GitHub','social','secondary')+B(LOGO.microsoft+'Microsoft','social','secondary')+B(LOGO.linkedin+'LinkedIn','social','secondary')+'</div><div class="or">OR</div>';
   h+='<form id="f" novalidate>';
   if(up) h+=field('name','Full name','text',S.name,'Your name','user-01','autocomplete="name"');
   h+=field('email','Work email','email',S.email,'you@company.com','mail-01','autocomplete="email"');
   h+=field('pw','Password',S.showPw?'text':'password',S.pw,up?'At least 8 characters':'Your password','lock-01','autocomplete="'+(up?'new-password':'current-password')+'"',
     B(I(S.showPw?'eye-off':'eye',16),'eye','ghost icon','aria-label="'+(S.showPw?'Hide':'Show')+' password"'));
+  if(up) h+=pwMeter();
   if(!up) h+='<div style="text-align:right;margin-top:8px">'+B('Forgot password?','forgot','ghost')+'</div>';
   if(up) h+='<label class="check"><input type="checkbox" id="terms" '+(S.terms?'checked':'')+'>'+tick+'<span>I agree to the <a href="#" onclick="return false">Terms of Service</a> and <a href="#" onclick="return false">Privacy Policy</a>.</span></label>';
-  h+='<div class="actions"><button class="btn primary lg block" type="submit">'+(up?'Create account':'Log in')+I('arrow-right',16)+'</button></div></form>';
+  h+='<div class="actions"><button class="btn primary lg block" type="submit"'+(up?' data-pwgate="pw"':'')+'>'+(up?'Create account':'Log in')+I('arrow-right',16)+'</button></div></form>';
   h+='<p class="sub" style="text-align:center;margin:20px 0 0">'+(up?'Already have an account? ':'New to Syntroper? ')+'<button class="link" type="button" data-act="'+(up?'tologin':'tosignup')+'" style="font-size:12px;line-height:18px">'+(up?'Log in':'Create an account')+'</button></p>';
   return h; }
 function verifyView(){
@@ -466,6 +493,40 @@ function verifyView(){
   h+='<p class="sub" style="margin:16px 0 0">Didn’t get a code? <button class="link" type="button" data-act="resend" style="font-size:12px;line-height:18px">Resend code</button></p>';
   h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tosignup','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Verify email'+I('arrow-right',16)+'</button></div></form>';
   return h; }
+/* ---------- FB233 (18 Dec, Hamza): forgot password journey ----------
+   Forgot password? with an email typed → Check your email straight away; with an empty email → Reset your password (email) first.
+   Check your email has a stand-in for the link in the email, which opens Set a new password → Log in with a toast. */
+const PWC=[['len','8 or more characters',v=>v.length>=8],['lo','A lowercase letter',v=>/[a-z]/.test(v)],['up','A capital letter',v=>/[A-Z]/.test(v)],['num','A number',v=>/[0-9]/.test(v)],['sym','A symbol',v=>/[^A-Za-z0-9\s]/.test(v)]];
+const pwScore=v=>PWC.filter(c=>c[2](v)).length, pwStrong=v=>pwScore(v)===PWC.length;
+function pwMeter(){ return '<div class="pwm" id="pwm" hidden aria-live="polite"><div class="bar"><i></i></div><div class="lv"><span>Password strength</span><b></b></div><ul>'+PWC.map(c=>'<li data-c="'+c[0]+'">'+I('x-close',12)+'<span>'+c[1]+'</span></li>').join('')+'</ul></div>'; }
+function paintPw(){ const m=$('#pwm'); if(!m) return; const f=$('#pw')||$('#npw'), v=f?f.value:''; m.hidden=!v;
+  const n=pwScore(v), s=!v?0:n<=2?1:n<5?2:3; m.dataset.s=s; m.querySelector('.bar i').style.width=(v?Math.max(12,n/PWC.length*100):0)+'%';
+  m.querySelector('.lv b').textContent=['','Very weak','Weak','Strong'][s];
+  PWC.forEach(c=>{ const li=m.querySelector('[data-c="'+c[0]+'"]'), ok=c[2](v); if(li.classList.contains('ok')!==ok||!li.dataset.p){ li.dataset.p=1; li.classList.toggle('ok',ok); li.querySelector('svg').outerHTML=I(ok?'check':'x-close',12); } });
+  $$('[data-pwgate]').forEach(b=>{ b.disabled=pwBlock(); }); }
+/* FB170 stays: an empty password still goes through in the prototype; a typed one has to be strong (and match on reset) */
+function pwBlock(){ if(S.view==='signup'){ const v=($('#pw')||{}).value||''; return !!v&&!pwStrong(v); }
+  if(S.view==='newpw'){ const a=($('#npw')||{}).value||'', b=($('#npw2')||{}).value||''; return !pwStrong(a)||a!==b; } return false; }
+function forgotView(){
+  let h=head('Reset your password','Enter the email you use for Syntroper. We’ll send you a link to set a new password.');
+  h+='<form id="f" novalidate>'+field('email','Work email','email','','you@company.com','mail-01','autocomplete="email"');
+  h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tologin','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit">Send reset link'+I('arrow-right',16)+'</button></div></form>';
+  return h; }
+function sentView(){
+  let h=head('Check your email','We sent a password reset link to <b style="color:var(--text)">'+esc(S.email)+'</b>. The link works for 30 minutes.');
+  h+='<p class="sub" style="margin:16px 0 0">Didn’t get it? Check your spam folder or <button class="link" type="button" data-act="resendlink" style="font-size:12px;line-height:18px">resend the link</button>.</p>';
+  h+='<div class="mailnote">'+I('mail-01',16)+'<span class="sub">In the prototype, this stands in for the link in the email.</span>'+B('Open reset link','openreset','secondary')+'</div>';
+  h+='<div class="actions">'+B(I('arrow-left',16)+'Back to log in','tologin','ghost lg')+'</div>';
+  return h; }
+function newpwView(){
+  let h=head('Set a new password','For <b style="color:var(--text)">'+esc(S.email)+'</b>. You’ll use it to log in from now on.');
+  h+='<form id="f" novalidate>'+field('npw','New password',S.showPw?'text':'password',S.npw||'','At least 8 characters','lock-01','autocomplete="new-password"',
+    B(I(S.showPw?'eye-off':'eye',16),'eye','ghost icon','aria-label="'+(S.showPw?'Hide':'Show')+' password"'))+pwMeter();
+  h+=field('npw2','Confirm new password',S.showPw?'text':'password',S.npw2||'','Type it again','lock-01','autocomplete="new-password"')+'<div class="err" id="err"></div>';
+  h+='<div class="actions">'+B(I('arrow-left',16)+'Back','tologin','ghost lg')+'<span class="grow"></span><button class="btn primary lg" type="submit" data-pwgate="npw">Update password'+I('arrow-right',16)+'</button></div></form>';
+  return h; }
+function otoast(t){ let e=$('#otoast'); if(!e){ e=document.createElement('div'); e.id='otoast'; e.className='otoast'; e.setAttribute('role','status'); document.body.appendChild(e); }
+  e.innerHTML=I('check-circle',16)+'<span>'+esc(t)+'</span>'; void e.offsetWidth; e.classList.add('on'); clearTimeout(otoast.t); otoast.t=setTimeout(()=>e.classList.remove('on'),3200); }
 function workspaceView(){
   let h=head('Choose a workspace','Signed in as <b style="color:var(--text)">'+esc(S.email)+'</b>. Open the workspace you work in, or create a new one.');
   h+='<button class="ws" type="button" data-act="open"><span class="sq">'+LOGO.square+'</span><span style="flex:1;min-width:0"><b>Square</b><span class="sub" style="display:block">square.syntroper.ai · Commerce platform · 3 members</span></span>'+I('arrow-right',16)+'</button>';
@@ -478,6 +539,7 @@ function planView(){ const SP=window.SyntroperPlans;
   let h=head('Choose your plan','Start free and upgrade when your team needs more. You can change plans any time in Billing.');
   h+=SP?SP.cards({key:'onb',cycle:S.cycle,selected:S.pick,onCycle:c=>{ S.cycle=c; },onPick:pickPlan}):'';
   h+='<div class="pfoot"><span>Billed securely through Stripe</span></div>';   /* FB219 (Hamza): one line, no account row */
+  h+='<div class="pback">'+B(I('arrow-left',16)+'Back','planback','ghost lg')+'</div>';   /* FB233 (Hamza): back to where the plan screen was opened from */
   return h; }
 function pickPlan(id,cycle){ const SP=window.SyntroperPlans; S.cycle=cycle; S.pick=id;
   if(id==='ent') return modal('Talk to our team','Enterprise starts with a security review and SSO set-up. We’ll email '+esc(S.email)+' within one working day. You can start on Free in the meantime.','Continue with Free',()=>{ S.plan='free'; S.pick='free'; to('setup',0); });
@@ -589,7 +651,7 @@ function render(focus=true){
 function paintNow(focus){
   const setup=S.view==='setup', ghost=stepFx(), M=$('#main');
   M.classList.remove('enter');
-  $('#main').innerHTML=S.view==='plan'?planView():S.view==='verify'?verifyView():S.view==='workspace'?workspaceView():setup?setupView():authView();
+  $('#main').innerHTML=S.view==='plan'?planView():S.view==='forgot'?forgotView():S.view==='sent'?sentView():S.view==='newpw'?newpwView():S.view==='verify'?verifyView():S.view==='workspace'?workspaceView():setup?setupView():authView();
   $('#app').classList.toggle('full',S.view==='plan'); $('#main').classList.toggle('plan-v',S.view==='plan');
   if(ghost){ M.appendChild(ghost); void M.offsetWidth; M.classList.add('enter'); const k=lastKey; setTimeout(()=>{ ghost.remove(); if(lastKey===k) M.classList.remove('enter'); },480); }
   S.justK=null;
@@ -599,17 +661,22 @@ function paintNow(focus){
   art();
   if(focus){ const h=$('#main h1'); if(h) h.focus({preventScroll:true}); }
   if(S.view==='verify'){ const o=$('.otp input'); if(o) o.focus(); }
+  paintPw();
 }
 function paintLogo(){ const l=$('#logo'); if(!l) return; if(S.logo) l.innerHTML='<img alt="Organization logo" src="'+S.logo+'">'; else l.textContent=(S.org.trim().slice(0,2).toUpperCase()||'+'); }
 function err(t){ const e=$('#err'); if(e) e.textContent=t||''; }
 
 /* ---------- flow ---------- */
-function to(view,step){ if(view==='setup'&&S.view!=='setup') S.entry=S.view;   /* where step 1's Back goes: verify, workspace or sign up */
+function to(view,step){ if(view==='setup'&&S.view!=='setup') S.entry=S.view;
+  if(view==='plan'&&S.view!=='plan'){ S.planFrom=S.view; S.planStep=S.step; }   /* FB233: plan Back */   /* where step 1's Back goes: verify, workspace or sign up */
   clearTimeout(S.timer); cancelAnimationFrame(S.raf); S.busy=false; S.busyK=null; S.paused=false; S.view=view;
   if(step!=null){ S.step=step; S.src=null; if(step===SCAN){ S.progress=0; S.elapsed=0; } if(step<SCAN) S.complete=false; }
   render(); if(view==='setup'&&S.step===SCAN) scanTick(); window.scrollTo(0,0); }
 /* FB170: no validation. Whatever is typed is kept; empty fields go through. */
 function submit(){
+  if(pwBlock()) return paintPw();
+  if(S.view==='forgot'){ S.email=$('#email').value.trim()||S.email; return to('sent'); }
+  if(S.view==='newpw'){ S.pw=$('#npw').value; S.npw=S.npw2=''; S.showPw=false; to('login'); return otoast('Password updated. Log in with your new password.'); }
   if(S.view==='signup'||S.view==='login'){
     const up=S.view==='signup'; S.email=$('#email').value; S.pw=$('#pw').value; if(up){ S.name=$('#name').value; S.terms=$('#terms').checked; }
     return up?to('verify'):to('workspace'); }
@@ -707,8 +774,12 @@ document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closes
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
   if(a==='social') return S.view==='signup'?to('plan'):to('workspace');
   if(a==='tologin') return to('login'); if(a==='tosignup') return to('signup'); if(a==='entry') return to(S.entry||'signup');
+  if(a==='eye'&&S.view==='newpw'){ S.npw=$('#npw').value; S.npw2=$('#npw2').value; S.showPw=!S.showPw; render(false); return $('#npw').focus(); }
   if(a==='eye'){ S.email=$('#email').value; S.pw=$('#pw').value; if($('#name')) S.name=$('#name').value; if($('#terms')) S.terms=$('#terms').checked; S.showPw=!S.showPw; render(false); return $('#pw').focus(); }
-  if(a==='forgot') return modal('Reset your password','We’ll email a reset link to '+esc($('#email').value||S.email)+'.','Send reset link',()=>{});
+  if(a==='forgot'){ const v=$('#email').value.trim(); S.pw=''; if(v){ S.email=v; return to('sent'); } return to('forgot'); }   /* FB233 */
+  if(a==='resendlink') return modal('Link sent again','A new reset link is on its way to '+esc(S.email)+'.','Got it',()=>{});
+  if(a==='openreset'){ S.npw=S.npw2=''; S.showPw=false; return to('newpw'); }
+  if(a==='planback'){ const f=S.planFrom||'verify'; return f==='setup'?to('setup',S.planStep||0):to(f); }
   if(a==='resend') return modal('Code sent again','A new 6-digit code is on its way to '+esc(S.email)+'.','Got it',()=>{});
   if(a==='open') return openGalaxy(); if(a==='newws') return to('plan');
   if(a==='toplan') return to('plan');
@@ -736,6 +807,7 @@ document.addEventListener('change',e=>{ const t=e.target;
 document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='org'){ S.org=t.value; paintLogo(); if(!S.custom){ S.slug=t.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48).replace(/^-|-$/g,''); $('#slug').value=S.slug; } }
   if(t.id==='slug'){ S.custom=true; S.slug=t.value; }
+  if(t.id==='pw'||t.id==='npw'||t.id==='npw2'){ paintPw(); if(t.id!=='pw'){ const a=$('#npw').value, b=$('#npw2').value; setTimeout(()=>err(b&&a!==b&&b.length>=a.length?'The passwords don’t match.':''),0); } }
   if(t.id==='q'){ let n=0; $$('.list label').forEach(l=>{ l.hidden=!l.textContent.toLowerCase().includes(t.value.toLowerCase()); if(!l.hidden) n++; }); $('#empty').hidden=!!n; }
   if(t.closest&&t.closest('.otp')){ t.value=t.value.replace(/\D/g,'').slice(-1); if(t.value){ const nx=t.nextElementSibling; if(nx) nx.focus(); } }
   err(''); });
