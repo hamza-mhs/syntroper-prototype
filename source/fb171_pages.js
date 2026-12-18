@@ -45,7 +45,7 @@ const AREAS={
     logo:()=>{ const sp=curSpace(); if(sp&&typeof spaceAv==='function'){ try{ return spaceAv(sp,32); }catch(e){} } return '<span class="lg">'+I('building-07',18)+'</span>'; },
     nav:[['Organization',[['teams','Teams','users-01'],['members','Members','user-01'],['billing','Billing','credit-card-02'],['activity','Activity','activity'],['apps','Sources','database-01']]]] /* FB190 (16 Dec, Hamza): Business system › General + Sharing removed */},
   me:{title:()=>'My account',sub:()=>mail(),logo:()=>avatar(me(),32),
-    nav:[['Account',[['profile','My profile','user-01'],['notifications','Notifications','bell-01'],['hotkeys','Hotkeys','keyboard-01'],['themes','Themes','palette']]]]}};
+    nav:[['Account',[['profile','My account','user-01'],['security','Security','shield-tick'],['notifications','Notifications','bell-01'],['hotkeys','Hotkeys','keyboard-01'],['themes','Themes','palette']]]]}};
 
 
 /* FB177 (Hamza): Teams stress test — a big, logical hierarchy (6 top teams, sub-teams two levels deep, 64 people) */
@@ -209,7 +209,7 @@ const PAGES={
         '<div class="bd"><div><div class="p-well"><div class="p-h2">Files<span class="ct">'+r[4].length+'</span><span class="sp"></span>'+TOAST(I('download-01',16)+'Download all','gh','Downloading '+r[4].length+' files.')+'</div>'+
         '<div class="p-files">'+r[4].map(f=>'<div class="p-file">'+I('file-04',16)+'<span class="nm">'+X(f[0])+'</span><span class="sz">'+f[2]+' items · '+f[1]+' KB</span>'+more(f[0])+'</div>').join('')+'</div></div></div></div></div>').join('')+'</div>'; }
 };
-const TITLES={bsgen:'General',bsshare:'Sharing',teams:'Teams',members:'Members',billing:'Billing',activity:'Activity',apps:'Sources',profile:'My profile',notifications:'Notifications',hotkeys:'Hotkeys',themes:'Themes',stories:'Stories',snap:'Sandboxes'};
+const TITLES={bsgen:'General',bsshare:'Sharing',teams:'Teams',members:'Members',billing:'Billing',activity:'Activity',apps:'Sources',profile:'My account',security:'Security',notifications:'Notifications',hotkeys:'Hotkeys',themes:'Themes',stories:'Stories',snap:'Sandboxes'};
 
 /* ---------- shell ---------- */
 let card=null, side=null;

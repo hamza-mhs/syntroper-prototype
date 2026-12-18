@@ -11,6 +11,66 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB217 · Galaxy Explorer "Test · Workloads" tab: live test bench for the AWS diagram kit (18 Dec, Hamza)
+
+- **New last tab in `Codona_Galaxy_Explorer.html`** (`#workloads`). Canvas on the left, panel on the right with three tabs. Runs `packages/diagram-kit/dist/diagram-kit.iife.js` 0.1.0 exactly as shipped (the kit is not changed). Other tabs are untouched.
+- **Sample workloads (9):** global storefront (2 regions × 2 AZs, EKS, Aurora Global, DynamoDB global tables), bank hybrid hub and spoke (on-prem over DX/VPN, Transit Gateway, 3 VPCs), wind farm IoT (no VPC, groups only), GenAI RAG (Bedrock as a glyph, no icon exists), live sport streaming (AZs without a VPC), multi-tenant SaaS. Plus 3 broken on purpose: invalid JSON, GPT mistakes, a different format. Each has Generate, Copy, Download, Edit. "Test all" builds every one and gives a report.
+- **Your JSON:** paste, upload or drop a .json file. Live mode regenerates 0.7 s after typing, Ctrl + Enter generates. Code fences are stripped.
+- **Format:** the spec explained, plus a "Copy GPT prompt" button (rules, all 307 icon keys, glyphs, a clean minimal example), icon keys, JSON Schema download.
+- **Errors on the canvas:** JSON syntax (line, column, excerpt with a caret, hints), `validateAwsSpec` problems (each with a "did you mean" hint), crashes in validate, build, render or attach (with stack), a 20 s timeout (build runs in a Web Worker), page errors. "Copy for GPT" copies the errors as a fix-it message. **Auto-fix** repairs the usual GPT mistakes (icon aliases like s3/alb/sqs, made-up kinds and directions, unplaced or duplicate nodes, dangling edges, services+connections format) and lists every change. Layout issues (`world.issues`) show in a collapsible list where clicking one selects the line.
+- Source: `source/workloads_lab/lab.src.html`, `source/workloads_lab/samples.mjs` → `samples.json` (`node samples.mjs`), `workloads_lab()` in `source/build_galaxy_explorer.py`.
+
+**Found in the kit:** every valid sample draws, but all six have layout issues (2 to 17, mostly "label could not find free space" when cards are 32 to 56 px apart, plus a few "no clean route" fallbacks in the bank). `validateAwsSpec` throws a TypeError on a `null` node instead of returning a message.
+
+**Verified (headless Chromium 1440×900, file://):** all 9 samples, auto-fix on both broken specs, Test all, the validator crash path, live editing, minimal example (0 issues), light theme. No page errors. **Not checked:** clipboard and download in a real browser, drag and drop, the Vercel deploy.
+
+---
+
+### FB219 · Settings clean-up: custom sync schedule, My account + Security, plan screen, paywall, focus and hover states (18 Dec, Hamza)
+
+(FB217 and FB218 were already used by the Galaxy chats today.)
+
+- **Sources detail:**
+  - Sync (GitHub) and Scan (AWS) get a fourth option, **Custom**. You set a start date and time, and a repeat: Does not repeat, Hourly, Daily, Weekly or Monthly, every N hours/days/weeks/months. Weekly adds Mo–Su day buttons. You can also set an end: Never, On a date, or After N runs. A "Next runs" line under it shows the next 3 times in Karachi time and updates as you type. Switching the repeat resets N (6 for hourly, 1 for everything else).
+  - Changing any of these enables Save and keeps your scroll position. Region add/remove and the External ID eye don't jump to the top any more either.
+  - The GitHub and AWS logos are centred in their tiles. The page title no longer wraps under the logo.
+  - The bodies (Overview, Permissions, Sync history) use the full page width; the 760px cap is gone.
+  - No strokes between the Connection rows, the settings fields or the permission toggles, only spacing. The divider between Connection and Settings stays.
+  - The branch selects (the "main ▾" pill in Repositories and Default branch) hide the native arrow and have an even 12/8px padding with a chevron.
+- **Teams:** a checkbox column on every team row, plus select-all in the header (it goes indeterminate when only some are picked). Every person in an expanded team also gets a checkbox. Clicking the row still opens the member list. The row no longer uses `data-p171`, because fb171's handler would cancel the checkbox click.
+- **My account:** "My profile" is now **My account** in the menu, the page title and the breadcrumb. A new **Security** item lists, in one column: Sign-in and security, Connected accounts, Where you're signed in, Recent sign-ins and Delete account. No dividers between the sign-in rows or the connected accounts. No rounded blocks around any section on My account or Security (the hero card too); sections are separated by space.
+- **Choose your plan** (onboarding paid + free):
+  - The screen is centred vertically.
+  - The subtitle ("Context snapshot", "For small teams"…) sits 2px under the plan name.
+  - The Popular pill is gone.
+  - The footer reads only "Billed securely through Stripe".
+- **No Geist Mono anywhere:** prices, plan cards, checkout, the paywall, IDs on Sources, workload code blocks and the Edge cases tab all use Inter (prices with tabular figures). The Geist font links are removed.
+- **Paywall:** no "2 of 2" meter or lock tile. The hero is blank with a quiet indigo/orange wash. "Paid feature" is a pill with the upgrade card's moving gradient stroke (`.spl-glow`) and the filled bolt.
+- **Focus + hover, Codona-wide:**
+  - FB156 drew a 2px light underline under every focused input. It's gone. Fields now show one quiet 1px ring (#4A4D55 dark, #C9CBD1 light).
+  - Codona's list-row hover (`.row:hover`) also hit the button rows in dialogs and workload panels (AWS Back/Next, Deploy, Share), which gave the grey strip. Those rows no longer highlight.
+  - Light theme: inputs inside grey fields were painted white by FB162. They're transparent now.
+- **Workloads › Totems:** the Totems and Connections headers each hold the title, a black round search and the New button on one row. The separate search row is gone.
+- Source: `source/fb205_pages.js` (custom5/runs5/keep5, team checkboxes, PAGES.security), `source/fb205.patch.html` (FB219 block at the end), `source/fb171_pages.js` (nav + titles), `source/plans.js`, `source/onboarding_journey.src.html`, `source/fb207.src.html`, `source/fb171.src.html` + `source/edge_cases.src.html` (fonts). Full chain built.
+
+**Verified (headless Chromium 1440×900):**
+
+- GitHub and AWS Custom (daily, weekly + end date): next runs are correct.
+- Logo tile 48px, mark centred (11px inset each side).
+- Teams: row, person and header checkboxes work, and a row click still expands.
+- My account and Security render.
+- Plan screen is centred (content 141→759 of 900), the subtitle gap is 2px on all 4 cards, and no element uses Geist.
+- Paywall for members and Azure.
+- Team dialog input: 1px ring, no underline.
+- AWS footer: no hover background.
+- Totems headers stay on one row.
+- Light theme of Sources custom.
+- No page errors.
+
+**Not checked:** light theme of Security / paywall / plan screen, the Edge cases tab visually, narrow widths. The Totems search placeholder truncates in the narrow Connections pane at 1440px.
+
+---
+
 ### FB218 · Galaxy V7 guide: "Why it looks like this" + "Change colour" (18 Dec, Hamza)
 
 - **New standalone page `Codona_Galaxy_V7_Guide.html`**, the V7 Lenses study with a pill bar at the bottom centre of the canvas. It isn't a tab in the Explorer yet, because another chat was editing the Explorer at the time (FB217 Workloads tab). It links back to `Codona_Galaxy_Explorer.html#v7`.

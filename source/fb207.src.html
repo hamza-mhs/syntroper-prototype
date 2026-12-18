@@ -16,7 +16,7 @@ html.cv2 body.wl-on{--wdh:var(--w6h,440px)!important}
 .w6 b{font-weight:600}
 .w6 .sp{flex:1}
 .w6 .mut{color:var(--w6-t3)}
-.w6 .mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:12px}
+.w6 .mono{font-family:Inter,system-ui,sans-serif;font-size:12px}
 .w6 .row{display:flex;align-items:center;gap:8px}
 .w6b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:9999px;background:transparent;color:var(--w6-t,#F5F5F5);font:600 12px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--w6-bd,#2B2D33)}
 .w6b:hover{background:var(--w6-hv,#24262A)}
@@ -42,7 +42,7 @@ body.light .w6b.pri{background:#141414;color:#fff}body.light .w6b.pri:hover{back
 .w6in{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:var(--w6-in);color:var(--w6-t2);min-width:0}
 .w6in input,.w6in select,.w6in textarea{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--w6-t);font:400 14px/20px Inter,system-ui,sans-serif}
 .w6in.ta{height:auto;padding:8px 10px;align-items:flex-start}
-.w6in textarea{height:64px;resize:vertical;font-family:"Geist Mono",ui-monospace,monospace;font-size:12px;line-height:18px}
+.w6in textarea{height:64px;resize:vertical;font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:18px}
 .w6in.srch{border-radius:9999px}
 .w6f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .w6f>label{font:500 14px/20px Inter,system-ui,sans-serif;color:var(--w6-t)}
@@ -103,7 +103,7 @@ body.light .w6tb th{background:#fff}
 .w6tl .ch{display:inline-flex!important;flex-direction:row!important;width:auto!important;align-items:center;gap:4px;margin:4px 0 0;padding:0;border:0;background:none;color:var(--w6-t2);font:500 12px/18px Inter,system-ui,sans-serif;cursor:pointer}
 .w6tl .ch svg{transition:transform .18s}
 .w6tl .op .ch svg{transform:rotate(90deg)}
-.w6diff{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--w6-in);font:400 12px/18px "Geist Mono",ui-monospace,monospace;color:var(--w6-t2)}
+.w6diff{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--w6-in);font:400 12px/18px Inter,system-ui,sans-serif;color:var(--w6-t2)}
 .w6tl .op .w6diff{display:block}
 .w6diff .m{color:var(--w6-er);text-decoration:line-through}.w6diff .p{color:var(--w6-ok)}
 /* totems */
@@ -113,6 +113,13 @@ body.light .w6tb th{background:#fff}
 .w6ph>b{font:600 14px/20px Inter,system-ui,sans-serif}
 .w6ps{padding:8px 12px;border-bottom:1px solid var(--w6-bd)}
 .w6ps .w6in{background:transparent;height:24px;padding:0}
+/* FB219 (18 Dec, Hamza): search sits on the header row, right side, black and round */
+.w6ph:has(.w6hs){flex-wrap:nowrap}
+.w6ph .w6hs{flex:0 1 220px;min-width:120px;height:32px;border-radius:9999px;background:#000;box-shadow:none}
+.w6ph:has(.w6hs)>.w6c{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.w6ph:has(.w6hs)>:is(button,.mut,b){flex:none}
+body.light .w6ph .w6hs{background:#F5F5F5}
+.w6ph .w6hs input{font-size:14px}
 .w6pane .w6tb th{background:var(--w6-r)}
 .w6pb{flex:1;min-height:0;overflow:auto}
 .w6cn{display:inline-flex;gap:10px;font:500 12px/18px Inter,system-ui,sans-serif;color:var(--w6-t2);white-space:nowrap}
@@ -199,7 +206,7 @@ body.light .w6dlg .pn{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 16p
 .w6ppl>div{display:flex;align-items:center;gap:10px;padding:6px 0}
 .w6ppl .tx{flex:1;min-width:0}.w6ppl .tx b{display:block;font-weight:500;color:var(--w6-t)}.w6ppl .tx small{display:block;color:var(--w6-t3);font-size:12px;line-height:16px}
 .w6av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--w6-in);color:var(--w6-t2);font:600 12px/1 Inter,system-ui,sans-serif;flex:none}
-.w6code{padding:10px 12px;border-radius:10px;background:var(--w6-in);font:400 12px/18px "Geist Mono",ui-monospace,monospace;color:var(--w6-t2);white-space:pre-wrap;word-break:break-all}
+.w6code{padding:10px 12px;border-radius:10px;background:var(--w6-in);font:400 12px/18px Inter,system-ui,sans-serif;color:var(--w6-t2);white-space:pre-wrap;word-break:break-all}
 .w6code .k{color:#F97066}.w6code .s{color:#75E0A7}
 body.light .w6code .k{color:#B42318}body.light .w6code .s{color:#067647}
 .w6row{display:flex;align-items:center;gap:10px;width:100%;margin:16px -20px -20px;padding:14px 20px;width:calc(100% + 40px);border:0;border-top:1px solid var(--w6-bd);background:none;color:var(--w6-t);font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;border-radius:0 0 20px 20px}
@@ -313,12 +320,12 @@ const DV={
     '<div class="w6wh">Settings by environment</div><table class="w6tb w6et"><thead><tr><th>Property</th><th>Dev</th><th>Uat</th><th>Prod</th></tr></thead><tbody>'+SET.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><b>'+r[3]+'</b></td></tr>').join('')+'</tbody></table>'+
     '<div class="w6wh">Edges<span class="ct">'+cn.length+'</span></div><div class="w6files">'+cn.map(c=>{ const o=c[0]>=0?TOT[c[0]]:{n:EXT[-c[0]-1][0],k:EXT[-c[0]-1][2]}; return '<div class="w6file">'+aws(o.k,20)+'<span class="nm">'+X(o.n)+'</span><span class="sz">'+(c[2]==='this'?'Outbound':'Outbound · '+X(c[2]))+'</span>'+B(ic('dots-horizontal',16),'gh ic sm','toast','Edge actions: open, remove.','aria-label="More"')+'</div>'; }).join('')+'</div></div>'; };
   return '<div class="w6tt"><span class="sp"></span>'+B(ic('filter-lines',16)+'Filters','sm','toast','Filter by service, environment or deployed state.')+'<span class="w6vt" role="radiogroup" aria-label="View">'+[['list','list'],['tree','dataflow-03'],['grid','table']].map(v=>'<button type="button" class="'+(ST.tview===v[0]?'on':'')+'" data-w6="tview" data-a="'+v[0]+'" aria-label="'+v[0]+' view">'+ic(v[1],16)+'</button>').join('')+'</span></div>'+
-  '<div class="w6split eq"><div class="w6pane"><div class="w6ph"><b>Totems</b><span class="sp"></span>'+B(ic('plus',14)+'New Totem','sm','toast','Pick a service to add as a totem.')+'</div><label class="w6ps"><span class="w6in">'+ic('search-sm',16)+'<input placeholder="Search totems" aria-label="Search totems" data-w6q="t"></span></label>'+
+  '<div class="w6split eq"><div class="w6pane"><div class="w6ph"><b>Totems</b><span class="sp"></span><label class="w6in srch w6hs">'+ic('search-sm',16)+'<input placeholder="Search totems" aria-label="Search totems" data-w6q="t"></label>'+B(ic('plus',14)+'New Totem','sm','toast','Pick a service to add as a totem.')+'</div>'+
    '<div class="w6pb"><table class="w6tb"><thead><tr><th class="w0"></th><th class="w0"><input type="checkbox" class="w6ck" aria-label="Select all"></th><th>Service Instance</th><th>Environments</th><th>Connections</th><th>Deployed?</th><th class="r"></th></tr></thead><tbody>'+
    TOT.map((x,i)=>{ const op=ST.topen.has(i); return '<tr class="'+(i===ST.tsel?'on':'')+(op?' op':'')+'" data-w6="tsel" data-a="'+i+'"><td class="w0"><button type="button" class="w6x" data-w6="tx" data-a="'+i+'" aria-expanded="'+op+'" aria-label="'+(op?'Collapse ':'Expand ')+X(x.n)+'">'+ic('chevron-right',16)+'</button></td><td class="w0"><input type="checkbox" class="w6ck" aria-label="Select '+X(x.n)+'"></td><td><div class="w6who">'+aws(x.k,24)+'<span><small>'+X(x.s)+'</small><b>'+X(x.n)+'</b><small>'+(CONN[i]||[]).length+' connection'+((CONN[i]||[]).length===1?'':'s')+'</small></span></div></td><td>'+envs(x.env)+'</td><td><span class="w6cn">↙ '+x.i+'<span>↗ '+x.o+'</span></span></td><td>'+(x.dep?chip('Deployed','ok'):chip('Added','wn'))+'</td><td class="r">'+B(ic('dots-horizontal',16),'gh ic sm','toast','Totem actions: rename, move, remove.','aria-label="More for '+X(x.n)+'"')+'</td></tr>'+
     (op?'<tr class="w6xr"><td colspan="7">'+well(x,i)+'</td></tr>':''); }).join('')+
    '</tbody></table></div><div class="w6foot">'+B(ic('plus',14)+'New Totem','gh sm','toast','Pick a service to add as a totem.')+'</div></div>'+
-   '<div class="w6pane"><div class="w6ph"><span class="mut">Connections:</span><span class="w6c">'+X(t.n)+'</span><span class="sp"></span>'+B(ic('plus',14)+'New Connection','sm','toast','Pick the totem to connect '+t.n+' to.')+'</div><label class="w6ps"><span class="w6in">'+ic('search-sm',16)+'<input placeholder="Search connections" aria-label="Search connections"></span></label>'+
+   '<div class="w6pane"><div class="w6ph"><span class="mut">Connections:</span><span class="w6c">'+X(t.n)+'</span><span class="sp"></span><label class="w6in srch w6hs">'+ic('search-sm',16)+'<input placeholder="Search connections" aria-label="Search connections"></label>'+B(ic('plus',14)+'New Connection','sm','toast','Pick the totem to connect '+t.n+' to.')+'</div>'+
    '<div class="w6pb"><table class="w6tb"><thead><tr><th>Service Instance</th><th>Environments</th><th>Deployed?</th><th>Workload</th><th class="r"></th></tr></thead><tbody>'+
    cs.map(c=>{ const o=c[0]>=0?TOT[c[0]]:{n:EXT[-c[0]-1][0],k:EXT[-c[0]-1][2],dep:1}; return '<tr><td><div class="w6who">'+aws(o.k,24)+'<span><b>'+X(o.n)+'</b></span></div></td><td>'+c[1]+'</td><td>'+(o.dep?chip('Deployed','ok'):'')+'</td><td><b>'+X(c[2])+'</b></td><td class="r">'+B(ic('dots-horizontal',16),'gh ic sm','toast','Connection actions: open, remove.','aria-label="More"')+'</td></tr>'; }).join('')+
    '</tbody></table></div><div class="w6foot">'+B(ic('plus',14)+'New Connection','gh sm','toast','Pick the totem to connect to.')+'</div></div></div>'; },

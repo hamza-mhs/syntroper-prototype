@@ -57,6 +57,42 @@ const AWS_LG='<svg width="34" height="21" viewBox="0 0 54 32" aria-hidden="true"
 const srcLogo=(k,n)=>n?'<span class="lg5" aria-hidden="true">'+(k==='aws'?AWS_LG:gh(26))+'</span>':'<span class="p-logo">'+LOGO[k]+'</span>';
 const saveB=k=>B('Save','pri sv5',(SRC5[k].dirty?'':'disabled ')+'data-p171="s5save" data-arg="'+k+'"');
 function dirty5(k){ const s=SRC5[k]; if(!s) return; s.dirty=true; if(card) card.querySelectorAll('.sv5').forEach(b=>b.disabled=false); }
+/* FB219 (18 Dec, Hamza): repaint without jumping back to the top of the page */
+function keep5(){ const sc=card&&card.querySelector('.p-scroll'), y=sc?sc.scrollTop:0; paint(false); const s2=card&&card.querySelector('.p-scroll'); if(s2) s2.scrollTop=y; }
+/* FB219: Custom sync / scan schedule = start date + time, repeat every N hours/days/weeks/months, weekdays, end */
+SRC5.github.cu={date:'2026-12-18',time:'02:00',rep:'d',every:1,days:[1,2,3,4,5],end:'never',until:'2027-03-31',count:10};
+SRC5.aws.cu={date:'2026-12-18',time:'06:00',rep:'h',every:6,days:[1,2,3,4,5],end:'never',until:'2027-03-31',count:10};
+const REP5=[['none','Does not repeat'],['h','Hourly'],['d','Daily'],['w','Weekly'],['m','Monthly']], UNIT5={h:['hour','hours'],d:['day','days'],w:['week','weeks'],m:['month','months']};
+const DOW5=[[1,'Mo','Monday'],[2,'Tu','Tuesday'],[3,'We','Wednesday'],[4,'Th','Thursday'],[5,'Fr','Friday'],[6,'Sa','Saturday'],[0,'Su','Sunday']];
+function runs5(c){ const p=String(c.date||'').split('-').map(Number), q=String(c.time||'00:00').split(':').map(Number); if(p.length<3||!p[0]) return {next:[],past:true};
+  let t=new Date(p[0],p[1]-1,p[2],q[0]||0,q[1]||0); const n=Math.max(1,Math.round(+c.every)||1), out=[], until=c.end==='on'&&c.until?new Date(c.until+'T23:59'):null, cap=c.end==='after'?Math.max(1,+c.count||1):1e9;
+  const mon=d=>{ const x=sd(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }, w0=mon(t);
+  const okDay=x=>c.rep!=='w'||((c.days||[]).indexOf(x.getDay())>=0&&Math.floor(Math.round((mon(x)-w0)/864e5)/7)%n===0);
+  let k=0, g=0;
+  while(out.length<3&&g++<2000){ if(until&&t>until) break; if(okDay(t)){ k++; if(k>cap) break; if(t>=NOW) out.push(new Date(t)); }
+    if(c.rep==='none') break;
+    if(c.rep==='h') t.setHours(t.getHours()+n); else if(c.rep==='d') t.setDate(t.getDate()+n); else if(c.rep==='w') t.setDate(t.getDate()+1); else t.setMonth(t.getMonth()+n); }
+  return {next:out,past:!out.length}; }
+const hm5=d=>(d.getHours()+'').padStart(2,'0')+':'+(d.getMinutes()+'').padStart(2,'0');
+function nx5(k){ const c=SRC5[k].cu, r=runs5(c);
+  if(!r.next.length) return I('alert-triangle',14)+'<span>'+(c.rep==='none'?'This date and time have passed. Pick a later one.':'No runs left with this end date.')+'</span>';
+  return I('clock',14)+'<span><b>Next '+(r.next.length>1?'runs':'run')+'</b> '+r.next.map(d=>DAY[d.getDay()]+' '+fmtD(d)+', '+hm5(d)).join(' · ')+'</span><span class="tz5">Karachi time (GMT+5)</span>'; }
+function custom5(k){ const c=SRC5[k].cu, u=UNIT5[c.rep], n=Math.max(1,+c.every||1);
+  let h='<div class="cu5" data-cu5="'+k+'"><div class="cu5g">'+
+    '<div class="p-fld"><label for="cu5d'+k+'">Starts on</label><span class="p-in">'+'<input id="cu5d'+k+'" type="date" value="'+X(c.date)+'" data-cu5f="date"></span></div>'+
+    '<div class="p-fld"><label for="cu5t'+k+'">At</label><span class="p-in">'+'<input id="cu5t'+k+'" type="time" value="'+X(c.time)+'" data-cu5f="time"></span></div>'+
+    '<div class="p-fld"><label for="cu5r'+k+'">Repeat</label><span class="p-in sel5">'+I('refresh-cw-01',16)+'<select id="cu5r'+k+'" data-cu5f="rep">'+REP5.map(r=>'<option value="'+r[0]+'"'+(c.rep===r[0]?' selected':'')+'>'+r[1]+'</option>').join('')+'</select>'+I('chevron-down',16)+'</span></div>'+
+    (u?'<div class="p-fld"><label for="cu5e'+k+'">Every</label><span class="p-in nb5"><input id="cu5e'+k+'" type="number" min="1" max="'+(c.rep==='h'?23:c.rep==='d'?31:c.rep==='w'?12:12)+'" value="'+n+'" data-cu5f="every"><span class="u5">'+(n===1?u[0]:u[1])+'</span></span></div>':'')+'</div>';
+  if(c.rep==='w') h+='<div class="cu5r"><span class="cu5l">On</span><span class="dy5" role="group" aria-label="Days of the week">'+DOW5.map(d=>{ const on=(c.days||[]).indexOf(d[0])>=0; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+d[2]+'" data-p171="cu5day" data-arg="'+k+':'+d[0]+'">'+d[1]+'</button>'; }).join('')+'</span></div>';
+  if(c.rep!=='none') h+='<div class="cu5r"><span class="cu5l">Ends</span>'+seg(k+':'+c.end,'cu5end',[['never','Never'],['on','On a date'],['after','After']].map(o=>[k+':'+o[0],o[1]]),'Ends')+
+    (c.end==='on'?'<span class="p-in dt5">'+'<input type="date" value="'+X(c.until)+'" aria-label="End date" data-cu5f="until"></span>':'')+
+    (c.end==='after'?'<span class="p-in nb5 sm6"><input type="number" min="1" max="999" value="'+(+c.count||1)+'" aria-label="Number of runs" data-cu5f="count"><span class="u5">runs</span></span>':'')+'</div>';
+  return h+'<div class="nx5" aria-live="polite">'+nx5(k)+'</div></div>'; }
+['input','change'].forEach(ev=>addEventListener(ev,e=>{ const t=e.target; if(!(t instanceof Element)||!t.dataset||!t.dataset.cu5f) return; const box=t.closest('[data-cu5]'); if(!box) return; const k=box.dataset.cu5, c=SRC5[k].cu, f=t.dataset.cu5f;
+  c[f]=(f==='every'||f==='count')?Math.max(1,Math.round(+t.value)||1):t.value; dirty5(k);
+  if(f==='rep'){ c.every=c.rep==='h'?6:1; keep5(); return; }
+  if(f==='every'){ const u=UNIT5[c.rep], s=box.querySelector('[data-cu5f="every"]+.u5'); if(u&&s) s.textContent=c.every===1?u[0]:u[1]; }
+  const nx=box.querySelector('.nx5'); if(nx) nx.innerHTML=nx5(k); },true));
 function hist5(k){ let last=null, h='<div class="fd5 hs5">';
   SRCH5[k].forEach(r=>{ const d=new Date(NOW); d.setDate(d.getDate()-r[0]); if(r[0]!==last){ if(last!=null) h+='</div>'; last=r[0];
       h+='<div class="dh5">'+(r[0]===0?'Today':r[0]===1?'Yesterday':DAY[d.getDay()]+' '+fmtD(d))+'</div><div class="dg5">'; }
@@ -91,8 +127,8 @@ PAGES.srcd=function(){ const k=P.srck||'github', s=SRC5[k], gh5=k==='github';
           kv('Webhooks','<span class="ok5">'+I('check-circle',14)+'Receiving</span><span>· last event 3 min ago</span>')+
           kv('Access tokens','None stored<small>GitHub issues a short-lived installation token every hour, limited to the repositories you picked.</small>')+'</section>'+
         '<section class="c5 set5" data-s5="github"><div class="ch5"><b>Settings</b><span class="sp"></span>'+saveB(k)+'</div>'+
-          '<div class="f5"><label>Sync</label>'+seg(s.sync,'gsync',[['push','On every push'],['daily','Daily'],['manual','Manual']],'Sync')+'<small>On every push uses the GitHub webhook. Daily runs at 02:00 Karachi time.</small></div>'+
-          '<div class="f5"><label for="g5b">Default branch</label><span class="p-in"><select id="g5b" data-s5f="branch">'+['main','develop','release'].map(b=>'<option'+(s.branch===b?' selected':'')+'>'+b+'</option>').join('')+'</select></span><small>Used for repositories that don’t set their own branch.</small></div>'+
+          '<div class="f5"><label>Sync</label>'+seg(s.sync,'gsync',[['push','On every push'],['daily','Daily'],['manual','Manual'],['custom','Custom']],'Sync')+(s.sync==='custom'?custom5(k):'<small>On every push uses the GitHub webhook. Daily runs at 02:00 Karachi time.</small>')+'</div>'+
+          '<div class="f5"><label for="g5b">Default branch</label><span class="p-in sel5">'+I('git-branch-01',16)+'<select id="g5b" data-s5f="branch">'+['main','develop','release'].map(b=>'<option'+(s.branch===b?' selected':'')+'>'+b+'</option>').join('')+'</select>'+I('chevron-down',16)+'</span><small>Used for repositories that don’t set their own branch.</small></div>'+
           '<div class="f5 rw"><span><label>Show open pull requests</label><small>Open PRs appear on the Galaxy as pending changes.</small></span>'+sw(s.prs,'gprs',null,'Show open pull requests')+'</div>'+
           '<div class="f5"><label for="g5i">Ignore paths</label><span class="p-in"><input id="g5i" data-s5f="ignore" value="'+X(s.ignore)+'"></span><small>Comma separated. Matching files are never read.</small></div></section></div>'; }
     else {
@@ -106,14 +142,14 @@ PAGES.srcd=function(){ const k=P.srck||'github', s=SRC5[k], gh5=k==='github';
           kv('Connected by',X(s.by)+' · '+s.since)+
           kv('Access keys','None stored<small>Syntroper assumes a read-only role in each account. The External ID proves the request comes from '+X(orgName())+'.</small>')+'</section>'+
         '<section class="c5 set5" data-s5="aws"><div class="ch5"><b>Settings</b><span class="sp"></span>'+saveB(k)+'</div>'+
-          '<div class="f5"><label>Scan</label>'+seg(s.sched,'asched',[['6h','Every 6 hours'],['daily','Daily'],['manual','Manual']],'Scan schedule')+'</div>'+
+          '<div class="f5"><label>Scan</label>'+seg(s.sched,'asched',[['6h','Every 6 hours'],['daily','Daily'],['manual','Manual'],['custom','Custom']],'Scan schedule')+(s.sched==='custom'?custom5(k):'')+'</div>'+
           '<div class="f5"><label>Regions</label><div class="chips5">'+s.regions.map(r=>'<span class="p-chip">'+r+'<button type="button" data-p171="areg" data-arg="'+r+'" aria-label="Remove '+r+'">'+I('x-close',12)+'</button></span>').join('')+'<button type="button" class="p-chip add5" data-p171="aregadd">'+I('plus',12)+'Add region</button></div><small>Only these regions are scanned. Global services (IAM, CloudFront, Route 53) are always read.</small></div>'+
           '<div class="f5 rw"><span><label>Add new member accounts automatically</label><small>The StackSet deploys the role to accounts that join the Organization.</small></span>'+sw(s.auto,'aauto',null,'Add new member accounts automatically')+'</div>'+
           '<div class="f5 rw"><span><label>Rotate External ID</label><small>Creates a new ID. You then update the StackSet parameter in AWS within 24 hours.</small></span>'+TOAST(I('refresh-cw-05',16)+'Rotate','sec','New External ID created. Update the Syntroper Integration StackSet within 24 hours.')+'</div></section></div>'; } }
   if(t==='items'&&gh5){
     h+='<div class="tb5"><span class="p-mut">Repository access is chosen on GitHub. Syntroper reads only what the app can see.</span><span class="sp"></span>'+TOAST(I('link-external-01',16)+'Manage on GitHub','sec','Opens github.com › square-dev › Settings › GitHub Apps › Syntroper.')+'</div>'+
       table([['Repository'],['Branch'],['Language'],['Last sync'],['Status'],['','r']],s.repos.map((r,i)=>'<tr><td><div class="p-who"><span class="ib5">'+I('git-branch-01',16)+'</span><span><b>'+r[0]+'</b><small>square-dev/'+r[0]+'</small></span></div></td>'+
-        '<td><span class="p-in sm5"><select aria-label="Branch for '+r[0]+'"><option>'+r[1]+'</option><option>develop</option></select></span></td><td>'+r[2]+'</td><td>'+r[3]+'</td>'+
+        '<td><span class="p-in sm5 sel5"><select aria-label="Branch for '+r[0]+'"><option>'+r[1]+'</option><option>develop</option></select>'+I('chevron-down',14)+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td>'+
         '<td>'+(r[4]==='ok'?chipS(['ok','Synced']):chipS(['warn','go.sum not read']))+'</td><td class="r">'+more5('repo:'+i,r[0])+'</td></tr>'));
   }
   if(t==='perm'){
@@ -269,7 +305,7 @@ const ORGS5=()=>{ const sp=safe(()=>SPACES,[])||[]; const R=[['Member','Payments
 const orgAv=o=>{ if(typeof spaceAv==='function'){ try{ return spaceAv(o.s,28); }catch(e){} } return '<span class="p-av" style="width:28px;height:28px">'+X(initials(o.name))+'</span>'; };
 PAGES.profile=function(){ const O=ORGS5(), on=O.filter(o=>!o.personal).length;
   const sec=(t,sub,body,acts)=>'<section class="c5 pc5"><div class="ch5"><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sp"></span>'+(acts||'')+'</div>'+body+'</section>';
-  let h=head('My profile','Your personal account. It is the same in every organization you belong to.',TOAST('Save changes','pri','Profile saved. It updates in all '+O.length+' organizations.'));
+  let h=head('My account','Your personal account. It is the same in every organization you belong to.',TOAST('Save changes','pri','Profile saved. It updates in all '+O.length+' organizations.'));
   h+='<div class="hero5">'+avatar(me(),72)+'<div class="hx5"><b>'+X(me())+'</b><span>'+X(mail())+'<span class="p-chip ok">'+I('check',12)+'Verified</span></span><small>'+X(O[0].role)+' in '+X(orgName())+' · member of '+O.length+' organization'+(O.length>1?'s':'')+' · joined Oct 2026</small></div><span class="sp"></span>'+
     TOAST(I('upload-01',16)+'Change photo','sec','Choose a PNG or JPG under 2 MB.')+TOAST('Remove','gh','Photo removed.')+'</div>';
   h+='<div class="note5">'+I('info-circle',16)+'<span><b>One profile, every organization.</b> Name, photo, time zone, sign-in and security apply in '+O.map(o=>X(o.name)).join(', ')+'. Roles and teams are set by each organization’s admins.</span></div>';
@@ -282,7 +318,14 @@ PAGES.profile=function(){ const O=ORGS5(), on=O.filter(o=>!o.personal).length;
     table([['Organization'],['Your role'],['Your teams'],['Sign-in'],['Joined'],['','r']],O.map(o=>'<tr><td><div class="p-who">'+orgAv(o)+'<span><b>'+X(o.name)+'</b>'+(o.cur?'<small>Current</small>':o.personal?'<small>Personal workspace</small>':'')+'</span></div></td><td>'+o.role+'</td><td>'+X(o.teams)+'</td><td>'+o.sso+'</td><td>'+o.joined+'</td>'+
       '<td class="r" style="white-space:nowrap">'+(o.cur?'<span class="p-mut">You’re here</span>':TOAST('Switch','sec','Switching to '+o.name+'.'))+(o.role==='Owner'&&!o.personal?'':o.personal?'':TOAST('Leave','gh','Leaving '+o.name+' needs a confirmation in the full product.'))+'</td></tr>')),
     TOAST(I('plus',16)+'Create organization','sec','Create organization is not part of this prototype.'));
-  h+='<div class="g5">'+sec('Sign-in and security','',
+  return h; };
+/* FB219 (18 Dec, Hamza): My profile is now "My account"; sign-in, connected accounts, sessions, sign-ins and Delete account move to
+   their own "Security" page, stacked in one column, no dividers inside the lists and no rounded blocks around the sections */
+TITLES.security='Security';
+const secS5=(t,sub,body,acts)=>'<section class="c5 pc5 sc5"><div class="ch5"><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sp"></span>'+(acts||'')+'</div>'+body+'</section>';
+PAGES.security=function(){ const O=ORGS5(), sec=secS5;
+  let h=head('Security','Sign-in, connected accounts and sessions for your personal account. They apply in every organization you belong to.','');
+  h+='<div class="g5 st5c">'+sec('Sign-in and security','',
       kv('Sign-in method',LOGO.google+' Google<small>'+X(mail())+'</small>',TOAST('Change','gh','Pick another sign-in method.'))+
       kv('Password','Not set<small>You sign in with Google</small>',TOAST('Set password','gh','We’ll email you a link to set a password.'))+
       '<div class="k5"><span>Two-step verification</span><span class="v">'+(PF.tfa?'On · authenticator app':'Off')+'</span>'+sw(PF.tfa,'p5tfa',null,'Two-step verification')+'</div>'+
@@ -326,27 +369,36 @@ const TM=[['Commerce','#0d9488','Sarah Reid',4,'Storefront, Checkout',['Liam Car
   ['Platform','#2563eb','Oliver Fox',4,'Inventory, Customers',['Daniel Kim','Lucas Silva','Grace Obi']],['Infrastructure','#3b82f6','Daniel Kim',5,'AWS, Kubernetes',['Hana Sato']],['Site reliability','#6366f1','Hana Sato',4,'On-call, SLOs',[]],['Data platform','#7c3aed','Lucas Silva',5,'Analytics, Kafka',[]],['Developer experience','#8b5cf6','Grace Obi',3,'CI/CD',[]],
   ['Finance systems','#16a34a','Ben Ito',3,'Ledger, Tax',['Aisha Khan','Elena Meyer']],['Ledger','#22c55e','Aisha Khan',4,'Ledger',[]],['Tax','#65a30d','Elena Meyer',3,'Tax',[]],
   ['Customer','#c026d3','Felix Rossi',3,'Accounts, Loyalty',['Ines Novak','Jonas Reed']],['Support tools','#a21caf','Ines Novak',4,'Service desk',[]],['Loyalty','#db2777','Jonas Reed',3,'Loyalty, Offers',[]],['Security','#475569','Kofi Haddad',4,'IAM, Audit',[]]];
-const TS={cv:false,open:new Set(),q:''};
+const TS={cv:false,open:new Set(),q:'',sel:new Set(),psel:new Set()};
 /* members per team: owner first, then the named members, then other people (each used once across the org) */
 const TMM=(()=>{ const F=['Adam','Bilal','Chloe','Dev','Eva','Farah','Gabe','Hiba','Ivan','Jade','Kai','Lena','Marco','Nadia','Owen','Pia','Rafi','Sana','Theo','Uma','Vik','Wren','Yara','Zain','Alba','Bram','Cleo','Dara','Emre','Faye','Gus','Isla','Jon','Kira','Luca','Mina'],
     L=['Ali','Berg','Costa','Diaz','Evans','Ford','Gupta','Hale','Ibe','Jung','Khan','Lund','Malik','Ng','Ortiz','Park','Quinn','Rossi','Shah','Toma','Vos','Wade','Young','Zhou','Bose','Cruz','Dahl','Erikson','Frey','Gomez','Holt','Iqbal','Jansen','Kaur','Lowe','Moss'];
   let f=0; return TM.map(t=>{ const m=[[t[2],'own']].concat(t[5].map(n=>[n,'mem'])); while(m.length<t[3]){ m.push([F[f%F.length]+' '+L[(f*7)%L.length],'mem']); f++; } return m; }); })();
 const mail5=n=>n.toLowerCase().split(' ')[0]+'@syntroper.com';
 const owns5=(n,i)=>TM.map((t,j)=>t[2]===n&&j!==i?j:-1).filter(j=>j>=0);
-function memRows(i){ return '<div class="tm5">'+TMM[i].map(m=>{ const o=owns5(m[0],i);
-  return '<div class="tmr5"><div class="p-who">'+avatar(m[0],24)+'<span><b>'+X(m[0])+'</b><small>'+X(mail5(m[0]))+'</small></span></div>'+
+function memRows(i){ return '<div class="tm5">'+TMM[i].map(m=>{ const o=owns5(m[0],i), pk=i+':'+m[0];
+  return '<div class="tmr5"><span class="ck5w" data-tsp="'+X(pk)+'">'+ck(TS.psel.has(pk)).replace('aria-label="Select"','aria-label="Select '+X(m[0])+'"')+'</span><div class="p-who">'+avatar(m[0],24)+'<span><b>'+X(m[0])+'</b><small>'+X(mail5(m[0]))+'</small></span></div>'+
     '<div class="tmc5">'+(m[1]==='own'?'<span class="p-chip own5">'+I('star-01',12)+'Owner</span>':'<span class="p-chip">Member</span>')+
     (o.length?'<span class="p-chip ow5">Owns '+o.map(j=>'<i style="background:'+TM[j][1]+'"></i>'+X(TM[j][0])).join(', ')+'</span>':'')+'</div></div>'; }).join('')+'</div>'; }
 function teamRows(){ const q=TS.q.trim().toLowerCase(); return TM.map((t,i)=>{ if(q&&t[0].toLowerCase().indexOf(q)<0) return ''; const op=TS.open.has(i);
-  return '<tr class="tr5'+(op?' op':'')+'" data-p171="tmx" data-arg="'+i+'" aria-expanded="'+op+'"><td><div class="tn5"><span class="tx5'+(op?' op':'')+'" aria-hidden="true">'+I('chevron-right',14)+'</span>'+
+  return '<tr class="tr5'+(op?' op':'')+'" data-tmx="'+i+'" aria-expanded="'+op+'"><td class="w0" data-tsr="'+i+'">'+ck(TS.sel.has(i)).replace('aria-label="Select"','aria-label="Select '+X(t[0])+'"')+'</td><td><div class="tn5"><span class="tx5'+(op?' op':'')+'" aria-hidden="true">'+I('chevron-right',14)+'</span>'+
     '<span class="tl5" style="background:'+t[1]+'">'+X(t[0][0])+'</span><b>'+X(t[0])+'</b></div></td>'+
     '<td><div class="p-who">'+avatar(t[2],24)+'<span>'+X(t[2])+'</span></div></td><td><div class="mb5">'+I('users-01',16)+'<span>'+t[3]+' member'+(t[3]===1?'':'s')+'</span></div></td><td>'+X(t[4])+'</td><td class="r">'+more5('team:'+i,t[0])+'</td></tr>'+
-    (op?'<tr class="trm5"><td colspan="5">'+memRows(i)+'</td></tr>':''); }).join(''); }
+    (op?'<tr class="trm5"><td colspan="6">'+memRows(i)+'</td></tr>':''); }).join(''); }
+/* FB219 (18 Dec, Hamza): checkboxes on team rows and people rows. The row itself still opens the member list (data-tmx, not data-p171,
+   because fb171's capture handler preventDefaults data-p171 clicks and that would kill the checkboxes). */
+function tmAll5(){ const b=card&&card.querySelector('.t5 thead .p-ck input'); if(!b) return; const n=TM.length; b.checked=TS.sel.size===n; b.indeterminate=TS.sel.size>0&&TS.sel.size<n; }
+addEventListener('click',e=>{ const t=e.target; if(!(t instanceof Element)) return; const r=t.closest('.p171 .t5 tr[data-tmx]'); if(!r||t.closest('.p-ck,button,a,input,label')) return;
+  e.preventDefault(); e.stopPropagation(); EXT.act('tmx',r.dataset.tmx,r,e); },true);
+addEventListener('change',e=>{ const t=e.target; if(!(t instanceof HTMLInputElement)||!t.closest('.p171 .t5')) return;
+  if(t.closest('thead')){ TS.sel.clear(); if(t.checked) TM.forEach((x,i)=>TS.sel.add(i)); card.querySelectorAll('.t5 td[data-tsr] input').forEach(c=>c.checked=t.checked); return; }
+  const a=t.closest('[data-tsr]'); if(a){ const i=+a.dataset.tsr; if(t.checked) TS.sel.add(i); else TS.sel.delete(i); tmAll5(); return; }
+  const p=t.closest('[data-tsp]'); if(p){ if(t.checked) TS.psel.add(p.dataset.tsp); else TS.psel.delete(p.dataset.tsp); } },true);
 PAGES.teams=function(){ const ppl=TMM.reduce((a,m)=>a+m.length,0)-TM.filter((t,i)=>TM.findIndex(u=>u[2]===t[2])!==i).length;
   return '<div class="t5'+(TS.cv?' cv':'')+'">'+head('Teams',TM.length+' teams and '+ppl+' people own the parts of '+X(orgName())+'.',
       '<label class="cvt5"><span>Canvas view</span>'+sw(TS.cv,'tcv',null,'Canvas view')+'</label>'+TOAST(I('users-plus',16)+'Invite members','sec','Invitation sent.')+TOAST(I('plus',16)+'Create team','pri','Name the new team and pick its owner.'))+
     '<div class="tb5w"><div class="tb5i"><div class="tb5">'+srch('Search teams')+'<span class="sp"></span>'+ACTB(I('layers-three-01',16)+(TS.open.size?'Collapse all':'Expand all'),'gh','tmall')+'</div>'+
-    '<div class="p-box">'+table([['Team'],['Owner'],['Members'],['Owns'],['','r']],[teamRows()])+'</div></div></div></div>'+
+    '<div class="p-box">'+table([[ck(TS.sel.size===TM.length).replace('aria-label="Select"','aria-label="Select all teams"'),'w0'],['Team'],['Owner'],['Members'],['Owns'],['','r']],[teamRows()])+'</div></div></div></div>'+
 ''; };
 let MAP=null;
 function mapEnsure(){ const h=host(); if(!h) return null; if(MAP&&MAP.isConnected&&MAP.parentElement===h) return MAP;
@@ -383,15 +435,17 @@ EXT.act=function(a,g,el,e){
   if(a==='srctest'||a==='tcfix'){ if(a==='tcfix'){ dlgClose(); P.page='srcd'; P.srck=g; P.tab='perm'; paint(false); return true; } testDlg(g); return true; }
   if(a==='srcsync'){ say5((g==='github'?'GitHub sync':'AWS scan')+' started. It usually takes '+(g==='github'?'under a minute.':'about 4 minutes.')); return true; }
   if(a==='srcre'){ reconnect(g); return true; }
-  if(a==='gsync'){ SRC5.github.sync=g; SRC5.github.dirty=true; paint(false); return true; }
+  if(a==='gsync'){ SRC5.github.sync=g; SRC5.github.dirty=true; keep5(); return true; }
+  if(a==='cu5day'){ const [k,d]=String(g).split(':'), c=SRC5[k].cu, i=c.days.indexOf(+d); if(i>=0){ if(c.days.length>1) c.days.splice(i,1); } else c.days.push(+d); SRC5[k].dirty=true; keep5(); return true; }
+  if(a==='cu5end'){ const [k,v]=String(g).split(':'); SRC5[k].cu.end=v; SRC5[k].dirty=true; keep5(); return true; }
   if(a==='gprs'){ SRC5.github.prs=!SRC5.github.prs; el.setAttribute('aria-checked',SRC5.github.prs); dirty5('github'); return true; }
-  if(a==='asched'){ SRC5.aws.sched=g; SRC5.aws.dirty=true; paint(false); return true; }
+  if(a==='asched'){ SRC5.aws.sched=g; SRC5.aws.dirty=true; keep5(); return true; }
   if(a==='aauto'){ SRC5.aws.auto=!SRC5.aws.auto; el.setAttribute('aria-checked',SRC5.aws.auto); dirty5('aws'); return true; }
   if(a==='s5perm'){ const [k,i]=String(g).split(':'), p=PERM5[k][+i]; p[1]=p[1]?0:1; el.setAttribute('aria-checked',!!p[1]); dirty5(k); return true; }
   if(a==='s5save'){ SRC5[g].dirty=false; if(card) card.querySelectorAll('.sv5').forEach(b=>b.disabled=true); say5((g==='github'?'GitHub':'AWS')+' settings saved.'); return true; }
-  if(a==='awsext'){ SRC5.aws.ext=!SRC5.aws.ext; paint(false); return true; }
-  if(a==='areg'){ SRC5.aws.regions=SRC5.aws.regions.filter(r=>r!==g); SRC5.aws.dirty=true; paint(false); return true; }
-  if(a==='aregadd'){ const AV=['us-west-2','eu-central-1','ap-south-1','me-central-1'].filter(r=>SRC5.aws.regions.indexOf(r)<0); menu5(el,[{h:'Add a region'}].concat(AV.map(r=>({t:r,f:()=>{ SRC5.aws.regions.push(r); SRC5.aws.dirty=true; paint(false); }}))),'left'); return true; }
+  if(a==='awsext'){ SRC5.aws.ext=!SRC5.aws.ext; keep5(); return true; }
+  if(a==='areg'){ SRC5.aws.regions=SRC5.aws.regions.filter(r=>r!==g); SRC5.aws.dirty=true; keep5(); return true; }
+  if(a==='aregadd'){ const AV=['us-west-2','eu-central-1','ap-south-1','me-central-1'].filter(r=>SRC5.aws.regions.indexOf(r)<0); menu5(el,[{h:'Add a region'}].concat(AV.map(r=>({t:r,f:()=>{ SRC5.aws.regions.push(r); SRC5.aws.dirty=true; keep5(); }}))),'left'); return true; }
   /* disconnect flow */
   if(a==='dcgo'){ P.dc.step=+g; discDlg(P.dc.k); return true; }
   if(a==='dckeep'){ P.dc.keep=g==='1'; discDlg(P.dc.k); return true; }

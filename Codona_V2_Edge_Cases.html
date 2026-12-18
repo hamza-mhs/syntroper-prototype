@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Codona V2 · Edge cases</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* FB212 · 17 Dec 2026 (Hamza): every edge case / error state from the 17 Dec list, one after another.
    Tokens are the Mapped Dark / Light values from Figma (15 Dec). Popups, buttons, chips and the gradient meter come from plans.js
@@ -21,7 +21,7 @@ body.light{--bg:#F5F5F5;--panel:#FFFFFF;--float:#F5F5F5;--surface:#F5F5F5;--hove
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t2);font:400 14px/22px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font-family:inherit}
-.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
 /* page shell */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:64px;padding:0 24px;background:var(--bg);box-shadow:0 1px 0 var(--bd)}
@@ -203,7 +203,7 @@ body.light .pop{background:#fff}
 .syncrow .st.ok{background:var(--ok-bg);color:var(--ok)}.syncrow .st.dg{background:var(--dg-bg);color:var(--dg)}.syncrow .st.wn{background:var(--wn-bg);color:var(--wn)}
 .syncrow small{margin-left:auto;color:var(--t3);font-size:12px}
 .bar{height:6px;border-radius:9999px;background:var(--surface);overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4A2FC0,#8673F2)}
-.code{display:block;padding:10px 12px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font:400 12px/18px "Geist Mono",ui-monospace,monospace;white-space:pre-wrap}
+.code{display:block;padding:10px 12px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font:400 12px/18px Inter,system-ui,sans-serif;white-space:pre-wrap}
 .seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--surface)}
 .seg button{height:28px;padding:0 12px;border:0;border-radius:9999px;background:transparent;color:var(--t2);font:500 12px/18px Inter,sans-serif;cursor:pointer}
 .seg button.on{background:var(--bd2);color:var(--t1)}
@@ -220,7 +220,7 @@ body.light .ov{background:rgba(6,11,21,.4)}
 .stripe .serr{display:flex;gap:6px;margin:8px 0 0;color:#DF1B41;font-size:13px;line-height:20px}.stripe .serr svg{margin-top:2px;flex:none}
 .stripe .co-pay[disabled]{background:#9CA0A8;cursor:default}
 .brandside{width:360px;max-width:100%;padding:28px;border-radius:16px;background:#0B0B0D;color:#B4B6BC;text-align:left}
-.brandside .amt b{color:#fff;font:600 28px/36px "Geist Mono",monospace;letter-spacing:-.03em}
+.brandside .amt b{color:#fff;font:600 28px/36px Inter,system-ui,sans-serif;letter-spacing:-.03em}
 .brandside .promo{display:flex;gap:8px;margin-top:16px}
 .brandside .pin{flex:1;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:#000;box-shadow:inset 0 0 0 1px #24262A;color:#fff;font-size:14px}
 .brandside .pin.err{box-shadow:inset 0 0 0 1px #EA4D44}
@@ -230,7 +230,7 @@ body.light .ov{background:rgba(6,11,21,.4)}
 .tdsec{width:360px;border-radius:12px;background:#fff;color:#141414;box-shadow:0 24px 64px rgba(0,0,0,.45);overflow:hidden;text-align:left}
 .tdsec .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;box-shadow:0 1px 0 #E4E7F0;font:600 13px/20px Inter,sans-serif}
 .tdsec .bd{padding:18px 16px;font-size:13px;line-height:20px;color:#3A3D46}
-.tdsec .otp{display:flex;gap:6px;margin:12px 0}.tdsec .otp i{display:grid;place-items:center;width:36px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px #C1BDDA;font:600 16px/20px "Geist Mono",monospace;font-style:normal}
+.tdsec .otp{display:flex;gap:6px;margin:12px 0}.tdsec .otp i{display:grid;place-items:center;width:36px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px #C1BDDA;font:600 16px/20px Inter,system-ui,sans-serif;font-style:normal}
 .tdsec .otp i.f{box-shadow:inset 0 0 0 2px #635BFF}
 .tdsec .go{width:100%;height:40px;border:0;border-radius:8px;background:#635BFF;color:#fff;font:600 14px/20px Inter,sans-serif}
 
@@ -248,7 +248,7 @@ body.light .composer{background:#fff}
 .composer .lim svg{color:var(--wn);flex:none}
 .composer .in{display:flex;align-items:center;gap:8px;height:52px;padding:0 8px 0 16px;color:var(--t3);font-size:14px}
 .composer .in .grow{flex:1}
-.timer{color:var(--t1);font:500 12px/18px "Geist Mono",monospace}
+.timer{color:var(--t1);font:500 12px/18px Inter,system-ui,sans-serif}
 .syncrow .st.run{background:var(--vi-bg);color:var(--vi)}
 .cview{display:flex;flex-direction:column;height:360px;background:#000}
 body.light .cview{background:#fff}
@@ -325,7 +325,6 @@ function meter(n,filled,cls){ let h='';
 
 /* ---------- CSS (one copy, self-installed; dark first, light via html.light / body.light) ---------- */
 const CSS=`
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&display=swap');
 .spl,.spl-ov,.spl-co{--s-card:#1C1D21;--s-card2:#24262A;--s-panel:#131417;--s-t1:#FFFFFF;--s-t2:#B4B6BC;--s-t3:#92959D;--s-bd:rgba(255,255,255,.07);--s-bd2:#34373E;
   --s-pri:#FFFFFF;--s-on:#000000;--s-prih:#E4E4E7;--s-empty:#26272B;--s-ok:#B3EFBD;--s-okbg:rgba(52,199,89,.16);
   --s-pc:#131417;--s-pcbd:#24262A;--s-grad:linear-gradient(160deg,#4A2FC0 0%,#6430E8 30%,#A04C9C 62%,#E36F55 86%,#F5853A 100%);font-family:Inter,system-ui,sans-serif}
@@ -333,7 +332,7 @@ const CSS=`
   --s-pc:#FFFFFF;--s-pcbd:#E4E7F0;--s-pri:#000000;--s-on:#FFFFFF;--s-prih:#1C1C1C;--s-empty:#E4E7F0;--s-ok:#00400B;--s-okbg:rgba(52,199,89,.16)}
 .spl-i{flex:none;display:block}
 @keyframes splspin{to{transform:rotate(360deg)}}.spl-spin{animation:splspin .9s linear infinite}
-.spl-num{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.spl-num{font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}   /* FB219: Inter everywhere */
 .spl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:9999px;border:0;cursor:pointer;
   font:600 12px/18px Inter,system-ui,sans-serif;white-space:nowrap;transition:background-color .12s,color .12s,box-shadow .12s}
 .spl-btn.lg{height:38px;padding:0 16px}
@@ -369,14 +368,14 @@ const CSS=`
 .spl-glow>*{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.spl-glow::before{animation:none}}
 :is(html.light,body.light) .spl-glow{box-shadow:none!important}
-.spl-pt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 8px;min-height:22px}
+.spl-pt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 8px;min-height:20px}
 .spl-pt b{flex:0 1 auto}
 .spl-pt .spl-chip{margin-top:0}
 .spl-pt b{color:var(--s-t1);font:600 14px/20px Inter,system-ui,sans-serif}
-.spl-sub{margin:-8px 0 0;align-self:start;color:var(--s-t3);font-size:12px;line-height:18px}
+.spl-sub{margin:-12px 0 0;align-self:start;color:var(--s-t3);font-size:12px;line-height:18px}   /* FB219: 2px under the plan name */
 .spl-pp{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;padding:4px 0 6px}
-.spl-pp b{font:400 28px/36px "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em;color:var(--s-t1)}
-.spl-pp b.tx{font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:-.01em}
+.spl-pp b{font:500 28px/36px Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--s-t1)}
+.spl-pp b.tx{font-family:Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.02em}
 .spl-pp small{color:var(--s-t3);font-size:12px;line-height:18px;font-weight:400}
 .spl-pc ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:20px}
 .spl-pc li{display:flex;gap:8px}.spl-pc li .spl-i{color:var(--s-t1);margin-top:2px}
@@ -404,7 +403,15 @@ const CSS=`
 :is(html.light,body.light) .spl-hero{background:#F5F5F5}
 .spl-hero::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:120%;background:radial-gradient(closest-side,rgba(100,48,232,.30),rgba(227,111,85,.12) 60%,transparent);pointer-events:none}
 .spl-hero>*{position:relative}
-.spl-hero .lim b{display:block;color:var(--s-t1);font:600 32px/40px "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em}
+/* FB219: blank hero, a quiet two-tone wash only */
+.spl-hero{height:144px;background:radial-gradient(120% 90% at 20% 0%,rgba(74,47,192,.22),transparent 60%),radial-gradient(90% 80% at 100% 100%,rgba(227,111,85,.14),transparent 65%),#0B0B0D}
+:is(html.light,body.light) .spl-hero{background:radial-gradient(120% 90% at 20% 0%,rgba(98,78,213,.14),transparent 60%),radial-gradient(90% 80% at 100% 100%,rgba(245,133,58,.10),transparent 65%),#F5F5F5}
+.spl-hero::before{opacity:.6}
+/* FB219: "Paid feature" pill with the upgrade card's moving gradient stroke + filled bolt */
+.spl-bd .k.spl-pf{display:inline-flex;height:24px;padding:0 10px;margin-bottom:12px;border-radius:9999px;background:var(--s-card);color:var(--s-t1);font:500 12px/18px Inter,system-ui,sans-serif}
+.spl-bd .k.spl-pf>span{display:inline-flex;align-items:center;gap:6px}
+.spl-bd .k.spl-pf svg{color:#C58BE6}
+.spl-hero .lim b{display:block;color:var(--s-t1);font:600 32px/40px Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .spl-hero .lim small{display:block;color:var(--s-t3);font-size:12px;line-height:18px}
 .spl-x{position:absolute;top:12px;right:12px;z-index:2;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:9999px;background:rgba(255,255,255,.06);color:var(--s-t2);cursor:pointer}
 .spl-x:hover{background:rgba(255,255,255,.12);color:var(--s-t1)}
@@ -442,14 +449,14 @@ const CSS=`
 .co-brand .tst{margin-left:4px;height:20px;padding:0 8px;border-radius:6px;background:#1C1D21;color:#92959D;font:500 12px/20px Inter,system-ui,sans-serif}
 .co-l .what{font-size:16px;line-height:24px;color:#B4B6BC}
 .co-l .amt{display:flex;align-items:baseline;gap:8px;margin:6px 0 32px}
-.co-l .amt b{color:#fff;font:600 36px/44px "Geist Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.co-l .amt b{color:#fff;font:600 36px/44px Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .co-l .amt small{font-size:14px;line-height:20px;color:#92959D}
 .co-li{display:flex;gap:12px;padding:16px 0;box-shadow:0 1px 0 #24262A}
 .co-li .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--s-grad);color:#fff;flex:none}
 .co-li .tx{flex:1;min-width:0}
 .co-li .tx b{display:block;color:#fff;font:500 14px/20px Inter,system-ui,sans-serif}
 .co-li .tx small{display:block;color:#92959D;font-size:12px;line-height:18px}
-.co-li .v{color:#fff;font:500 14px/20px "Geist Mono",ui-monospace,monospace}
+.co-li .v{color:#fff;font:500 14px/20px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .co-row{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;line-height:20px;box-shadow:0 1px 0 #24262A}
 .co-row .spl-num{color:#fff}
 .co-row.tot{box-shadow:none;color:#fff;font-weight:600}
@@ -498,7 +505,7 @@ function cards(o){ css(); o=o||{}; const key=o.key||'main'; REG[key]=o; const cy
     const def=cur?'<button type="button" class="spl-btn blk" disabled>'+I('check',16)+'Current plan</button>'
       :'<button type="button" class="spl-btn blk '+(pri?'pri':'sec')+'" data-spl="pick" data-id="'+p.id+'">'+lbl+'</button>';
     const cta=(o.cta&&o.cta(p,{cur,sel,yr}))||def;
-    const badge=cur?'<span class="spl-chip ok">'+I('check',12)+'Current</span>':p.pop?'<span class="spl-chip">'+meter(5,5)+'Popular</span>':'';
+    const badge=cur?'<span class="spl-chip ok">'+I('check',12)+'Current</span>':'';   /* FB219: no Popular pill */
     return '<section class="spl-pc'+(p.pop?' spl-glow':cur?' cur':sel?' sel':'')+'" data-plan="'+p.id+'"><div class="spl-pt"><b>'+X(p.name)+'</b>'+badge+'</div><p class="spl-sub">'+X(p.sub)+'</p>'+
       '<div class="spl-pp"><b'+(p.mo<0?' class="tx"':'')+'>'+price(p,cy)+'</b><small>'+per+'</small></div>'+cta+
       '<ul>'+p.feat.map(f=>'<li>'+I('check',16)+X(f)+'</li>').join('')+'</ul><div class="spl-note">'+X(p.note)+'</div></section>'; }).join('')+'</div>';
@@ -551,14 +558,14 @@ function checkout(o){ css(); o=o||{}; const p=plan(o.plan), cy=o.cycle||'mo', yr
   return me; }
 
 /* ---------- the standard paid-feature modal ---------- */
+const BOLT='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6.50042 1L2.04715 6.34393C1.87274 6.55321 1.78554 6.65785 1.78421 6.74623C1.78305 6.82306 1.81728 6.89615 1.87705 6.94445C1.94579 7 2.08201 7 2.35444 7H6.00042L5.50042 11L9.95369 5.65607C10.1281 5.44679 10.2153 5.34215 10.2166 5.25377C10.2178 5.17694 10.1836 5.10385 10.1238 5.05555C10.055 5 9.91883 5 9.6464 5H6.00042L6.50042 1Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let pw=null;
 function paywall(o){ css(); o=o||{}; const g=GATES[o.gate]||GATES.members, up=plan(o.plan||g.plan); if(pw) pw.remove();
-  const hero=g.lim?meter(12,12,'xl')+'<span class="lim"><b>'+g.lim+' of '+g.lim+'</b><small>'+g.unit+' on the Free plan</small></span>'
-    :'<span class="spl-tile">'+I('lock-01',22)+'</span>';
+  const hero='';   /* FB219 (Hamza): no "2 of 2" meter or lock tile, the hero is a blank gradient */
   pw=document.createElement('div'); pw.className='spl-ov'; pw.setAttribute('role','dialog'); pw.setAttribute('aria-modal','true'); pw.setAttribute('aria-labelledby','splT');
   pw.innerHTML='<div class="spl-dlg"><button type="button" class="spl-x" data-pw="close" aria-label="Close">'+I('x-close',16)+'</button>'+
     '<div class="spl-hero">'+hero+'</div><div class="spl-bd">'+
-    '<div class="k">'+I(g.icon,14)+'Paid feature</div><h2 id="splT">'+X(o.title||g.title)+'</h2><p>'+X(o.body||g.body)+'</p>'+
+    '<div class="k spl-pf spl-glow"><span>'+BOLT+'Paid feature</span></div><h2 id="splT">'+X(o.title||g.title)+'</h2><p>'+X(o.body||g.body)+'</p>'+
     '<div class="spl-up"><div class="h"><b>'+X(up.name)+'</b><span class="sp"></span><span class="spl-num">'+price(up,'mo')+'</span><small>/ month</small></div>'+
       '<ul>'+up.feat.slice(0,3).map(f=>'<li>'+I('check',16)+X(f)+'</li>').join('')+'</ul></div>'+
     '<div class="spl-acts"><button type="button" class="spl-link" data-pw="compare">Compare all plans</button><span class="grow"></span>'+
@@ -612,7 +619,7 @@ const tr=(a,b,c,d,e)=>'<div class="tr"><span>'+a+'</span><span>'+b+'</span><span
 
 /* ---------- content ---------- */
 const S=[
-{id:'billing', t:'Billing and plans', p:'Owner-facing first. Payment problems use one escalation path: toast at the moment it happens, then a banner above the app, then a read-only workspace. Amounts use Geist Mono like the plan cards.', items:[
+{id:'billing', t:'Billing and plans', p:'Owner-facing first. Payment problems use one escalation path: toast at the moment it happens, then a banner above the app, then a read-only workspace. Amounts use Inter with tabular figures, like the plan cards.', items:[
 {n:1, t:'Card declined at checkout, with an inline error and a retry.', tags:['Inline error','Stripe Checkout'], note:'<b>When:</b> Stripe returns card_declined / insufficient_funds. The card field turns red, the message says what to do next, and Pay changes to Try again. Nothing is charged and the user stays on the page.',
  h:()=>'<div class="stripe"><h6>Pay with card</h6><label class="co-f">Email<div class="co-box"><div class="r"><span class="ph">john@acme.com</span></div></div></label>'+
   '<label class="co-f">Card information<div class="co-box err"><div class="r"><span class="ph">4000 0000 0000 0002</span><span class="sp"></span><span class="co-cards"><i>VISA</i></span></div><div class="g"><div class="r"><span class="ph">12 / 27</span></div><div class="r"><span class="ph">123</span></div></div></div>'+

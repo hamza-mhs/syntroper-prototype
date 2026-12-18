@@ -1,7 +1,6 @@
 <!-- FB171 (16 Dec 2026, Hamza): sidebar colours. Every inactive row (title, icon, lock) = text/secondary; only the active row is
      text/primary (title + icon). Category icons (channel apps, use cases, contexts, contracts, consumers, connections) keep
      their colours. Figma Mapped: text/secondary #B4B6BC dark / #3A3D46 light; V2 uses --v2-text-2 / --v2-text. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&display=swap">
 <style id="fb171">
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .row.fnv-i .nm{color:var(--v2-text-2)!important}
 html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .row.fnv-i:not([data-fnv=ch]):not([data-fnv=uc]):not([data-fnv=ctr]):not([data-fnv=ctx]):not([data-fnv=cons]):not([data-fnv=int]):not([data-nvp=ch]):not([data-nvp=uc]):not([data-nvp=ctr]):not([data-nvp=ctx]):not([data-nvp=cons]):not([data-nvp=int]) :is(.fic,.fic svg){color:var(--v2-text-2)!important}
@@ -403,8 +402,8 @@ html.cv2 body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not
 .p-btn.gh.b-cancel:hover{background:rgba(234,77,68,.14)}
 body.light .p-btn.gh.b-cancel{color:#D92D20}
 body.light .p-btn.gh.b-cancel:hover{background:rgba(217,45,32,.08)}
-/* prices in Geist Mono (current plan, plan cards, credit packs, totals) */
-.b-price b,.b-pp b:not(.tx),.b-pk b,.b-sum b{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* prices (current plan, plan cards, credit packs, totals): FB219 Inter, tabular figures */
+.b-price b,.b-pp b:not(.tx),.b-pk b,.b-sum b{font-family:Inter,system-ui,sans-serif!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 /* billing rhythm: 24px under the tabs, 32px between sections (cards → Recent invoices, plan cards → Need more?, stats → Members) */
 .p171[data-page=billing] .p-tabs{margin-bottom:24px}
 .p171[data-page=billing] .p-h2{margin-top:32px}

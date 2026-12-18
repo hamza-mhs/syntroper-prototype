@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Codona V2 · Edge cases</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* FB212 · 17 Dec 2026 (Hamza): every edge case / error state from the 17 Dec list, one after another.
    Tokens are the Mapped Dark / Light values from Figma (15 Dec). Popups, buttons, chips and the gradient meter come from plans.js
@@ -21,7 +21,7 @@ body.light{--bg:#F5F5F5;--panel:#FFFFFF;--float:#F5F5F5;--surface:#F5F5F5;--hove
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t2);font:400 14px/22px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font-family:inherit}
-.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
 /* page shell */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:64px;padding:0 24px;background:var(--bg);box-shadow:0 1px 0 var(--bd)}
@@ -203,7 +203,7 @@ body.light .pop{background:#fff}
 .syncrow .st.ok{background:var(--ok-bg);color:var(--ok)}.syncrow .st.dg{background:var(--dg-bg);color:var(--dg)}.syncrow .st.wn{background:var(--wn-bg);color:var(--wn)}
 .syncrow small{margin-left:auto;color:var(--t3);font-size:12px}
 .bar{height:6px;border-radius:9999px;background:var(--surface);overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4A2FC0,#8673F2)}
-.code{display:block;padding:10px 12px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font:400 12px/18px "Geist Mono",ui-monospace,monospace;white-space:pre-wrap}
+.code{display:block;padding:10px 12px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--bd);color:var(--t1);font:400 12px/18px Inter,system-ui,sans-serif;white-space:pre-wrap}
 .seg{display:inline-flex;padding:2px;gap:2px;border-radius:9999px;background:var(--surface)}
 .seg button{height:28px;padding:0 12px;border:0;border-radius:9999px;background:transparent;color:var(--t2);font:500 12px/18px Inter,sans-serif;cursor:pointer}
 .seg button.on{background:var(--bd2);color:var(--t1)}
@@ -220,7 +220,7 @@ body.light .ov{background:rgba(6,11,21,.4)}
 .stripe .serr{display:flex;gap:6px;margin:8px 0 0;color:#DF1B41;font-size:13px;line-height:20px}.stripe .serr svg{margin-top:2px;flex:none}
 .stripe .co-pay[disabled]{background:#9CA0A8;cursor:default}
 .brandside{width:360px;max-width:100%;padding:28px;border-radius:16px;background:#0B0B0D;color:#B4B6BC;text-align:left}
-.brandside .amt b{color:#fff;font:600 28px/36px "Geist Mono",monospace;letter-spacing:-.03em}
+.brandside .amt b{color:#fff;font:600 28px/36px Inter,system-ui,sans-serif;letter-spacing:-.03em}
 .brandside .promo{display:flex;gap:8px;margin-top:16px}
 .brandside .pin{flex:1;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:#000;box-shadow:inset 0 0 0 1px #24262A;color:#fff;font-size:14px}
 .brandside .pin.err{box-shadow:inset 0 0 0 1px #EA4D44}
@@ -230,7 +230,7 @@ body.light .ov{background:rgba(6,11,21,.4)}
 .tdsec{width:360px;border-radius:12px;background:#fff;color:#141414;box-shadow:0 24px 64px rgba(0,0,0,.45);overflow:hidden;text-align:left}
 .tdsec .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;box-shadow:0 1px 0 #E4E7F0;font:600 13px/20px Inter,sans-serif}
 .tdsec .bd{padding:18px 16px;font-size:13px;line-height:20px;color:#3A3D46}
-.tdsec .otp{display:flex;gap:6px;margin:12px 0}.tdsec .otp i{display:grid;place-items:center;width:36px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px #C1BDDA;font:600 16px/20px "Geist Mono",monospace;font-style:normal}
+.tdsec .otp{display:flex;gap:6px;margin:12px 0}.tdsec .otp i{display:grid;place-items:center;width:36px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px #C1BDDA;font:600 16px/20px Inter,system-ui,sans-serif;font-style:normal}
 .tdsec .otp i.f{box-shadow:inset 0 0 0 2px #635BFF}
 .tdsec .go{width:100%;height:40px;border:0;border-radius:8px;background:#635BFF;color:#fff;font:600 14px/20px Inter,sans-serif}
 
@@ -248,7 +248,7 @@ body.light .composer{background:#fff}
 .composer .lim svg{color:var(--wn);flex:none}
 .composer .in{display:flex;align-items:center;gap:8px;height:52px;padding:0 8px 0 16px;color:var(--t3);font-size:14px}
 .composer .in .grow{flex:1}
-.timer{color:var(--t1);font:500 12px/18px "Geist Mono",monospace}
+.timer{color:var(--t1);font:500 12px/18px Inter,system-ui,sans-serif}
 .syncrow .st.run{background:var(--vi-bg);color:var(--vi)}
 .cview{display:flex;flex-direction:column;height:360px;background:#000}
 body.light .cview{background:#fff}
@@ -307,7 +307,7 @@ const tr=(a,b,c,d,e)=>'<div class="tr"><span>'+a+'</span><span>'+b+'</span><span
 
 /* ---------- content ---------- */
 const S=[
-{id:'billing', t:'Billing and plans', p:'Owner-facing first. Payment problems use one escalation path: toast at the moment it happens, then a banner above the app, then a read-only workspace. Amounts use Geist Mono like the plan cards.', items:[
+{id:'billing', t:'Billing and plans', p:'Owner-facing first. Payment problems use one escalation path: toast at the moment it happens, then a banner above the app, then a read-only workspace. Amounts use Inter with tabular figures, like the plan cards.', items:[
 {n:1, t:'Card declined at checkout, with an inline error and a retry.', tags:['Inline error','Stripe Checkout'], note:'<b>When:</b> Stripe returns card_declined / insufficient_funds. The card field turns red, the message says what to do next, and Pay changes to Try again. Nothing is charged and the user stays on the page.',
  h:()=>'<div class="stripe"><h6>Pay with card</h6><label class="co-f">Email<div class="co-box"><div class="r"><span class="ph">john@acme.com</span></div></div></label>'+
   '<label class="co-f">Card information<div class="co-box err"><div class="r"><span class="ph">4000 0000 0000 0002</span><span class="sp"></span><span class="co-cards"><i>VISA</i></span></div><div class="g"><div class="r"><span class="ph">12 / 27</span></div><div class="r"><span class="ph">123</span></div></div></div>'+
