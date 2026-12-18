@@ -11,6 +11,18 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB218 · Galaxy V7 guide: "Why it looks like this" + "Change colour" (18 Dec, Hamza)
+
+- **New standalone page `Codona_Galaxy_V7_Guide.html`**, the V7 Lenses study with a pill bar at the bottom centre of the canvas. It isn't a tab in the Explorer yet, because another chat was editing the Explorer at the time (FB217 Workloads tab). It links back to `Codona_Galaxy_Explorer.html#v7`.
+- **Why it looks like this:** a collapsible card with 10 expandable sections, outermost ring first: persona arcs (why Shopper is 17 arcs), app-orbit dots (dot = the app offers that use case), tick length (1/2/3 integrations) and colour per lens, short white API lines vs long context borders, context arc colour, the three inner rings (filled = sends, hollow = receives, empty stretch = no connection of that type), bundled routes + dotted bands, selection degrees, Performance spokes, the 12 o'clock gap. Numbers are live from the engine data. Each section has a "Show me" button that selects a real example. The card closes so the map is visible, and reopening it returns to the same section.
+- **Change colour:** a live picker for the selection colour (`--sel`). Opening it selects Storefront. Chips switch the example between an app, a context, a use case and a persona. It has a hex field, 6 presets, contrast on the canvas, and a warning when the colour gets close to a health, type or white colour. Kept until reload.
+- Moves `#v7toast` up to 84px so it clears the bar (on this page only).
+- Source: `source/galaxy_v7_guide.js` (new, reads the engine globals and doesn't change the engine), `source/build_galaxy_v7_guide.py` (new: takes tab v7 out of the built Explorer and injects the guide). `galaxy_v7.js`, `build_galaxy_explorer.py` and the Explorer were not touched. Re-run `python3 build_galaxy_v7_guide.py` after every Explorer rebuild.
+
+**Verified (headless Chromium 1600×1000):** every Show me button selects its example. Changing the hex recolours the Storefront orbit, the pin and the legend dot right away. All 10 sections render in both lenses. No page or console errors. **Not verified:** mobile layout, and whether the explanations read well to Arsalan.
+
+---
+
 ### FB216 · Review guide 17 Dec handoff: settings nav bar, workloads, Integrate AWS, repositories sidebar, scrollbars (17 Dec, Hamza)
 
 - **Development branch:** the review guide (`Codona_V2_Dev.html`, served as `index.html` on `development`) gets a "17 Dec 2026" day on top. Hamza set the scope, and only these items are in it: Codona V2 tab (17): the active bar moving between links in the organization settings and My account menus (FB203), workloads (frame FB210, panel, all 9 tabs, Share/Embed and Deploy, FB207/207b), the repositories list sidebar only (FB208), and scrollbars (FB204). V2 · Empty cards tab (9): Connect cloud → AWS and the Integrate AWS flow, step by step (FB202/204).
