@@ -11,6 +11,29 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB221 · Bring your team in: one dialog with a team name + searchable member picker (18 Dec, Hamza)
+
+- **V2 · Empty cards** (and the guide/floating checklists that use the same flow): "Create team" and "Invite teammates" now open one dialog. It has a **Team name** input, a **Members** heading with an "N selected" count, a round search ("Search people in Square") and a checkbox list of 12 people in the organization (avatar, name, email). The search filters by name or email and keeps what you ticked. If nothing matches, it says "No one in Square matches that search". The list has a fixed height, so the dialog doesn't jump while you filter. There are no dividers between the people.
+- The button reads "Create team · N members" (or "Add N members" when the team already exists). The only check is that the team has a name. You can create it with nobody ticked, and the card then offers "Invite teammates", which reopens the same dialog with the name and your picks filled in.
+- The card reads "Checkout · 2 members added." once done. Checklist hint: "Pick people in Square". The old email + role invite form is no longer used (`inviteDlg` is left in place but has no callers).
+- Source: `source/fb163_es.src.html` (teamDlg, ORGM, memCount, CSS `.es-mem/.es-ms/.es-av`), `source/build_v2.py` (`search-sm` added to ES_NAMES). Full chain built.
+
+**Verified (headless Chromium 1440×900):** dialog renders, ticking updates the count and the button, search "ma" leaves Maya Chen + Omar Haddad, and Create completes the card. No page errors. **Not checked:** light theme, keyboard-only use of the list. The checkboxes are round because of a global Codona rule, the same as in the Select repositories dialog.
+
+---
+
+### FB220 · Galaxy Explorer: "V7 Cards" catalogue tab + "V8 Sidebar" tab (18 Dec, Hamza)
+
+(FB218 and FB219 were taken by other chats today.)
+
+- **V7 Cards** (`/galaxy-explorer#v7cards`): a gallery of every card V7 draws: 10 hover cards (persona, app, context, use case, API, integration point × API call / Event / Partner API, integration, Shift peek), 11 right-panel states (legend, each selected layer, panel after following a link, health list, colours), plus search results, the level toast and the lens key. Each card is shown in Structure and Performance, with where it appears and its format. The cards are made by V7's own `summary()` / `select()` at load time, so they follow any change to `galaxy_v7.js` after a rebuild. They're snapshots, so their buttons don't work.
+- **V8 Sidebar** (`/galaxy-explorer#v8`): the V7 engine inside the Codona V2 frame (rail, crumb bar, zoom pill, chat bar). The floating aside, right panel and hover card are gone. The left sidebar has three states, like Codona: **nav** (lens toggle + key, Business domain / Integrations / Health / Map groups with counts, bundling slider, legend, colours) → **list** (rows of one layer, with a filter; the map dims to that layer, type or health) → **detail** (type, state chip, sentence, facts, metrics, degree key, tabs: Use cases / Connections, Connections / Related, or Route / Triggered by). Back walks the trail, and the pin flies to the item. Hovering a sidebar row lights it on the map. Hovering the map shows a one-line name chip only. The top search lists results in the sidebar, grouped by layer. Esc steps back.
+- Source: `source/galaxy_v7_cards.js`, `source/galaxy_v8.js` (new; both run after `galaxy_v7.js` in the same page and replace its global functions `select/preview/locate/update/setLens/recolour`, so `galaxy_v7.js` is untouched), `source/build_galaxy_explorer.py` (`after_v7()`, 2 tabs after V7). Build: `cd source; python3 build_galaxy_explorer.py`. V1–V7 and Test Workloads pages are byte-identical to before.
+
+**Verified (headless Chromium 1440×900):** both tabs load with no page errors. The catalogue renders all 24 entries with nothing empty. V8: nav → Bounded contexts list → Catalog detail → Connections tab → integration detail → Esc back to nav; Performance lens → Near SLA list; search "pay"; the canvas hover chip. **Not checked:** light theme, mobile width (V8 hides its sidebar under 950px and has no fallback), and the real Inter font (the sandbox falls back).
+
+---
+
 ### FB217 · Galaxy Explorer "Test · Workloads" tab: live test bench for the AWS diagram kit (18 Dec, Hamza)
 
 - **New last tab in `Codona_Galaxy_Explorer.html`** (`#workloads`). Canvas on the left, panel on the right with three tabs. Runs `packages/diagram-kit/dist/diagram-kit.iife.js` 0.1.0 exactly as shipped (the kit is not changed). Other tabs are untouched.

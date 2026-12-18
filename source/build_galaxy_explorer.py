@@ -68,7 +68,7 @@ v5js = (v5js.replace('@GROUPS@', grab('const groups=`', '`'))
 v7js = (v7js.replace('@GROUPS@', grab('const groups=`', '`'))
              .replace('@ROLES@', grab('const roles={', '}'))
              .replace('@DETAILS@', grab('const details={', "receipt could not be queued.']}")))
-# FB218 (18 Dec 2026, Hamza): two tabs on top of the V7 engine, appended as extra scripts in the same page
+# FB220 (18 Dec 2026, Hamza): two tabs on top of the V7 engine, appended as extra scripts in the same page
 #   V7 Cards   <- galaxy_v7_cards.js drives V7's own summary()/select() and lays every card format out as a gallery
 #   V8 Sidebar <- galaxy_v8.js swaps the floating chrome for Codona V2's frame + left sidebar (nav → list → detail)
 def after_v7(name):
