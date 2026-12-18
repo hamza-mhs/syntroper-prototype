@@ -4,6 +4,7 @@
   V3 Classic  <- source/ref_Galaxy-Explorer_V3-V5.html (team's page, plus a legend)
   V4 Dense, V5 Slim, V6 Bundled  <- source/galaxy_v5.js (FB191 engine) inside the team's V5 page shell
   V7 Lenses  <- source/galaxy_v7.js (FB215 engine, Arsalan review #3) inside the same shell
+  Test Workloads  <- source/workloads_lab/lab.src.html + samples.json + packages/diagram-kit dist bundle (FB217)
 
 Each study runs in its own iframe (srcdoc), so no CSS, globals or event handlers can clash.
 Every study gets the Codona V2 infinite dot background (source/galaxy_dots.js), locked to its own camera,
@@ -67,6 +68,12 @@ v5js = (v5js.replace('@GROUPS@', grab('const groups=`', '`'))
 v7js = (v7js.replace('@GROUPS@', grab('const groups=`', '`'))
              .replace('@ROLES@', grab('const roles={', '}'))
              .replace('@DETAILS@', grab('const details={', "receipt could not be queued.']}")))
+# FB218 (18 Dec 2026, Hamza): two tabs on top of the V7 engine, appended as extra scripts in the same page
+#   V7 Cards   <- galaxy_v7_cards.js drives V7's own summary()/select() and lays every card format out as a gallery
+#   V8 Sidebar <- galaxy_v8.js swaps the floating chrome for Codona V2's frame + left sidebar (nav → list → detail)
+def after_v7(name):
+    extra = (here / name).read_text(encoding='utf-8'); assert '</script' not in extra.lower()
+    return v7js + '\n</script><script>\n' + extra
 LEGCSS = ('<style>#howto{background:none;color:#ccc;font-size:12px;padding:5px 0;display:block}#howto:hover{color:#fff}'
   '.lg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid #ffffff10}.lg svg{width:40px;height:24px;display:block}'
   '.lg b{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:550;color:#f2f2f3;margin:0 0 3px}.lg p{margin:0;color:#b5b5ba;font-size:11.5px;line-height:1.45}'
@@ -90,6 +97,20 @@ def v3page():
            + LG.js('LEGEND', LG.V3) + '</script>')
     return p[:i] + add + p[i:]
 
+# ---- FB217 (18 Dec 2026, Hamza): Workloads testing tab = test bench for @syntroper/diagram-kit (AWS) ----
+# Runs packages/diagram-kit/dist/diagram-kit.iife.js as shipped (unchanged). Samples: node workloads_lab/samples.mjs
+def workloads_lab():
+    lab = here / 'workloads_lab'
+    page = (lab / 'lab.src.html').read_text(encoding='utf-8')
+    kit = (root / 'packages' / 'diagram-kit' / 'dist' / 'diagram-kit.iife.js').read_text(encoding='utf-8')
+    assert '</script' not in kit.lower()
+    samples = (lab / 'samples.json').read_text(encoding='utf-8')
+    schema = (root / 'packages' / 'diagram-kit' / 'schema' / 'aws-diagram.schema.json').read_text(encoding='utf-8')
+    for k, v in (('/*@KIT@*/', kit), ('@SAMPLES@', samples.replace('</', '<\\/')), ('@SCHEMA@', schema.replace('</', '<\\/'))):
+        assert page.count(k) == 1, k
+        page = page.replace(k, v)
+    return page
+
 TABS = [
     ('v1', 'V1', 'Rings',   'Hover for details · click to pin · three degrees on click', ours('v1')),
     ('v2', 'V2', 'Orbits',  'Line width is traffic · click for three degrees',            ours('v2')),
@@ -98,6 +119,9 @@ TABS = [
     ('v5', 'V5', 'Slim',    'Personas, channel apps, three degrees on click',           theirs(engine(LG.V5))),
     ('v6', 'V6', 'Bundled', 'V5 with hierarchical edge bundling',                       theirs(engine(LG.V6, 'window.GX_BUNDLE=1'))),
     ('v7', 'V7', 'Lenses',  'Structure / Performance lenses · purple = selected · Shift to peek', theirs(engine(LG.V7, '', None, v7js))),
+    ('v7cards', 'V7', 'Cards', 'Every hover card and sidebar panel V7 draws, both lenses, with where each appears', theirs(engine(LG.V7, 'window.GX_EMBED_NOLEGEND=1', None, after_v7('galaxy_v7_cards.js')))),
+    ('v8', 'V8', 'Sidebar', 'V7 inside the Codona V2 frame · left sidebar nav → list → detail · no floating cards', theirs(engine(LG.V7, 'window.GX_EMBED_NOLEGEND=1', '#000', after_v7('galaxy_v8.js')))),
+    ('workloads', 'Test', 'Workloads', 'AWS diagram kit test bench · samples, your own JSON, errors on the canvas', workloads_lab()),
 ]
 
 def js(o):  # JSON that is safe inside <script>

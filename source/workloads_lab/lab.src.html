@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workloads testing · @syntroper/diagram-kit</title>
+<!-- FB217 (18 Dec 2026, Hamza): test bench for @syntroper/diagram-kit 0.1.0 (AWS).
+     Built into Codona_Galaxy_Explorer.html by source/build_galaxy_explorer.py. The kit itself is unchanged:
+     the page runs dist/diagram-kit.iife.js as shipped. Build + render run in a Web Worker so a hang can be
+     timed out, and every failure is drawn on the canvas. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0b0c;color:#F5F5F5;font:400 13px/20px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,textarea,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;height:30px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:500;white-space:nowrap}
+button:hover{background:rgba(127,127,127,.15)}
+button:disabled{opacity:.4;cursor:default;background:none}
+button.pri{background:#F5F5F5;color:#0A0A0A;font-weight:600}
+button.pri:hover{background:#fff}
+button.on{background:#F5F5F5;color:#0A0A0A}
+button.line{box-shadow:inset 0 0 0 1px #2B2D33}
+button:focus-visible{outline:2px solid #F5F5F5;outline-offset:1px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100vh}
+
+/* ---------- canvas ---------- */
+.stage{position:relative;margin:12px 0 12px 12px;border-radius:20px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px #1A1B1F}
+.stage.light{background:#EEEEEE}
+#diagram{position:absolute;inset:0}
+.float{position:absolute;z-index:3;background:#131417;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.33),inset 0 0 0 1px #2B2D33}
+.light .float{background:#fff;color:#0A0A0A;box-shadow:0 0 0 1px #E3E3E3,0 2px 6px rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06)}
+.head{left:16px;top:16px;padding:10px 14px;max-width:calc(100% - 360px)}
+.head h1{margin:0;font-size:14px;font-weight:600;line-height:20px}
+.head p{margin:0;color:#92959D;font-size:12px}
+.head .st{margin-top:4px;color:#B4B6BC;font-size:11.5px}
+.light .head .st{color:#52525B}
+.tools{right:16px;top:16px;padding:4px;display:flex;align-items:center;gap:2px}
+.light .tools button.on{background:#141414;color:#fff}
+.tour{left:16px;bottom:16px;padding:4px;display:flex;align-items:center;gap:2px}
+.tour .n{min-width:44px;text-align:center;color:#B4B6BC;font-size:12px}
+.tour .lab{padding:0 6px 0 8px;color:#92959D;font-size:11.5px}
+.story{left:16px;bottom:64px;max-width:440px;padding:10px 14px;font-size:12.5px;color:#B4B6BC}
+.zoom{right:16px;bottom:16px;padding:4px;display:flex;align-items:center}
+.zoom span{min-width:44px;text-align:center;font-size:12px;color:#B4B6BC}
+.detail{right:16px;top:64px;width:300px;max-height:calc(100% - 140px);overflow:auto;padding:14px 16px 16px}
+.detail .k{font-size:11px;color:#92959D}
+.detail h3{margin:2px 0 8px;font-size:15px}
+.detail ul{margin:0;padding:0;list-style:none}
+.detail li{padding:7px 0;border-top:1px solid #2B2D33;color:#B4B6BC;font-size:12.5px}
+.detail .src{margin-top:10px;font-size:11.5px;color:#B4B6BC}
+.detail .c button{display:flex;width:100%;justify-content:space-between;gap:12px;color:#B4B6BC;font-weight:400}
+.detail .c span{color:#92959D}
+.light .detail li{border-color:#E3E3E3;color:#52525B}
+/* layout issues: the diagram drew, but the kit's own checker found problems */
+.issues{left:16px;bottom:16px;width:380px;max-height:46%;display:flex;flex-direction:column;overflow:hidden}
+.issues.withtour{bottom:64px}
+.issues>button{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;padding:0 14px;border-radius:12px;font-weight:600;color:#FFB27A}
+.light .issues>button{color:#C2570F}
+.issues ol{margin:0;padding:0 8px 8px 8px;list-style:none;overflow:auto}
+.issues li button{display:block;width:100%;text-align:left;height:auto;padding:6px 8px;font-weight:400;font-size:12px;line-height:17px;color:#B4B6BC;white-space:normal}
+.light .issues li button{color:#52525B}
+.issues .why{padding:0 16px 8px;color:#92959D;font-size:11.5px;line-height:16px}
+/* blocking errors: nothing could be drawn */
+.err{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:32px;background:rgba(0,0,0,.55)}
+.err .card{width:min(720px,100%);max-height:100%;overflow:auto;background:#131417;border-radius:16px;box-shadow:0 0 0 1px #F0443866,0 16px 40px rgba(0,0,0,.5);padding:20px 22px}
+.err .tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#F97066;margin-bottom:6px}
+.err .tag i{width:8px;height:8px;border-radius:50%;background:#F04438}
+.err h2{margin:0 0 4px;font-size:16px;font-weight:600}
+.err .lead{margin:0 0 12px;color:#B4B6BC}
+.err ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:e}
+.err li{counter-increment:e;padding:8px 0 8px 28px;border-top:1px solid #2B2D33;position:relative;color:#F5F5F5;font-size:12.5px;line-height:18px;word-break:break-word}
+.err li:before{content:counter(e);position:absolute;left:0;top:8px;color:#92959D;font-size:11.5px}
+.err li .hint{display:block;color:#92959D;font-size:12px;margin-top:2px}
+.err pre{margin:0 0 12px;padding:10px 12px;background:#0B0C0E;border-radius:10px;box-shadow:inset 0 0 0 1px #2B2D33;overflow:auto;font:12px/18px Inter,system-ui,sans-serif;white-space:pre;color:#B4B6BC}
+.err pre b{color:#F97066;font-weight:600}
+.err details{margin:0 0 12px;color:#92959D;font-size:12px}
+.err details pre{margin-top:6px}
+.err .acts{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:-20px;margin:0 -22px -20px;padding:12px 22px 16px;background:#131417;box-shadow:0 -1px #2B2D33}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#92959D;z-index:1;pointer-events:none}
+.empty b{display:block;color:#F5F5F5;font-size:15px;font-weight:600;margin-bottom:4px}
+.busy{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:4;padding:6px 14px;font-size:12px;color:#B4B6BC}
+.drop{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);font-size:15px;font-weight:600;border:2px dashed #92959D;border-radius:20px}
+
+/* ---------- side panel ---------- */
+.side{display:flex;flex-direction:column;min-height:0;padding:12px}
+.seg{display:flex;gap:2px;background:#141414;border-radius:999px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;height:30px;border-radius:999px;color:#8b8b91}
+.seg button[aria-selected=true]{background:#F5F5F5;color:#141414}
+.pane{flex:1;min-height:0;overflow:auto;padding-right:2px}
+.pane h2{font-size:14px;font-weight:600;margin:4px 0 2px}
+.pane .sub{color:#92959D;font-size:12px;margin:0 0 12px;line-height:17px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row .sp{flex:1}
+.card{background:#131417;border-radius:12px;box-shadow:inset 0 0 0 1px #2B2D33;padding:12px 14px;margin-bottom:8px}
+.card.cur{box-shadow:inset 0 0 0 1px #F5F5F5}
+.card h3{margin:0;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card p{margin:4px 0 8px;color:#B4B6BC;font-size:12px;line-height:17px}
+.card .meta{color:#92959D;font-size:11.5px;margin-bottom:8px}
+.chip{font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:9px;background:#2a2a2d;color:#ddd}
+.chip.bad{background:#F0443826;color:#F97066}
+.res{font-size:11.5px;margin:-2px 0 8px;color:#92959D}
+.res .ok{color:#75E0A7}.res .warn{color:#FFB27A}.res .bad{color:#F97066}
+textarea{width:100%;min-height:340px;resize:vertical;background:#0B0C0E;border:0;border-radius:10px;box-shadow:inset 0 0 0 1px #2B2D33;padding:10px 12px;font:12px/18px Inter,system-ui,sans-serif;color:#F5F5F5;tab-size:2;white-space:pre;overflow:auto}
+textarea:focus{outline:none;box-shadow:inset 0 0 0 1px #92959D}
+.parse{font-size:12px;margin:6px 0 10px;color:#92959D;min-height:18px}
+.parse.ok{color:#75E0A7}.parse.bad{color:#F97066}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#B4B6BC;cursor:pointer;height:30px;padding:0 4px}
+label.chk input{accent-color:#F5F5F5;margin:0}
+.doc h3{font-size:13px;font-weight:600;margin:18px 0 6px}
+.doc p,.doc li{color:#B4B6BC;font-size:12.5px;line-height:19px}
+.doc ul{padding-left:18px;margin:4px 0}
+.doc code{font:inherit;color:#F5F5F5;background:#1A1B1F;padding:0 5px;border-radius:5px}
+.doc pre{background:#0B0C0E;border-radius:10px;box-shadow:inset 0 0 0 1px #2B2D33;padding:10px 12px;overflow:auto;font:12px/18px Inter,system-ui,sans-serif;color:#B4B6BC;margin:6px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:12px}
+.doc td{border-top:1px solid #2B2D33;padding:6px 6px 6px 0;vertical-align:top;color:#B4B6BC;line-height:17px}
+.doc td:first-child{color:#F5F5F5;white-space:nowrap}
+.icons{max-height:160px;overflow:auto;color:#92959D;font-size:11.5px;line-height:18px;background:#0B0C0E;border-radius:10px;padding:8px 10px;box-shadow:inset 0 0 0 1px #2B2D33}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:#F5F5F5;color:#0A0A0A;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:500;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.report{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 12px}
+.report td{padding:5px 4px;border-top:1px solid #2B2D33;color:#B4B6BC}
+.report td:first-child{color:#F5F5F5}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2B2D33;border-radius:10px;border:3px solid transparent;background-clip:content-box}::-webkit-scrollbar-track{background:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage">
+    <div id="diagram"></div>
+    <div class="empty" id="empty"><div><b>Nothing generated yet</b>Pick a workload on the right and press Generate, or paste your own JSON.</div></div>
+    <div class="float head" id="head" hidden><h1 id="title"></h1><p id="sub"></p><div class="st" id="stats"></div></div>
+    <div class="float tools" id="tools">
+      <button id="imp" disabled title="Show the implicit lines (logs, keys, metrics)">Implicit lines</button>
+      <button id="theme" title="Switch the diagram theme">Light</button>
+      <button id="dlsvg" disabled title="Download the drawn diagram as SVG">SVG</button>
+    </div>
+    <div class="float tour" id="tour" hidden><span class="lab">Tour</span><button id="prev" aria-label="Previous step">‹</button><span class="n" id="step">–</span><button id="next" aria-label="Next step">›</button></div>
+    <div class="float story" id="story" hidden></div>
+    <div class="float zoom" id="zoom" hidden><button id="out" aria-label="Zoom out">−</button><span id="pct">100%</span><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+    <aside class="float detail" id="detail" hidden></aside>
+    <div class="float issues" id="issues" hidden></div>
+    <div class="float busy" id="busy" hidden>Generating…</div>
+    <div class="err" id="err" hidden></div>
+    <div class="drop" id="drop" hidden>Drop a .json file to generate it</div>
+  </main>
+
+  <aside class="side">
+    <div class="seg" role="tablist">
+      <button role="tab" data-p="samples" aria-selected="true">Sample workloads</button>
+      <button role="tab" data-p="own" aria-selected="false">Your JSON</button>
+      <button role="tab" data-p="format" aria-selected="false">Format</button>
+    </div>
+
+    <section class="pane" id="p-samples">
+      <div class="row"><h2>Sample workloads</h2><span class="sp"></span><button class="line" id="runall" title="Build every sample and list the results">Test all</button></div>
+      <p class="sub">Different kinds of AWS systems, written to the kit's format and not tuned to pass its layout checks. The last three are broken on purpose.</p>
+      <div id="report"></div>
+      <div id="list"></div>
+    </section>
+
+    <section class="pane" id="p-own" hidden>
+      <h2>Your JSON</h2>
+      <p class="sub">Paste a spec, drop a .json file anywhere, or upload one. Code fences from GPT are removed for you. Ctrl + Enter generates.</p>
+      <textarea id="src" spellcheck="false" placeholder='{ "id": "...", "title": "...", "nodes": [...], "layout": {...}, "edges": [...] }'></textarea>
+      <div class="parse" id="parse"></div>
+      <div class="row">
+        <button class="pri" id="gen">Generate</button>
+        <label class="chk"><input type="checkbox" id="live" checked>Live</label>
+        <span class="sp"></span>
+        <button class="line" id="upload">Upload .json</button>
+        <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="pretty">Format JSON</button><button id="copyown">Copy</button><button id="dlown">Download</button><button id="clear">Clear</button>
+      </div>
+    </section>
+
+    <section class="pane doc" id="p-format" hidden>
+      <h2>How the JSON is built</h2>
+      <p class="sub">This is the input of <code>renderAwsDiagram(spec)</code> in @syntroper/diagram-kit 0.1.0. Copy the prompt below into GPT with a description of your workload, then paste its answer into Your JSON.</p>
+      <div class="row"><button class="pri" id="copyprompt">Copy GPT prompt</button><button class="line" id="copyicons">Copy icon keys</button><button class="line" id="dlschema">JSON Schema</button><button class="line" id="loadmin">Load minimal example</button></div>
+
+      <h3>Top level</h3>
+      <pre>{
+  "id": "orders",                  // unique, letters/digits/-/_
+  "title": "Orders on AWS",
+  "subtitle": "eu-west-1 · 2 AZs",  // optional
+  "nodes":  [ ...cards... ],
+  "layout": { ...one root box... },
+  "edges":  [ ...lines... ],
+  "tour":   { "edges": ["a>b"], "captions": ["..."] }   // optional
+}</pre>
+      <p>Plain JSON only. No comments, no trailing commas (the examples here have comments to explain, GPT must not copy them).</p>
+
+      <h3>nodes: one card per resource</h3>
+      <table>
+        <tr><td>id</td><td>Short, unique, starts with a letter: <code>apigw</code>, <code>ingest-a</code></td></tr>
+        <tr><td>title</td><td>Resource name, bold line: <code>orders-api</code></td></tr>
+        <tr><td>subtitle</td><td><code>Service · type</code>: <code>API Gateway · REST</code></td></tr>
+        <tr><td>icon</td><td>An AWS service icon key from the list below (file name of the official icon, lowercased). Unknown keys fail.</td></tr>
+        <tr><td>glyph</td><td>For things with no service icon: <span id="glyphs"></span></td></tr>
+        <tr><td>external</td><td><code>true</code> for things outside AWS (clients, third-party APIs)</td></tr>
+        <tr><td>compact</td><td><code>true</code> for small border items (gateways, endpoints). Put them in a container's <code>dock</code>.</td></tr>
+        <tr><td>change</td><td>Tooltip text for a "changed" dot</td></tr>
+        <tr><td>details</td><td><code>{ "where": "...", "facts": ["..."], "source": "infra/x.tf:12" }</code>, shown when the card is clicked</td></tr>
+        <tr><td>placement</td><td><code>{ "alignTo": "id", "crossTo": "id", "gapBefore": 64 }</code></td></tr>
+      </table>
+
+      <h3>layout: where things live</h3>
+      <p>A tree of boxes. A leaf is a node id. Every node appears exactly once, in some <code>children</code> or in a <code>dock</code>.</p>
+      <pre>{ "type": "container",           // draws an AWS group
+  "kind": "region",                 // cloud | region | vpc | az | private-subnet | public-subnet | group
+  "id": "r1", "label": "Region", "sublabel": "eu-west-1",
+  "direction": "row",               // row = left to right, column = top to bottom
+  "gap": 48, "padding": [8, 32, 32, 32], "align": "start",   // optional
+  "dock": [ { "node": "igw", "side": "right" } ],            // optional
+  "children": [ "apigw", { ...another box... } ] }
+
+{ "type": "stack", "direction": "column", "children": [...] }   // invisible row or column</pre>
+      <p>Usual shape: a root row of <code>[client, AWS Cloud, outside system]</code>. Inside: Region, then VPC, then one AZ per zone (same structure in each), then subnets. Use <code>group</code> for accounts, on-premises sites or logical tiers.</p>
+
+      <h3>edges: the lines</h3>
+      <table>
+        <tr><td>from, to</td><td>Node ids, in the direction of the call or the data</td></tr>
+        <tr><td>label</td><td>Short verb or protocol: <code>invoke</code>, <code>PutObject</code>, <code>HTTPS</code></td></tr>
+        <tr><td>style</td><td><code>solid</code> (call, default) or <code>async</code> (event, queue, log: dotted)</td></tr>
+        <tr><td>implicit</td><td><code>true</code> hides it until an end is selected (logs, keys, metrics)</td></tr>
+        <tr><td>bundle</td><td>Same key on lines that share an end: fan-out or fan-in share one trunk</td></tr>
+        <tr><td>fromSide, toSide</td><td><code>top</code> · <code>right</code> · <code>bottom</code> · <code>left</code>, only when the automatic side is wrong</td></tr>
+        <tr><td>id</td><td>Optional. Default is <code>from&gt;to</code>. Needed when two lines join the same pair.</td></tr>
+        <tr><td>priority</td><td>Lower routes first and gets the straightest path</td></tr>
+      </table>
+
+      <h3>What the result panel means</h3>
+      <ul>
+        <li><b>JSON could not be read</b>: syntax error. Line and column are shown.</li>
+        <li><b>The spec has problems</b>: <code>validateAwsSpec</code> rejected it. Each message names the field. Auto-fix can repair the common ones.</li>
+        <li><b>Layout issues</b>: it drew, but the kit's own checker (<code>world.issues</code>) found overlaps or lines through cards. Usually more <code>gap</code> fixes it.</li>
+        <li><b>The kit crashed</b> or <b>timed out</b>: a bug in the kit. Copy the error and send it to me.</li>
+      </ul>
+
+      <h3>Icon keys <span class="chip" id="iconcount"></span></h3>
+      <div class="icons" id="iconlist"></div>
+    </section>
+  </aside>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script id="kitsrc">
+/*@KIT@*/
+</script>
+<script id="samples" type="application/json">@SAMPLES@</script>
+<script id="schema" type="application/json">@SCHEMA@</script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const stage = $('stage'), host = $('diagram');
+const TIMEOUT = 20000;
+let K = window.SyntroperDiagramKit;
+
+/* ================= errors anywhere on the page are drawn on the canvas ================= */
+function showError(o) {
+  // o: { stage, title, lead, items:[{text,hint}], code, stack, fixable, raw }
+  busy(false);
+  clearDiagram();
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<div class="tag"><i></i>${esc(o.stage)}</div><h2>${esc(o.title)}</h2>`
+    + (o.lead ? `<p class="lead">${esc(o.lead)}</p>` : '')
+    + (o.code ? `<pre>${o.code}</pre>` : '')
+    + (o.items && o.items.length ? `<ol>${o.items.map(i => `<li>${esc(i.text)}${i.hint ? `<span class="hint">${esc(i.hint)}</span>` : ''}</li>`).join('')}</ol>` : '')
+    + (o.stack ? `<details><summary>Stack trace</summary><pre>${esc(o.stack)}</pre></details>` : '')
+    + `<div class="acts">${o.fixable ? '<button class="pri" data-a="fix">Try with auto-fix</button>' : ''}<button class="line" data-a="copy">Copy for GPT</button><button class="line" data-a="close">Close</button></div>`;
+  const err = $('err'); err.innerHTML = ''; err.append(card); err.hidden = false;
+  const forGpt = () => {
+    const lines = (o.items || []).map((i, n) => `${n + 1}. ${i.text}${i.hint ? ' (' + i.hint + ')' : ''}`);
+    return `The diagram kit rejected the JSON you gave me.\n${o.title}${o.lead ? '. ' + o.lead : ''}\n${lines.join('\n')}${o.stack ? '\n' + o.stack.split('\n').slice(0, 3).join('\n') : ''}\n\nFix every problem and send the whole corrected JSON again. Output only JSON.`;
+  };
+  card.onclick = e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'close') err.hidden = true;
+    if (a.dataset.a === 'copy') copy(forGpt(), 'Errors copied');
+    if (a.dataset.a === 'fix') runFixed();
+  };
+}
+function hideError() { $('err').hidden = true; }
+window.addEventListener('error', e => {
+  if (!e.error && !e.message) return;
+  showError({ stage: 'Page error', title: 'Something on this page broke', lead: e.message, stack: e.error && e.error.stack || `${e.filename || ''}:${e.lineno || ''}:${e.colno || ''}` });
+});
+window.addEventListener('unhandledrejection', e => {
+  const r = e.reason || {};
+  showError({ stage: 'Page error', title: 'An async step failed', lead: r.message || String(r), stack: r.stack });
+});
+if (!K) {
+  showError({ stage: 'Setup', title: 'The diagram kit did not load', lead: 'window.SyntroperDiagramKit is missing, so nothing can be generated.' });
+  return;
+}
+
+/* ================= worker: build + render off the main thread, with a timeout ================= */
+const WORKER_SRC = `
+self.onmessage = function (e) {
+  var d = e.data, K = self.SyntroperDiagramKit, phase = 'validate', t0 = performance.now();
+  try {
+    var problems = K.validateAwsSpec(d.spec);
+    var tv = performance.now();
+    if (problems.length) { self.postMessage({ id: d.id, ok: false, phase: 'validate', problems: problems }); return; }
+    phase = 'build';
+    var world = K.buildAwsDiagram(d.spec);
+    var tb = performance.now();
+    phase = 'render';
+    var svg = K.renderDiagramSvg(world, { theme: d.theme });
+    var tr = performance.now();
+    self.postMessage({ id: d.id, ok: true, world: world, svg: svg, ms: { validate: tv - t0, build: tb - tv, render: tr - tb } });
+  } catch (err) {
+    self.postMessage({ id: d.id, ok: false, phase: phase, error: { name: err && err.name, message: err && err.message || String(err), stack: err && err.stack, problems: err && err.problems } });
+  }
+};`;
+let worker = null, workerUrl = null, workerBroken = false;
+function makeWorker() {
+  if (workerBroken) return null;
+  try {
+    if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([$('kitsrc').textContent, WORKER_SRC], { type: 'text/javascript' }));
+    const w = new Worker(workerUrl); return w;
+  } catch (e) { workerBroken = true; return null; }
+}
+let reqId = 0;
+function runKit(spec, theme) {
+  const id = ++reqId;
+  return new Promise(resolve => {
+    if (!worker) worker = makeWorker();
+    if (!worker) { // no Worker (some file:// setups): same steps on the main thread, no timeout
+      setTimeout(() => {
+        let phase = 'validate'; const t0 = performance.now();
+        try {
+          const problems = K.validateAwsSpec(spec); const tv = performance.now();
+          if (problems.length) return resolve({ id, ok: false, phase, problems });
+          phase = 'build'; const world = K.buildAwsDiagram(spec); const tb = performance.now();
+          phase = 'render'; const svg = K.renderDiagramSvg(world, { theme }); const tr = performance.now();
+          resolve({ id, ok: true, world, svg, ms: { validate: tv - t0, build: tb - tv, render: tr - tb }, mainThread: true });
+        } catch (err) { resolve({ id, ok: false, phase, error: { name: err.name, message: err.message, stack: err.stack, problems: err.problems } }); }
+      }, 20);
+      return;
+    }
+    const w = worker;
+    const timer = setTimeout(() => { w.terminate(); if (worker === w) worker = null; resolve({ id, ok: false, phase: 'timeout' }); }, TIMEOUT);
+    w.onmessage = e => { if (e.data.id !== id) return; clearTimeout(timer); resolve(e.data); };
+    w.onerror = e => { clearTimeout(timer); e.preventDefault(); w.terminate(); if (worker === w) worker = null; resolve({ id, ok: false, phase: 'worker', error: { message: e.message || 'Worker failed to start', stack: (e.filename || '') + ':' + (e.lineno || '') } }); };
+    try { w.postMessage({ id, spec, theme }); }
+    catch (err) { clearTimeout(timer); resolve({ id, ok: false, phase: 'worker', error: { message: 'The spec could not be sent to the worker: ' + err.message, stack: err.stack } }); }
+  });
+}
+
+/* ================= reading text → spec ================= */
+function clean(text) {
+  let t = String(text).replace(/^﻿/, '').trim(), note = '';
+  const f = t.match(/^```[\w-]*\s*\n([\s\S]*?)\n?```\s*$/);
+  if (f) { t = f[1]; note = 'Removed the ``` code fences around the JSON.'; }
+  return { text: t, note };
+}
+function lineCol(text, pos) { const before = text.slice(0, pos); const line = before.split('\n').length; return { line, col: pos - before.lastIndexOf('\n') }; }
+function parseText(raw) {
+  const { text, note } = clean(raw);
+  if (!text) return { error: { title: 'There is no JSON to read', lead: 'The text box is empty.' } };
+  try { return { spec: JSON.parse(text), note, text }; }
+  catch (e) {
+    let pos = null; const m = /position (\d+)/i.exec(e.message), lc = /line (\d+) column (\d+)/i.exec(e.message);
+    let line, col;
+    if (m) { pos = +m[1]; ({ line, col } = lineCol(text, pos)); }
+    else if (lc) { line = +lc[1]; col = +lc[2]; }
+    let code = '';
+    if (line) {
+      const lines = text.split('\n'), from = Math.max(0, line - 3), to = Math.min(lines.length, line + 2);
+      for (let i = from; i < to; i++) {
+        const num = String(i + 1).padStart(4, ' ') + '  ';
+        code += (i + 1 === line ? '<b>' + esc(num + lines[i]) + '</b>' : esc(num + lines[i])) + '\n';
+        if (i + 1 === line) code += ' '.repeat(num.length + Math.max(0, col - 1)) + '<b>^</b>\n';
+      }
+    }
+    const hints = [];
+    if (/\/\/|\/\*/.test(text)) hints.push('JSON has no comments. Remove the // or /* */ lines.');
+    if (/,\s*[\]}]/.test(text)) hints.push('There is a trailing comma before a ] or }. Remove it.');
+    if (/'[^']*'\s*:/.test(text)) hints.push('Keys and strings need double quotes, not single quotes.');
+    if (/^\s*(const|let|var|export)\b/.test(text)) hints.push('This looks like JavaScript, not JSON. Paste only the object.');
+    return { error: { title: 'JSON could not be read', lead: (line ? `Line ${line}, column ${col}: ` : '') + e.message, code, items: hints.map(h => ({ text: h })) }, note };
+  }
+}
+
+/* ================= suggestions for unknown icons ================= */
+const ICONS = new Set(K.AWS_ICON_NAMES), GLYPHS = K.GLYPH_NAMES;
+const ALIAS = {
+  s3: 'simple-storage-service', 'amazon-s3': 'simple-storage-service', bucket: 'simple-storage-service', glacier: 'simple-storage-service-glacier',
+  sqs: 'simple-queue-service', queue: 'simple-queue-service', sns: 'simple-notification-service', ses: 'simple-email-service',
+  alb: 'elastic-load-balancing', nlb: 'elastic-load-balancing', elb: 'elastic-load-balancing', 'load-balancer': 'elastic-load-balancing', 'application-load-balancer': 'elastic-load-balancing',
+  ecs: 'elastic-container-service', eks: 'elastic-kubernetes-service', ecr: 'elastic-container-registry', ebs: 'elastic-block-store', kubernetes: 'elastic-kubernetes-service',
+  apigateway: 'api-gateway', 'api-gw': 'api-gateway', apigw: 'api-gateway', 'amazon-api-gateway': 'api-gateway',
+  route53: 'route-53', dns: 'route-53', dynamo: 'dynamodb', 'dynamo-db': 'dynamodb', 'aws-lambda': 'lambda', function: 'lambda',
+  redis: 'elasticache', memcached: 'elasticache', postgres: 'rds', postgresql: 'rds', mysql: 'rds', 'rds-postgres': 'rds', 'aurora-postgresql': 'aurora',
+  kafka: 'managed-streaming-for-apache-kafka', msk: 'managed-streaming-for-apache-kafka', firehose: 'kinesis-firehose', 'data-firehose': 'kinesis-firehose',
+  flink: 'kinesis-data-analytics', elasticsearch: 'opensearch-service', opensearch: 'opensearch-service', iam: 'identity-and-access-management',
+  kms: 'key-management-service', 'secrets': 'secrets-manager', stepfunctions: 'step-functions', sfn: 'step-functions', 'event-bridge': 'eventbridge',
+  vpc: 'virtual-private-cloud', cognito: 'cognito', xray: 'x-ray', ssm: 'systems-manager', 'parameter-store': 'systems-manager', acm: 'certificate-manager',
+  airflow: 'managed-workflows-for-apache-airflow', mwaa: 'managed-workflows-for-apache-airflow', prometheus: 'managed-service-for-prometheus', grafana: 'managed-grafana',
+  efs: 'efs', 'elastic-file-system': 'efs', cdn: 'cloudfront', tgw: 'transit-gateway', dx: 'direct-connect', vpn: 'site-to-site-vpn', 'sso': 'iam-identity-center',
+  'cloud-watch': 'cloudwatch', 'cloud-front': 'cloudfront', 'code-pipeline': 'codepipeline', 'code-build': 'codebuild', 'iot': 'iot-core', 'mq': 'mq', 'amazon-mq': 'mq',
+};
+const GLYPH_ALIAS = { nat: 'nat', 'nat-gateway': 'nat', igw: 'igw', 'internet-gateway': 'igw', endpoint: 'endpoint', 'vpc-endpoint': 'endpoint', bedrock: 'bolt', llm: 'bolt', openai: 'globe', user: 'person', users: 'person', client: 'browser', web: 'browser', mobile: 'browser', server: 'server', 'on-prem': 'server', database: 'db', db: 'db', api: 'globe', internet: 'globe', 'third-party': 'globe', external: 'globe', cdn: 'globe', key: 'key', shield: 'shield', firewall: 'shield' };
+const norm = s => String(s || '').toLowerCase().trim().replace(/^(amazon|aws)[\s_-]+/, '').replace(/[\s_.]+/g, '-');
+function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
+function suggestIcons(key) {
+  const k = norm(key), out = [];
+  if (ICONS.has(k)) out.push(k);
+  if (ALIAS[k]) out.push(ALIAS[k]);
+  for (const n of ICONS) if (k.length > 2 && (n.includes(k) || k.includes(n))) out.push(n);
+  if (k.length >= 4) [...ICONS].map(n => [n, lev(k, n)]).filter(x => x[1] <= Math.max(1, Math.floor(k.length / 4))).sort((a, b) => a[1] - b[1]).forEach(x => out.push(x[0]));
+  return [...new Set(out)].slice(0, 3);
+}
+function hintFor(msg) {
+  let m = /unknown AWS icon "([^"]*)"/.exec(msg);
+  if (m) { const s = suggestIcons(m[1]); const g = GLYPH_ALIAS[norm(m[1])]; return s.length ? `Did you mean ${s.map(x => '"' + x + '"').join(', ')}?` : g ? `No AWS icon for this. Use "glyph": "${g}" instead.` : 'No close match. Use a glyph, or check the icon list in Format.'; }
+  m = /unknown glyph "([^"]*)"/.exec(msg);
+  if (m) { const g = GLYPH_ALIAS[norm(m[1])]; const s = suggestIcons(m[1]); return g ? `Try "glyph": "${g}".` : s.length ? `If it is an AWS service, use "icon": "${s[0]}".` : ''; }
+  if (/\.kind: one of/.test(msg)) return 'Subnets are "private-subnet" or "public-subnet". Accounts, sites and tiers are "group".';
+  if (/\.direction:/.test(msg)) return '"horizontal" is "row", "vertical" is "column".';
+  if (/is not placed/.test(msg)) return 'Every node must appear in some container\'s children (or a dock).';
+  if (/^nodes: needs|^id: required|^title: required/.test(msg)) return 'The top level needs id, title, nodes, layout and edges. See Format.';
+  return '';
+}
+
+/* ================= auto-fix: the common GPT mistakes, each fix listed ================= */
+function autofix(input) {
+  const notes = [];
+  let s = JSON.parse(JSON.stringify(input));
+  if (Array.isArray(s) && s.length && typeof s[0] === 'object') { s = s[0]; notes.push('The JSON was an array. Used its first item.'); }
+  if (!s || typeof s !== 'object') return { spec: s, notes };
+  if (!Array.isArray(s.nodes)) for (const k of ['diagram', 'spec', 'architecture', 'data']) if (s[k] && typeof s[k] === 'object' && Array.isArray(s[k].nodes)) { s = s[k]; notes.push(`Unwrapped the "${k}" object.`); break; }
+  // a different format: services/resources/components + connections/links
+  if (!Array.isArray(s.nodes)) {
+    const listKey = ['services', 'resources', 'components', 'elements', 'items'].find(k => Array.isArray(s[k]));
+    if (listKey) {
+      const used = new Set();
+      s.nodes = s[listKey].map((r, i) => {
+        const name = r.title || r.name || r.label || r.id || `node ${i + 1}`;
+        let id = norm(r.id || name).replace(/[^a-z0-9_-]/g, '').replace(/^[^a-z]+/, '') || 'n' + i; while (used.has(id)) id += '_' + i; used.add(id);
+        return { id, title: name, subtitle: r.subtitle || r.description || r.type || r.service, icon: r.icon || r.type || r.service, _names: [r.id, r.name, r.title, r.label].filter(Boolean) };
+      });
+      notes.push(`Turned "${listKey}" into nodes (${s.nodes.length}).`);
+      const ek = ['edges', 'connections', 'links', 'relationships', 'flows'].find(k => Array.isArray(s[k]));
+      const find = v => { const n = s.nodes.find(x => x.id === v || x._names.includes(v)); return n ? n.id : v; };
+      if (ek) { s.edges = s[ek].map(c => ({ from: find(c.from ?? c.source ?? c.src), to: find(c.to ?? c.target ?? c.dst), label: c.label || c.protocol || c.description })); if (ek !== 'edges') notes.push(`Turned "${ek}" into edges (${s.edges.length}).`); }
+      s.nodes.forEach(n => delete n._names);
+      delete s[listKey]; if (ek && ek !== 'edges') delete s[ek];
+    }
+  }
+  if (!s.id) { s.id = norm(s.title || s.name || 'diagram').replace(/[^a-z0-9_-]/g, '') || 'diagram'; notes.push(`Added id "${s.id}".`); }
+  if (!s.title) { s.title = s.name || 'Untitled diagram'; notes.push(`Added title "${s.title}".`); }
+  for (const k of ['name', 'cloud', 'description']) if (k in s && !['id', 'title', 'subtitle', 'nodes', 'layout', 'edges', 'tour'].includes(k)) delete s[k];
+  if (!Array.isArray(s.nodes)) { s.nodes = []; }
+  if (!Array.isArray(s.edges)) { s.edges = []; notes.push('Added an empty edges list.'); }
+  // nodes
+  const ids = new Set(), rename = {};
+  s.nodes = s.nodes.filter((n, i) => { if (!n || typeof n !== 'object') { notes.push(`Removed nodes[${i}] (not an object).`); return false; } return true; });
+  s.nodes.forEach((n, i) => {
+    if (!n.id || !/^[A-Za-z][\w-]*$/.test(n.id)) { const old = n.id; n.id = (String(n.id || n.title || 'node').replace(/[^\w-]/g, '-').replace(/^[^A-Za-z]+/, '') || 'node') + (ids.has(n.id) ? '' : ''); if (!/^[A-Za-z]/.test(n.id)) n.id = 'n' + n.id; if (old !== undefined) rename[old] = n.id; notes.push(`nodes[${i}]: id "${old ?? ''}" → "${n.id}".`); }
+    if (ids.has(n.id)) { let k = 2; while (ids.has(`${n.id}-${k}`)) k++; notes.push(`nodes[${i}]: duplicate id "${n.id}" → "${n.id}-${k}" (it is placed next to the first one).`); n._dupOf = n.id; n.id = `${n.id}-${k}`; }
+    ids.add(n.id);
+    if (!n.title) { n.title = n.id; notes.push(`${n.id}: added title.`); }
+    if (n.icon && !ICONS.has(n.icon)) {
+      const s1 = suggestIcons(n.icon)[0], g = GLYPH_ALIAS[norm(n.icon)];
+      if (s1 && (ALIAS[norm(n.icon)] === s1 || ICONS.has(norm(n.icon)) || lev(norm(n.icon), s1) <= 2)) { notes.push(`${n.id}: icon "${n.icon}" → "${s1}".`); n.icon = s1; }
+      else { notes.push(`${n.id}: no AWS icon "${n.icon}", drawn with the "${g || 'server'}" glyph.`); delete n.icon; n.glyph = g || 'server'; }
+    }
+    if (!n.icon && n.glyph && !GLYPHS.includes(n.glyph)) { const g = GLYPH_ALIAS[norm(n.glyph)] || 'server'; notes.push(`${n.id}: glyph "${n.glyph}" → "${g}".`); n.glyph = g; }
+    if (!n.icon && !n.glyph) {
+      const guess = suggestIcons(n.subtitle || '')[0] || suggestIcons(n.title)[0] || suggestIcons(String(n.subtitle || '').split(/[·,(]/)[0])[0];
+      if (guess) { n.icon = guess; notes.push(`${n.id}: no icon, guessed "${guess}" from its text.`); }
+      else { n.glyph = 'server'; notes.push(`${n.id}: no icon or glyph, used "server".`); }
+    }
+  });
+  s.nodes.forEach(n => { for (const k of ['alignTo', 'crossTo']) if (n.placement && n.placement[k] && !ids.has(n.placement[k])) { notes.push(`${n.id}: removed placement.${k} "${n.placement[k]}" (no such node).`); delete n.placement[k]; } });
+  // layout
+  const KINDS = ['cloud', 'region', 'vpc', 'az', 'private-subnet', 'public-subnet', 'group'];
+  const KIND_ALIAS = { subnet: 'private-subnet', private: 'private-subnet', public: 'public-subnet', 'availability-zone': 'az', zone: 'az', aws: 'cloud', 'aws-cloud': 'cloud', account: 'group', 'on-premises': 'group', onprem: 'group' };
+  const SIDES = ['top', 'right', 'bottom', 'left'], SIDE_ALIAS = { up: 'top', down: 'bottom', north: 'top', south: 'bottom', east: 'right', west: 'left' };
+  const DIR = { row: 'row', column: 'column', horizontal: 'row', vertical: 'column', col: 'column', x: 'row', y: 'column', lr: 'row', tb: 'column' };
+  const seen = new Set(); let auto = 0;
+  const fixBox = (b, path) => {
+    if (typeof b === 'string') { const id = rename[b] || b; if (!ids.has(id)) { notes.push(`${path}: removed "${b}" (no such node).`); return null; } if (seen.has(id)) { notes.push(`${path}: removed second "${id}" (placed twice).`); return null; } seen.add(id); return id; }
+    if (!b || typeof b !== 'object') { notes.push(`${path}: removed (not a box).`); return null; }
+    if (b.type !== 'container' && b.type !== 'stack') { const t = b.kind || b.label ? 'container' : 'stack'; notes.push(`${path}: type "${b.type ?? ''}" → "${t}".`); b.type = t; }
+    const d = DIR[norm(b.direction)]; if (d !== b.direction) { notes.push(`${path}: direction "${b.direction ?? ''}" → "${d || 'row'}".`); b.direction = d || 'row'; }
+    if (b.type === 'container') {
+      if (!KINDS.includes(b.kind)) { const k = KIND_ALIAS[norm(b.kind)] || (/public/i.test(b.label) ? 'public-subnet' : /subnet/i.test(b.label) ? 'private-subnet' : 'group'); notes.push(`${path}: kind "${b.kind ?? ''}" → "${k}".`); b.kind = k; }
+      if (!b.id) { b.id = 'box' + (++auto); notes.push(`${path}: added id "${b.id}".`); }
+      if (!b.label) { b.label = b.kind === 'az' ? 'Availability Zone' : b.kind.replace('-', ' ').replace(/^./, c => c.toUpperCase()); notes.push(`${path}: added label "${b.label}".`); }
+      if (b.dock) b.dock = (Array.isArray(b.dock) ? b.dock : []).filter((x, i) => {
+        if (!x || !ids.has(rename[x.node] || x.node)) { notes.push(`${path}.dock[${i}]: removed (no such node).`); return false; }
+        x.node = rename[x.node] || x.node;
+        if (seen.has(x.node)) { notes.push(`${path}.dock[${i}]: removed second "${x.node}".`); return false; }
+        if (!SIDES.includes(x.side)) { x.side = SIDE_ALIAS[norm(x.side)] || 'top'; notes.push(`${path}.dock[${i}]: side → "${x.side}".`); }
+        const at = Array.isArray(x.at) ? x.at : x.at ? [x.at] : []; if (at.some(a => !ids.has(a))) { delete x.at; notes.push(`${path}.dock[${i}]: removed "at" (no such node).`); }
+        seen.add(x.node); return true;
+      });
+    } else { delete b.kind; }
+    if (!Array.isArray(b.children)) { notes.push(`${path}: added empty children.`); b.children = []; }
+    b.children = b.children.map((c, i) => fixBox(c, `${path}.children[${i}]`)).filter(c => c !== null);
+    return b;
+  };
+  if (!s.layout || typeof s.layout !== 'object' && typeof s.layout !== 'string') {
+    // no layout at all: rows of 5 inside one AWS Cloud box
+    const rows = []; const all = s.nodes.map(n => n.id);
+    for (let i = 0; i < all.length; i += 5) rows.push({ type: 'stack', direction: 'row', gap: 72, children: all.slice(i, i + 5) });
+    s.layout = { type: 'container', kind: 'cloud', id: 'auto-cloud', label: 'AWS Cloud', direction: 'column', gap: 72, children: rows };
+    all.forEach(id => seen.add(id));
+    notes.push('There was no layout. Put every node in rows of 5 inside one AWS Cloud box.');
+  } else {
+    s.layout = fixBox(s.layout, 'layout') || { type: 'stack', direction: 'row', children: [] };
+    if (typeof s.layout === 'string') s.layout = { type: 'stack', direction: 'row', children: [s.layout] };
+  }
+  const missing = s.nodes.filter(n => !seen.has(n.id));
+  if (missing.length) {
+    // a duplicate goes next to the node it copied, everything else at the end of the root
+    const place = (box, n) => { if (typeof box === 'string' || !box.children) return false; const i = box.children.indexOf(n._dupOf); if (i >= 0) { box.children.splice(i + 1, 0, n.id); return true; } return box.children.some(c => place(c, n)); };
+    const rest = missing.filter(n => !(n._dupOf && place(s.layout, n)));
+    if (rest.length) s.layout.children.push(...rest.map(n => n.id));
+    notes.push(`Placed ${missing.length} node${missing.length > 1 ? 's' : ''} that had no place: ${missing.map(n => n.id).join(', ')}.`);
+  }
+  s.nodes.forEach(n => delete n._dupOf);
+  // edges
+  const eids = new Set();
+  s.edges = s.edges.filter((e, i) => {
+    if (!e || typeof e !== 'object') { notes.push(`edges[${i}]: removed (not an object).`); return false; }
+    if (e.source && !e.from) e.from = e.source; if (e.target && !e.to) e.to = e.target; delete e.source; delete e.target;
+    e.from = rename[e.from] || e.from; e.to = rename[e.to] || e.to;
+    if (!ids.has(e.from) || !ids.has(e.to)) { notes.push(`edges[${i}] ${e.from} → ${e.to}: removed (${!ids.has(e.from) ? e.from : e.to} is not a node).`); return false; }
+    if (e.from === e.to) { notes.push(`edges[${i}] ${e.from} → ${e.to}: removed (a line to itself).`); return false; }
+    if (e.style && e.style !== 'solid' && e.style !== 'async') { const a = /dash|dot|async|event/i.test(e.style) ? 'async' : 'solid'; notes.push(`edges[${i}]: style "${e.style}" → "${a}".`); e.style = a; }
+    for (const k of ['fromSide', 'toSide']) if (e[k] && !SIDES.includes(e[k])) { const v = SIDE_ALIAS[norm(e[k])]; notes.push(`edges[${i}]: ${k} "${e[k]}" ${v ? '→ "' + v + '"' : 'removed'}.`); if (v) e[k] = v; else delete e[k]; }
+    let id = e.id || `${e.from}>${e.to}`;
+    if (eids.has(id)) { let k = 2; while (eids.has(`${id}-${k}`)) k++; e.id = `${id}-${k}`; id = e.id; notes.push(`edges[${i}]: duplicate line, id → "${id}".`); }
+    eids.add(id); return true;
+  });
+  if (s.tour && Array.isArray(s.tour.edges)) {
+    const keep = s.tour.edges.map((id, i) => [id, (s.tour.captions || [])[i]]).filter(x => eids.has(x[0]));
+    if (keep.length !== s.tour.edges.length) notes.push(`tour: removed ${s.tour.edges.length - keep.length} step(s) with no such line.`);
+    s.tour.edges = keep.map(x => x[0]); if (s.tour.captions) s.tour.captions = keep.map(x => x[1] || '');
+    if (!s.tour.edges.length) delete s.tour;
+  }
+  return { spec: s, notes };
+}
+
+/* ================= drawing ================= */
+let ctl = null, world = null, svgTheme = 'dark', theme = 'dark', imp = false, step = -1, lastSpec = null, lastText = '', lastSource = null, lastNotes = [];
+function clearDiagram() {
+  if (ctl) { try { ctl.destroy(); } catch (e) {} ctl = null; }
+  host.innerHTML = ''; world = null;
+  ['head', 'tour', 'story', 'zoom', 'detail', 'issues'].forEach(id => $(id).hidden = true);
+  $('imp').disabled = $('dlsvg').disabled = true;
+  $('empty').hidden = true;
+}
+function busy(on) { $('busy').hidden = !on; }
+function countBoxes(b) { return !b || typeof b === 'string' ? 0 : (b.type === 'container' ? 1 : 0) + (b.children || []).reduce((a, c) => a + countBoxes(c), 0); }
+const ms = v => v < 10 ? v.toFixed(1) : Math.round(v);
+
+async function generate(spec, opts = {}) {
+  lastSpec = spec; lastNotes = opts.notes || [];
+  hideError(); busy(true);
+  const r = await runKit(spec, theme);
+  if (r.id !== reqId) return r; // a newer run started
+  busy(false);
+  if (!r.ok) {
+    if (r.phase === 'validate' && r.problems) {
+      showError({ stage: 'validateAwsSpec', title: `The spec has ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''}`, lead: 'The kit refuses to draw until these are fixed. Each one names the field.' + (lastNotes.length ? ` Auto-fix already changed ${lastNotes.length} thing(s).` : ''),
+        items: r.problems.map(p => ({ text: p, hint: hintFor(p) })), fixable: !opts.fixed });
+    } else if (r.phase === 'timeout') {
+      showError({ stage: 'Timed out', title: `The kit did not finish in ${TIMEOUT / 1000} s`, lead: 'Layout or routing probably looped. The worker was stopped. This is a bug in the kit, not in your JSON: copy it and send it to me.', items: [{ text: `${(spec.nodes || []).length} nodes, ${(spec.edges || []).length} edges` }] });
+    } else {
+      const e = r.error || {};
+      const where = { validate: 'validateAwsSpec', build: 'buildAwsDiagram', render: 'renderDiagramSvg', worker: 'Worker' }[r.phase] || r.phase;
+      if (e.problems && e.problems.length) showError({ stage: where, title: `The spec has ${e.problems.length} problems`, items: e.problems.map(p => ({ text: p, hint: hintFor(p) })), fixable: !opts.fixed });
+      else showError({ stage: `${where} crashed`, title: r.phase === 'validate' ? 'The validator crashed on this JSON' : `The kit crashed in ${where}`, lead: `${e.name ? e.name + ': ' : ''}${e.message || 'no message'}`,
+        items: r.phase === 'validate' ? [{ text: 'Usually a field has the wrong type (for example a node that is a string, or children that is an object).', hint: 'Try auto-fix, or check the shapes in Format.' }] : [{ text: 'The spec passed validation, so this is a bug in the kit. Copy it and send it to me with the JSON.' }],
+        stack: e.stack, fixable: r.phase === 'validate' && !opts.fixed });
+    }
+    return r;
+  }
+  // draw
+  try {
+    clearDiagram();
+    world = r.world; svgTheme = theme;
+    host.innerHTML = r.svg;
+    $('head').hidden = false;
+    $('title').textContent = world.title || '(no title)';
+    $('sub').textContent = world.subtitle || '';
+    const nImp = world.edges.filter(e => e.implicit).length;
+    $('stats').textContent = `${world.nodes.length} nodes · ${world.edges.length} lines${nImp ? ` (${nImp} implicit)` : ''} · ${countBoxes(spec.layout)} containers · ${Math.round(world.bounds.w)} × ${Math.round(world.bounds.h)} px · built in ${ms(r.ms.build)} ms, drawn in ${ms(r.ms.render)} ms${r.mainThread ? ' (main thread)' : ''}`;
+    step = -1;
+    ctl = K.attachDiagram(host, { fitPadding: { top: 110, right: 40, bottom: 80, left: 40 }, showImplicit: imp, onSelect: onSelect });
+    if (theme !== svgTheme) ctl.setTheme(theme);
+    $('zoom').hidden = false; $('imp').disabled = !nImp; $('dlsvg').disabled = false;
+    const tour = world.tour && world.tour.edges && world.tour.edges.length ? world.tour : null;
+    $('tour').hidden = !tour; showStep();
+    showIssues(world.issues || [], !!tour);
+    setTimeout(pct, 350);
+  } catch (err) {
+    showError({ stage: 'attachDiagram crashed', title: 'The diagram was built but could not be shown', lead: `${err.name}: ${err.message}`, stack: err.stack, items: [{ text: 'This is a bug in the kit. Copy it and send it to me with the JSON.' }] });
+    r.ok = false; r.phase = 'attach';
+  }
+  if (lastNotes.length) toast(`Auto-fix changed ${lastNotes.length} thing(s). See the list on the canvas.`);
+  return r;
+}
+function showIssues(list, withTour) {
+  const box = $('issues');
+  const notes = lastNotes;
+  if (!list.length && !notes.length) { box.hidden = true; return; }
+  box.classList.toggle('withtour', withTour);
+  const head = list.length ? `${list.length} layout issue${list.length > 1 ? 's' : ''}` : `Auto-fix: ${notes.length} change${notes.length > 1 ? 's' : ''}`;
+  box.innerHTML = `<button id="isst" aria-expanded="false"><span>${head}${list.length && notes.length ? ` · ${notes.length} auto-fixes` : ''}</span><span>▾</span></button>`
+    + `<div id="issb" hidden>${list.length ? '<div class="why">Drawn, but the kit\'s own checker (world.issues) found these. Click one to select it.</div>' : ''}<ol>`
+    + list.map(t => `<li><button data-i="${esc(t)}">${esc(t)}</button></li>`).join('')
+    + (notes.length ? `<li><div class="why" style="padding:8px 8px 2px">Auto-fix changed the JSON before it was drawn:</div></li>` + notes.map(t => `<li><button disabled style="opacity:1;cursor:default">${esc(t)}</button></li>`).join('') : '')
+    + `</ol><div class="row" style="padding:0 12px 10px"><button class="line" id="isscopy">Copy list</button>${notes.length ? '<button class="line" id="fixedcopy">Copy fixed JSON</button>' : ''}</div></div>`;
+  box.hidden = false;
+  $('isst').onclick = () => { const b = $('issb'); b.hidden = !b.hidden; $('isst').setAttribute('aria-expanded', !b.hidden); };
+  $('isscopy').onclick = () => copy(list.concat(notes).join('\n'), 'List copied');
+  if ($('fixedcopy')) $('fixedcopy').onclick = () => copy(JSON.stringify(lastSpec, null, 2), 'Fixed JSON copied');
+  box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    const t = b.dataset.i, part = t.slice(t.indexOf(':') + 1).trim().split(' × ')[0].trim();
+    if (!ctl || !world) return;
+    if (world.edges.some(e => e.id === part)) ctl.select({ kind: 'edge', id: part });
+    else if (world.nodes.some(n => n.id === part)) ctl.select({ kind: 'node', id: part });
+  });
+}
+function onSelect(sel) {
+  const d = $('detail');
+  let info = null;
+  try { info = sel && world ? K.describeSelection(world, sel) : null; } catch (e) { info = null; }
+  d.hidden = !info;
+  if (info) {
+    d.innerHTML = `<div class="k">${esc(info.subtitle || (info.kind === 'edge' ? 'Line' : ''))}</div><h3>${esc(info.title)}</h3>`
+      + (info.where ? `<div class="k">${esc(info.where)}</div>` : '')
+      + (info.facts.length ? `<ul>${info.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '')
+      + (info.source ? `<div class="src">${esc(info.source)}</div>` : '')
+      + `<div class="c">${info.connections.map(c => `<button data-node="${esc(c.otherId)}">${c.direction === 'out' ? '→' : '←'} ${esc(c.otherTitle)}<span>${esc(c.label || '')}</span></button>`).join('')}</div>`;
+  }
+  const tour = world && world.tour ? world.tour.edges : [];
+  if (!sel || sel.kind !== 'edge' || sel.id !== tour[step]) { step = -1; showStep(); }
+}
+$('detail').addEventListener('click', e => { const b = e.target.closest('[data-node]'); if (b && ctl) ctl.select({ kind: 'node', id: b.dataset.node }); });
+function showStep() {
+  const t = world && world.tour; if (!t) return;
+  $('step').textContent = step < 0 ? `– / ${t.edges.length}` : `${step + 1} / ${t.edges.length}`;
+  $('story').hidden = step < 0 || !(t.captions && t.captions[step]);
+  if (step >= 0 && t.captions) $('story').innerHTML = `<b>${step + 1}.</b> ${esc(t.captions[step] || '')}`;
+}
+function go(d) { const t = world && world.tour; if (!t || !ctl) return; const n = Math.max(0, Math.min(t.edges.length - 1, step < 0 ? 0 : step + d)); ctl.select({ kind: 'edge', id: t.edges[n] }); step = n; showStep(); }
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+const pct = () => { if (ctl) $('pct').textContent = Math.round(ctl.getZoom() * 100) + '%'; };
+$('in').onclick = () => { ctl && ctl.zoomBy(1.25); pct(); };
+$('out').onclick = () => { ctl && ctl.zoomBy(0.8); pct(); };
+$('fit').onclick = () => { ctl && ctl.fit(); setTimeout(pct, 350); };
+host.addEventListener('wheel', () => requestAnimationFrame(pct), { passive: true });
+$('imp').onclick = () => { imp = !imp; ctl && ctl.setShowImplicit(imp); $('imp').classList.toggle('on', imp); };
+$('theme').onclick = () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  stage.classList.toggle('light', theme === 'light'); $('theme').textContent = theme === 'dark' ? 'Light' : 'Dark';
+  if (ctl) ctl.setTheme(theme);
+};
+$('dlsvg').onclick = () => { if (!world) return; try { download(K.renderDiagramSvg(world, { theme }), (world.id || 'diagram') + '.' + theme + '.svg', 'image/svg+xml'); } catch (e) { showError({ stage: 'renderDiagramSvg crashed', title: 'Could not export the SVG', lead: e.message, stack: e.stack }); } };
+
+/* ================= helpers ================= */
+let toastT = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2200); }
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg || 'Copied'); return; } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
+  toast(ok ? (msg || 'Copied') : 'Copy failed: select the text and press Ctrl + C');
+}
+function download(text, name, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' })); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ================= running text from anywhere ================= */
+async function runText(text, source) {
+  lastText = text; lastSource = source;
+  const p = parseText(text);
+  if (p.error) { lastSpec = null; showError(Object.assign({ stage: 'JSON.parse' }, p.error)); return { ok: false, phase: 'json' }; }
+  if (p.note) toast(p.note);
+  return generate(p.spec);
+}
+async function runFixed() {
+  const p = parseText(lastText);
+  if (p.error) return;
+  let fx;
+  try { fx = autofix(p.spec); } catch (e) { showError({ stage: 'Auto-fix crashed', title: 'Auto-fix could not handle this JSON', lead: e.message, stack: e.stack }); return; }
+  const r = await generate(fx.spec, { notes: fx.notes, fixed: true });
+  if (!r.ok && fx.notes.length) toast(`Auto-fix changed ${fx.notes.length} thing(s), but the spec still has problems`);
+}
+
+/* ================= panel: tabs ================= */
+const tabs = [...document.querySelectorAll('.seg [role=tab]')];
+function openPane(p) { tabs.forEach(t => { const on = t.dataset.p === p; t.setAttribute('aria-selected', on); $('p-' + t.dataset.p).hidden = !on; }); }
+tabs.forEach(t => t.onclick = () => openPane(t.dataset.p));
+
+/* ================= panel: samples ================= */
+const SAMPLES = JSON.parse($('samples').textContent);
+const results = {};
+function sampleMeta(s) {
+  try { const o = JSON.parse(s.text); return `${(o.nodes || []).length} nodes · ${(o.edges || []).length} lines · ${countBoxes(o.layout)} containers · ${(s.text.length / 1024).toFixed(1)} KB`; }
+  catch (e) { return `${(s.text.length / 1024).toFixed(1)} KB · not valid JSON`; }
+}
+function resLine(r) {
+  if (!r) return '';
+  if (r.ok) return r.issues ? `<span class="warn">Drew, ${r.issues} layout issue${r.issues > 1 ? 's' : ''}</span> · ${r.t} ms` : `<span class="ok">Drew cleanly</span> · ${r.t} ms`;
+  return `<span class="bad">${esc(r.why)}</span>`;
+}
+function renderList() {
+  $('list').innerHTML = SAMPLES.map((s, i) => `<div class="card${lastSource === 's' + i ? ' cur' : ''}" data-i="${i}">
+    <h3>${esc(s.name)}${s.kind === 'broken' ? '<span class="chip bad">Broken on purpose</span>' : ''}</h3>
+    <p>${esc(s.blurb)}</p><div class="meta">${esc(sampleMeta(s))}</div>
+    ${results[i] ? `<div class="res">${resLine(results[i])}</div>` : ''}
+    <div class="row"><button class="pri" data-a="gen">Generate</button><button data-a="copy">Copy</button><button data-a="dl">Download</button><button data-a="edit">Edit</button></div></div>`).join('');
+}
+function summarise(r) {
+  if (r.ok) return { ok: true, issues: (r.world.issues || []).length, t: Math.round(r.ms.build + r.ms.render) };
+  return { ok: false, why: r.phase === 'json' ? 'JSON error' : r.phase === 'validate' ? `${(r.problems || (r.error && r.error.problems) || []).length || ''} spec problems`.trim() : r.phase === 'timeout' ? 'Timed out' : `Crashed in ${r.phase}` };
+}
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const i = +b.closest('[data-i]').dataset.i, s = SAMPLES[i], file = s.key + '.json';
+  if (b.dataset.a === 'copy') copy(s.text, `${s.name} copied`);
+  if (b.dataset.a === 'dl') download(s.text, file);
+  if (b.dataset.a === 'edit') { $('src').value = s.text; openPane('own'); checkParse(); }
+  if (b.dataset.a === 'gen') {
+    lastSource = 's' + i; renderList();
+    const r = await runText(s.text, 's' + i);
+    if (r && r.id === undefined && r.phase === 'json') results[i] = { ok: false, why: 'JSON error' };
+    else if (r) results[i] = summarise(r);
+    renderList();
+  }
+});
+$('runall').onclick = async () => {
+  const btn = $('runall'); btn.disabled = true;
+  const rows = [];
+  for (let i = 0; i < SAMPLES.length; i++) {
+    btn.textContent = `Testing ${i + 1} / ${SAMPLES.length}`;
+    const p = parseText(SAMPLES[i].text);
+    if (p.error) { results[i] = { ok: false, why: 'JSON error' }; }
+    else {
+      const r = await runKit(p.spec, theme);
+      results[i] = summarise(r);
+    }
+    rows.push(`<tr><td>${esc(SAMPLES[i].name)}</td><td>${resLine(results[i])}</td></tr>`);
+  }
+  const good = SAMPLES.filter((s, i) => s.kind === 'valid' && results[i].ok).length, valid = SAMPLES.filter(s => s.kind === 'valid').length;
+  const caught = SAMPLES.filter((s, i) => s.kind === 'broken' && !results[i].ok).length, broken = SAMPLES.length - valid;
+  $('report').innerHTML = `<div class="card"><h3>Test all</h3><p>${good} of ${valid} valid workloads drew. ${caught} of ${broken} broken ones were caught with a message.</p><table class="report">${rows.join('')}</table><div class="row"><button class="line" id="copyrep">Copy report</button><button id="closerep">Close</button></div></div>`;
+  $('copyrep').onclick = () => copy(SAMPLES.map((s, i) => `${s.name}: ${results[i].ok ? (results[i].issues ? results[i].issues + ' layout issues' : 'clean') + ', ' + results[i].t + ' ms' : results[i].why}`).join('\n'), 'Report copied');
+  $('closerep').onclick = () => $('report').innerHTML = '';
+  btn.disabled = false; btn.textContent = 'Test all'; renderList();
+};
+renderList();
+
+/* ================= panel: your JSON ================= */
+const src = $('src');
+let liveT = 0;
+function checkParse() {
+  const v = src.value, el = $('parse');
+  if (!v.trim()) { el.className = 'parse'; el.textContent = ''; return null; }
+  const p = parseText(v);
+  if (p.error) { el.className = 'parse bad'; el.textContent = p.error.lead || p.error.title; return null; }
+  const o = p.spec;
+  el.className = 'parse ok';
+  el.textContent = `Valid JSON${o && Array.isArray(o.nodes) ? ` · ${o.nodes.length} nodes · ${(o.edges || []).length} lines` : ''}${p.note ? ' · fences removed' : ''}`;
+  return p;
+}
+src.addEventListener('input', () => {
+  checkParse();
+  if (!$('live').checked) return;
+  clearTimeout(liveT); liveT = setTimeout(() => { if (src.value.trim()) runText(src.value, 'own'); }, 700);
+});
+src.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runText(src.value, 'own'); }
+  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const a = src.selectionStart; src.setRangeText('  ', a, src.selectionEnd, 'end'); }
+});
+$('gen').onclick = () => { lastSource = 'own'; renderList(); runText(src.value, 'own'); };
+$('pretty').onclick = () => { const p = parseText(src.value); if (p.error) { toast('Fix the JSON first: ' + (p.error.lead || '')); return; } src.value = JSON.stringify(p.spec, null, 2); checkParse(); };
+$('copyown').onclick = () => copy(src.value, 'Copied');
+$('dlown').onclick = () => { const p = parseText(src.value); download(src.value, ((p.spec && p.spec.id) || 'my-workload') + '.json'); };
+$('clear').onclick = () => { src.value = ''; checkParse(); src.focus(); };
+$('upload').onclick = () => $('file').click();
+function readFile(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { src.value = String(r.result); openPane('own'); checkParse(); lastSource = 'own'; renderList(); runText(src.value, 'own'); };
+  r.onerror = () => showError({ stage: 'FileReader', title: `Could not read ${f.name}`, lead: String(r.error) });
+  r.readAsText(f);
+}
+$('file').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
+let dragN = 0;
+document.addEventListener('dragenter', e => { if ([...(e.dataTransfer.types || [])].includes('Files')) { dragN++; $('drop').hidden = false; } });
+document.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('drop').hidden = true; } });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('drop').hidden = true; readFile(e.dataTransfer.files[0]); });
+
+/* ================= panel: format ================= */
+const MIN = {
+  id: 'minimal', title: 'Minimal example', subtitle: 'one region, serverless · draws with no layout issues',
+  nodes: [
+    { id: 'user', glyph: 'browser', external: true, title: 'Web app', subtitle: 'outside AWS' },
+    { id: 'api', icon: 'api-gateway', title: 'orders-api', subtitle: 'API Gateway · HTTP' },
+    { id: 'fn', icon: 'lambda', title: 'create-order', subtitle: 'Lambda · Node.js 20' },
+    { id: 'db', icon: 'dynamodb', title: 'orders', subtitle: 'DynamoDB · on-demand' },
+    { id: 'q', icon: 'simple-queue-service', title: 'order-events', subtitle: 'SQS · standard' },
+    { id: 'logs', icon: 'cloudwatch', title: 'logs', subtitle: 'CloudWatch' },
+  ],
+  layout: { type: 'stack', direction: 'row', gap: 96, children: ['user',
+    { type: 'container', kind: 'cloud', id: 'cloud', label: 'AWS Cloud', direction: 'row', children: [
+      { type: 'container', kind: 'region', id: 'region', label: 'Region', sublabel: 'eu-west-1', direction: 'row', gap: 96, children: ['api', 'fn', { type: 'stack', direction: 'column', gap: 72, children: ['db', 'q'] }, 'logs'] }] }] },
+  edges: [
+    { from: 'user', to: 'api', label: 'HTTPS' }, { from: 'api', to: 'fn', label: 'invoke' },
+    { from: 'fn', to: 'db', label: 'PutItem' }, { from: 'fn', to: 'q', label: 'SendMessage', style: 'async' },
+    { from: 'logs', to: 'fn', label: 'logs', style: 'async', implicit: true },
+  ],
+};
+$('glyphs').innerHTML = GLYPHS.map(g => `<code>${esc(g)}</code>`).join(' ');
+$('iconcount').textContent = K.AWS_ICON_NAMES.length;
+$('iconlist').textContent = K.AWS_ICON_NAMES.join(' · ');
+function gptPrompt() {
+  return `You write JSON specs for @syntroper/diagram-kit, a library that draws AWS architecture diagrams. Describe the workload I give you as ONE JSON object in exactly this format. Output only the JSON: no code fences, no comments, no trailing commas, no explanation.
+
+TOP LEVEL
+{ "id": string (letters, digits, - or _, starts with a letter), "title": string, "subtitle": string (optional), "nodes": [...], "layout": {...}, "edges": [...], "tour": { "edges": [edge ids], "captions": [strings] } (optional) }
+
+NODES: one card per resource
+{ "id": "short-unique-id", "title": "resource name", "subtitle": "Service · type", "icon": "<AWS icon key>" }
+- "icon" must be one of the AWS icon keys listed below, spelled exactly. Never invent a key: "s3" is wrong, "simple-storage-service" is right.
+- If the thing has no AWS icon in the list (NAT gateway, internet gateway, VPC endpoint, a client, a third-party API, an on-premises server, a service missing from the list such as Bedrock), leave out "icon" and set "glyph" to one of: ${GLYPHS.join(', ')}.
+- "external": true for anything outside AWS.
+- "compact": true for small border items (internet gateway, VPC endpoints). Put compact nodes in a container's "dock", not in "children".
+- Optional: "change": "tooltip text", "details": { "where": string, "facts": [strings], "source": "path/file.tf:12" }, "placement": { "alignTo": node id, "crossTo": node id, "gapBefore": number }.
+
+LAYOUT: a tree of boxes that mirrors where things live
+- A leaf is a node id string. EVERY node appears EXACTLY ONCE in the whole tree, either in some "children" or in some "dock".
+- Container: { "type": "container", "kind": one of "cloud" | "region" | "vpc" | "az" | "private-subnet" | "public-subnet" | "group", "id": string, "label": string, "sublabel": string (optional), "direction": "row" | "column", "children": [...], "gap": number (optional), "padding": [top, right, bottom, left] (optional), "align": "start" | "center" | "end" (optional), "dock": [ { "node": id, "side": "top" | "right" | "bottom" | "left", "at": id or [id, id] (optional) } ] (optional) }
+- Stack (invisible row or column, for arranging only): { "type": "stack", "direction": "row" | "column", "children": [...], "gap": number (optional) }
+- "direction" is only "row" or "column". Use "group" for AWS accounts, on-premises sites and logical tiers. There is no plain "subnet" kind.
+- Usual shape: a root stack row [clients, AWS Cloud container, outside systems]. Inside the cloud: a column of global edge services and one Region container per region. Inside a region: a stack row of regional services, then the VPC. Inside the VPC: one "az" container per zone, each with the same subnets in the same order.
+- Label chips need room: use a "gap" of 96 or more between cards joined by a labelled line, and 72 or more in columns where several lines leave one card. Gaps of 24 to 48 make labels sit on cards.
+
+EDGES: one per call or data flow
+{ "from": node id, "to": node id, "label": "short verb or protocol" }
+- Direction = direction of the call or the data.
+- "style": "solid" (sync call, default) or "async" (event, queue, stream, log). No other values.
+- "implicit": true for noise that should only show on click (logs, metrics, KMS keys, traces).
+- "bundle": same key on several lines that share one end (fan-out or fan-in).
+- "fromSide" / "toSide": "top" | "right" | "bottom" | "left", only when needed.
+- Edge id defaults to "from>to". If two lines join the same pair, give the second an explicit "id". No line from a node to itself.
+- Every "from", "to", "alignTo", "crossTo", "dock.node", "dock.at" and tour edge must refer to an id that exists.
+
+AWS ICON KEYS (use only these):
+${K.AWS_ICON_NAMES.join(', ')}
+
+EXAMPLE
+${JSON.stringify(MIN)}
+
+Before you answer, check: valid JSON, every node placed exactly once, every icon key is from the list, every edge end exists.
+
+MY WORKLOAD:
+<describe the system here: services, regions, zones, VPCs, what calls what>`;
+}
+$('copyprompt').onclick = () => copy(gptPrompt(), 'GPT prompt copied');
+$('copyicons').onclick = () => copy(K.AWS_ICON_NAMES.join('\n'), `${K.AWS_ICON_NAMES.length} icon keys copied`);
+$('dlschema').onclick = () => download($('schema').textContent, 'aws-diagram.schema.json');
+$('loadmin').onclick = () => { $('src').value = JSON.stringify(MIN, null, 2); openPane('own'); checkParse(); lastSource = 'own'; renderList(); runText($('src').value, 'own'); };
+
+// test hook for headless checks
+window.WL = { runText, runFixed, autofix, samples: SAMPLES, results, get world() { return world; }, get ctl() { return ctl; } };
+})();
+</script>
+</body>
+</html>
