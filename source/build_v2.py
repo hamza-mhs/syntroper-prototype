@@ -216,7 +216,7 @@ def _icons(names):
                 out[n] = ast.literal_eval(t[i:j+1]); break
     miss = [n for n in names if n not in out]; assert not miss, miss
     return out
-ES_NAMES = ['lock-01','check','chevron-down','layers-three-01','users-plus','cloud-01','git-branch-01','brackets','server-01','database-01','x-close']
+ES_NAMES = ['lock-01','check','chevron-down','layers-three-01','users-plus','cloud-01','git-branch-01','brackets','server-01','database-01','x-close','search-sm']   # FB221: search in the team dialog
 es = (here / 'fb163_es.src.html').read_text(encoding='utf-8')
 assert es.count('/*@ESICONS@*/') == 1
 es = es.replace('/*@ESICONS@*/', 'window.ES_IC=' + json.dumps(_icons(ES_NAMES), separators=(',', ':')) + ';')

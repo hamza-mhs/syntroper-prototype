@@ -235,6 +235,24 @@ body.es-on.es-float #esFloat{display:flex;animation:esIn .4s var(--es-ease) both
 .es-fd{display:block;margin-top:16px;font:500 14px/22px var(--es-font)}
 .es-fd input,.es-fd select{display:block;width:100%;box-sizing:border-box;height:32px;margin-top:6px;padding:0 12px;border:0;border-radius:8px;background:var(--es-in);color:var(--es-t);font:400 14px/20px var(--es-font);box-shadow:inset 0 0 0 1px var(--es-bd);outline:none}
 .es-fd input:focus,.es-fd select:focus{box-shadow:inset 0 0 0 1px var(--es-t2)}
+.es-mh{display:flex;align-items:baseline;gap:8px}
+.es-mh .es-mc{margin-left:auto;font:400 12px/18px var(--es-font);color:var(--es-t3)}
+.es-ms{display:flex;align-items:center;gap:8px;height:32px;margin-top:6px;padding:0 12px;border-radius:9999px;background:var(--es-in);color:var(--es-t3)}
+.es-ms input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--es-t);font:400 14px/20px var(--es-font);-webkit-appearance:none;appearance:none;box-shadow:none!important}
+.es-ms input::-webkit-search-cancel-button{-webkit-appearance:none}
+.es-ms:focus-within{box-shadow:inset 0 0 0 1px var(--es-bd2)}
+.es-list.es-mem{height:264px;max-height:264px;overflow:auto;margin-top:8px;padding:0;border-radius:0;box-shadow:none}
+html body:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6):not(#_m7):not(#_m8):not(#_m9):not(#_m10):not(#_m11):not(#_m12):not(#_m13):not(#_m14):not(#_m15):not(#_m16):not(#_m17):not(#_m18) .es-ms input{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;height:100%!important;border-radius:0!important}
+.es-ms .es-ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.es-mem .es-ck{padding:6px 8px;border-radius:10px}
+.es-mem .es-ck+.es-ck{box-shadow:none}
+.es-mem .es-ck:hover{background:var(--es-pick)}
+.es-mem .es-ck[hidden]{display:none}
+.es-av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:600 11px/1 var(--es-font);flex:none}
+.es-mn{display:flex;flex-direction:column;min-width:0}
+.es-mn b{font:500 14px/20px var(--es-font);color:var(--es-t)}
+.es-mn small{font:400 12px/16px var(--es-font);color:var(--es-t3)}
+.es-mnone{padding:12px 8px;font:400 14px/20px var(--es-font);color:var(--es-t3)}
 .es-err{min-height:18px;margin-top:8px;font:400 12px/18px var(--es-font);color:#FFAFA3}
 body.light .es-err{color:#B42318}
 
@@ -403,7 +421,7 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
   function cardsHTML(){ var n=doneN();
     var C=[['code','01','Connect your codebases','Connect GitHub, choose repositories and run your first scan.',codeOK(),'Start here','code'],
            ['cloud','02','Connect your cloud environments',cloudOK()?E.cloud+' is connected · '+E.accts.length+' environments.':'Connect AWS or Azure to see where your services run.',cloudOK(),'Optional','cloud'],
-           ['team','03','Bring your team in',teamOK()?'Invitation sent to '+E.invite+'.':E.team?'Invite people to '+E.team+'.':'Create a team and invite people to explore your Galaxy.',teamOK(),'Optional','team']];
+           ['team','03','Bring your team in',teamOK()?E.team+' · '+E.invite+' added.':E.team?'Invite people to '+E.team+'.':'Create a team and invite people to explore your Galaxy.',teamOK(),'Optional','team']];
     return '<div class="es-in es-cards-v"><h1>Finish setting up Square</h1><p class="es-lead">'+n+' of '+TOTAL+' steps complete · Only the code setup is needed for your first Galaxy.</p>'+
       '<div class="es-cards">'+C.map(function(c,i){ var lit={}; lit[c[6]]=c[4];
         var act=c[4]?'<button type="button" class="es-btn sec blk" disabled>'+I('check',16)+'Done</button>':
@@ -412,7 +430,7 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
   function guideHTML(){ var k=nextG();
     var A=[['gh','Connect GitHub',E.gh?'square-dev connected':'Give read access to your code',E.gh],['repos','Select repositories',E.repos.length?E.repos.length+' selected':'Choose what belongs in this system',!!E.repos.length],
            ['cloud','Connect cloud',E.cloud?E.cloud+' · '+E.accts.length+' environments':'Optional · AWS or Azure',cloudOK()],['scan','Run first scan',E.code?'Galaxy ready':'Map services and dependencies',E.code]];
-    var O=[['org','Organization created','Square',true],['team','Create a team',E.team||'Group people by ownership',!!E.team],['invite','Invite teammates',E.invite||'Choose a role and send an invite',!!E.invite]];
+    var O=[['org','Organization created','Square',true],['team','Create a team',E.team||'Group people by ownership',!!E.team],['invite','Invite teammates',E.invite||'Pick people in Square',!!E.invite]];
     var tk=!E.team?'team':'invite';
     function card(i,rows,title,sub,ic,cur,cta,cls){ var n=rows.filter(function(r){ return r[3]; }).length;
       return '<section class="es-card'+(E.fold[i]?' shut':'')+'" data-i="'+i+'"><button type="button" class="es-acc-h" data-es="fold" data-i="'+i+'" aria-expanded="'+!E.fold[i]+'">'+ring(n/rows.length,ic)+
@@ -424,7 +442,7 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
   function floatHTML(){ var G=[];
     if(!codeOK()) G.push(['code','Connect your codebases','git-branch-01',[['gh','Connect GitHub',E.gh?'square-dev connected':'Give read access to your code',E.gh],['repos','Select repositories',E.repos.length?E.repos.length+' selected':'Choose what belongs in this system',!!E.repos.length],['scan','Run first scan','Map services and dependencies',E.code]],'gh','Connect GitHub']);
     if(!cloudOK()) G.push(['cloud','Connect your cloud environments','cloud-01',[['cloud','Connect AWS or Azure','See where your services run',false]],'cloud','Connect cloud']);
-    if(!teamOK()) G.push(['team','Bring your team in','users-plus',[['team','Create a team',E.team||'Group people by ownership',!!E.team],['invite','Invite teammates',E.invite||'Choose a role and send an invite',!!E.invite]],E.team?'invite':'team',E.team?'Invite teammates':'Create a team']);
+    if(!teamOK()) G.push(['team','Bring your team in','users-plus',[['team','Create a team',E.team||'Group people by ownership',!!E.team],['invite','Invite teammates',E.invite||'Pick people in Square',!!E.invite]],E.team?'invite':'team',E.team?'Invite teammates':'Create a team']);
     if(!G.length) return '';
     return G.map(function(g,i){ var rows=g[3], n=rows.filter(function(r){ return r[3]; }).length, cur=(rows.filter(function(r){ return !r[3]; })[0]||rows[0])[0], shut=E.ff[g[0]]==null?i>0:E.ff[g[0]];
       return '<section class="es-card es-ff'+(shut?' shut':'')+'" data-k="'+g[0]+'"><button type="button" class="es-acc-h" data-es="ffold" data-k="'+g[0]+'" aria-expanded="'+!shut+'">'+ring(n/rows.length,g[2])+
@@ -484,7 +502,25 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
   var provider='AWS';
   function cloudDlg(){ dlg('<h3>Connect your cloud</h3><p>Link your workloads to the infrastructure they run on.</p><div class="es-pk">'+['AWS','Azure'].map(function(p){ return '<button type="button" data-es="prov" data-p="'+p+'" class="'+(provider===p?'on':'')+'" aria-pressed="'+(provider===p)+'">'+(p==='AWS'?AWS:AZ)+(p==='AWS'?'Amazon Web Services':'Microsoft Azure')+'</button>'; }).join('')+'</div>'+
       (provider==='AWS'?'<p style="margin-top:16px">Connect your AWS Organization through its management account. Syntroper finds the member accounts for you.</p>':'<div class="es-list">'+CLOUDS[provider].map(function(a){ return '<label class="es-ck"><input type="checkbox" value="'+esc(a)+'" checked>'+esc(a)+'</label>'; }).join('')+'</div>')+'<div class="es-note">'+I('lock-01',14)+'Read-only access to resource names, regions and tags.</div><div class="es-err" id="esErr"></div>'+acts(provider==='AWS'?'Continue with AWS':'Connect '+provider,'cloudgo')); }
-  function teamDlg(){ dlg('<h3>Create a team</h3><p>Group people by the code they own.</p><label class="es-fd">Team name<input id="esTeam" maxlength="40" placeholder="Checkout" value="'+esc(E.team)+'"></label><div class="es-err" id="esErr"></div>'+acts('Create team','teamgo')); }
+  /* FB221 (18 Dec, Hamza): "Create team" and "Invite teammates" open one dialog: name the team, then tick people who are
+     already in the organization (searchable). No email / role form. */
+  var ORGM=[['Sarah Reid','sarah@syntroper.com'],['Priya Nair','priya@syntroper.com'],['Oliver Fox','oliver@syntroper.com'],['Daniel Kim','daniel@syntroper.com'],['Maya Chen','maya@syntroper.com'],['Leo Grant','leo@syntroper.com'],['Sara Ahmed','sara@syntroper.com'],['Omar Haddad','omar@syntroper.com'],['Liam Carter','liam@syntroper.com'],['Amy Nguyen','amy@syntroper.com'],['Noah Brooks','noah@syntroper.com'],['Zoe Kim','zoe@syntroper.com']];
+  var AVC=['#0d9488','#db2777','#2563eb','#ea580c','#7c3aed','#16a34a','#0891b2','#c026d3'];
+  function ini(n){ return n.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase(); }
+  function memCount(){ var n=$$('#esDlg .es-mem input:checked').length, b=$('#esDlg [data-es=teamgo]'), c=$('#esMc');
+    if(c) c.textContent=n?n+' selected':'No one selected yet'; if(b) b.textContent=E.team?(n?'Add '+n+' member'+(n>1?'s':''):'Save team'):(n?'Create team · '+n+' member'+(n>1?'s':''):'Create team'); }
+  function teamDlg(){ var sel=E.mem||[];
+    dlg('<h3>'+(E.team?'Invite teammates to '+esc(E.team):'Create a team')+'</h3><p>Name the team and pick the people in Square who belong to it.</p>'+
+      '<label class="es-fd">Team name<input id="esTeam" maxlength="40" placeholder="Checkout" autocomplete="off" value="'+esc(E.team)+'"></label>'+
+      '<div class="es-fd es-mh"><span>Members</span><span class="es-mc" id="esMc"></span></div>'+
+      '<label class="es-ms">'+I('search-sm',16)+'<input id="esMq" type="search" placeholder="Search people in Square" autocomplete="off" aria-label="Search people in Square"></label>'+
+      '<div class="es-list es-mem" role="group" aria-label="People in Square">'+ORGM.map(function(m,i){ return '<label class="es-ck" data-q="'+esc((m[0]+' '+m[1]).toLowerCase())+'"><input type="checkbox" value="'+esc(m[0])+'" '+(sel.indexOf(m[0])>=0?'checked':'')+'><span class="es-av" style="background:'+AVC[i%AVC.length]+'">'+ini(m[0])+'</span><span class="es-mn"><b>'+esc(m[0])+'</b><small>'+esc(m[1])+'</small></span></label>'; }).join('')+
+      '<div class="es-mnone" hidden>No one in Square matches that search.</div></div>'+
+      '<div class="es-err" id="esErr"></div>'+acts('Create team','teamgo'));
+    memCount(); }
+  document.addEventListener('input',function(e){ var t=e.target; if(!t||t.id!=='esMq') return; var q=t.value.trim().toLowerCase(), n=0;
+    $$('#esDlg .es-mem .es-ck').forEach(function(l){ var hit=!q||l.dataset.q.indexOf(q)>=0; l.hidden=!hit; if(hit) n++; }); var z=$('#esDlg .es-mnone'); if(z) z.hidden=n>0; },true);
+  document.addEventListener('change',function(e){ if(e.target&&e.target.closest&&e.target.closest('#esDlg .es-mem')) memCount(); },true);
   function inviteDlg(){ dlg('<h3>Invite teammates to '+esc(E.team)+'</h3><p>They get an email with a link to Square.</p><label class="es-fd">Work email<input id="esMail" type="email" placeholder="teammate@company.com"></label><label class="es-fd">Role<select id="esRole"><option>Member</option><option>Admin</option><option>Viewer</option></select></label><div class="es-err" id="esErr"></div>'+acts('Send invite','invitego')); }
 
   var scanT=0;
@@ -635,9 +671,11 @@ body.es-on.es-build:not(.es-hue) #fb178g{filter:grayscale(1)}
     if(a==='cloudgo'&&provider==='AWS'&&window.AwsConnect){ close(); AwsConnect.open({onDone:function(r){ E.cloud='AWS'; E.accts=r.accounts; finishCloud(); }}); return; }
     if(a==='cloudgo'){ var ac=$$('#esDlg .es-ck input:checked').map(function(x){ return x.value; }); if(!ac.length){ $('#esErr').textContent='Pick at least one environment.'; return; }
       busy(b,'Connecting…'); setTimeout(function(){ E.cloud=provider; E.accts=ac; close(); finishCloud(); },900); return; }
-    if(a==='team'){ if(E.team){ inviteDlg(); return; } teamDlg(); return; }
-    if(a==='teamgo'){ var v=($('#esTeam').value||'').trim(); if(!v){ $('#esErr').textContent='Enter a team name.'; return; } E.team=v; paint(); inviteDlg(); return; }
-    if(a==='invite'){ if(!E.team){ teamDlg(); return; } inviteDlg(); return; }
+    if(a==='team'){ teamDlg(); return; }
+    if(a==='teamgo'){ var v=($('#esTeam').value||'').trim(); if(!v){ $('#esErr').textContent='Name the team first.'; $('#esTeam').focus(); return; }
+      var M=$$('#esDlg .es-mem input:checked').map(function(x){ return x.value; }); E.team=v; E.mem=M; E.invite=M.length?M.length+' member'+(M.length>1?'s':''):''; close(); paint();
+      toast(M.length?v+' created with '+M.length+' member'+(M.length>1?'s':'')+'. They can open the Galaxy now.':v+' created. Add members any time.'); return; }
+    if(a==='invite'){ teamDlg(); return; }
     if(a==='invitego'){ var m=($('#esMail').value||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ $('#esErr').textContent='Enter a valid email address.'; return; } E.invite=m; close(); paint(); toast('Invitation sent to '+m); return; }
     if(a==='tnext'){ tour(tIx+1); return; } if(a==='tback'){ tour(tIx-1); return; } if(a==='tend'){ endTour(); return; }
   },true);
