@@ -389,12 +389,45 @@ $('try').insertAdjacentHTML('afterend','<div id="v7help"><kbd>Shift</kbd> peek w
 r.querySelector('input').oninput=ev=>{beta=+ev.target.value;r.querySelector('b').textContent=beta.toFixed(2);show(pinned)};$('healthList').after(r)}
 {let b=document.createElement('button');b.id='cols';b.title='Colours';b.innerHTML='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="5" cy="6" r="3.2" fill="#3FD68A"/><circle cx="11" cy="6" r="3.2" fill="#FFA53D"/><circle cx="8" cy="11" r="3.2" fill="#8673F2"/></svg>';$('mono').after(b)
 const NAMES=[['sel','Selected'],['ok','Good'],['warn','Warning'],['bad','Critical'],['api','API call'],['evt','Event'],['ptn','Partner API'],['dim','Unrelated text']]
-b.onclick=()=>{let pid=pinned?.id;select();panel.innerHTML='<div class="actions"><button id="exit">Close ×</button></div><small>Kept until you reload</small><h2>Colours</h2><div class="cols">'+NAMES.map(([k,t])=>'<label>'+t+'<code>'+C[k]+'</code><input type="color" data-c="'+k+'" value="'+C[k].toLowerCase()+'"></label>').join('')+'</div><button id="creset">Reset to defaults</button>'
-$('exit').onclick=()=>select(pid!=null?items[pid]:null,false,'keep')
+/* FB222 (18 Dec 2026, Hamza): hovering, focusing or changing a colour shows the map where that colour is used the most.
+   Hexes are shown lower case: the Inter sentence-case rewriter turned "#FFA53D" into "#Ffa53d". */
+b.onclick=()=>{if(!panel.querySelector('.cols'))colPid=pinned?pinned.id:null;select();colKey=null;panel.innerHTML='<div class="actions"><button id="exit">Close ×</button></div><small>Kept until you reload · hover a colour to see where it’s used</small><h2>Colours</h2><div class="cols">'+NAMES.map(([k,t])=>'<label data-k="'+k+'">'+t+'<code>'+C[k].toLowerCase()+'</code><input type="color" data-c="'+k+'" value="'+C[k].toLowerCase()+'"></label>').join('')+'</div><p class="colWhere muted"></p><button id="creset">Reset to defaults</button>'
+$('exit').onclick=()=>{colKey=null;let p=colPid;colPid=null;select(p!=null?items[p]:null,false,'keep')}
 $('creset').onclick=()=>{Object.assign(C,DEF);recolour();b.onclick()}
-panel.querySelectorAll('input[data-c]').forEach(inp=>inp.oninput=()=>{C[inp.dataset.c]=inp.value.toUpperCase();inp.previousSibling.textContent=C[inp.dataset.c];recolour()})}}
+wireColours(panel)}}
 const DEF={...C}
 function recolour(){syncColours();render();lensKey();healthButtons();keyButtons();show(null)}
+/* ---- colour context: where each colour shows the most ---- */
+let colPid=null,colKey=null,colRaf=0
+function quietLens(v){if(lens===v)return;lens=v;rank=-1;render();$('typeMode').classList.toggle('active',v==='s');$('healthMode').classList.toggle('active',v==='p')
+document.querySelector('footer').style.display=v==='p'?'none':'';$('v7beta').style.display=v==='p'?'none':'';lensKey();healthButtons();if(typeof toast==='function')toast(v==='s'?'Structure lens · type colours show here':'Performance lens')}
+/* the context run of contexts with health level i that is longest (ties: most use cases) */
+function healthSpot(i){let ctxs=items.filter(n=>n.layer===3),lv=n=>lens==='s'?tech(n.name)[0]:RUNLV[n.name],hit=ctxs.filter(n=>lv(n)===i)
+if(!hit.length)return null;if(hit.length>ctxs.length/2)return 'all'
+let best=null,bs=-1;ctxs.forEach((n,j)=>{if(lv(n)!==i)return;let s=0;for(let d=-2;d<=2;d++){let m=ctxs[(j+d+ctxs.length)%ctxs.length];if(lv(m)===i)s+=d?1:1.5}if(s>bs){bs=s;best=n}});return best}
+const CENTRE={layer:3,r:0,a:0}
+function colourContext(k,move=true){
+const pref=colPid!=null?items[colPid]:null
+rank=-1;filter=-1;let where='',cam=null
+if(k==='api'||k==='evt'||k==='ptn'){let t=['api','evt','ptn'].indexOf(k);quietLens('s');filter=7+t;show()
+where=connections.filter(e=>e.type===t).length+' '+types[t].toLowerCase()+' routes and their ring, in the Structure lens';cam=()=>locate(CENTRE,1.9)}
+else if(k==='ok'||k==='warn'||k==='bad'){let i=['ok','warn','bad'].indexOf(k);rank=i;show();let s=healthSpot(i),S=lens==='s'?S_STATES:RUN
+let n=items.filter(x=>x.layer===3&&(lens==='s'?tech(x.name)[0]:RUNLV[x.name])===i).length
+where=n+' '+S[i].toLowerCase()+' context'+(n===1?'':'s')+' with their use-case ticks'+(lens==='p'?', plus spokes '+states[i].toLowerCase():'')+(s&&s!=='all'?' · centred on '+s.name:'')
+cam=()=>s==='all'||!s?fly(0,0,1):locate(s,LVZ[1])}
+else{let it=pref||(k==='sel'?perItem['Shopper']:CTX['Support']);show(it)
+where=k==='sel'?it.name+' shown selected, its whole '+plain[it.layer].toLowerCase()+' in this colour':'Everything not related to '+it.name+' (names of unrelated items)'
+cam=()=>locate(it,k==='dim'?LVZ[2]:zFor(it))}
+if(move&&cam)cam()
+return where}
+function wireColours(root){
+const say=t=>{let w=root.querySelector('.colWhere');if(w)w.textContent=t?'Showing: '+t:''}
+root.querySelectorAll('label[data-k]').forEach(l=>{let k=l.dataset.k
+l.onpointerenter=()=>{if(colKey!==k){colKey=k;say(colourContext(k))}}})
+root.querySelectorAll('input[data-c]').forEach(inp=>{let k=inp.dataset.c
+inp.onfocus=()=>{if(colKey!==k){colKey=k;say(colourContext(k))}}
+inp.oninput=()=>{C[k]=inp.value.toUpperCase();inp.previousSibling.textContent=inp.value.toLowerCase()
+cancelAnimationFrame(colRaf);colRaf=requestAnimationFrame(()=>{recolour();let move=colKey!==k;colKey=k;say(colourContext(k,move))})}})}
 /* ---- boot ---- */
 syncColours();render();keyButtons();lensKey();healthButtons();show()
 $('key').querySelector('small').textContent='7 layers · demo'

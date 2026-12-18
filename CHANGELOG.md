@@ -11,6 +11,24 @@ python3 build_flat_light.py && python3 build_v2.py && python3 build_onboarding.p
 
 ---
 
+### FB222 · Galaxy colours panel shows where each colour is used (18 Dec, Hamza)
+
+(FB221 was taken by another chat.)
+
+- In the V7 Lenses and V8 Sidebar colours panels, hovering a colour row, focusing its picker or dragging it now sets the map to show where that colour is used the most, and the map changes live as you drag:
+  - **API call / Event / Partner API:** switches to the Structure lens (type colours only show there), shows only that type's routes and zooms on the integration rings.
+  - **Good / Warning / Critical:** shows only items at that health in the current lens and flies to the longest run of contexts with it. If more than half the contexts have it (Good, usually), it shows the whole map instead.
+  - **Selected:** draws the item you had selected before opening the panel as selected, or Shopper if nothing was selected.
+  - **Unrelated text:** selects that same item (or Support) and zooms in, so the dimmed names fill the screen.
+- A "Showing: …" line under the swatches says what is on the map. Recolouring is throttled to one frame, and the camera only moves when you switch to another colour, not on every drag step.
+- **Fix:** hex codes are shown in lower case. The Inter sentence-case rewriter was turning "#FFA53D" into "#Ffa53d".
+- V8: the colours view no longer redraws itself while you drag, which used to close the picker.
+- Source: `source/galaxy_v7.js` (`colourContext`, `wireColours`, `quietLens`, `healthSpot`), `source/galaxy_v8.js` (`coloursView`, recolour wrapper). Built: `build_galaxy_explorer.py`, then `build_galaxy_v7_guide.py` so the guide page gets the same engine.
+
+**Verified (headless Chromium):** in V7 and V8, hovering Event, then Warning, then a changed Warning value, then Selected gives the expected map each time, with no page errors. The V7 Cards tab still loads. **Not checked:** the native colour picker itself, which headless can't open (tested with input events).
+
+---
+
 ### FB221 · Bring your team in: one dialog with a team name + searchable member picker (18 Dec, Hamza)
 
 - **V2 · Empty cards** (and the guide/floating checklists that use the same flow): "Create team" and "Invite teammates" now open one dialog. It has a **Team name** input, a **Members** heading with an "N selected" count, a round search ("Search people in Square") and a checkbox list of 12 people in the organization (avatar, name, email). The search filters by name or email and keeps what you ticked. If nothing matches, it says "No one in Square matches that search". The list has a fixed height, so the dialog doesn't jump while you filter. There are no dividers between the people.

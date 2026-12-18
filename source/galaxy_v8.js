@@ -108,7 +108,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.v8req .cap{display:flex;justify-content:space-between;align-items:center}.v8req .state{font-size:11.5px}.v8req .state i{width:6px;height:6px;margin-right:5px}'+
 '.v8empty{padding:18px 16px;color:#92959D;font-size:13px}'+
 '#v8 .lgwrap{padding:6px 16px}#v8 .lgwrap .lg svg{width:40px;height:24px}'+
-'#v8 .cols{padding:4px 16px}#v8 .cols label{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}#v8 .cols label:before{display:none}#v8 .cols code{display:inline;margin:0 0 0 auto;padding:1px 6px;background:#1c1d21}#v8 .cols input{width:30px!important;height:22px;cursor:pointer!important}'+
+'#v8 .cols{padding:4px 8px}#v8 .cols label{display:flex;padding:0 8px;border-radius:8px;height:34px;margin:2px 0!important;align-items:center;gap:8px;margin:8px 0;font-size:13px}#v8 .cols label:before{display:none}#v8 .cols label:hover{background:#1c1d21}#v8 .cols code{display:inline;margin:0 0 0 auto;padding:1px 6px;background:#1c1d21}#v8 .cols input{width:30px!important;height:22px;cursor:pointer!important}'+
 '.v8btn{display:flex!important;justify-content:center;height:32px;align-items:center;margin:10px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px #34373E;font-size:13px;font-weight:500}.v8btn:hover{background:#2B2D33}'+
 '#v8chat{position:fixed;right:28px;bottom:28px;width:400px;height:48px;border-radius:999px;background:#131417;box-shadow:0 0 0 1px #24262A;z-index:9;display:flex;align-items:center;gap:10px;padding:0 8px 0 18px;color:#92959D;font-size:14px}'+
 '#v8chat .sp{flex:1}#v8chat .k{font-size:11px;background:#2B2D33;border-radius:5px;padding:0 6px}#v8chat .go{width:32px;height:32px;border-radius:50%;background:#2B2D33;display:grid;place-items:center;color:#fff}'+
@@ -248,12 +248,12 @@ qi.onkeydown=e=>{if(e.key==='Enter')B.querySelector('[data-i]')?.click();if(e.ke
 function legendView(){B.innerHTML='<div class="v8top"><button class="bk" data-b>'+IC.back+'<span>Go back</span></button></div><div class="lgwrap">'+LEGEND+'</div>'
   B.querySelector('[data-b]').onclick=()=>{view.mode=view.list?'list':'nav';draw();applyMap()}}
 const CN=[['sel','Selected'],['ok','Good'],['warn','Warning'],['bad','Critical'],['api','API call'],['evt','Event'],['ptn','Partner API'],['dim','Unrelated text']]
-function coloursView(){B.innerHTML='<div class="v8top"><button class="bk" data-b>'+IC.back+'<span>Go back</span></button></div><div class="v8h"><h2>Colours</h2></div><p class="v8p">Kept until you reload.</p>'+
-  '<div class="cols">'+CN.map(([k,t])=>'<label>'+t+'<code>'+C[k]+'</code><input type="color" data-c="'+k+'" value="'+C[k].toLowerCase()+'"></label>').join('')+'</div><button class="v8btn" id="v8reset">Reset to defaults</button>'
-  B.querySelector('[data-b]').onclick=()=>{view.mode=view.list?'list':'nav';draw();applyMap()}
-  B.querySelectorAll('input[data-c]').forEach(inp=>inp.oninput=()=>{C[inp.dataset.c]=inp.value.toUpperCase();inp.previousSibling.textContent=C[inp.dataset.c];recolour();applyMap()})
-  $$('v8reset').onclick=()=>{Object.assign(C,DEF);recolour();coloursView();applyMap()}}
-$$('cols').onclick=()=>{if(pinned){trail=[];select()}view.mode='colours';draw();applyMap()}
+function coloursView(){B.innerHTML='<div class="v8top"><button class="bk" data-b>'+IC.back+'<span>Go back</span></button></div><div class="v8h"><h2>Colours</h2></div><p class="v8p">Hover or change a colour and the map shows where it’s used the most. Kept until you reload.</p>'+
+  '<div class="cols">'+CN.map(([k,t])=>'<label data-k="'+k+'">'+t+'<code>'+C[k].toLowerCase()+'</code><input type="color" data-c="'+k+'" value="'+C[k].toLowerCase()+'"></label>').join('')+'</div><p class="v8p colWhere" style="font-size:12.5px;color:#92959D"></p><button class="v8btn" id="v8reset">Reset to defaults</button>'
+  B.querySelector('[data-b]').onclick=()=>{colKey=null;let p=colPid;colPid=null;view.mode=view.list?'list':'nav';if(p!=null)select(items[p],false,'keep');else{draw();applyMap()}}
+  wireColours(B)   /* galaxy_v7.js: hover / focus / change → colourContext(k) */
+  $$('v8reset').onclick=()=>{Object.assign(C,DEF);recolour();colKey=null;coloursView();applyMap()}}
+$$('cols').onclick=()=>{if(view.mode==='colours')return;colPid=pinned?pinned.id:null;colKey=null;if(pinned){trail=[];pinned=null}view.mode='colours';draw();applyMap()}
 
 /* ---- detail: everything the hover card + right panel said, in Codona's detail layout ---- */
 function detail(it){
@@ -315,7 +315,7 @@ go=function(n){if(pinned)trail.push(pinned);select(n,true)}
 const _setLens=setLens
 setLens=function(v){_setLens(v);if(!pinned){draw();applyMap()}}
 const _recolour=recolour
-recolour=function(){_recolour();if(!pinned)draw()}
+recolour=function(){_recolour();if(!pinned&&view.mode!=='colours')draw()}  /* redrawing the colours view would drop the open picker */
 function hideChip(){chip.style.display='none';chip.dataset.id=''}
 preview=function(it,e){
   if(pinned&&!shift){if(last!=null){last=null;show(pinned)}hideChip();return}
